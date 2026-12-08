@@ -58,7 +58,10 @@ These controls cannot be marked complete from source code alone.
    Have the Supabase owner retain an encrypted backup and verify restoration.
 2. On staging, apply `api/migrations/20261128_team_roster_rpc.sql` if the roster
    RPC is missing, then apply `api/migrations/20261204_production_transactions.sql`.
-   The new migration includes additive columns for the current application.
+   On legacy projects, this migration adds the exercise-log owner column and
+   renames `exercise_logs.reward_coins` to `coins` when only the legacy column
+   exists. Existing unassigned log rows stay unassigned. The migration also
+   supplies a UUID default for new logs when the legacy UUID column lacks one.
    Review the older data-minimization migration independently because it
    clears values and drops legacy columns and tables.
 3. Deploy the matching backend and frontend. With two disposable accounts on

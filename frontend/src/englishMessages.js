@@ -1,5 +1,9 @@
 // Messages that are stored or supplied as plain text and localized when displayed.
 const englishMessages = Object.freeze({
+  "Thể trạng nhẹ cân: Cần bổ sung thêm calo thặng dư giàu dinh dưỡng (các loại hạt, quả bơ, thực phẩm giàu đạm) để hỗ trợ tăng cân và tăng cơ an toàn.": "Underweight: Increase your intake with nutrient-dense foods such as nuts, avocados, and protein-rich foods to support weight and muscle gain.",
+  "Thể trạng thừa cân / béo phì: Ưu tiên thực đơn giảm thâm hụt calo nhẹ, tăng tỷ trọng protein nạc và rau xanh nhiều chất xơ, hạn chế đồ chiên xào nhiều dầu mỡ.": "Overweight or obesity: Aim for a modest calorie deficit, prioritize lean protein and fiber-rich vegetables, and limit fried or oily foods.",
+  "Thể trạng tiền béo phì: Cần kiểm soát lượng tinh bột tinh chế và dầu mỡ, ưu tiên protein nạc và rau củ để duy trì vóc dáng săn chắc.": "Slightly overweight: Limit refined carbohydrates and added fats, and prioritize lean protein and vegetables.",
+  "Thể trạng cân đối: Duy trì chế độ ăn đa dạng dưỡng chất, phân bổ đều đặn Protein, Carb phức hợp và chất béo lành mạnh.": "Healthy weight: Maintain a varied diet with regular portions of protein, complex carbohydrates, and healthy fats.",
   "chiều cao": "height",
   "cân nặng": "weight",
   "tuổi": "age",
