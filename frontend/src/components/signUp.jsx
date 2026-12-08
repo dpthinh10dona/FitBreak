@@ -41,9 +41,9 @@ const SignUp = ({ onSignUpSuccess, onGoToLogIn }) => {
 
       if (!response.ok) {
         if (Array.isArray(data.detail)) {
-          throw new Error(data.detail[0].msg || t('Dữ liệu nhập vào không hợp lệ!', 'Invalid input data!'));
+          throw new Error(data.detail[0].msg || 'Dữ liệu nhập vào không hợp lệ!');
         }
-        throw new Error(data.detail || data.message || t('Đăng ký thất bại!', 'Sign up failed!'));
+        throw new Error(data.detail || data.message || 'Đăng ký thất bại!');
       }
 
       onSignUpSuccess(data);
@@ -95,7 +95,7 @@ const SignUp = ({ onSignUpSuccess, onGoToLogIn }) => {
           </div>
 
           <form className="signup-form" onSubmit={handleSubmit}>
-            {error && <div className="signup-error-alert">⚠️ {error}</div>}
+            {error && <div className="signup-error-alert">⚠️ {t(error)}</div>}
             
             <div className="signup-form-group">
               <label htmlFor="email" className="signup-form-label">{t('Email đăng ký', 'Email Address')}</label>

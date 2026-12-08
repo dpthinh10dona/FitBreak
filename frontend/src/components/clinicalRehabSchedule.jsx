@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import SafetyGuardrailAlert from './safetyGuardrailAlert';
@@ -72,6 +73,7 @@ const formatDayTimeRanges = (slotsArray, day) => {
  * 'light' (nhẹ nhàng, phục hồi), 'medium' (vừa phải), 'heavy' (chuyên sâu).
  */
 const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelectedTimeSlots = [] }) => {
+  const { t } = useLanguage();
   const [selectedSlots, setSelectedSlots] = useState(() => new Set(initialSelectedTimeSlots));
 
   const [isMouseDown, setIsMouseDown] = useState(false);
@@ -290,13 +292,13 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
           <div className="clinical-schedule-title-area">
             <div className="clinical-schedule-icon">🗓️</div>
             <div className="clinical-schedule-titles">
-              <h2>Thời Khóa Biểu Vận Động & Trị Liệu Cá Nhân Hóa</h2>
-              <p>Lộ trình tập luyện tuần được thiết kế đồng bộ theo kết quả kiểm tra sinh tồn y tế</p>
+              <h2>{t("Thời Khóa Biểu Vận Động & Trị Liệu Cá Nhân Hóa", "Personalized Exercise and Recovery Schedule")}</h2>
+              <p>{t("Lộ trình tập luyện tuần được thiết kế đồng bộ theo kết quả kiểm tra sinh tồn y tế", "Your weekly exercise schedule is based on the results of your health check.")}</p>
             </div>
           </div>
           <div className="clinical-schedule-actions">
             <button className="btn-clinical-reschedule" onClick={() => setIsEditing(true)}>
-              ⚙️ Chọn lại giờ & Tinh chỉnh
+              {t("⚙️ Chọn lại giờ & Tinh chỉnh", "⚙️ Edit Availability")}
             </button>
           </div>
         </div>
@@ -307,30 +309,30 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
             <span className="prescription-icon">🩺</span>
             <div className="prescription-content">
               <div className="prescription-header-row">
-                <h4>{prescription.title}</h4>
+                <h4>{t(prescription.title)}</h4>
                 <span className={`prescription-level-pill ${prescription.pillClass}`}>{levelStr}</span>
               </div>
-              <p>{prescription.desc}</p>
+              <p>{t(prescription.desc)}</p>
             </div>
           </div>
 
           <div className="prescription-limitations-aside">
             <div className="limitations-header">
               <span className="limitations-badge-icon">⚠️</span>
-              <span className="limitations-title">Lưu ý & Hạn chế vận động</span>
+              <span className="limitations-title">{t("Lưu ý & Hạn chế vận động", "Exercise Notes and Restrictions")}</span>
             </div>
             {uniqueLimitations.length > 0 ? (
               <div className="limitations-list">
                 {uniqueLimitations.map((limitText, idx) => (
                   <div key={idx} className="limitation-item">
                     <span className="limitation-bullet">•</span>
-                    <span className="limitation-text">{limitText}</span>
+                    <span className="limitation-text">{t(limitText)}</span>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="limitation-empty">
-                Tuân thủ đúng kỹ thuật và khởi động tối thiểu 5–10 phút trước mỗi buổi tập.
+                {t("Tuân thủ đúng kỹ thuật và khởi động tối thiểu 5–10 phút trước mỗi buổi tập.", "Use proper technique and warm up for at least 5–10 minutes before each session.")}
               </div>
             )}
           </div>
@@ -338,7 +340,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
 
         {uniqueSources.length > 0 && (
           <div className="exercise-sources-card">
-            <span className="exercise-sources-label">Nguồn dữ liệu bài tập:</span>
+            <span className="exercise-sources-label">{t("Nguồn dữ liệu bài tập:", "Exercise data source:")}</span>
             <span className="exercise-sources-value">{uniqueSources.join('; ')}</span>
           </div>
         )}
@@ -358,17 +360,17 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
             return (
               <div key={day} className={`clinical-day-column ${isRest ? 'is-rest' : ''}`}>
                 <div className="clinical-day-header">
-                  <div className="clinical-day-title">{dayNamesVi[day]}</div>
+                  <div className="clinical-day-title">{t(dayNamesVi[day])}</div>
                   {timeRangeText ? (
                     <div className="clinical-day-time-tag">🕒 {timeRangeText}</div>
                   ) : (
                     <div className="clinical-day-time-tag" style={{ color: '#94a3b8', backgroundColor: '#f1f5f9' }}>
-                      Theo lịch rảnh
+                      {t("Theo lịch rảnh", "Based on availability")}
                     </div>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center' }}>
                     <span className={`clinical-category-badge ${categoryInfo.className}`}>
-                      {categoryInfo.label}
+                      {t(categoryInfo.label)}
                     </span>
                     <KnapsackExplainPopover reason={activeSlot?.selection_reason} />
                   </div>
@@ -378,28 +380,28 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
                   {isRest ? (
                     <div className="rest-day-clinical-card">
                       <div className="rest-icon-large">🌿</div>
-                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#475569' }}>Ngày Nghỉ Phục Hồi</div>
-                      <div style={{ fontSize: '0.75rem', marginTop: '4px' }}>Nghỉ ngơi, ngủ đủ giấc & giãn cơ nhẹ</div>
+                      <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#475569' }}>{t("Ngày Nghỉ Phục Hồi", "Recovery Day")}</div>
+                      <div style={{ fontSize: '0.75rem', marginTop: '4px' }}>{t("Nghỉ ngơi, ngủ đủ giấc & giãn cơ nhẹ", "Rest, get enough sleep, and stretch gently")}</div>
                     </div>
                   ) : (
                     exercises.map((ex, idx) => {
-                      const exName = ex.exercise || ex.name || ex.exercise_name || "Bài tập";
-                      const bodyPart = ex.body_part ? ex.body_part.replace('_', ' ') : "Toàn thân";
+                      const exName = ex.exercise || ex.name || ex.exercise_name || t("Bài tập", "Exercise");
+                      const bodyPart = ex.body_part ? ex.body_part.replace('_', ' ') : t("Toàn thân", "Full body");
                       const duration = ex.time_need || ex.duration || 15;
                       const setsReps = ex.sets 
-                        ? `${ex.sets} hiệp ${ex.reps ? `× ${ex.reps}` : ''}`
-                        : `${duration} phút`;
+                        ? t(`${ex.sets} hiệp ${ex.reps ? `× ${ex.reps}` : ''}`, `${ex.sets} sets ${ex.reps ? `× ${ex.reps}` : ''}`)
+                        : t(`${duration} phút`, `${duration} min`);
 
                       return (
                         <div key={ex.id || idx} className="clinical-task-card">
                           <div className="task-name-clinical">{exName}</div>
                           <div className="task-meta-clinical">
-                            <span style={{ textTransform: 'capitalize' }}>🎯 {bodyPart}</span>
+                            <span style={{ textTransform: 'capitalize' }}>🎯 {t(bodyPart)}</span>
                             <span className="task-sets-clinical">⏱ {setsReps}</span>
                           </div>
                           {ex.source_citation && (
                             <div className="task-source-clinical">
-                              Nguồn: {ex.source_citation}.
+                              {t("Nguồn: ", "Source: ")}{ex.source_citation}.
                             </div>
                           )}
                         </div>
@@ -430,24 +432,24 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
                   fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', padding: 0, marginBottom: '6px'
                 }}
               >
-                ← Quay lại xem thời khóa biểu hiện tại
+                {t("← Quay lại xem thời khóa biểu hiện tại", "← Back to the current schedule")}
               </button>
             )}
-            <h2>Đăng Ký Khung Giờ Rảnh Trong Tuần</h2>
-            <p>Nhấp hoặc kéo thả chuột trên bảng để đánh dấu các khung giờ bạn có thể vận động (mỗi ô là 30 phút)</p>
+            <h2>{t("Đăng Ký Khung Giờ Rảnh Trong Tuần", "Set Your Weekly Availability")}</h2>
+            <p>{t("Nhấp hoặc kéo thả chuột trên bảng để đánh dấu các khung giờ bạn có thể vận động (mỗi ô là 30 phút)", "Click or drag across the grid to select times you can exercise. Each cell covers 30 minutes.")}</p>
           </div>
         </div>
 
         <div className="clinical-schedule-actions">
           <div style={{ fontSize: '0.88rem', color: 'var(--med-slate)', fontWeight: 600 }}>
-            Đã chọn: <strong style={{ color: 'var(--med-primary-dark)' }}>{selectedCount} ô ({totalHours} giờ)</strong>
+            {t("Đã chọn: ", "Selected: ")}<strong style={{ color: 'var(--med-primary-dark)' }}>{selectedCount}{t(" ô (", " slots (")}{totalHours}{t(" giờ)", " hours)")}</strong>
           </div>
           <button 
             className="btn-clinical-save-schedule"
             onClick={handleGenerateSchedule}
             disabled={loading || selectedCount === 0}
           >
-            {loading ? 'Đang phân bổ bài tập...' : '⚕️ Thiết Lập Lịch Phục Hồi AI'}
+            {loading ? t('Đang phân bổ bài tập...', "Scheduling exercises...") : t('⚕️ Thiết Lập Lịch Phục Hồi AI', "⚕️ Build AI Recovery Plan")}
           </button>
         </div>
       </div>
@@ -465,7 +467,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
           color: 'var(--med-danger)', padding: '12px 18px', borderRadius: 'var(--med-radius-md)',
           marginBottom: '20px', fontWeight: 600, fontSize: '0.88rem'
         }}>
-          ⚠️ {errorMsg}
+          ⚠️ {t(errorMsg)}
         </div>
       )}
 
@@ -477,11 +479,11 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
           onDragStart={(event) => event.preventDefault()}
         >
           <div style={{ padding: '8px', fontWeight: 800, fontSize: '0.78rem', color: '#64748b', textAlign: 'center' }}>
-            GIỜ
+            {t("GIỜ", "TIME")}
           </div>
           {days.map(d => (
             <div key={d} style={{ padding: '8px', fontWeight: 800, fontSize: '0.82rem', color: 'var(--med-navy)', textAlign: 'center' }}>
-              {dayNamesVi[d]}
+              {t(dayNamesVi[d])}
             </div>
           ))}
 
@@ -499,7 +501,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
                     className={`time-slot-cell ${isSelected ? 'selected' : ''}`}
                     onMouseDown={(event) => handleMouseDown(event, k1)}
                     onMouseEnter={() => handleMouseEnter(k1)}
-                    title={`${dayNamesVi[day]} ${hour}:00 - ${hour}:30`}
+                    title={`${t(dayNamesVi[day])} ${hour}:00 - ${hour}:30`}
                   />
                 );
               })}

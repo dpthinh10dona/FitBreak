@@ -1,9 +1,11 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import '../style/createProfile.css';
 
 const CreateProfile = ({ user, onCreateProfileSuccess }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     nickname: '',
     birth_year: '',
@@ -82,7 +84,7 @@ const CreateProfile = ({ user, onCreateProfileSuccess }) => {
             <span className="create-profile-avatar-emoji">🐉</span>
           </div>
           <div className="create-profile-user-stats-summary">
-            <h3 className="create-profile-user-display-name">Chiến binh VitaLab</h3>
+            <h3 className="create-profile-user-display-name">{t("Chiến binh VitaLab", "VitaLab Warrior")}</h3>
 
             <div className="create-profile-stat-row">
               <span className="create-profile-stat-icon">❤️</span>
@@ -103,29 +105,29 @@ const CreateProfile = ({ user, onCreateProfileSuccess }) => {
         </div>
 
         <div className="create-profile-modal-tabs">
-          <button className="create-profile-tab-item active">Thiết lập Hồ sơ</button>
-          <button className="create-profile-tab-item" type="button" disabled>Chỉ số Stats</button>
-          <button className="create-profile-tab-item" type="button" disabled>Thành tựu</button>
+          <button className="create-profile-tab-item active">{t("Thiết lập Hồ sơ", "Profile Setup")}</button>
+          <button className="create-profile-tab-item" type="button" disabled>{t("Chỉ số Stats", "Stats")}</button>
+          <button className="create-profile-tab-item" type="button" disabled>{t("Thành tựu", "Achievements")}</button>
         </div>
 
         <div className="create-profile-modal-body">
-          <h2 className="create-profile-form-title">Khởi Tạo Nhân Vật & Hồ Sơ</h2>
+          <h2 className="create-profile-form-title">{t("Khởi Tạo Nhân Vật & Hồ Sơ", "Set Up Your Character and Profile")}</h2>
 
           <div className="create-profile-notice-banner">
-            Chào mừng bạn! Vui lòng nhập chính xác các thông tin chỉ số bên dưới để hệ thống thiết lập lộ trình nhiệm vụ cá nhân hóa cho bạn.
+            {t("Chào mừng bạn! Vui lòng nhập chính xác các thông tin chỉ số bên dưới để hệ thống thiết lập lộ trình nhiệm vụ cá nhân hóa cho bạn.", "Welcome! Confirm your measurements below so VitaLab can personalize your activity plan.")}
           </div>
 
-          {error && <div className="create-profile-error-banner">⚠️ {error}</div>}
+          {error && <div className="create-profile-error-banner">⚠️ {t(error)}</div>}
 
           <form onSubmit={handleSubmit} className="create-profile-profile-inputs-form">
             <div className="create-profile-form-group">
-              <label>Biệt danh (Nickname)</label>
+              <label>{t("Biệt danh (Nickname)", "Nickname")}</label>
               <input
                 type="text"
                 name="nickname"
                 value={formData.nickname}
                 onChange={handleInputChange}
-                placeholder="Nhập biệt danh, không dùng tên thật"
+                placeholder={t("Nhập biệt danh, không dùng tên thật", "Enter a nickname instead of your real name")}
                 maxLength={32}
                 required
               />
@@ -133,91 +135,91 @@ const CreateProfile = ({ user, onCreateProfileSuccess }) => {
 
             <div className="create-profile-form-row-2">
               <div className="create-profile-form-group">
-                  <label>Năm sinh</label>
+                  <label>{t("Năm sinh", "Birth Year")}</label>
                 <input
                   type="number"
                   name="birth_year"
                   value={formData.birth_year}
                   onChange={handleInputChange}
-                  placeholder="Ví dụ: 2000"
+                  placeholder={t("Ví dụ: 2000", "Example: 2000")}
                   required
                 />
               </div>
 
               <div className="create-profile-form-group">
-                <label>Giới tính (Gender)</label>
+                <label>{t("Giới tính (Gender)", "Gender")}</label>
                 <select
                   name="gender"
                   value={formData.gender}
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="">-- Chọn giới tính --</option>
+                  <option value="">{t("-- Chọn giới tính --", "-- Select a gender --")}</option>
                   <option value="true">Nam</option>
-                  <option value="false">Nữ</option>
+                  <option value="false">{t("Nữ", "Female")}</option>
                 </select>
               </div>
             </div>
 
             <div className="create-profile-form-row-2">
               <div className="create-profile-form-group">
-                <label>Chiều cao (cm)</label>
+                <label>{t("Chiều cao (cm)", "Height (cm)")}</label>
                 <input
                   type="number"
                   name="height"
                   value={formData.height}
                   onChange={handleInputChange}
-                  placeholder="Chiều cao"
+                  placeholder={t("Chiều cao", "Height")}
                   required
                 />
               </div>
 
               <div className="create-profile-form-group">
-                <label>Cân nặng (kg)</label>
+                <label>{t("Cân nặng (kg)", "Weight (kg)")}</label>
                 <input
                   type="number"
                   name="weight"
                   value={formData.weight}
                   onChange={handleInputChange}
-                  placeholder="Cân nặng"
+                  placeholder={t("Cân nặng", "Weight")}
                   required
                 />
               </div>
             </div>
 
             <div className="create-profile-form-group">
-              <label>Mục tiêu rèn luyện (Goal)</label>
+              <label>{t("Mục tiêu rèn luyện (Goal)", "Fitness Goal")}</label>
               <select
                 name="goal"
                 value={formData.goal}
                 onChange={handleInputChange}
                 required
               >
-                <option value="">-- Chọn mục tiêu --</option>
-                <option value="giảm cân">Giảm cân</option>
-                <option value="cân bằng">Cân bằng</option>
-                <option value="tăng cơ">Tăng cơ</option>
+                <option value="">{t("-- Chọn mục tiêu --", "-- Select a goal --")}</option>
+                <option value="giảm cân">{t("Giảm cân", "Lose weight")}</option>
+                <option value="cân bằng">{t("Cân bằng", "Maintain fitness")}</option>
+                <option value="tăng cơ">{t("Tăng cơ", "Build muscle")}</option>
               </select>
             </div>
 
             <div className="create-profile-form-group">
-              <label>Tần suất vận động (Activity Frequency)</label>
+              <label>{t("Tần suất vận động (Activity Frequency)", "Activity Frequency")}</label>
               <select
                 name="activity_frequency"
                 value={formData.activity_frequency}
                 onChange={handleInputChange}
                 required
               >
-                <option value="">-- Chọn tần suất vận động --</option>
-                <option value="1">Ít vận động / Lâu lâu mới vận động</option>
-                <option value="2">Vận động từ 1-4 buổi / tuần</option>
-                <option value="3">Vận động từ 5-7 buổi / tuần</option>
+                <option value="">{t("-- Chọn tần suất vận động --", "-- Select an activity frequency --")}</option>
+                <option value="1">{t("Ít vận động / Lâu lâu mới vận động", "Sedentary / Occasional activity")}</option>
+                <option value="2">{t("Vận động từ 1-4 buổi / tuần", "Active 1–4 days a week")}</option>
+                <option value="3">{t("Vận động từ 5-7 buổi / tuần", "Active 5–7 days a week")}</option>
               </select>
             </div>
 
             <div className="create-profile-form-footer">
               <button type="submit" className="create-profile-save-btn" disabled={loading}>
-                {loading ? 'Đang lưu...' : 'Lưu Hồ Sơ & Bắt Đầu'}
+                {loading ? t('Đang lưu...', "Saving...") : t('Lưu Hồ Sơ & Bắt Đầu', "Save Profile and Start")}
               </button>
             </div>
           </form>

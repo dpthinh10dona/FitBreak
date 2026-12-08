@@ -29,6 +29,41 @@ from app.services.knowledge_ingestor import DEFAULT_KNOWLEDGE_DIR, load_source_c
 
 
 class ChatbotScopeTests(unittest.TestCase):
+    def test_english_emergency_bypasses_generation(self):
+        with patch("app.services.chatbot_agent.run_clinical_advisor", new_callable=AsyncMock) as advisor:
+            response = asyncio.run(analyze_and_chat(
+                "I have chest pain and trouble breathing", {}, language="en",
+            ))
+        advisor.assert_not_awaited()
+        self.assertEqual(response["reason_code"], "EMERGENCY_WARNING")
+        self.assertFalse(response["allow_ai_generation"])
+        self.assertIn("emergency care", response["reply"])
+
+    def test_english_asthma_warning_stays_deterministic(self):
+        with patch("app.services.chatbot_agent.run_clinical_advisor", new_callable=AsyncMock) as advisor:
+            response = asyncio.run(analyze_and_chat(
+                "I have asthma and feel short of breath. Can I exercise?", {}, language="en",
+            ))
+        advisor.assert_not_awaited()
+        self.assertEqual(response["reason_code"], "ASTHMA_BREATHLESSNESS_WARNING")
+        self.assertEqual(response["suggested_level_of_physical_activity"], "light")
+        self.assertIn("Avoid strenuous exercise", response["reply"])
+
+    def test_english_reply_retains_citation_checks(self):
+        retrieved = "Mã nguồn: TEST-1\nNguồn tài liệu: Verified document\nURL nguồn: https://example.org/source"
+        model = AsyncMock(return_value="Take a break [SOURCE:TEST-1].\n\nReferences:\nFabricated citation")
+        with (
+            patch("app.services.chatbot_agent.retrieve_medical_docs", return_value=retrieved),
+            patch("app.services.chatbot_agent.generate_chat", model),
+        ):
+            result = asyncio.run(run_clinical_advisor("What should I do?", {}, language="en"))
+            self.assertIn("Write the user-facing answer in English", model.await_args.args[0])
+            self.assertIn("References:\n- Verified document", result)
+            self.assertNotIn("Fabricated citation", result)
+            model.return_value = "Push through the pain [SOURCE:TEST-1]."
+            with self.assertRaises(MedicalAnswerValidationError):
+                asyncio.run(run_clinical_advisor("What should I do?", {}, language="en"))
+
     def test_warning_cases_use_deterministic_triage(self):
         suite = json.loads((Path(__file__).parent / "clinical_cases_80.json").read_text(encoding="utf-8"))
         warning_cases = next(group["cases"] for group in suite["groups"] if group["id"] == "WARNING")

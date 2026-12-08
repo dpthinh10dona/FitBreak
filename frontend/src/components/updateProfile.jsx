@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
@@ -5,6 +6,7 @@ import ClinicalVitalCheckup from './clinicalVitalCheckup';
 import "../style/updateProfile.css";
 
 const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     nickname: user?.nickname || '',
     birth_year: user?.birth_year ? String(user.birth_year) : '',
@@ -130,19 +132,19 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
     <div className="update-profile-profile-form-container">
       <div className="update-profile-header">
         <span className="update-profile-badge">PROFILE SETTINGS</span>
-        <h2>Cập Nhật Hồ Sơ & Thể Trạng</h2>
-        <p>Cập nhật số đo và tần suất hoạt động để hệ thống điều chỉnh độ khó và bài tập phù hợp</p>
+        <h2>{t("Cập Nhật Hồ Sơ & Thể Trạng", "Update Profile and Fitness")}</h2>
+        <p>{t("Cập nhật số đo và tần suất hoạt động để hệ thống điều chỉnh độ khó và bài tập phù hợp", "Update your measurements and activity frequency so VitaLab can adjust exercise selection and difficulty.")}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="update-profile-profile-form">
         {error && (
           <div className="update-profile-error-box">
-            <span>⚠️ {error}</span>
+            <span>⚠️ {t(error)}</span>
           </div>
         )}
         {successMsg && (
           <div className="update-profile-success-box">
-            <span>✅ {successMsg}</span>
+            <span>✅ {t(successMsg)}</span>
           </div>
         )}
         
@@ -150,26 +152,26 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
           <div className="update-profile-form-content">
             <div className="update-profile-form-column">
               <div className="update-profile-form-group">
-                <label>Biệt danh (Nickname)</label>
+                <label>{t("Biệt danh (Nickname)", "Nickname")}</label>
                 <input
                   type="text"
                   name="nickname"
                   value={formData.nickname}
                   onChange={handleInputChange}
-                  placeholder="Nhập biệt danh, không dùng tên thật"
+                  placeholder={t("Nhập biệt danh, không dùng tên thật", "Enter a nickname instead of your real name")}
                   maxLength={32}
                   required
                 />
               </div>
 
               <div className="update-profile-form-group">
-                  <label>Năm sinh</label>
+                  <label>{t("Năm sinh", "Birth Year")}</label>
                 <input
                   type="number"
                   name="birth_year"
                   value={formData.birth_year}
                   onChange={handleInputChange}
-                  placeholder="Ví dụ: 2000"
+                  placeholder={t("Ví dụ: 2000", "Example: 2000")}
                   min={new Date().getFullYear() - 65}
                   max={new Date().getFullYear() - 12}
                   required
@@ -177,27 +179,27 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
               </div>
 
               <div className="update-profile-form-group">
-                <label>Giới tính (Gender)</label>
+                <label>{t("Giới tính (Gender)", "Gender")}</label>
                 <select
                   name="gender"
                   value={formData.gender}
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="">-- Chọn giới tính --</option>
+                  <option value="">{t("-- Chọn giới tính --", "-- Select a gender --")}</option>
                   <option value="true">Nam</option>
-                  <option value="false">Nữ</option>
+                  <option value="false">{t("Nữ", "Female")}</option>
                 </select>
               </div>
 
               <div className="update-profile-form-group">
-                <label>Chiều cao (cm)</label>
+                <label>{t("Chiều cao (cm)", "Height (cm)")}</label>
                 <input
                   type="number"
                   name="height"
                   value={formData.height}
                   onChange={handleInputChange}
-                  placeholder="Ví dụ: 175"
+                  placeholder={t("Ví dụ: 175", "Example: 175")}
                   min="100"
                   max="230"
                   required
@@ -207,13 +209,13 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
 
             <div className="update-profile-form-column">
               <div className="update-profile-form-group">
-                <label>Cân nặng (kg)</label>
+                <label>{t("Cân nặng (kg)", "Weight (kg)")}</label>
                 <input
                   type="number"
                   name="weight"
                   value={formData.weight}
                   onChange={handleInputChange}
-                  placeholder="Ví dụ: 68"
+                  placeholder={t("Ví dụ: 68", "Example: 68")}
                   min="30"
                   max="200"
                   step="0.1"
@@ -222,32 +224,32 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
               </div>
 
               <div className="update-profile-form-group">
-                <label>Mục tiêu rèn luyện (Goal)</label>
+                <label>{t("Mục tiêu rèn luyện (Goal)", "Fitness Goal")}</label>
                 <select
                   name="goal"
                   value={formData.goal}
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="">-- Chọn mục tiêu --</option>
-                  <option value="giảm cân">Giảm cân</option>
-                  <option value="cân bằng">Cân bằng</option>
-                  <option value="tăng cơ">Tăng cơ</option>
+                  <option value="">{t("-- Chọn mục tiêu --", "-- Select a goal --")}</option>
+                  <option value="giảm cân">{t("Giảm cân", "Lose weight")}</option>
+                  <option value="cân bằng">{t("Cân bằng", "Maintain fitness")}</option>
+                  <option value="tăng cơ">{t("Tăng cơ", "Build muscle")}</option>
                 </select>
               </div>
 
               <div className="update-profile-form-group">
-                <label>Tần suất vận động (Activity Frequency)</label>
+                <label>{t("Tần suất vận động (Activity Frequency)", "Activity Frequency")}</label>
                 <select
                   name="activity_frequency"
                   value={formData.activity_frequency}
                   onChange={handleInputChange}
                   required
                 >
-                  <option value="">-- Chọn tần suất --</option>
-                  <option value="1">Ít vận động / Lâu lâu mới vận động</option>
-                  <option value="2">Vận động từ 1-4 buổi / tuần</option>
-                  <option value="3">Vận động từ 5-7 buổi / tuần</option>
+                  <option value="">{t("-- Chọn tần suất --", "-- Select a frequency --")}</option>
+                  <option value="1">{t("Ít vận động / Lâu lâu mới vận động", "Sedentary / Occasional activity")}</option>
+                  <option value="2">{t("Vận động từ 1-4 buổi / tuần", "Active 1–4 days a week")}</option>
+                  <option value="3">{t("Vận động từ 5-7 buổi / tuần", "Active 5–7 days a week")}</option>
                 </select>
               </div>
             </div>
@@ -255,7 +257,7 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
 
           <div className="update-profile-actions">
             <button type="submit" className="update-profile-save-button" disabled={loading}>
-              {loading ? 'Đang lưu...' : 'Lưu Thay Đổi'}
+              {loading ? t('Đang lưu...', "Saving...") : t('Lưu Thay Đổi', "Save Changes")}
             </button>
           </div>
         </div>

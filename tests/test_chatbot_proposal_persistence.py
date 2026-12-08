@@ -117,8 +117,9 @@ def test_generated_fields_reach_card_then_confirmation(monkeypatch, db):
     async def in_scope(_message):
         return "IN_SCOPE"
 
-    async def generated(user_message, user_profile, scope_status):
+    async def generated(user_message, user_profile, scope_status, language):
         assert scope_status == "IN_SCOPE"
+        assert language == "vi"
         assert user_message and user_profile["bmi"] == 22.0
         return {
             "reply": "Khuyến nghị có trích dẫn [SOURCE:NDD-KHUYEN-NGHI]",

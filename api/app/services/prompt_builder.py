@@ -101,6 +101,7 @@ Lập kế hoạch thực đơn gồm 3 bữa đáp ứng hoàn hảo các tiêu
      * CẤM chọn 2 bữa trưa và tối đều là các món đĩa xào bò/thịt đắt tiền (45,000đ - 50,000đ) rồi nhân hệ số cao khiến chi phí vượt {daily_budget:,} VNĐ.
 5. LỜI KHUYÊN Y TẾ & GIẢI THÍCH:
    - Giải thích trung thực tại `nutrition_note` lý do chọn món, cách cân bằng calo và cách phân bổ chi phí 3 bữa tuân thủ nghiêm ngặt ngân sách {daily_budget:,} VNĐ.
+   - Viết bản dịch tiếng Anh của cùng lời giải thích tại `nutrition_note_en`. Giữ nguyên số liệu và ý nghĩa, không thêm lời khuyên hoặc thông tin y tế mới.
 
 [CONSTRAINTS & RULES BẮT BUỘC]
 - TÊN MÓN ĂN (`dish_name`): BẮT BUỘC dùng chung khóa `dish_name` cho cả 3 bữa. Copy CHÍNH XÁC 100% từng ký tự từ [DANH SÁCH MÓN ĂN HỢP LỆ TRONG DATABASE]. Không tự sáng tác hay thêm bớt chữ.
@@ -111,6 +112,7 @@ Lập kế hoạch thực đơn gồm 3 bữa đáp ứng hoàn hảo các tiêu
 {{
       "estimated_total_cost": 0,
       "nutrition_note": "Lời giải thích ngắn gọn: vì sao thực đơn này đáp ứng TDEE/Protein, cách phân bổ ngân sách 3 bữa và phù hợp với tình trạng sức khỏe / lời khuyên y tế của bạn",
+      "nutrition_note_en": "English translation of nutrition_note",
       "meals": {{
             "breakfast": {{
                   "dish_name": "Tên món copy chính xác từ danh sách",

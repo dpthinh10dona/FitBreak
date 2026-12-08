@@ -18,7 +18,7 @@ const PatientHeader = ({
   onLogout,
   onOpenTour
 }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const name = user?.nickname || t("Chiến binh", "User");
   const height = user?.height || 0;
   const weight = user?.weight || 0;
@@ -72,7 +72,7 @@ const PatientHeader = ({
           onClick={() => onSelectTab('tasks')}
           role="button"
           tabIndex={0}
-          aria-label="Về trang chủ VitaLab"
+          aria-label={t("Về trang chủ VitaLab", "Go to VitaLab home")}
         >
           <div className="patient-brand-logo" aria-hidden="true">
             VL
@@ -84,7 +84,7 @@ const PatientHeader = ({
         </div>
 
         {/* Navigation list */}
-        <nav className="patient-nav" aria-label="Điều hướng hệ thống">
+        <nav className="patient-nav" aria-label={t("Điều hướng hệ thống", "Main navigation")}>
           {navItems.map((item) => (
             <a
               key={item.id}
@@ -120,7 +120,7 @@ const PatientHeader = ({
           <div className="patient-profile-pill" title={t(`Điểm thưởng sức khỏe: ${coins}`, `Health reward coins: ${coins}`)}>
             <CoinIcon size={16} />
             <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#b45309' }}>
-              {coins.toLocaleString()}
+              {coins.toLocaleString(lang)}
             </span>
           </div>
 
@@ -149,8 +149,8 @@ const PatientHeader = ({
                 {name.charAt(0).toUpperCase()}
               </div>
               <div className="patient-meta-text">
-                <h2>Hồ Sơ Sức Khỏe: {name}</h2>
-                <p>Phân loại thể trạng: <strong>{bmiMeta.text}</strong></p>
+                <h2>{t("Hồ Sơ Sức Khỏe: ", "Health Profile: ")}{name}</h2>
+                <p>{t("Phân loại thể trạng: ", "Health classification: ")}<strong>{bmiMeta.text}</strong></p>
               </div>
             </div>
 
@@ -169,7 +169,7 @@ const PatientHeader = ({
             {/* Card 1: BMI */}
             <div className="vital-card">
               <div className="vital-card-top">
-                <span className="vital-title">Thể trạng (BMI)</span>
+                <span className="vital-title">{t("Thể trạng (BMI)", "Body mass index (BMI)")}</span>
               </div>
               <div className="vital-value-row">
                 <span className="vital-value">{bmi}</span>
@@ -183,35 +183,35 @@ const PatientHeader = ({
             {/* Card 2: Cân nặng & Chiều cao */}
             <div className="vital-card">
               <div className="vital-card-top">
-                <span className="vital-title">Chỉ số hình thể</span>
+                <span className="vital-title">{t("Chỉ số hình thể", "Body measurements")}</span>
               </div>
               <div className="vital-value-row">
                 <span className="vital-value">{weight || '--'}</span>
                 <span className="vital-unit">kg / {height || '--'} cm</span>
               </div>
               <div className="vital-evaluation" style={{ color: '#71717a' }}>
-                Đo đạc kiểm tra định kỳ
+                {t("Đo đạc kiểm tra định kỳ", "Routine measurements")}
               </div>
             </div>
 
             {/* Card 3: Nhu cầu Năng Lượng / TDEE */}
             <div className="vital-card">
               <div className="vital-card-top">
-                <span className="vital-title">Năng lượng mục tiêu (TDEE)</span>
+                <span className="vital-title">{t("Năng lượng mục tiêu (TDEE)", "Target energy intake (TDEE)")}</span>
               </div>
               <div className="vital-value-row">
                 <span className="vital-value">{user?.calories_need || user?.tdee || '2,000'}</span>
-                <span className="vital-unit">kcal/ngày</span>
+                <span className="vital-unit">{t("kcal/ngày", "kcal/day")}</span>
               </div>
               <div className="vital-evaluation" style={{ color: '#0f766e' }}>
-                Đạm mục tiêu: <strong>{user?.protein_need || user?.protein || '75'}g</strong>
+                {t("Đạm mục tiêu: ", "Protein target: ")}<strong>{user?.protein_need || user?.protein || '75'}g</strong>
               </div>
             </div>
 
             {/* Card 4: Chế độ Vận động */}
             <div className="vital-card">
               <div className="vital-card-top">
-                <span className="vital-title">Cường độ khuyến nghị</span>
+                <span className="vital-title">{t("Cường độ khuyến nghị", "Recommended intensity")}</span>
               </div>
               <div className="vital-value-row">
                 <span className="vital-value" style={{ textTransform: 'capitalize' }}>
@@ -219,7 +219,7 @@ const PatientHeader = ({
                 </span>
               </div>
               <div className="vital-evaluation" style={{ color: '#71717a' }}>
-                Đồng bộ theo lộ trình vận động
+                {t("Đồng bộ theo lộ trình vận động", "Synced with your workout plan")}
               </div>
             </div>
           </div>
@@ -228,7 +228,7 @@ const PatientHeader = ({
           {foodRecommendation && (
             <div className="patient-diet-notice">
               <div className="diet-notice-content">
-                <h4>Thông tin sức khỏe &amp; Gợi ý thực đơn tham khảo</h4>
+                <h4>{t("Thông tin sức khỏe & Gợi ý thực đơn tham khảo", "Health information and example meal plans")}</h4>
                 <p>{foodRecommendation}</p>
               </div>
             </div>

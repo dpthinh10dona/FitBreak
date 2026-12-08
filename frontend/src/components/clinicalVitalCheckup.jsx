@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch } from '../apiFetch';
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
@@ -11,6 +12,7 @@ import '../style/clinicalCheckup.css';
  * Trực quan hóa kết quả phân tích y khoa, ngưỡng rủi ro, và cá nhân hóa cấp độ vận động/dinh dưỡng.
  */
 const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
+  const { t } = useLanguage();
   const [medicalData, setMedicalData] = useState({
     sys: '',
     dia: '',
@@ -114,10 +116,10 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
         <div className="clinical-card-header">
           <h3>
             <span role="img" aria-label="medical checkup">🩺</span>
-            Kiểm Tra Sức Khỏe & Đo Lường Chỉ Số Sinh Tồn (Vital Signs)
+            {t("Kiểm Tra Sức Khỏe & Đo Lường Chỉ Số Sinh Tồn (Vital Signs)", "Health Check and Vital Signs")}
           </h3>
           <p>
-            Nhập các chỉ số đo đạc từ thiết bị cá nhân tại nhà để hệ thống AI phân loại thể trạng tham khảo, đánh giá mức độ lưu ý và gợi ý lộ trình tập luyện &amp; thực đơn.
+            {t("Nhập các chỉ số đo đạc từ thiết bị cá nhân tại nhà để hệ thống AI phân loại thể trạng tham khảo, đánh giá mức độ lưu ý và gợi ý lộ trình tập luyện & thực đơn.", "Enter readings from your home monitoring devices. The AI uses them to provide general health information and suggest activity and meals.")}
           </p>
         </div>
 
@@ -132,7 +134,7 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             marginBottom: '20px',
             fontWeight: 600
           }}>
-            ⚠️ {error}
+            ⚠️ {t(error)}
           </div>
         )}
 
@@ -142,13 +144,13 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             <div className="device-intro">
               <div className="device-icon-clinical">💓</div>
               <div className="device-text-meta">
-                <h4>Máy đo Huyết áp Điện tử</h4>
-                <span>Đo huyết áp tâm thu (SYS) và tâm trương (DIA) (Đơn vị: mmHg)</span>
+                <h4>{t("Máy đo Huyết áp Điện tử", "Digital Blood Pressure Monitor")}</h4>
+                <span>{t("Đo huyết áp tâm thu (SYS) và tâm trương (DIA) (Đơn vị: mmHg)", "Measure systolic (SYS) and diastolic (DIA) pressure in mmHg.")}</span>
               </div>
             </div>
             <div className="clinical-grid-inputs">
               <div className="clinical-field-group">
-                <label htmlFor="sys-input">Huyết áp tâm thu (SYS - Chỉ số tối đa)</label>
+                <label htmlFor="sys-input">{t("Huyết áp tâm thu (SYS - Chỉ số tối đa)", "Systolic Blood Pressure (SYS, upper reading)")}</label>
                 <div className="clinical-input-wrapper">
                   <input
                     id="sys-input"
@@ -163,7 +165,7 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
                 </div>
               </div>
               <div className="clinical-field-group">
-                <label htmlFor="dia-input">Huyết áp tâm trương (DIA - Chỉ số tối thiểu)</label>
+                <label htmlFor="dia-input">{t("Huyết áp tâm trương (DIA - Chỉ số tối thiểu)", "Diastolic Blood Pressure (DIA, lower reading)")}</label>
                 <div className="clinical-input-wrapper">
                   <input
                     id="dia-input"
@@ -185,13 +187,13 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             <div className="device-intro">
               <div className="device-icon-clinical">🩸</div>
               <div className="device-text-meta">
-                <h4>Máy đo Nồng độ Đường huyết</h4>
-                <span>Kiểm tra glucose máu mao mạch kèm thời điểm đo đạc (Đơn vị: mg/dL)</span>
+                <h4>{t("Máy đo Nồng độ Đường huyết", "Blood Glucose Meter")}</h4>
+                <span>{t("Kiểm tra glucose máu mao mạch kèm thời điểm đo đạc (Đơn vị: mg/dL)", "Enter your capillary blood glucose reading in mg/dL and when you took it.")}</span>
               </div>
             </div>
             <div className="clinical-grid-inputs">
               <div className="clinical-field-group">
-                <label htmlFor="glucose-input">Nồng độ Glucose trong máu</label>
+                <label htmlFor="glucose-input">{t("Nồng độ Glucose trong máu", "Blood Glucose")}</label>
                 <div className="clinical-input-wrapper">
                   <input
                     id="glucose-input"
@@ -206,7 +208,7 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
                 </div>
               </div>
               <div className="clinical-field-group">
-                <label>Thời điểm tiến hành đo</label>
+                <label>{t("Thời điểm tiến hành đo", "When was the reading taken?")}</label>
                 <div className="timing-chips-grid">
                   {[
                     { val: 0, label: "Lúc đói (≥ 8h)" },
@@ -219,7 +221,7 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
                       className={`timing-chip ${medicalData.time === item.val ? 'active' : ''}`}
                       onClick={() => handleTimeSelect(item.val)}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   ))}
                 </div>
@@ -232,13 +234,13 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             <div className="device-intro">
               <div className="device-icon-clinical">💨</div>
               <div className="device-text-meta">
-                <h4>Máy đo Nồng độ Oxy trong máu (SpO2)</h4>
-                <span>Đo độ bão hòa oxy trong máu qua đầu ngón tay (Đơn vị: %)</span>
+                <h4>{t("Máy đo Nồng độ Oxy trong máu (SpO2)", "Blood Oxygen Monitor (SpO₂)")}</h4>
+                <span>{t("Đo độ bão hòa oxy trong máu qua đầu ngón tay (Đơn vị: %)", "Measure blood oxygen saturation using a fingertip sensor (%).")}</span>
               </div>
             </div>
             <div className="clinical-grid-inputs" style={{ gridTemplateColumns: 'minmax(240px, 360px)' }}>
               <div className="clinical-field-group">
-                <label htmlFor="spo2-input">Chỉ số bão hòa SpO2 (%)</label>
+                <label htmlFor="spo2-input">{t("Chỉ số bão hòa SpO2 (%)", "SpO₂ (%)")}</label>
                 <div className="clinical-input-wrapper">
                   <input
                     id="spo2-input"
@@ -263,7 +265,7 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             onClick={handleAnalyze}
             disabled={loading}
           >
-            {loading ? 'Đang phân tích dữ liệu lâm sàng...' : '⚕️ Phân Tích & Đánh Giá Y Tế Lâm Sàng'}
+            {loading ? t('Đang phân tích dữ liệu lâm sàng...', "Analyzing measurements...") : t('⚕️ Phân Tích & Đánh Giá Y Tế Lâm Sàng', "⚕️ Analyze Vital Signs")}
           </button>
         </div>
       </div>
@@ -274,9 +276,9 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
           <div className="results-header-clinical">
             <h4>
               <span>📊</span>
-              Báo Cáo Phân Tích Rủi Ro Lâm Sàng & Đề Xuất Phục Hồi
+              {t("Báo Cáo Phân Tích Rủi Ro Lâm Sàng & Đề Xuất Phục Hồi", "Health Risk Summary and Recovery Recommendations")}
             </h4>
-            <p>Hệ thống tự động đồng bộ kết quả này vào hồ sơ cá nhân của bạn trên Supabase.</p>
+            <p>{t("Hệ thống tự động đồng bộ kết quả này vào hồ sơ cá nhân của bạn trên Supabase.", "These results are automatically synced to your personal profile on Supabase.")}</p>
           </div>
 
           <div className="clinical-status-grid">
@@ -284,13 +286,13 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             {medicalResult.details?.bmi && (
               <div className={`metric-status-box ${getMetricClass(medicalResult.details.bmi.level).box}`}>
                 <div className="metric-top-row">
-                  <span className="metric-name">Thể trạng (BMI)</span>
+                  <span className="metric-name">{t("Thể trạng (BMI)", "Body Mass Index (BMI)")}</span>
                   <span className={`metric-badge-clinical ${getMetricClass(medicalResult.details.bmi.level).badge}`}>
-                    {medicalResult.details.bmi.status}
+                    {t(medicalResult.details.bmi.status)}
                   </span>
                 </div>
                 <div className="metric-value-huge">{medicalResult.details.bmi.value} <span style={{ fontSize: '0.9rem', color: '#64748b' }}>kg/m²</span></div>
-                <p className="metric-risk-comment">{medicalResult.details.bmi.risk}</p>
+                <p className="metric-risk-comment">{t(medicalResult.details.bmi.risk)}</p>
               </div>
             )}
 
@@ -298,16 +300,16 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             {medicalResult.details?.blood_pressure && (
               <div className={`metric-status-box ${getMetricClass(medicalResult.details.blood_pressure.level).box}`}>
                 <div className="metric-top-row">
-                  <span className="metric-name">Huyết áp</span>
+                  <span className="metric-name">{t("Huyết áp", "Blood Pressure")}</span>
                   <span className={`metric-badge-clinical ${getMetricClass(medicalResult.details.blood_pressure.level).badge}`}>
-                    {medicalResult.details.blood_pressure.status}
+                    {t(medicalResult.details.blood_pressure.status)}
                   </span>
                 </div>
                 <div className="metric-value-huge">
                   {medicalResult.details.blood_pressure.sys} / {medicalResult.details.blood_pressure.dia}
                   <span style={{ fontSize: '0.9rem', color: '#64748b' }}> mmHg</span>
                 </div>
-                <p className="metric-risk-comment">{medicalResult.details.blood_pressure.risk}</p>
+                <p className="metric-risk-comment">{t(medicalResult.details.blood_pressure.risk)}</p>
               </div>
             )}
 
@@ -315,16 +317,16 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             {medicalResult.details?.diabete && (
               <div className={`metric-status-box ${getMetricClass(medicalResult.details.diabete.level).box}`}>
                 <div className="metric-top-row">
-                  <span className="metric-name">Đường huyết</span>
+                  <span className="metric-name">{t("Đường huyết", "Blood Glucose")}</span>
                   <span className={`metric-badge-clinical ${getMetricClass(medicalResult.details.diabete.level).badge}`}>
-                    {medicalResult.details.diabete.status}
+                    {t(medicalResult.details.diabete.status)}
                   </span>
                 </div>
                 <div className="metric-value-huge">
                   {medicalResult.details.diabete.value}
                   <span style={{ fontSize: '0.9rem', color: '#64748b' }}> mg/dL</span>
                 </div>
-                <p className="metric-risk-comment">{medicalResult.details.diabete.risk}</p>
+                <p className="metric-risk-comment">{t(medicalResult.details.diabete.risk)}</p>
               </div>
             )}
 
@@ -332,16 +334,16 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
             {medicalResult.details?.spo2 && (
               <div className={`metric-status-box ${getMetricClass(medicalResult.details.spo2.level).box}`}>
                 <div className="metric-top-row">
-                  <span className="metric-name">Nồng độ SpO2</span>
+                  <span className="metric-name">{t("Nồng độ SpO2", "Blood Oxygen (SpO₂)")}</span>
                   <span className={`metric-badge-clinical ${getMetricClass(medicalResult.details.spo2.level).badge}`}>
-                    {medicalResult.details.spo2.status}
+                    {t(medicalResult.details.spo2.status)}
                   </span>
                 </div>
                 <div className="metric-value-huge">
                   {medicalResult.details.spo2.value}
                   <span style={{ fontSize: '0.9rem', color: '#64748b' }}> %</span>
                 </div>
-                <p className="metric-risk-comment">{medicalResult.details.spo2.risk}</p>
+                <p className="metric-risk-comment">{t(medicalResult.details.spo2.risk)}</p>
               </div>
             )}
           </div>
@@ -350,10 +352,10 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
           <div className="clinical-advice-columns">
             {medicalResult.recommendations?.workout_advice?.length > 0 && (
               <div className="clinical-advice-card workout">
-                <h5>🏋️ Chỉ dẫn Vận động & Phục hồi Thể lực</h5>
+                <h5>{t("🏋️ Chỉ dẫn Vận động & Phục hồi Thể lực", "🏋️ Exercise and Recovery Guidance")}</h5>
                 <ul>
                   {medicalResult.recommendations.workout_advice.map((adv, idx) => (
-                    <li key={idx}>{adv}</li>
+                    <li key={idx}>{t(adv)}</li>
                   ))}
                 </ul>
               </div>
@@ -361,10 +363,10 @@ const ClinicalVitalCheckup = ({ user, onCheckupSuccess }) => {
 
             {medicalResult.recommendations?.diet_advice?.length > 0 && (
               <div className="clinical-advice-card diet">
-                <h5>Gợi ý Thực đơn Tham khảo</h5>
+                <h5>{t("Gợi ý Thực đơn Tham khảo", "Example Meal Suggestions")}</h5>
                 <ul>
                   {medicalResult.recommendations.diet_advice.map((adv, idx) => (
-                    <li key={idx}>{adv}</li>
+                    <li key={idx}>{t(adv)}</li>
                   ))}
                 </ul>
               </div>

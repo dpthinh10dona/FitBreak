@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { formatBrandText } from '../brand.js';
 import {
   AlertTriangle,
@@ -19,6 +20,7 @@ import '../style/safetyGuardrail.css';
  * @param {Function} props.onReset Hàm callback khi người dùng bấm nút thiết lập lại form
  */
 const SafetyGuardrailAlert = ({ data, onReset }) => {
+  const { t } = useLanguage();
   if (!data || data.allow_ai_generation) {
     return null;
   }
@@ -78,9 +80,9 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
           </div>
           <div className="safety-title-text">
             <h3 className={config.titleClass}>
-              {config.title}
+              {t(config.title)}
             </h3>
-            <p>{config.subtitle}</p>
+            <p>{t(config.subtitle)}</p>
           </div>
         </div>
         <span className={`safety-status-badge ${config.badgeClass}`}>
@@ -93,7 +95,7 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
         <div className="safety-bmi-ribbon">
           <div className="safety-bmi-left">
             <span className="safety-bmi-label">
-              Chỉ số khối cơ thể (BMI):
+              {t("Chỉ số khối cơ thể (BMI):", "Body Mass Index (BMI):")}
             </span>
             <span className="safety-bmi-val">
               {bmi.toFixed(1)}
@@ -101,7 +103,7 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
           </div>
           {bmi_category && (
             <span className="safety-bmi-cat">
-              Thể trạng: {bmi_category}
+              {t("Thể trạng: ", "Classification: ")}{t(bmi_category)}
             </span>
           )}
         </div>
@@ -112,12 +114,12 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
         <div className="safety-reasons-card">
           <div className="safety-reasons-heading">
             <AlertTriangle className="safety-heading-icon" />
-            Lý do hệ thống kích hoạt cơ chế bảo vệ:
+            {t("Lý do hệ thống kích hoạt cơ chế bảo vệ:", "Reasons for the safety check:")}
           </div>
           <ul className="safety-reasons-list">
             {reasons.map((reason, idx) => (
               <li key={idx} className="safety-reason-item">
-                {formatBrandText(reason)}
+                {formatBrandText(t(reason))}
               </li>
             ))}
           </ul>
@@ -129,8 +131,8 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
         <div className={`safety-suggestion-card ${config.suggestionBg}`}>
           <CheckCircle2 className="safety-suggestion-icon" />
           <div className="safety-suggestion-text">
-            <strong>Hướng xử lý đề xuất: </strong>
-            {formatBrandText(suggestion)}
+            <strong>{t("Hướng xử lý đề xuất: ", "Suggested next step: ")}</strong>
+            {formatBrandText(t(suggestion))}
           </div>
         </div>
       )}
@@ -140,7 +142,7 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
         <div className="safety-disclaimer-box">
           <Info className="safety-disclaimer-icon" />
           <p className="safety-disclaimer-text">
-            {formatBrandText(disclaimer)}
+            {formatBrandText(t(disclaimer))}
           </p>
         </div>
       )}
@@ -153,7 +155,7 @@ const SafetyGuardrailAlert = ({ data, onReset }) => {
           className={`btn-safety-reset ${config.actionBtnClass}`}
         >
           {config.actionIcon}
-          <span>{config.actionBtnText}</span>
+          <span>{t(config.actionBtnText)}</span>
           <RefreshCw className="safety-refresh-icon" />
         </button>
       </div>

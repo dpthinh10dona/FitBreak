@@ -1,3 +1,4 @@
+import { useLanguage } from './useLanguage.js';
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { apiFetch, clearSession, getToken, saveToken } from './apiFetch';
 import { API_BASE_URL } from './config';
@@ -57,6 +58,7 @@ const loadLegacySelectedSlots = () => {
 };
 
 function App() {
+  const { t } = useLanguage();
   const [currentScreen, setCurrentScreen] = useState('login');
   const [activeTab, setActiveTab] = useState(readTab);
   const [user, setUser] = useState(null);
@@ -353,9 +355,9 @@ function App() {
           avatarVersion={avatarVersion}
         />
         
-        {appNotice && <p role="status" className="main-content">{appNotice}</p>}
+        {appNotice && <p role="status" className="main-content">{t(appNotice)}</p>}
         <div className="main-content">
-          <Suspense fallback={<p role="status">Đang tải…</p>}>
+          <Suspense fallback={<p role="status">{t("Đang tải…", "Loading…")}</p>}>
           {activeTab === 'tasks' && (
             <TaskBoard 
               user={user} 

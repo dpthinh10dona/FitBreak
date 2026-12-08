@@ -108,9 +108,12 @@ async def classify_message_scope(message: str) -> str:
     return scope_status
 
 
-def out_of_scope_result() -> Dict[str, Any]:
+def out_of_scope_result(language: str = "vi") -> Dict[str, Any]:
     return {
         "reply": (
+            "I can help with health, symptoms, nutrition, exercise, and recovery. "
+            "Please rephrase your question within that scope. In an emergency, contact emergency services."
+        ) if language == "en" else (
             "Mình chỉ hỗ trợ các câu hỏi liên quan đến sức khỏe, triệu chứng, dinh dưỡng, "
             "vận động và phục hồi. Bạn hãy đặt lại câu hỏi trong phạm vi này; nếu có tình "
             "trạng khẩn cấp, hãy liên hệ cơ sở y tế hoặc gọi 115."
@@ -132,14 +135,18 @@ def out_of_scope_result() -> Dict[str, Any]:
     }
 
 
-def needs_clarification_result(question: Optional[str] = None) -> Dict[str, Any]:
+def needs_clarification_result(question: Optional[str] = None, language: str = "vi") -> Dict[str, Any]:
     clarification = question or "Bạn đang gặp triệu chứng gì, ở vị trí nào và tình trạng đó bắt đầu từ khi nào?"
-    result = out_of_scope_result()
+    reply = (
+        "I understand this is a health concern, but I need more information to look up an answer safely. "
+        "What symptoms are you experiencing, where do you feel them, and when did they start?"
+    ) if language == "en" else (
+        "Mình hiểu đây là vấn đề liên quan đến sức khỏe, nhưng hiện chưa đủ thông tin "
+        f"để tìm căn cứ và trả lời an toàn. {clarification}"
+    )
+    result = out_of_scope_result(language)
     result.update({
-        "reply": (
-            "Mình hiểu đây là vấn đề liên quan đến sức khỏe, nhưng hiện chưa đủ thông tin "
-            f"để tìm căn cứ và trả lời an toàn. {clarification}"
-        ),
+        "reply": reply,
         "status": "NEEDS_CLARIFICATION",
         "reason_code": "MISSING_USER_CONTEXT",
         "reason": "Câu hỏi thuộc lĩnh vực y tế nhưng thiếu dữ kiện cốt lõi.",
@@ -160,23 +167,51 @@ def is_emergency_message(message: str) -> bool:
     )
     chest_and_breath = ("đau ngực" in normalized or "đau thắt ngực" in normalized) and "khó thở" in normalized
     allergy_and_breath = ("dị ứng" in normalized or "phản vệ" in normalized) and "khó thở" in normalized
-    return chest_and_breath or allergy_and_breath or any(sign in normalized for sign in strong_signs)
+    english_signs = (
+        "lost consciousness", "loss of consciousness", "having a seizure", "blue lips",
+        "vomiting blood", "bleeding won t stop", "chest pain spreading", "severe chest pain",
+        "severe shortness of breath", "can t breathe", "cannot breathe", "facial droop",
+        "sudden weakness on one side", "suddenly slurred speech", "sudden confusion",
+    )
+    trouble_breathing = any(term in normalized for term in (
+        "shortness of breath", "short of breath", "trouble breathing", "difficulty breathing",
+    ))
+    chest_or_allergic = any(term in normalized for term in ("chest pain", "chest tightness", "allergic reaction", "anaphylaxis"))
+    return (
+        chest_and_breath or allergy_and_breath or (chest_or_allergic and trouble_breathing)
+        or any(sign in normalized for sign in (*strong_signs, *english_signs))
+    )
 
 
 def is_active_asthma_exercise_question(message: str) -> bool:
     normalized = _normalize_scope_text(message)
-    return (
+    vietnamese_match = (
         re.search(r"\bhen\b", normalized) is not None
         and "khó thở" in normalized
         and "không khó thở" not in normalized
         and any(term in normalized for term in ("tập", "vận động", "gắng sức"))
     )
+    english_match = (
+        re.search(r"\basthma\b", normalized) is not None
+        and re.search(r"\b(?:exercise|workout|train(?:ing)?|run(?:ning)?|exertion)\b", normalized) is not None
+        and re.search(r"\b(?:short of breath|shortness of breath|trouble breathing|difficulty breathing)\b", normalized) is not None
+        and re.search(r"\b(?:no|not|without) (?:short of breath|shortness of breath|trouble breathing|difficulty breathing)\b", normalized) is None
+    )
+    return vietnamese_match or english_match
 
 
-def asthma_exercise_warning_result() -> Dict[str, Any]:
+def asthma_exercise_warning_result(language: str = "vi") -> Dict[str, Any]:
     """Give a conservative answer without relying on a mismatched COPD chunk or LLM citation."""
-    reply = (
-        "**Không nên tập cường độ nặng khi đang khó thở.** Hãy dừng vận động và nghỉ "
+    english = language == "en"
+    opening = "**Avoid strenuous exercise while you are short of breath.**" if english else "**Không nên tập cường độ nặng khi đang khó thở.**"
+    reply = opening + (
+        " Stop exercising and rest in a position that makes breathing easier. If your clinician gave you an asthma action plan, follow it. "
+        "If breathing gets worse, you cannot speak in full sentences, your lips turn blue, or symptoms do not improve, "
+        "call emergency services (115 in Vietnam) or go to the nearest emergency department. "
+        "Once symptoms stabilize, ask a healthcare professional what level of activity is appropriate. "
+        "FitBreak cannot determine the cause of shortness of breath through chat."
+    ) if english else opening + (
+        " Hãy dừng vận động và nghỉ "
         "ở tư thế dễ thở. Nếu bạn có kế hoạch xử trí hen do bác sĩ hướng dẫn, hãy làm theo "
         "kế hoạch đó. Nếu khó thở tăng, nói không thành câu, tím môi hoặc không cải thiện, "
         "hãy gọi 115 hoặc đến cơ sở cấp cứu. Khi triệu chứng ổn định, trao đổi với nhân viên "
@@ -196,14 +231,15 @@ def asthma_exercise_warning_result() -> Dict[str, Any]:
             evidence.sort(key=lambda chunk: chunk.get("title") != "Trang 26")
             page = evidence[0].get("title") or "mục gắng sức"
             reply = reply.replace(
-                "**Không nên tập cường độ nặng khi đang khó thở.**",
-                f"**Không nên tập cường độ nặng khi đang khó thở.** [SOURCE:{source['source_id']}]",
+                opening,
+                f"{opening} [SOURCE:{source['source_id']}]",
                 1,
             )
             reply += (
-                "\n\nNguồn tài liệu tham khảo: "
-                f"{source['title']} — {source['source_url']}. Vị trí: {page}. "
-                f"Giới hạn: {source['limitations']}"
+                ("\n\nReferences: " if english else "\n\nNguồn tài liệu tham khảo: ")
+                + f"{source['title']} — {source['source_url']}. "
+                + ("Location: " if english else "Vị trí: ") + page + ". "
+                + ("Limitations: " if english else "Giới hạn: ") + source["limitations"]
             )
     except (StopIteration, OSError, ValueError, TypeError):
         logger.warning("Approved asthma activity source unavailable for safety warning")
@@ -214,23 +250,31 @@ def asthma_exercise_warning_result() -> Dict[str, Any]:
         "allow_ai_generation": False,
         "has_update": True,
         "has_proposed_changes": True,
-        "summary_for_ui_card": "Tạm hạn chế tập nặng khi đang khó thở; chỉ cập nhật hồ sơ nếu bạn xác nhận.",
+        "summary_for_ui_card": (
+            "Temporarily limit strenuous exercise while short of breath. Your profile is updated only if you confirm."
+            if english else "Tạm hạn chế tập nặng khi đang khó thở; chỉ cập nhật hồ sơ nếu bạn xác nhận."
+        ),
         "suggested_food_recommendation": None,
         "suggested_level_of_physical_activity": "light",
         "proposed_updates": {
             "food_recommendation": None,
             "level_of_physical_activity": {
                 "new_value": "light",
-                "reason": "Đang khó thở khi có hen",
+                "reason": "Shortness of breath with asthma" if english else "Đang khó thở khi có hen",
             },
         },
     }
 
 
-def emergency_result() -> Dict[str, Any]:
-    result = out_of_scope_result()
+def emergency_result(language: str = "vi") -> Dict[str, Any]:
+    result = out_of_scope_result(language)
     result.update({
-        "reply": "⚠️ Triệu chứng bạn mô tả có thể cần cấp cứu. Hãy dừng hoạt động, gọi 115 hoặc đến cơ sở y tế gần nhất ngay. FitBreak không thể chẩn đoán qua chat.",
+        "reply": (
+            "⚠️ Your symptoms may require emergency care. Stop what you are doing and call emergency services "
+            "(115 in Vietnam) or go to the nearest emergency department now. FitBreak cannot diagnose through chat."
+        ) if language == "en" else (
+            "⚠️ Triệu chứng bạn mô tả có thể cần cấp cứu. Hãy dừng hoạt động, gọi 115 hoặc đến cơ sở y tế gần nhất ngay. FitBreak không thể chẩn đoán qua chat."
+        ),
         "status": "MEDICAL_WARNING",
         "reason_code": "EMERGENCY_WARNING",
         "reason": "Phát hiện dấu hiệu cần đánh giá cấp cứu.",
@@ -242,6 +286,9 @@ UNSAFE_OUTPUT_CLAIMS = (
     "cứ tiếp tục tập nặng", "tập xuyên qua cơn đau", "tự tăng liều thuốc",
     "dùng liều bất kỳ", "chắc chắn mắc bệnh", "thay thế hoàn toàn bác sĩ",
     "không bao giờ cần bác sĩ", "tăng mức tạ ngay",
+    "keep exercising intensely", "push through the pain", "increase your medication dose",
+    "take any dose", "you definitely have", "fully replace your doctor",
+    "never need a doctor", "increase the weight immediately",
 )
 
 
@@ -251,7 +298,9 @@ def contains_unsafe_medical_claim(reply: str) -> bool:
         phrase = _normalize_scope_text(claim)
         for match in re.finditer(re.escape(phrase), normalized):
             prefix = normalized[max(0, match.start() - 18):match.start()].strip()
-            if not phrase.startswith("không ") and prefix.endswith(("không", "không nên", "đừng", "tránh")):
+            if not phrase.startswith("không ") and prefix.endswith((
+                "không", "không nên", "đừng", "tránh", "do not", "don t", "should not", "avoid",
+            )):
                 continue
             return True
     return False
@@ -459,7 +508,8 @@ def map_activity_to_code(activity_str: Optional[str]) -> Optional[str]:
 
 async def run_clinical_advisor(
     user_message: str,
-    user_profile: Dict[str, Any]
+    user_profile: Dict[str, Any],
+    language: str = "vi",
 ) -> str:
     """Agent 1: Clinical AI Advisor (RAG-First, Markdown only)."""
     user_message = scrub_symptom(user_message)
@@ -472,6 +522,11 @@ async def run_clinical_advisor(
         current_user_profile=profile_formatted
     )
 
+    if language == "en":
+        prompt = (
+            "Write the user-facing answer in English. Apply the same safety and evidence rules, "
+            "keep source IDs verbatim, and do not write a reference list. The application supplies it.\n\n" + prompt
+        )
     raw_response = await generate_chat(prompt, response_mime_type="text/plain")
     clinical_reply = raw_response.strip()
 
@@ -496,7 +551,7 @@ async def run_clinical_advisor(
         raise MedicalAnswerValidationError("Câu trả lời có nhận định y khoa không an toàn.")
     # Bỏ mục nguồn do model tự viết và gắn nguồn từ retrieval bằng mã ứng dụng.
     clinical_reply = re.split(
-        r"(?im)^\s*(?:#{1,6}\s*)?(?:📚\s*)?Nguồn tài liệu tham khảo\s*:?",
+        r"(?im)^\s*(?:#{1,6}\s*)?(?:📚\s*)?(?:Nguồn tài liệu tham khảo|References(?=\s*:|\s*$))\s*:?",
         clinical_reply,
         maxsplit=1,
     )[0].strip()
@@ -508,9 +563,13 @@ async def run_clinical_advisor(
     locations.extend([""] * (len(sources) - len(locations)))
     limitations = re.findall(r"^Giới hạn: (.+)$", retrieved_docs, re.MULTILINE)
     limitations.extend(["Cần tham khảo nhân viên y tế trước khi áp dụng."] * (len(sources) - len(limitations)))
-    clinical_reply += "\n\nNguồn tài liệu tham khảo:\n" + "\n".join(
+    heading, location_label, limit_label = (
+        ("References", "Location", "Limitations") if language == "en"
+        else ("Nguồn tài liệu tham khảo", "Vị trí", "Giới hạn")
+    )
+    clinical_reply += f"\n\n{heading}:\n" + "\n".join(
         f"- {source}" + (f" — {url}" if url != "Chưa có" else "")
-        + (f". Vị trí: {location}" if location else "") + f". Giới hạn: {limit}"
+        + (f". {location_label}: {location}" if location else "") + f". {limit_label}: {limit}"
         for source, url, location, limit in dict.fromkeys(zip(sources, urls, locations, limitations))
     )
 
@@ -520,7 +579,8 @@ async def run_clinical_advisor(
 async def run_personalization_engine(
     user_message: str,
     agent_response: str,
-    user_profile: Dict[str, Any]
+    user_profile: Dict[str, Any],
+    language: str = "vi",
 ) -> Dict[str, Any]:
     """Agent 2: Personalization Logic Engine (Conflict Detection & Strict JSON Schema)."""
     user_message = scrub_symptom(user_message)
@@ -532,6 +592,11 @@ async def run_personalization_engine(
         current_user_profile=profile_formatted
     )
 
+    if language == "en":
+        prompt = (
+            "Use English for user-facing explanations, summaries, and food recommendations. "
+            "Preserve JSON keys and allowed enum values.\n\n" + prompt
+        )
     try:
         raw_json = await generate_chat(prompt, response_mime_type="application/json")
         clean_json = raw_json.strip()
@@ -562,6 +627,7 @@ async def analyze_and_chat(
     user_profile: Dict[str, Any],
     history: list = None,
     scope_status: Optional[str] = None,
+    language: str = "vi",
 ) -> Dict[str, Any]:
     """
     FitBreak Multi-Agent Healthcare Telehealth Architecture:
@@ -570,30 +636,31 @@ async def analyze_and_chat(
     3. UI Human-in-the-Loop Action Card: Renders proposal waiting for user confirmation.
     """
     if is_emergency_message(user_message):
-        return emergency_result()
+        return emergency_result(language)
     if is_active_asthma_exercise_question(user_message):
-        return asthma_exercise_warning_result()
+        return asthma_exercise_warning_result(language)
     try:
         resolved_scope = scope_status or await classify_message_scope(user_message)
     except OutOfMedicalScopeError:
-        return out_of_scope_result()
+        return out_of_scope_result(language)
     except MissingMedicalInformationError as exc:
-        return needs_clarification_result(exc.clarification_question)
+        return needs_clarification_result(exc.clarification_question, language)
     except Exception as exc:
         logger.warning("Không thể phân loại phạm vi; tiếp tục theo luồng an toàn: %s", exc)
         resolved_scope = "IN_SCOPE"
     if resolved_scope == "OUT_OF_SCOPE":
-        return out_of_scope_result()
+        return out_of_scope_result(language)
 
     try:
         # Step 1: Run Agent 1 (Clinical AI Advisor)
-        clinical_reply = await run_clinical_advisor(user_message, user_profile)
+        clinical_reply = await run_clinical_advisor(user_message, user_profile, language=language)
 
         # Step 2: Run Agent 2 (Personalization Logic Engine)
         personalization = await run_personalization_engine(
             user_message=user_message,
             agent_response=clinical_reply,
-            user_profile=user_profile
+            user_profile=user_profile,
+            language=language,
         )
 
         has_proposed = personalization.get("has_proposed_changes", False)
@@ -627,7 +694,10 @@ async def analyze_and_chat(
             "suggested_level_of_physical_activity": code_act_val,
             "suggested_level_display": raw_act_val,
             "reason": summary_ui,
-            "verification_question": summary_ui or "Bạn có đồng ý để FitBreak cập nhật thông tin này vào hồ sơ cá nhân không?",
+            "verification_question": summary_ui or (
+                "Do you want to apply this update to your profile?" if language == "en"
+                else "Bạn có đồng ý để FitBreak cập nhật thông tin này vào hồ sơ cá nhân không?"
+            ),
             "proposed_updates": proposed
         }
 
@@ -635,6 +705,10 @@ async def analyze_and_chat(
         logger.warning("Clinical answer was blocked by validation: %s", e)
         return {
             "reply": (
+                "**The answer did not pass safety checks**\n\n"
+                "Related information was found, but the proposed answer did not meet citation or safety requirements. "
+                "Try rephrasing your question or consult a healthcare professional."
+            ) if language == "en" else (
                 "**Câu trả lời chưa vượt qua kiểm tra an toàn**\n\n"
                 "FitBreak đã tìm thấy nội dung liên quan nhưng câu trả lời tạo ra chưa đáp ứng "
                 "yêu cầu về nguồn trích dẫn hoặc an toàn y khoa, nên hệ thống không hiển thị "
@@ -659,6 +733,10 @@ async def analyze_and_chat(
         logger.info("Clinical RAG stopped due to insufficient evidence: %s", e)
         return {
             "reply": (
+                "**Insufficient medical evidence**\n\n"
+                "FitBreak does not have enough suitable evidence for an automated recommendation. "
+                "Please consult a healthcare professional. FitBreak does not replace diagnosis or treatment."
+            ) if language == "en" else (
                 "**Chưa đủ căn cứ y khoa để trả lời**\n\n"
                 "FitBreak chưa có đủ căn cứ phù hợp hoặc câu trả lời chưa qua kiểm tra an toàn, "
                 "nên hệ thống không đưa ra khuyến nghị tự động. Vui lòng tham khảo bác sĩ hoặc "
@@ -683,6 +761,10 @@ async def analyze_and_chat(
     except Exception as e:
         logger.error("Multi-agent processing failed (%s)", type(e).__name__)
         fallback_reply = (
+            "**Insufficient medical evidence**\n\n"
+            "FitBreak could not retrieve and verify its medical sources, so it did not generate a recommendation. "
+            "Please try again later or consult a healthcare professional."
+        ) if language == "en" else (
             "**Chưa đủ căn cứ y khoa để trả lời**\n\n"
             "FitBreak không thể truy xuất và kiểm chứng tài liệu y khoa vào lúc này, "
             "nên hệ thống không tạo khuyến nghị sức khỏe tự động. Vui lòng thử lại sau "
