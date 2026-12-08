@@ -16,6 +16,9 @@ import '../style/clinicalDiet.css';
  */
 const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared }) => {
   const { lang, t } = useLanguage();
+  const formatHealthNote = (note) => lang === 'en'
+    ? note.split(/;\s*/).map((advice) => t(advice.trim())).join('; ')
+    : note;
   const [formData, setFormData] = useState({
     calories_need: '',
     protein_need: '',
@@ -278,7 +281,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {profile.food_recommendation && (
             <div className="clinical-medical-alert-pill">
               <span>{t("🩺 Lưu ý y tế:", "🩺 Health note:")}</span>
-              <strong>{profile.food_recommendation}</strong>
+              <strong>{formatHealthNote(profile.food_recommendation)}</strong>
             </div>
           )}
         </div>

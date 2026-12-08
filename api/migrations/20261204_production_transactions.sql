@@ -1,6 +1,6 @@
 BEGIN;
 
-CREATE SEQUENCE IF NOT EXISTS public.fitbreak_team_id_seq AS integer;
+CREATE SEQUENCE IF NOT EXISTS public.fitbreak_team_id_seq AS bigint;
 LOCK TABLE public.stats, public.raid IN SHARE ROW EXCLUSIVE MODE;
 SELECT setval('public.fitbreak_team_id_seq',
     GREATEST(
@@ -29,6 +29,36 @@ CREATE TABLE IF NOT EXISTS public.user_schedules (
     updated_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX IF NOT EXISTS fitbreak_health_states_user_id_idx ON public.health_states (user_id);
+
+-- Legacy projects have reward_coins and a required UUID id, but no owner column.
+-- Historical rows with no verified owner remain unassigned and invisible to clients.
+ALTER TABLE public.exercise_logs
+    ADD COLUMN IF NOT EXISTS user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE;
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'exercise_logs' AND column_name = 'coins'
+    ) THEN
+        IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'exercise_logs' AND column_name = 'reward_coins'
+        ) THEN
+            ALTER TABLE public.exercise_logs RENAME COLUMN reward_coins TO coins;
+        ELSE
+            ALTER TABLE public.exercise_logs ADD COLUMN coins bigint NOT NULL DEFAULT 0;
+        END IF;
+    END IF;
+
+    IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'exercise_logs' AND column_name = 'id'
+            AND data_type = 'uuid' AND column_default IS NULL
+    ) THEN
+        ALTER TABLE public.exercise_logs ALTER COLUMN id SET DEFAULT gen_random_uuid();
+    END IF;
+END;
+$$;
 CREATE INDEX IF NOT EXISTS fitbreak_exercise_logs_daily_idx ON public.exercise_logs (user_id, completed_at);
 
 CREATE OR REPLACE FUNCTION public.fitbreak_initialize_profile(p_user uuid, p_profile jsonb)
