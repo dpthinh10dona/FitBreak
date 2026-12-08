@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../apiFetch';
@@ -65,6 +66,7 @@ const formatDayTimeRanges = (day, selectedTimeSlots = []) => {
 };
 
 const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
+  const { lang, t } = useLanguage();
   const [today, setToday] = useState(() => new Date());
   const [log, setLog] = useState(null);
   const [pendingId, setPendingId] = useState(null);
@@ -134,14 +136,14 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
       
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification('Đã đến giờ nghỉ', { body: randomTask, icon: '/favicon.svg' });
+          new Notification(t('Đã đến giờ nghỉ'), { body: t(randomTask), icon: '/favicon.svg' });
         } catch {
           // Some browsers support notifications only through service workers.
         }
       }
     }
     return () => clearInterval(interval);
-  }, [isRunning, timeLeft]);
+  }, [isRunning, t, timeLeft]);
 
   const formatTime = (seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -199,8 +201,8 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
     <div className="taskboard-page-wrapper">
       <div className="pomodoro-sidebar">
         <div className="pomodoro-header-row">
-          <span className="pomodoro-badge">NHỊP ĐỘ LÀM VIỆC</span>
-          <h3>Pomodoro Phục Hồi</h3>
+          <span className="pomodoro-badge">{t("NHỊP ĐỘ LÀM VIỆC", "WORK RHYTHM")}</span>
+          <h3>{t("Pomodoro Phục Hồi", "Recovery Pomodoro")}</h3>
         </div>
 
         {!isBreak ? (
@@ -210,11 +212,11 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                 {formatTime(timeLeft)}
               </div>
               <div className="timer-mode-tag">
-                {isRunning ? 'Đang chạy' : 'Tạm dừng'}
+                {isRunning ? t('Đang chạy', "Running") : t('Tạm dừng', "Paused")}
               </div>
             </div>
 
-            <p className="timer-desc">Tập trung làm việc. Nghỉ ngơi giải lao và vận động sau mỗi 25 phút.</p>
+            <p className="timer-desc">{t("Tập trung làm việc. Nghỉ ngơi giải lao và vận động sau mỗi 25 phút.", "Focus for 25 minutes, then take a short movement break.")}</p>
 
             <div className="timer-controls">
               <button 
@@ -226,7 +228,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                   setIsRunning(!isRunning);
                 }}
               >
-                {isRunning ? 'Tạm dừng' : 'Bắt đầu'}
+                {isRunning ? t('Tạm dừng', "Paused") : t('Bắt đầu', "Start")}
               </button>
               <button 
                 className="btn-timer btn-reset"
@@ -235,28 +237,28 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                   setTimeLeft(POMODORO_TIME);
                 }}
               >
-                Đặt lại
+                {t("Đặt lại", "Reset")}
               </button>
             </div>
           </div>
         ) : (
           <div className="break-section fade-in">
-            <div className="break-badge-alert">THỜI GIAN NGHỈ</div>
-            <h4 className="break-title">Hết 25 phút làm việc</h4>
-            <p className="break-task-text">Đứng lên và thực hiện vận động nhẹ:</p>
-            <div className="highlight-task">{currentMiniTask}</div>
+            <div className="break-badge-alert">{t("THỜI GIAN NGHỈ", "BREAK TIME")}</div>
+            <h4 className="break-title">{t("Hết 25 phút làm việc", "Your 25-minute focus session is over")}</h4>
+            <p className="break-task-text">{t("Đứng lên và thực hiện vận động nhẹ:", "Stand up and do some light movement:")}</p>
+            <div className="highlight-task">{t(currentMiniTask)}</div>
             <button 
               className="btn-complete-mini"
               disabled={pendingId !== null}
               onClick={() => completeExercise('mini_break_task')}
             >
-              {pendingId === 'mini_break_task' ? 'Đang ghi nhận...' : miniRewardClaimed ? 'Kết thúc nghỉ' : 'Đã hoàn thành (+2 Xu nếu còn lượt thưởng)'}
+              {pendingId === 'mini_break_task' ? t('Đang ghi nhận...', "Recording...") : miniRewardClaimed ? t('Kết thúc nghỉ', "End break") : t('Đã hoàn thành (+2 Xu nếu còn lượt thưởng)', "Mark complete (+2 coins if eligible)")}
             </button>
             <button 
               className="btn-skip-mini"
               onClick={finishBreak}
             >
-              Bỏ qua lần này
+              {t("Bỏ qua lần này", "Skip this break")}
             </button>
           </div>
         )}
@@ -265,16 +267,16 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
       <div className="taskboard-container">
         <div className="taskboard-header">
           <div className="taskboard-header-content">
-            <h2>Kế hoạch vận động trong ngày</h2>
-            <span className="taskboard-day-chip">{todayName}</span>
+            <h2>{t("Kế hoạch vận động trong ngày", "Today's Workout Plan")}</h2>
+            <span className="taskboard-day-chip">{new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(today)}</span>
           </div>
         </div>
 
-        {notice && <p role="status">{notice}</p>}
+        {notice && <p role="status">{t(notice)}</p>}
         {todaySchedule.length === 0 ? (
           <div className="empty-schedule-card">
-            <h3>Chưa có lịch vận động hôm nay</h3>
-            <p>Vui lòng chuyển sang mục Lịch Trình Vận Động để đăng ký khung giờ rảnh và tạo lịch phục hồi.</p>
+            <h3>{t("Chưa có lịch vận động hôm nay", "No workout scheduled today")}</h3>
+            <p>{t("Vui lòng chuyển sang mục Lịch Trình Vận Động để đăng ký khung giờ rảnh và tạo lịch phục hồi.", "Go to Schedule to choose your available times and create a recovery plan.")}</p>
           </div>
         ) : (
           todaySchedule.map((slot, slotIndex) => {
@@ -286,8 +288,8 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
             if (slot.day_type === 'Rest') {
               return (
                 <div key={slotIndex} className="rest-day-card">
-                  <h3>Hôm nay là ngày nghỉ phục hồi</h3>
-                  <p>Dành thời gian nghỉ ngơi để cơ bắp tái tạo và thư giãn cột sống.</p>
+                  <h3>{t("Hôm nay là ngày nghỉ phục hồi", "Today is a recovery day")}</h3>
+                  <p>{t("Dành thời gian nghỉ ngơi để cơ bắp tái tạo và thư giãn cột sống.", "Take time to rest, recover, and ease tension in your back.")}</p>
                 </div>
               );
             }
@@ -295,8 +297,8 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
             if (!hasExercises) {
               return (
                 <div key={slotIndex} className="completed-block">
-                  <h3>Đã hoàn tất toàn bộ bài tập trong mục này</h3>
-                  <p>Bạn đã duy trì thói quen vận động rất tốt hôm nay.</p>
+                  <h3>{t("Đã hoàn tất toàn bộ bài tập trong mục này", "All exercises in this block are complete")}</h3>
+                  <p>{t("Bạn đã duy trì thói quen vận động rất tốt hôm nay.", "You've kept up your activity routine today.")}</p>
                 </div>
               );
             }
@@ -305,14 +307,14 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
               <div key={slotIndex} className="workout-block">
                 <div className="block-title">
                   <div className="block-title-main">
-                    <h3>Phân nhóm: <span className="highlight-type">{(slot.day_type || '').replace('_', ' ').toUpperCase()}</span></h3>
+                    <h3>{t("Phân nhóm: ", "Category: ")}<span className="highlight-type">{(slot.day_type || '').replace('_', ' ').toUpperCase()}</span></h3>
                   </div>
                   {(() => {
                     const timeRange = formatDayTimeRanges(todayName, selectedTimeSlots);
                     return timeRange ? (
                       <span className="block-time-badge">{timeRange}</span>
                     ) : (
-                      <span className="block-time-badge">{slot.total_time} / {slot.slot_budget} phút</span>
+                      <span className="block-time-badge">{slot.total_time} / {slot.slot_budget}{t(" phút", " min")}</span>
                     );
                   })()}
                 </div>
@@ -322,10 +324,10 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                     const id = exerciseId(item);
                     const taskId = `${slotIndex}-${id}-${exIndex}`;
 
-                    const exerciseTitle = item.exercise || item.name || item.exercise_name || "Bài tập";
-                    const bodyPart = item.body_part || "Toàn thân";
+                    const exerciseTitle = item.exercise || item.name || item.exercise_name || t("Bài tập", "Exercise");
+                    const bodyPart = item.body_part || t("Toàn thân", "Full body");
                     const duration = item.time_need || 0;
-                    const level = item["level of physical activity"] || item.level || "Vừa";
+                    const level = item["level of physical activity"] || item.level || t("Vừa", "Moderate");
 
                     return (
                       <div key={taskId} className="exercise-card">
@@ -335,7 +337,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                             id={`chk-${taskId}`}
                             className="exercise-checkbox"
                             checked={pendingId === id}
-                            aria-label={`Hoàn thành ${exerciseTitle}`}
+                            aria-label={t(`Hoàn thành ${exerciseTitle}`, `Complete ${exerciseTitle}`)}
                             disabled={!id || pendingId !== null}
                             onChange={() => completeExercise(id)}
                           />
@@ -343,18 +345,18 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
                         <div className="exercise-info">
                           <div className="exercise-header-row">
                             <h4>{exerciseTitle}</h4>
-                            <span className="body-part-badge">{bodyPart}</span>
+                            <span className="body-part-badge">{t(bodyPart)}</span>
                           </div>
                           <div className="exercise-meta-row">
-                            <span className="exercise-duration">Thời lượng: <b>{duration} phút</b></span>
+                            <span className="exercise-duration">{t("Thời lượng: ", "Duration: ")}<b>{duration}{t(" phút", " min")}</b></span>
                             <span className="exercise-meta-separator">•</span>
-                            <span className="exercise-level">Cường độ: <span className="level-text">{level}</span></span>
+                            <span className="exercise-level">{t("Cường độ: ", "Intensity: ")}<span className="level-text">{t(level)}</span></span>
                             <span className="exercise-meta-separator">•</span>
-                            {pendingId === id && <span role="status">Đang ghi nhận…</span>}
+                            {pendingId === id && <span role="status">{t("Đang ghi nhận…", "Recording…")}</span>}
                           </div>
                           {item.source_citation && (
                             <div className="exercise-source-citation">
-                              Nguồn dữ liệu: {item.source_citation}.
+                              {t("Nguồn dữ liệu: ", "Data source: ")}{item.source_citation}.
                             </div>
                           )}
                         </div>

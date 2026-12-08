@@ -28,10 +28,10 @@ export function clearSession() {
 
 export async function apiFetch(url, options = {}) {
   const { timeout, signal, ...request } = options;
-  const longRequest = /\/(chatbot\/ask|food-suggest)$/.test(url);
+  const endpoint = new URL(url, window.location.href);
+  const longRequest = /\/(chatbot\/ask|food-suggest)$/.test(endpoint.pathname);
   const deadline = AbortSignal.timeout(timeout ?? (longRequest ? 65000 : 15000));
   const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
-  const endpoint = new URL(url, window.location.href);
   const isApiOrigin = endpoint.origin === new URL(API_BASE_URL).origin;
   const isAuth = ['/login', '/register', '/logout', '/session/logout', '/session/refresh'].includes(endpoint.pathname);
   const headers = new Headers(request.headers);

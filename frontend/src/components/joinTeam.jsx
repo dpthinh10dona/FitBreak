@@ -1,9 +1,11 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
 import "../style/joinTeam.css";
 
 const JoinTeam = () => {
+  const { t } = useLanguage();
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamInput, setTeamInput] = useState('');
   const [myTeamCode, setMyTeamCode] = useState(null);
@@ -58,7 +60,7 @@ const JoinTeam = () => {
   const handleJoinTeam = async (e) => {
     e.preventDefault();
     if (!teamInput.trim()) {
-      alert("Vui lòng nhập mã đội!");
+      alert(t("Vui lòng nhập mã đội!"));
       return;
     }
 
@@ -81,11 +83,11 @@ const JoinTeam = () => {
         throw new Error(data.detail || "Không thể gia nhập team!");
       }
 
-      alert("Tham gia team thành công!");
+      alert(t("Tham gia team thành công!"));
       setTeamInput('');
       fetchTeamMembers();
     } catch (err) {
-      alert(`Lỗi: ${err.message}`);
+      alert(t(`Lỗi: ${err.message}`, `Error: ${t(err.message)}`));
     } finally {
       setJoining(false);
     }
@@ -95,9 +97,9 @@ const JoinTeam = () => {
     <div className="join-team-wrapper">
       <div className="join-team-header-section">
         <div className="join-title-group">
-          <h2>Đội Ngũ Luyện Tập (Team Roster)</h2>
-          <p>Mời đồng đội cùng tham gia Guild để cùng hợp sức đánh Boss và tăng sức mạnh!</p>
-          {myTeamCode != null && <p>Mã mời đội của bạn: <strong>{myTeamCode}</strong></p>}
+          <h2>{t("Đội Ngũ Luyện Tập (Team Roster)", "Workout Team Roster")}</h2>
+          <p>{t("Mời đồng đội cùng tham gia Guild để cùng hợp sức đánh Boss và tăng sức mạnh!", "Invite teammates to take on raid bosses together and grow stronger.")}</p>
+          {myTeamCode != null && <p>{t("Mã mời đội của bạn: ", "Your team invitation code: ")}<strong>{myTeamCode}</strong></p>}
         </div>
 
         <form className="join-form" onSubmit={handleJoinTeam}>
@@ -106,13 +108,13 @@ const JoinTeam = () => {
             <input
               type="text"
               className="join-input"
-              placeholder="Nhập mã mời đội để gia nhập..."
+              placeholder={t("Nhập mã mời đội để gia nhập...", "Enter a team invitation code...")}
               value={teamInput}
               onChange={(e) => setTeamInput(e.target.value)}
             />
           </div>
           <button type="submit" className="join-btn" disabled={joining}>
-            {joining ? "Đang xử lý..." : "Gia nhập Team"}
+            {joining ? t("Đang xử lý...", "Joining...") : t("Gia nhập Team", "Join Team")}
           </button>
         </form>
       </div>
@@ -120,17 +122,17 @@ const JoinTeam = () => {
       {loading ? (
         <div className="team-loading-state">
           <div className="team-spinner"></div>
-          <span>Đang tải thông tin đội ngũ...</span>
+          <span>{t("Đang tải thông tin đội ngũ...", "Loading team roster...")}</span>
         </div>
       ) : error ? (
         <div className="team-error-state">
-          <span>⚠️ {error}</span>
+          <span>⚠️ {t(error)}</span>
         </div>
       ) : teamMembers.length === 0 ? (
         <div className="team-empty-state">
           <div className="team-empty-icon">👥</div>
-          <h3>Chưa có thành viên nào trong team</h3>
-          <p>Nhập mã đội ở trên để xây dựng Guild ngay!</p>
+          <h3>{t("Chưa có thành viên nào trong team", "No team members yet")}</h3>
+          <p>{t("Nhập mã đội ở trên để xây dựng Guild ngay!", "Enter a team code above to get started.")}</p>
         </div>
       ) : (
         <div className="team-container">
@@ -142,8 +144,8 @@ const JoinTeam = () => {
               
               <div className="profile-info">
                 <div className="profile-header-meta">
-                  <h4 className="member-name">{member.nickname || 'Chiến Binh'}</h4>
-                  <span className="member-goal-tag">🎯 {member.goal || 'Tập luyện'}</span>
+                  <h4 className="member-name">{member.nickname || t('Chiến Binh', "Warrior")}</h4>
+                  <span className="member-goal-tag">🎯 {t(member.goal) || t('Tập luyện', "Training")}</span>
                 </div>
 
               </div>

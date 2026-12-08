@@ -51,7 +51,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.detail || t('Không thể tải dữ liệu cá nhân.', 'Unable to load personal data.'));
+          throw new Error(err.detail || 'Không thể tải dữ liệu cá nhân.');
         }
         const page = await res.json();
         if (!result) result = { ...page, data: {} };
@@ -59,7 +59,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
           (result.data[key] ??= []).push(...rows);
         }
         if (page.next_offset !== null && page.next_offset <= offset) {
-          throw new Error(t('Không thể xác nhận dữ liệu xuất đã đầy đủ.', 'Could not confirm complete data export.'));
+          throw new Error('Không thể xác nhận dữ liệu xuất đã đầy đủ.');
         }
         offset = page.next_offset ?? null;
       }
@@ -67,7 +67,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       setExportData(result);
       setStatusMessage({
         type: 'success',
-        text: t('Đã tải dữ liệu cá nhân thành công.', 'Personal data loaded successfully.'),
+        text: 'Đã tải dữ liệu cá nhân thành công.',
       });
     } catch (err) {
       setStatusMessage({ type: 'error', text: err.message });
@@ -103,7 +103,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || t('Không thể xóa nhật ký sức khỏe.', 'Unable to clear health logs.'));
+        throw new Error(err.detail || 'Không thể xóa nhật ký sức khỏe.');
       }
       const result = await res.json();
       setShowClearModal(false);
@@ -114,12 +114,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
 
       setStatusMessage({
         type: 'success',
-        text:
-          result.message ||
-          t(
-            'Đã xóa nhật ký sinh hiệu và trạng thái sức khỏe. Tài khoản & XP được giữ nguyên.',
-            'Cleared vital logs and health states. Your account and XP remain intact.'
-          ),
+        text: result.message || 'Đã xóa nhật ký sinh hiệu và trạng thái sức khỏe. Tài khoản & XP được giữ nguyên.',
       });
     } catch (err) {
       setStatusMessage({ type: 'error', text: err.message });
@@ -140,7 +135,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || t('Không thể xóa vĩnh viễn tài khoản.', 'Unable to permanently delete account.'));
+        throw new Error(err.detail || 'Không thể xóa vĩnh viễn tài khoản.');
       }
 
       clearSession();
@@ -182,7 +177,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
           ) : (
             <XCircle size={18} />
           )}
-          <span>{statusMessage.text}</span>
+          <span>{t(statusMessage.text)}</span>
         </div>
       )}
 

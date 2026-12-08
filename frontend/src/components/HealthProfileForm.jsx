@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useMemo } from 'react';
@@ -47,6 +48,7 @@ const getBmiCategory = (bmi) => {
  * HealthProfileForm Component
  */
 const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
+  const { t } = useLanguage();
   // Form State
   const [formData, setFormData] = useState({
     height_cm: '170',
@@ -168,8 +170,8 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               <Activity className="w-5 h-5 text-sky-600" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">Hồ Sơ Sức Khỏe & Thể Trạng</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Thiết lập dữ liệu ban đầu để hệ thống rà soát an toàn y học</p>
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">{t("Hồ Sơ Sức Khỏe & Thể Trạng", "Health and Fitness Profile")}</h2>
+              <p className="text-xs text-slate-500 mt-0.5">{t("Thiết lập dữ liệu ban đầu để hệ thống rà soát an toàn y học", "Enter your details so the system can check for safety concerns.")}</p>
             </div>
           </div>
         </div>
@@ -178,11 +180,11 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           {/* PHẦN 1: THÔNG SỐ CƠ THỂ & TỰ ĐỘNG TÍNH BMI */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
-              <span>1. Chỉ Số Nhân Trắc Học</span>
+              <span>{t("1. Chỉ Số Nhân Trắc Học", "1. Body Measurements")}</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Chiều cao (cm) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Chiều cao (cm) *", "Height (cm) *")}</label>
                 <input
                   type="number"
                   name="height_cm"
@@ -197,7 +199,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Cân nặng (kg) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Cân nặng (kg) *", "Weight (kg) *")}</label>
                 <input
                   type="number"
                   name="weight_kg"
@@ -213,7 +215,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Độ tuổi (12–24) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Độ tuổi (12–24) *", "Age (12–24) *")}</label>
                 <input
                   type="number"
                   name="age"
@@ -231,15 +233,15 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
             {/* DÒNG HIỂN THỊ BMI TỰ ĐỘNG */}
             <div className="mt-4 p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Chỉ số BMI tự động:</span>
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{t("Chỉ số BMI tự động:", "Calculated BMI:")}</span>
                 <span className="text-2xl font-black text-slate-800 tracking-tight">
                   {calculatedBmi !== null ? calculatedBmi : '--'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500">Phân loại:</span>
+                <span className="text-xs text-slate-500">{t("Phân loại:", "Classification:")}</span>
                 <span className={`text-xs font-bold px-3 py-1 rounded-full ${bmiMeta.bg} ${bmiMeta.color}`}>
-                  {bmiMeta.label}
+                  {t(bmiMeta.label)}
                 </span>
               </div>
             </div>
@@ -249,10 +251,10 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           <div className="pt-2 border-t border-slate-100">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-2">
               <Stethoscope className="w-4 h-4 text-sky-600" />
-              <span>2. Tình Trạng Sức Khỏe & Bệnh Lý Nền</span>
+              <span>{t("2. Tình Trạng Sức Khỏe & Bệnh Lý Nền", "2. Health and Pre-existing Conditions")}</span>
             </h3>
             <p className="text-xs text-slate-500 mb-3">
-              Tích chọn trung thực để hệ thống kích hoạt cơ chế bảo vệ sức khỏe và chống chỉ định vận động:
+              {t("Tích chọn trung thực để hệ thống kích hoạt cơ chế bảo vệ sức khỏe và chống chỉ định vận động:", "Select all that apply so the system can check for exercise safety concerns:")}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -275,7 +277,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                       onChange={() => handleCheckboxChange(opt.id)}
                       className="rounded border-slate-300 text-sky-600 focus:ring-sky-500 w-4 h-4"
                     />
-                    <span>{opt.label}</span>
+                    <span>{t(opt.label)}</span>
                   </label>
                 );
               })}
@@ -284,14 +286,14 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
             {/* Ô ghi chú ngắn */}
             <div className="mt-3">
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                Ghi chú thêm về sức khỏe / chấn thương / dị ứng đặc biệt:
+                {t("Ghi chú thêm về sức khỏe / chấn thương / dị ứng đặc biệt:", "Additional health, injury, or allergy notes:")}
               </label>
               <textarea
                 name="user_notes"
                 rows={2}
                 value={formData.user_notes}
                 onChange={handleChange}
-                placeholder="Ví dụ: Em hay bị khó thở khi vận động gắng sức, từng đau lưng dưới nhẹ..."
+                placeholder={t("Ví dụ: Em hay bị khó thở khi vận động gắng sức, từng đau lưng dưới nhẹ...", "Example: I get short of breath during intense exercise and have had mild lower back pain...")}
                 className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm font-normal"
               />
             </div>
@@ -300,25 +302,25 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           {/* PHẦN 3: MỤC TIÊU & TÀI CHÍNH */}
           <div className="pt-2 border-t border-slate-100">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
-              <span>3. Kế Hoạch & Ngân Sách Sinh Viên</span>
+              <span>{t("3. Kế Hoạch & Ngân Sách Sinh Viên", "3. Activity Plan and Student Budget")}</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Mục tiêu thể hình</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Mục tiêu thể hình", "Fitness goal")}</label>
                 <select
                   name="goal"
                   value={formData.goal}
                   onChange={handleChange}
                   className="w-full px-3 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm font-medium bg-white"
                 >
-                  <option value="giam_can">Giảm cân / Thon gọn</option>
-                  <option value="tang_co">Tăng cơ / Phát triển thể hình</option>
-                  <option value="duy_tri">Duy trì / Phục hồi sức khỏe</option>
+                  <option value="giam_can">{t("Giảm cân / Thon gọn", "Lose weight")}</option>
+                  <option value="tang_co">{t("Tăng cơ / Phát triển thể hình", "Build muscle")}</option>
+                  <option value="duy_tri">{t("Duy trì / Phục hồi sức khỏe", "Maintain or recover fitness")}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Ngân sách ăn (VNĐ/ngày) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Ngân sách ăn (VNĐ/ngày) *", "Meal budget (VND/day) *")}</label>
                 <input
                   type="number"
                   name="budget_vnd"
@@ -332,7 +334,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Thời gian rảnh (phút/tuần) *</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">{t("Thời gian rảnh (phút/tuần) *", "Available time (minutes/week) *")}</label>
                 <input
                   type="number"
                   name="free_minutes_per_week"
@@ -348,7 +350,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           </div>
 
           {/* THÔNG BÁO THÀNH CÔNG NẾU ĐÃ PASS */}
-          {saveError && <p role="alert">{saveError}</p>}
+          {saveError && <p role="alert">{t(saveError)}</p>}
           {saveSuccessMsg && (
             <div
               className={`p-4 rounded-xl text-sm flex items-start gap-3 border ${
@@ -368,7 +370,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-400">
               <ShieldAlert className="w-4 h-4 text-slate-400" />
-              <span>Hệ thống bảo vệ Safety Guardrail tự động kích hoạt khi lưu</span>
+              <span>{t("Hệ thống bảo vệ Safety Guardrail tự động kích hoạt khi lưu", "The safety guardrail automatically checks your details when you save.")}</span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -377,7 +379,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                 disabled={loading}
                 className="px-6 py-2.5 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-bold text-sm rounded-xl shadow-sm transition-all duration-150 cursor-pointer disabled:opacity-50"
               >
-                {loading ? 'Đang thẩm định...' : '💾 Lưu thông tin'}
+                {loading ? t('Đang thẩm định...', "Checking...") : t('💾 Lưu thông tin', "💾 Save Details")}
               </button>
             </div>
           </div>
@@ -388,21 +390,21 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
       <div className="mt-6 p-5 bg-white border border-slate-200 rounded-2xl flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="font-bold text-slate-900 text-sm">Trạng thái tính năng AI</h4>
+            <h4 className="font-bold text-slate-900 text-sm">{t("Trạng thái tính năng AI", "AI Feature Status")}</h4>
             {isAiUnlocked ? (
               <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                SẴN SÀNG
+                {t("SẴN SÀNG", "READY")}
               </span>
             ) : (
               <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">
-                BỊ KHÓA
+                {t("BỊ KHÓA", "LOCKED")}
               </span>
             )}
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {isAiUnlocked
-              ? 'Hồ sơ đã đạt chuẩn an toàn y tế. Bạn có thể sử dụng AI để tạo thực đơn và giáo án tuần.'
-              : 'Tính năng AI sẽ bị tạm khóa khi hồ sơ chưa qua kiểm duyệt hoặc có cảnh báo y tế nguy hiểm.'}
+              ? t('Hồ sơ đã đạt chuẩn an toàn y tế. Bạn có thể sử dụng AI để tạo thực đơn và giáo án tuần.', "Your profile passed the safety check. You can use AI to generate example meals and a weekly activity plan.")
+              : t('Tính năng AI sẽ bị tạm khóa khi hồ sơ chưa qua kiểm duyệt hoặc có cảnh báo y tế nguy hiểm.', "AI features remain locked until your profile passes the safety check and any serious health alerts are resolved.")}
           </p>
         </div>
 
@@ -417,7 +419,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
           }`}
         >
           {isAiUnlocked ? <Sparkles className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-          <span>Tạo Thực Đơn & Lịch Tập AI</span>
+          <span>{t("Tạo Thực Đơn & Lịch Tập AI", "Generate AI Meal and Workout Plans")}</span>
         </button>
       </div>
 
@@ -456,8 +458,8 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                 <div>
                   <h3 className="font-black text-base leading-tight">
                     {guardrailModalData.status === 'MEDICAL_WARNING'
-                      ? 'Cảnh Báo An Toàn Y Tế'
-                      : 'Chưa Đủ Căn Cứ Dữ Liệu'}
+                      ? t('Cảnh Báo An Toàn Y Tế', "Health Safety Alert")
+                      : t('Chưa Đủ Căn Cứ Dữ Liệu', "Insufficient Evidence")}
                   </h3>
                   <span
                     className={`inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full mt-1 border ${
@@ -483,9 +485,9 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               {/* BMI Pill nếu có */}
               {guardrailModalData.bmi > 0 && (
                 <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs">
-                  <span className="font-semibold text-slate-500 uppercase">Chỉ số BMI ghi nhận:</span>
+                  <span className="font-semibold text-slate-500 uppercase">{t("Chỉ số BMI ghi nhận:", "Recorded BMI:")}</span>
                   <span className="font-extrabold text-slate-900 text-sm">
-                    {guardrailModalData.bmi} ({guardrailModalData.bmi_category})
+                    {guardrailModalData.bmi} ({t(guardrailModalData.bmi_category)})
                   </span>
                 </div>
               )}
@@ -493,7 +495,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               {/* Danh sách lý do cảnh báo */}
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Lý do hệ thống tạm dừng gợi ý thực đơn tự động:
+                  {t("Lý do hệ thống tạm dừng gợi ý thực đơn tự động:", "Reasons automated meal suggestions were paused:")}
                 </h4>
                 <ul className="space-y-2 pl-0 list-none m-0">
                   {guardrailModalData.reasons.map((reason, idx) => (
@@ -502,7 +504,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                       className="text-xs sm:text-sm text-slate-800 bg-slate-50 border border-slate-200/60 rounded-lg p-2.5 leading-relaxed flex items-start gap-2"
                     >
                       <span className="text-rose-500 font-bold shrink-0">•</span>
-                      <span>{reason}</span>
+                      <span>{t(reason)}</span>
                     </li>
                   ))}
                 </ul>
@@ -513,8 +515,8 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                 <div className="p-3.5 bg-rose-50/50 border border-rose-200/70 rounded-xl text-xs text-rose-900 leading-relaxed flex items-start gap-2.5">
                   <Stethoscope className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                   <div>
-                    <strong className="font-bold">Khuyến cáo: </strong>
-                    {guardrailModalData.suggestion}
+                    <strong className="font-bold">{t("Khuyến cáo: ", "Recommendation: ")}</strong>
+                    {t(guardrailModalData.suggestion)}
                   </div>
                 </div>
               )}
@@ -522,7 +524,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
               {/* Disclaimer */}
               <div className="flex items-start gap-2 text-[11px] text-slate-400 leading-normal p-2 bg-slate-50 rounded-lg border border-slate-100">
                 <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                <span>{guardrailModalData.disclaimer}</span>
+                <span>{t(guardrailModalData.disclaimer)}</span>
               </div>
             </div>
 
@@ -533,7 +535,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                 onClick={() => setGuardrailModalData(null)}
                 className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer"
               >
-                ✏️ Sửa lại thông tin
+                {t("✏️ Sửa lại thông tin", "✏️ Edit Details")}
               </button>
               <button
                 type="button"
@@ -541,7 +543,7 @@ const HealthProfileForm = ({ onProfileSaved, apiBaseUrl = API_BASE_URL }) => {
                 className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Vẫn lưu hồ sơ (Khóa tính năng AI)</span>
+                <span>{t("Vẫn lưu hồ sơ (Khóa tính năng AI)", "Save Profile Anyway (Keep AI Features Locked)")}</span>
               </button>
             </div>
           </div>

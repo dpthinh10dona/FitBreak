@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect, useCallback } from 'react';
@@ -17,6 +18,7 @@ const CATEGORIES = [
 ];
 
 const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -172,7 +174,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
       <div className="shop-preview-section">
         <div className="shop-preview-header">
           <span className="shop-preview-badge">HERO PREVIEW</span>
-          <h3>Xem trước Nhân vật</h3>
+          <h3>{t("Xem trước Nhân vật", "Character Preview")}</h3>
         </div>
         
         <div className="avatar-preview-box">
@@ -181,23 +183,23 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
 
         <div className="shop-preview-stats">
           <div className="preview-stat-item">
-            <span>Ví vàng:</span>
+            <span>{t("Ví vàng:", "Coin balance:")}</span>
             <span className="preview-stat-gold"><CoinIcon size={16} /> {(user?.coins || 0).toLocaleString()}</span>
           </div>
           <div className="preview-stat-item">
-            <span>Sức mạnh:</span>
+            <span>{t("Sức mạnh:", "Strength:")}</span>
             <span className="preview-stat-str">⚔️ {user?.damage || user?.str || 1} DMG</span>
           </div>
         </div>
 
-        {message && <div className="shop-message">{message}</div>}
+        {message && <div className="shop-message">{t(message)}</div>}
       </div>
 
       <div className="shop-items-section">
         <div className="shop-section-header">
           <div className="shop-title-group">
-            <h2>Cửa Hàng Trang Bị</h2>
-            <p>Trang bị cho anh hùng để gia tăng sức tấn công khi đánh Boss!</p>
+            <h2>{t("Cửa Hàng Trang Bị", "Equipment Shop")}</h2>
+            <p>{t("Trang bị cho anh hùng để gia tăng sức tấn công khi đánh Boss!", "Equip your hero to deal more damage to raid bosses.")}</p>
           </div>
         </div>
 
@@ -208,22 +210,22 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
               className={`tab-btn ${activeCategory === cat.id ? 'active' : ''}`}
               onClick={() => setActiveCategory(cat.id)}
             >
-              {cat.label}
+              {t(cat.label)}
             </button>
           ))}
         </div>
 
         {error && (
-          <div className="shop-error-box">{error}</div>
+          <div className="shop-error-box">{t(error)}</div>
         )}
 
         {loading ? (
           <div className="shop-loading-box">
             <div className="shop-spinner"></div>
-            <span>Đang tải kho trang bị...</span>
+            <span>{t("Đang tải kho trang bị...", "Loading equipment...")}</span>
           </div>
         ) : filteredItems.length === 0 ? (
-          !error && <p className="empty-category-msg">{moreItems ? 'Trang hiện tại chưa có vật phẩm thuộc danh mục này.' : 'Không có vật phẩm nào trong danh mục này.'}</p>
+          !error && <p className="empty-category-msg">{moreItems ? t('Trang hiện tại chưa có vật phẩm thuộc danh mục này.', "There are no items in this category on the current page.") : t('Không có vật phẩm nào trong danh mục này.', "There are no items in this category.")}</p>
         ) : (
           <div className="items-grid">
             {filteredItems.map((item) => (
@@ -233,7 +235,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
                     {item.image_url ? (
                       <img
                         src={item.image_url}
-                        alt={item.name}
+                        alt={t(item.name)}
                         loading="lazy"
                         decoding="async"
                         onError={(e) => {
@@ -244,11 +246,11 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
                       <div className="item-image-placeholder">?</div>
                     )}
                   </div>
-                  {item.is_equipped && <span className="item-active-ribbon">ĐANG DÙNG</span>}
+                  {item.is_equipped && <span className="item-active-ribbon">{t("ĐANG DÙNG", "EQUIPPED")}</span>}
                 </div>
 
                 <div className="item-info">
-                  <h4>{item.name}</h4>
+                  <h4>{t(item.name)}</h4>
                   <div className="item-stats-row">
                     <span className="item-stat">+{item.strength} DMG</span>
                     <span className="item-price"><CoinIcon size={14} /> {item.price}</span>
@@ -258,11 +260,11 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
                 <div className="item-actions">
                   {item.is_equipped ? (
                     <button className="btn-equipped" disabled>
-                      ✓ Đang dùng
+                      {t("✓ Đang dùng", "✓ Equipped")}
                     </button>
                   ) : item.is_owned ? (
                     <button className="btn-equip" onClick={() => handleEquip(item)}>
-                      Trang bị
+                      {t("Trang bị", "Equip")}
                     </button>
                   ) : (
                     <button className="btn-buy" onClick={() => handlePurchase(item)}>
@@ -276,7 +278,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
         )}
         {moreItems && !loading && (
           <button type="button" className="tab-btn" onClick={() => fetchShopAndAvatarData(items.length)}>
-            Xem thêm vật phẩm
+            {t("Xem thêm vật phẩm", "Show more items")}
           </button>
         )}
       </div>

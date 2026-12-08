@@ -1,7 +1,9 @@
 import { clearSession } from '../apiFetch';
 import React from 'react';
+import { LanguageContext } from '../useLanguage.js';
 
 class ErrorBoundary extends React.Component {
+  static contextType = LanguageContext;
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null, errorInfo: null };
@@ -24,6 +26,7 @@ class ErrorBoundary extends React.Component {
   };
 
   render() {
+    const { t } = this.context;
     if (this.state.hasError) {
       return (
         <div style={{
@@ -52,7 +55,7 @@ class ErrorBoundary extends React.Component {
               VitaLab
             </h2>
             <p style={{ fontSize: '14px', color: '#64748b', marginBottom: '20px', lineHeight: '1.5' }}>
-              Hệ thống phát hiện phiên làm việc cũ không tương thích hoặc có lỗi hiển thị giao diện.
+              {t("Hệ thống phát hiện phiên làm việc cũ không tương thích hoặc có lỗi hiển thị giao diện.", "An incompatible session or a display error was detected.")}
             </p>
             {this.state.error && (
               <div style={{
@@ -83,7 +86,7 @@ class ErrorBoundary extends React.Component {
                 fontSize: '14px'
               }}
             >
-              Làm mới phiên làm việc
+              {t("Làm mới phiên làm việc", "Reset session")}
             </button>
           </div>
         </div>

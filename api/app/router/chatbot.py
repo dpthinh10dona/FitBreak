@@ -6,6 +6,7 @@ import logging
 import secrets
 from pathlib import Path
 from datetime import date
+from typing import Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, status, UploadFile, File
 from fastapi.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
@@ -74,7 +75,8 @@ async def get_chatbot_quota(
 @router.post("/ask", response_model=ChatBotResponse)
 async def ask_health_chatbot(
     payload: ChatBotRequest,
-    auth_data: tokenAuthorization = Depends(token_authorization)
+    auth_data: tokenAuthorization = Depends(token_authorization),
+    language: Literal["vi", "en"] = "vi",
 ):
     user_id = auth_data.user_id
     if not user_id:
@@ -98,7 +100,7 @@ async def ask_health_chatbot(
             current_count = DAILY_LIMIT
     # Cấp cứu được chặn bằng quy tắc xác định để không phụ thuộc vào độ trễ của model.
     if is_emergency_message(message):
-        agent_output = emergency_result()
+        agent_output = emergency_result(language)
         return ChatBotResponse(
             reply=agent_output["reply"],
             remaining_questions_today=max(0, DAILY_LIMIT - current_count),
@@ -108,7 +110,7 @@ async def ask_health_chatbot(
             allow_ai_generation=False,
         )
     if is_active_asthma_exercise_question(message):
-        agent_output = asthma_exercise_warning_result()
+        agent_output = asthma_exercise_warning_result(language)
         return ChatBotResponse(
             reply=agent_output["reply"],
             remaining_questions_today=max(0, DAILY_LIMIT - current_count),
@@ -118,7 +120,7 @@ async def ask_health_chatbot(
                 summary_for_ui_card=agent_output["summary_for_ui_card"],
                 food_recommendation=None,
                 level_of_physical_activity="light",
-                reason="Đang khó thở khi có hen",
+                reason="Shortness of breath with asthma" if language == "en" else "Đang khó thở khi có hen",
                 proposed_updates=agent_output["proposed_updates"],
                 requires_user_confirmation=True,
             ),
@@ -134,7 +136,7 @@ async def ask_health_chatbot(
     consumed = False
     try:
         async with asyncio.timeout(55):
-            response = await _answer_health_message(auth_data, user_id, message, current_count)
+            response = await _answer_health_message(auth_data, user_id, message, current_count, language)
         consumed = response.status == "PASS"
         if consumed:
             response.remaining_questions_today = max(0, DAILY_LIMIT - reserved_count)
@@ -146,12 +148,12 @@ async def ask_health_chatbot(
             await daily_chatbot_quota.release(reservation)
 
 
-async def _answer_health_message(auth_data, user_id, message, current_count):
+async def _answer_health_message(auth_data, user_id, message, current_count, language="vi"):
     # Scope checks run before the profile/RAG. Unanswered requests release the reservation.
     try:
         scope_status = await classify_message_scope(message)
     except OutOfMedicalScopeError:
-        agent_output = out_of_scope_result()
+        agent_output = out_of_scope_result(language)
         return ChatBotResponse(
             reply=agent_output["reply"],
             remaining_questions_today=max(0, DAILY_LIMIT - current_count),
@@ -161,7 +163,7 @@ async def _answer_health_message(auth_data, user_id, message, current_count):
             allow_ai_generation=False,
         )
     except MissingMedicalInformationError as exc:
-        agent_output = needs_clarification_result(exc.clarification_question)
+        agent_output = needs_clarification_result(exc.clarification_question, language)
         return ChatBotResponse(
             reply=agent_output["reply"],
             remaining_questions_today=max(0, DAILY_LIMIT - current_count),
@@ -175,7 +177,7 @@ async def _answer_health_message(auth_data, user_id, message, current_count):
         scope_status = "IN_SCOPE"
 
     if scope_status == "OUT_OF_SCOPE":
-        agent_output = out_of_scope_result()
+        agent_output = out_of_scope_result(language)
         return ChatBotResponse(
             reply=agent_output["reply"],
             remaining_questions_today=max(0, DAILY_LIMIT - current_count),
@@ -202,6 +204,7 @@ async def _answer_health_message(auth_data, user_id, message, current_count):
         user_message=message,
         user_profile=user_profile,
         scope_status=scope_status,
+        language=language,
     )
 
     # 5. Xây dựng đề xuất cập nhật nếu AI phát hiện thông tin mới

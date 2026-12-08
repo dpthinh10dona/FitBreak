@@ -193,6 +193,7 @@ class MealsPlan(BaseModel):
 class LLMMealResponse(BaseModel):
       estimated_total_cost: Optional[float] = 0
       nutrition_note: Optional[str] = Field(default="", description="Lưu ý/giải thích ngắn gọn về lý do chọn thực đơn này")
+      nutrition_note_en: Optional[str] = Field(default="", description="English translation of nutrition_note")
       meals: MealsPlan
 
 
@@ -402,6 +403,7 @@ def format_meal_summary(response: str, df_pool: pd.DataFrame, user_information: 
             "total_fat": round(total_fat, 1),
             "total_cost": round(total_cost),
             "nutrition_note": nutrition_note.strip(),
+            "nutrition_note_en": (meal_plan.nutrition_note_en or "").strip(),
             "limitation_notes": raw_limitations,
             "meals": [
                   {

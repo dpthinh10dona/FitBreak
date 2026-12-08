@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { translateEnglishMessage } from './englishMessages.js';
 import { LanguageContext } from './useLanguage.js';
 
 const LANG_STORAGE_KEY = 'fitbreak_lang';
@@ -33,10 +34,17 @@ export const LanguageProvider = ({ children }) => {
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang;
+      document.title = lang === 'en'
+        ? 'VitaLab | Workout and Nutrition'
+        : 'VitaLab | Lịch vận động và dinh dưỡng';
     }
   }, [lang]);
 
-  const t = (viText, enText) => (lang === 'en' && enText !== undefined ? enText : viText);
+  const t = useCallback((viText, enText) => {
+    if (lang !== 'en') return viText;
+    if (enText !== undefined) return enText;
+    return translateEnglishMessage(viText);
+  }, [lang]);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, toggleLang, t }}>

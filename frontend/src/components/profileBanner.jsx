@@ -1,3 +1,4 @@
+import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -8,6 +9,7 @@ import '../style/profileBanner.css';
 
 
 const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
+  const { lang, t } = useLanguage();
   const name = user?.nickname || "Chiến binh";
   const damage = user?.damage ?? user?.str ?? 1;
   const coins = user?.coins ?? 0;
@@ -135,7 +137,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
 
           <div className="user-info">
             <div className="user-name-row">
-              <h3>{name}</h3>
+              <h3>{user?.nickname || t(name)}</h3>
               <span className="user-team-badge">Team #{activeTeam}</span>
             </div>
             <div className="user-stats-text">
@@ -146,7 +148,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
               </div>
               <div className="stat-pill stat-coins">
                 <span className="stat-icon"><CoinIcon size={16} /></span>
-                <span className="stat-num">{coins.toLocaleString()}</span>
+                <span className="stat-num">{coins.toLocaleString(lang)}</span>
                 <span className="stat-label">Coins</span>
               </div>
             </div>
@@ -161,7 +163,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
 
           <div className="boss-details">
             <div className="boss-header">
-              <span className="boss-title">{boss.boss_name}</span>
+              <span className="boss-title">{t(boss.boss_name)}</span>
               <span className="boss-reward"><CoinIcon size={14} /> +{boss.reward_coins} Coins</span>
             </div>
 
@@ -178,7 +180,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
 
           <div className="boss-avatar">
             {boss.image_url ? (
-              <img src={boss.image_url} alt={boss.boss_name} />
+              <img src={boss.image_url} alt={t(boss.boss_name)} />
             ) : (
               <div className="boss-placeholder">👾</div>
             )}

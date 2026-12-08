@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useLanguage } from '../useLanguage.js';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   UserCheck, 
   Calendar, 
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react';
 import '../style/onboardingTour.css';
 
-const STEPS = [
+const getSteps = (t) => [
   {
     step: 0,
     tab: 'tasks',
@@ -29,28 +30,28 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          VitaLab kết hợp giữa <strong>phục hồi thể chất y khoa</strong> và <strong>gamification chiến đấu Raid Boss</strong>. Dưới đây là cách bạn làm quen với trang bìa:
+          {t("VitaLab kết hợp giữa ", "VitaLab combines ")}<strong>{t("phục hồi thể chất y khoa", "physical rehabilitation")}</strong>{t(" và ", " with ")}<strong>{t("gamification chiến đấu Raid Boss", "raid boss battles")}</strong>{t(". Dưới đây là cách bạn làm quen với trang bìa:", ". Here's how to use the dashboard:")}
         </p>
         <div className="tour-grid-cards">
           <div className="tour-info-card">
             <div className="tour-card-icon"><Activity size={20} /></div>
             <div>
-              <div className="tour-card-title">Thanh Header & Chỉ số Vitals</div>
-              <div className="tour-card-desc">Quan sát BMI, thể trạng, phân loại hoạt động và lượng Coins đã tích lũy ở trên cùng.</div>
+              <div className="tour-card-title">{t("Thanh Header & Chỉ số Vitals", "Header and Health Metrics")}</div>
+              <div className="tour-card-desc">{t("Quan sát BMI, thể trạng, phân loại hoạt động và lượng Coins đã tích lũy ở trên cùng.", "See your BMI, health classification, activity level, and coin balance at the top.")}</div>
             </div>
           </div>
           <div className="tour-info-card">
             <div className="tour-card-icon"><Flame size={20} /></div>
             <div>
-              <div className="tour-card-title">Banner Nhân vật & Boss Raid</div>
-              <div className="tour-card-desc">Hiển thị máu Boss, cấp độ nhân vật và sát thương. Hoàn thành bài tập để gây damage và nhận thưởng coin!</div>
+              <div className="tour-card-title">{t("Banner Nhân vật & Boss Raid", "Character Banner and Raid Boss")}</div>
+              <div className="tour-card-desc">{t("Hiển thị máu Boss, cấp độ nhân vật và sát thương. Hoàn thành bài tập để gây damage và nhận thưởng coin!", "See the boss's health, your character level, and damage. Complete exercises to deal damage and earn coins.")}</div>
             </div>
           </div>
           <div className="tour-info-card">
             <div className="tour-card-icon"><Award size={20} /></div>
             <div>
-              <div className="tour-card-title">Bảng Vận Động & Pomodoro</div>
-              <div className="tour-card-desc">Đồng hồ đếm giờ làm việc - nghỉ ngơi kèm danh sách bài tập vận động giãn cơ hôm nay.</div>
+              <div className="tour-card-title">{t("Bảng Vận Động & Pomodoro", "Workout Board and Pomodoro Timer")}</div>
+              <div className="tour-card-desc">{t("Đồng hồ đếm giờ làm việc - nghỉ ngơi kèm danh sách bài tập vận động giãn cơ hôm nay.", "Take scheduled movement breaks and see today's stretching and exercise tasks.")}</div>
             </div>
           </div>
         </div>
@@ -68,12 +69,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Để hệ thống và AI tính toán chính xác nhu cầu năng lượng (TDEE, Calo, Protein) cũng như lọc bài tập an toàn:
+          {t("Để hệ thống và AI tính toán chính xác nhu cầu năng lượng (TDEE, Calo, Protein) cũng như lọc bài tập an toàn:", "Your details help VitaLab estimate energy and protein needs and filter out unsuitable exercises.")}
         </p>
         <ul className="tour-checklist">
-          <li><strong>Chiều cao & Cân nặng:</strong> Hệ thống tự động tính chỉ số BMI theo chuẩn WHO.</li>
-          <li><strong>Mục tiêu:</strong> Chọn Giảm cân, Tăng cơ hoặc Duy trì sức khỏe.</li>
-          <li><strong>Tình trạng sức khỏe / Bệnh lý nền:</strong> Tick chọn các vấn đề như tim mạch, dạ dày, đau khớp gối để AI lọc bài tập và thực đơn phù hợp.</li>
+          <li><strong>{t("Chiều cao & Cân nặng:", "Height and weight:")}</strong>{t(" Hệ thống tự động tính chỉ số BMI theo chuẩn WHO.", " VitaLab calculates your BMI using WHO thresholds.")}</li>
+          <li><strong>{t("Mục tiêu:", "Goal:")}</strong>{t(" Chọn Giảm cân, Tăng cơ hoặc Duy trì sức khỏe.", " Choose weight loss, muscle gain, or maintaining fitness.")}</li>
+          <li><strong>{t("Tình trạng sức khỏe / Bệnh lý nền:", "Health and pre-existing conditions:")}</strong>{t(" Tick chọn các vấn đề như tim mạch, dạ dày, đau khớp gối để AI lọc bài tập và thực đơn phù hợp.", " Select any relevant health conditions so VitaLab can filter exercise and meal suggestions.")}</li>
         </ul>
       </div>
     ),
@@ -89,12 +90,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Phần <strong>Lịch Trình Vận Động</strong> giúp bạn phân bổ thời gian rảnh để tập luyện mà không ảnh hưởng học tập/công việc:
+          {t("Phần ", "The ")}<strong>{t("Lịch Trình Vận Động", "Schedule")}</strong>{t(" giúp bạn phân bổ thời gian rảnh để tập luyện mà không ảnh hưởng học tập/công việc:", " tab helps you fit workouts around work or school:")}
         </p>
         <ul className="tour-checklist">
-          <li><strong>Chọn khung giờ rảnh:</strong> Chọn các khung 30 phút trong tuần bạn có thể vận động.</li>
-          <li><strong>Sinh lịch tập AI:</strong> Hệ thống phân bổ các bài tập trị liệu, cardio hoặc giãn cơ phù hợp với mức thể lực.</li>
-          <li><strong>Lưu ý y tế (Limitation):</strong> Xem các chống chỉ định cho từng bài tập ở cột bên phải.</li>
+          <li><strong>{t("Chọn khung giờ rảnh:", "Choose available times:")}</strong>{t(" Chọn các khung 30 phút trong tuần bạn có thể vận động.", " Select the 30-minute slots when you can exercise.")}</li>
+          <li><strong>{t("Sinh lịch tập AI:", "Generate a workout schedule:")}</strong>{t(" Hệ thống phân bổ các bài tập trị liệu, cardio hoặc giãn cơ phù hợp với mức thể lực.", " VitaLab schedules exercises, cardio, and stretches based on your activity level.")}</li>
+          <li><strong>{t("Lưu ý y tế (Limitation):", "Health restrictions:")}</strong>{t(" Xem các chống chỉ định cho từng bài tập ở cột bên phải.", " Check the exercise restrictions shown on the right.")}</li>
         </ul>
       </div>
     ),
@@ -110,12 +111,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Phần <strong>Gợi Ý Thực Đơn Tham Khảo</strong> thiết lập thực đơn 3 bữa ăn mỗi ngày cho bạn:
+          {t("Phần ", "The ")}<strong>{t("Gợi Ý Thực Đơn Tham Khảo", "Meal Plan")}</strong>{t(" thiết lập thực đơn 3 bữa ăn mỗi ngày cho bạn:", " gives you three example meals per day:")}
         </p>
         <ul className="tour-checklist">
-          <li><strong>Ngân sách & Dị ứng:</strong> Nhập số tiền chi cho ăn uống mỗi ngày và tick chọn các thực phẩm gây dị ứng.</li>
-          <li><strong>Phân tích Y khoa:</strong> AI diễn giải lý do phối hợp món ăn, calo và protein.</li>
-          <li><strong>Trích dẫn nguồn & Hạn chế:</strong> Xem nguồn tài liệu dinh dưỡng và các lưu ý món ăn ngay dưới từng món.</li>
+          <li><strong>{t("Ngân sách & Dị ứng:", "Budget and allergies:")}</strong>{t(" Nhập số tiền chi cho ăn uống mỗi ngày và tick chọn các thực phẩm gây dị ứng.", " Enter your daily food budget and select any allergies.")}</li>
+          <li><strong>{t("Phân tích Y khoa:", "Meal analysis:")}</strong>{t(" AI diễn giải lý do phối hợp món ăn, calo và protein.", " The AI explains why meals were selected and summarizes calories and protein.")}</li>
+          <li><strong>{t("Trích dẫn nguồn & Hạn chế:", "Sources and restrictions:")}</strong>{t(" Xem nguồn tài liệu dinh dưỡng và các lưu ý món ăn ngay dưới từng món.", " Review the nutrition sources and notes beneath each dish.")}</li>
         </ul>
       </div>
     ),
@@ -131,12 +132,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Tập luyện một mình dễ nản? Hãy gia nhập biệt đội:
+          {t("Tập luyện một mình dễ nản? Hãy gia nhập biệt đội:", "Join a team to stay motivated:")}
         </p>
         <ul className="tour-checklist">
-          <li><strong>Tham gia hoặc tạo Team:</strong> Kết nối cùng bạn bè và đồng nghiệp qua mã nhóm.</li>
-          <li><strong>Đánh Boss chung:</strong> Mỗi bài tập bạn hoàn thành sẽ trừ máu trực tiếp của Raid Boss cho cả đội.</li>
-          <li><strong>Bảng xếp hạng:</strong> Vinh danh những thành viên chăm chỉ và cống hiến nhiều nhất.</li>
+          <li><strong>{t("Tham gia hoặc tạo Team:", "Join or create a team:")}</strong>{t(" Kết nối cùng bạn bè và đồng nghiệp qua mã nhóm.", " Connect with friends or coworkers using a team code.")}</li>
+          <li><strong>{t("Đánh Boss chung:", "Fight the boss together:")}</strong>{t(" Mỗi bài tập bạn hoàn thành sẽ trừ máu trực tiếp của Raid Boss cho cả đội.", " Each exercise you complete damages the team's raid boss.")}</li>
+          <li><strong>{t("Bảng xếp hạng:", "Leaderboard:")}</strong>{t(" Vinh danh những thành viên chăm chỉ và cống hiến nhiều nhất.", " See which teammates have contributed the most.")}</li>
         </ul>
       </div>
     ),
@@ -152,12 +153,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Mỗi khi hoàn thành nhiệm vụ Pomodoro, bài tập hoặc hạ Boss, bạn nhận được <strong>Coins</strong>:
+          {t("Mỗi khi hoàn thành nhiệm vụ Pomodoro, bài tập hoặc hạ Boss, bạn nhận được ", "You earn rewards by completing Pomodoro tasks, exercises, or boss battles: ")}<strong>Coins</strong>:
         </p>
         <ul className="tour-checklist">
-          <li><strong>Trang bị độc quyền:</strong> Mũ, giáp, vũ khí giúp tăng chỉ số sức mạnh (STR / Damage).</li>
-          <li><strong>Tùy biến Avatar:</strong> Nâng cấp ngoại hình nhân vật chiến binh của bạn.</li>
-          <li><strong>Động lực duy trì:</strong> Biến việc rèn luyện sức khỏe mỗi ngày thành trò chơi nhập vai thú vị.</li>
+          <li><strong>{t("Trang bị độc quyền:", "Equipment:")}</strong>{t(" Mũ, giáp, vũ khí giúp tăng chỉ số sức mạnh (STR / Damage).", " Helmets, armor, and weapons increase strength and damage.")}</li>
+          <li><strong>{t("Tùy biến Avatar:", "Customize your avatar:")}</strong>{t(" Nâng cấp ngoại hình nhân vật chiến binh của bạn.", " Change the look of your character.")}</li>
+          <li><strong>{t("Động lực duy trì:", "Stay motivated:")}</strong>{t(" Biến việc rèn luyện sức khỏe mỗi ngày thành trò chơi nhập vai thú vị.", " Make daily exercise part of a role-playing game.")}</li>
         </ul>
       </div>
     ),
@@ -173,12 +174,12 @@ const STEPS = [
     content: (
       <div className="tour-step-content">
         <p className="tour-lead-text">
-          Tại tab <strong>Quyền Riêng Tư</strong>, bạn luôn nắm quyền chủ động đối với dữ liệu của mình:
+          {t("Tại tab ", "In the ")}<strong>{t("Quyền Riêng Tư", "Privacy")}</strong>{t(", bạn luôn nắm quyền chủ động đối với dữ liệu của mình:", " tab, you can manage your personal data:")}
         </p>
         <ul className="tour-checklist">
-          <li><strong>Xem &amp; Tải xuống (.JSON):</strong> Kiểm tra minh bạch toàn bộ dữ liệu hệ thống đang lưu và tải bản sao về máy.</li>
-          <li><strong>Xóa nhật ký sức khỏe:</strong> Xóa sạch lịch sử sinh hiệu &amp; trạng thái cảnh báo nhưng vẫn giữ nguyên Nickname, Avatar và điểm XP.</li>
-          <li><strong>Xóa vĩnh viễn tài khoản:</strong> Xóa đồng bộ toàn bộ dữ liệu và tài khoản khỏi hệ thống bất cứ lúc nào.</li>
+          <li><strong>{t("Xem & Tải xuống (.JSON):", "View and download (JSON):")}</strong>{t(" Kiểm tra minh bạch toàn bộ dữ liệu hệ thống đang lưu và tải bản sao về máy.", " Review the data VitaLab stores and download a copy.")}</li>
+          <li><strong>{t("Xóa nhật ký sức khỏe:", "Clear health logs:")}</strong>{t(" Xóa sạch lịch sử sinh hiệu & trạng thái cảnh báo nhưng vẫn giữ nguyên Nickname, Avatar và điểm XP.", " Delete vital-sign history and alert status while keeping your nickname, avatar, and XP.")}</li>
+          <li><strong>{t("Xóa vĩnh viễn tài khoản:", "Permanently delete your account:")}</strong>{t(" Xóa đồng bộ toàn bộ dữ liệu và tài khoản khỏi hệ thống bất cứ lúc nào.", " Remove your account and associated data when you choose.")}</li>
         </ul>
       </div>
     ),
@@ -187,31 +188,33 @@ const STEPS = [
 ];
 
 export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeTab }) {
+  const { t } = useLanguage();
+  const steps = useMemo(() => getSteps(t), [t]);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   useEffect(() => {
     if (isOpen) {
       // Khi mở tour, chuyển về step tương ứng
-      const stepData = STEPS[currentStepIndex];
+      const stepData = steps[currentStepIndex];
       if (stepData && onNavigateTab) {
         onNavigateTab(stepData.tab);
       }
     }
-  }, [currentStepIndex, isOpen, onNavigateTab]);
+  }, [currentStepIndex, isOpen, onNavigateTab, steps]);
 
   if (!isOpen) return null;
 
-  const currentStep = STEPS[currentStepIndex];
+  const currentStep = steps[currentStepIndex];
   const StepIcon = currentStep.icon;
   const isFirst = currentStepIndex === 0;
-  const isLast = currentStepIndex === STEPS.length - 1;
+  const isLast = currentStepIndex === steps.length - 1;
 
   const handleNext = () => {
     if (!isLast) {
       const nextIndex = currentStepIndex + 1;
       setCurrentStepIndex(nextIndex);
       if (onNavigateTab) {
-        onNavigateTab(STEPS[nextIndex].tab);
+        onNavigateTab(steps[nextIndex].tab);
       }
     } else {
       handleFinish();
@@ -223,7 +226,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
       const prevIndex = currentStepIndex - 1;
       setCurrentStepIndex(prevIndex);
       if (onNavigateTab) {
-        onNavigateTab(STEPS[prevIndex].tab);
+        onNavigateTab(steps[prevIndex].tab);
       }
     }
   };
@@ -231,7 +234,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
   const handleJumpToStep = (index) => {
     setCurrentStepIndex(index);
     if (onNavigateTab) {
-      onNavigateTab(STEPS[index].tab);
+      onNavigateTab(steps[index].tab);
     }
   };
 
@@ -246,14 +249,14 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
         {/* Header */}
         <div className="onboarding-tour-header">
           <div className="tour-badge-wrapper">
-            <span className="tour-step-pill">{currentStep.badge}</span>
-            <span className="tour-tab-indicator">Tab đang xem: <strong>{currentStep.tab.toUpperCase()}</strong></span>
+            <span className="tour-step-pill">{t(currentStep.badge)}</span>
+            <span className="tour-tab-indicator">{t("Tab đang xem: ", "Current tab: ")}<strong>{currentStep.tab.toUpperCase()}</strong></span>
           </div>
           <button 
             type="button" 
             className="tour-close-btn" 
             onClick={handleFinish}
-            aria-label="Đóng hướng dẫn"
+            aria-label={t("Đóng hướng dẫn", "Close guide")}
           >
             <X size={18} />
           </button>
@@ -265,21 +268,21 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
             <StepIcon size={26} />
           </div>
           <div>
-            <h2 className="tour-main-title">{currentStep.title}</h2>
-            <p className="tour-subtitle">{currentStep.subtitle}</p>
+            <h2 className="tour-main-title">{t(currentStep.title)}</h2>
+            <p className="tour-subtitle">{t(currentStep.subtitle)}</p>
           </div>
         </div>
 
         {/* Step Indicator Progress Bar */}
         <div className="tour-progress-bar-container">
           <div className="tour-steps-dots">
-            {STEPS.map((s, idx) => (
+            {steps.map((s, idx) => (
               <button
                 key={s.step}
                 type="button"
                 className={`tour-dot-btn ${idx === currentStepIndex ? 'active' : ''} ${idx < currentStepIndex ? 'completed' : ''}`}
                 onClick={() => handleJumpToStep(idx)}
-                title={s.title}
+                title={t(s.title)}
               >
                 {idx < currentStepIndex ? <CheckCircle2 size={12} /> : idx}
               </button>
@@ -288,7 +291,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
           <div className="tour-progress-line">
             <div 
               className="tour-progress-fill" 
-              style={{ width: `${(currentStepIndex / (STEPS.length - 1)) * 100}%` }}
+              style={{ width: `${(currentStepIndex / (steps.length - 1)) * 100}%` }}
             />
           </div>
         </div>
@@ -299,7 +302,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
           
           <div className="tour-instruction-alert">
             <div className="tour-alert-icon"><HelpCircle size={18} /></div>
-            <div className="tour-alert-text">{currentStep.instruction}</div>
+            <div className="tour-alert-text">{t(currentStep.instruction)}</div>
           </div>
         </div>
 
@@ -311,7 +314,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
             onClick={handlePrev}
             disabled={isFirst}
           >
-            <ArrowLeft size={16} /> Quay lại
+            <ArrowLeft size={16} />{t(" Quay lại", " Back")}
           </button>
 
           <div className="tour-footer-right">
@@ -320,7 +323,7 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
               className="tour-btn tour-btn-ghost" 
               onClick={handleFinish}
             >
-              Bỏ qua hướng dẫn
+              {t("Bỏ qua hướng dẫn", "Skip guide")}
             </button>
             <button 
               type="button" 
@@ -328,9 +331,9 @@ export default function OnboardingTour({ isOpen, onClose, onNavigateTab, activeT
               onClick={handleNext}
             >
               {isLast ? (
-                <>Hoàn tất & Bắt đầu <CheckCircle2 size={16} /></>
+                <>{t("Hoàn tất & Bắt đầu ", "Finish and Start ")}<CheckCircle2 size={16} /></>
               ) : (
-                <>Tiếp theo <ArrowRight size={16} /></>
+                <>{t("Tiếp theo ", "Next ")}<ArrowRight size={16} /></>
               )}
             </button>
           </div>

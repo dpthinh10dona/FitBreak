@@ -1,3 +1,5 @@
+import { useLanguage } from '../useLanguage.js';
+import { formatIngredients, formatMealName } from '../englishFoodNames.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
@@ -13,6 +15,7 @@ import '../style/clinicalDiet.css';
  * - Trực quan hóa 3 bữa ăn (Sáng, Trưa, Tối) với thanh Macro vi chất, hệ số khẩu phần và phân tích lâm sàng từ AI.
  */
 const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared }) => {
+  const { lang, t } = useLanguage();
   const [formData, setFormData] = useState({
     calories_need: '',
     protein_need: '',
@@ -208,8 +211,8 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
       <header className="clinical-diet-header">
         <div className="clinical-diet-icon">🥗</div>
         <div className="clinical-diet-title-group">
-          <h2>Gợi Ý Thực Đơn Tham Khảo &amp; Thực Đơn AI</h2>
-          <p>Thiết lập thực đơn tham khảo, đo lường năng lượng TDEE và vi chất cá nhân hóa theo chỉ số sức khỏe.</p>
+          <h2>{t("Gợi Ý Thực Đơn Tham Khảo & Thực Đơn AI", "Example Meal Plans and AI Meal Planning")}</h2>
+          <p>{t("Thiết lập thực đơn tham khảo, đo lường năng lượng TDEE và vi chất cá nhân hóa theo chỉ số sức khỏe.", "Build an example meal plan based on your estimated energy and nutrient needs.")}</p>
         </div>
       </header>
 
@@ -219,7 +222,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           style={{ marginBottom: '16px', backgroundColor: '#f0f9ff', borderColor: '#bae6fd', color: '#0369a1' }}
         >
           <p className="med-disclaimer-banner-text" style={{ color: '#0c4a6e' }}>
-            <strong>Gợi ý:</strong> Ở độ tuổi phát triển thể chất (12–17 tuổi), cơ thể cần đầy đủ dưỡng chất để tăng trưởng chiều cao và trí lực. Hãy chia sẻ thực đơn tham khảo này với bố mẹ hoặc người giám hộ để cùng chuẩn bị bữa ăn phù hợp nhất nhé!
+            <strong>{t("Gợi ý:", "Tip:")}</strong>{t(" Ở độ tuổi phát triển thể chất (12–17 tuổi), cơ thể cần đầy đủ dưỡng chất để tăng trưởng chiều cao và trí lực. Hãy chia sẻ thực đơn tham khảo này với bố mẹ hoặc người giám hộ để cùng chuẩn bị bữa ăn phù hợp nhất nhé!", " At ages 12–17, adequate nutrition supports physical and cognitive development. Share this example meal plan with a parent or guardian to plan meals together.")}
           </p>
         </div>
       )}
@@ -237,9 +240,9 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           }}
         >
           <div>
-            <strong>Đang bật chế độ ưu tiên món thanh đạm / ít natri</strong>
+            <strong>{t("Đang bật chế độ ưu tiên món thanh đạm / ít natri", "Light, low-sodium meal preferences are on")}</strong>
             <div style={{ fontSize: '0.78rem', marginTop: '2px' }}>
-              Chế độ này được kích hoạt tự động từ xác nhận cảnh báo sức khỏe của bạn.
+              {t("Chế độ này được kích hoạt tự động từ xác nhận cảnh báo sức khỏe của bạn.", "This mode was enabled when you acknowledged a health alert.")}
             </div>
           </div>
           <button
@@ -257,9 +260,9 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
               cursor: 'pointer',
             }}
           >
-            {clearingHealthMode ? 'Đang gỡ cảnh báo…' : 'Tắt chế độ cảnh báo'}
+            {clearingHealthMode ? t('Đang gỡ cảnh báo…', "Clearing alert…") : t('Tắt chế độ cảnh báo', "Turn off health alert mode")}
           </button>
-          {healthModeError && <p role="alert">{healthModeError}</p>}
+          {healthModeError && <p role="alert">{t(healthModeError)}</p>}
         </div>
       )}
 
@@ -267,14 +270,14 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
       {profile && (
         <div className="clinical-patient-sync">
           <div className="clinical-sync-metrics">
-            <span>⚕️ Chỉ số sinh tồn đồng bộ:</span>
-            <span>TDEE: <strong>{profile.tdee || 2000} kcal/ngày</strong></span>
+            <span>{t("⚕️ Chỉ số sinh tồn đồng bộ:", "⚕️ Synced health metrics:")}</span>
+            <span>TDEE: <strong>{profile.tdee || 2000}{t(" kcal/ngày", " kcal/day")}</strong></span>
             <span>•</span>
-            <span>Protein mục tiêu: <strong>{profile.protein || 75}g/ngày</strong></span>
+            <span>{t("Protein mục tiêu: ", "Protein target: ")}<strong>{profile.protein || 75}{t("g/ngày", "g/day")}</strong></span>
           </div>
           {profile.food_recommendation && (
             <div className="clinical-medical-alert-pill">
-              <span>🩺 Lưu ý y tế:</span>
+              <span>{t("🩺 Lưu ý y tế:", "🩺 Health note:")}</span>
               <strong>{profile.food_recommendation}</strong>
             </div>
           )}
@@ -298,14 +301,14 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
               fontSize: '0.88rem',
               fontWeight: 600
             }}>
-              ⚠️ {error}
+              ⚠️ {t(error)}
             </div>
           )}
 
           {/* Ngân sách */}
           <div>
             <div className="clinical-form-section-title">
-              1. Ngân sách phân bổ khẩu phần (VNĐ / ngày)
+              {t("1. Ngân sách phân bổ khẩu phần (VNĐ / ngày)", "1. Daily meal budget (VND/day)")}
             </div>
             <div className="clinical-budget-row">
               <div className="clinical-budget-input-box">
@@ -317,7 +320,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                   step="5000"
                   required
                 />
-                <span className="clinical-currency-tag">VNĐ / ngày</span>
+                <span className="clinical-currency-tag">{t("VNĐ / ngày", "VND/day")}</span>
               </div>
               <div className="clinical-budget-pills">
                 {['50000', '80000', '120000', '180000', '250000'].map((amt) => (
@@ -337,7 +340,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Mục tiêu thể trạng */}
           <div>
             <div className="clinical-form-section-title">
-              2. Mục tiêu thể hình & Phục hồi
+              {t("2. Mục tiêu thể hình & Phục hồi", "2. Fitness and recovery goal")}
             </div>
             <div className="clinical-cards-selector">
               {[
@@ -345,12 +348,12 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                   id: 'Giảm cân',
                   title:
                     profile?.birth_year && new Date().getFullYear() - Number(profile.birth_year) < 18
-                      ? 'Cân bằng năng lượng & hỗ trợ phát triển thể chất'
-                      : 'Giảm mỡ',
+                      ? t('Cân bằng năng lượng & hỗ trợ phát triển thể chất', "Balance energy intake and support development")
+                      : t('Giảm mỡ', "Lose fat"),
                   subtitle:
                     profile?.birth_year && new Date().getFullYear() - Number(profile.birth_year) < 18
-                      ? 'An toàn cho tuổi 12–17'
-                      : 'Kiểm soát tinh bột',
+                      ? t('An toàn cho tuổi 12–17', "Suitable for ages 12–17")
+                      : t('Kiểm soát tinh bột', "Manage carbohydrate intake"),
                 },
                 { id: 'Tăng cơ', title: 'Tăng cơ', subtitle: 'Ưu tiên đạm chuẩn' },
                 { id: 'Duy trì', title: 'Duy trì', subtitle: 'Cân bằng vi chất' },
@@ -361,8 +364,8 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                   onClick={() => setFormData({ ...formData, aim: aimItem.id })}
                 >
                   <div className="clinical-radio-content">
-                    <span className="clinical-radio-title">{aimItem.title}</span>
-                    <span className="clinical-radio-sub">{aimItem.subtitle}</span>
+                    <span className="clinical-radio-title">{t(aimItem.title)}</span>
+                    <span className="clinical-radio-sub">{t(aimItem.subtitle)}</span>
                   </div>
                 </div>
               ))}
@@ -372,7 +375,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Hình thức bữa ăn (Chế độ ăn) */}
           <div>
             <div className="clinical-form-section-title">
-              3. Chế độ dinh dưỡng
+              {t("3. Chế độ dinh dưỡng", "3. Dietary preferences")}
             </div>
             <div className="clinical-cards-selector">
               {[
@@ -386,8 +389,8 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                   onClick={() => setFormData({ ...formData, diet_type: dietItem.id })}
                 >
                   <div className="clinical-radio-content">
-                    <span className="clinical-radio-title">{dietItem.title}</span>
-                    <span className="clinical-radio-sub">{dietItem.subtitle}</span>
+                    <span className="clinical-radio-title">{t(dietItem.title)}</span>
+                    <span className="clinical-radio-sub">{t(dietItem.subtitle)}</span>
                   </div>
                 </div>
               ))}
@@ -397,7 +400,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Dị ứng y khoa */}
           <div>
             <div className="clinical-form-section-title">
-              4. Thực phẩm kiêng cữ / Dị ứng y khoa
+              {t("4. Thực phẩm kiêng cữ / Dị ứng y khoa", "4. Food restrictions and allergies")}
             </div>
             <div className="clinical-allergen-tags">
               {allergenOptions.map((opt) => {
@@ -409,7 +412,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                     className={`clinical-allergen-chip ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleAllergenToggle(opt.id)}
                   >
-                    <span>{opt.label}</span>
+                    <span>{t(opt.label)}</span>
                   </button>
                 );
               })}
@@ -418,7 +421,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
 
           <div className="clinical-diet-submit-row">
             <button type="submit" className="btn-generate-diet">
-              Phân Tích & Thiết Lập Thực Đơn
+              {t("Phân Tích & Thiết Lập Thực Đơn", "Analyze and Build Meal Plan")}
             </button>
           </div>
         </form>
@@ -428,8 +431,8 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
       {loading && (
         <div className="clinical-form-card" style={{ textAlign: 'center', padding: '60px 20px' }}>
           <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>⏳</div>
-          <h3 style={{ color: 'var(--med-navy)', margin: '0 0 8px 0' }}>Hệ thống AI đang tổng hợp & cân đối vi chất...</h3>
-          <p style={{ color: 'var(--med-muted)', margin: 0 }}>Đang tính toán TDEE, lượng Protein và rà soát các thực phẩm kiêng cữ.</p>
+          <h3 style={{ color: 'var(--med-navy)', margin: '0 0 8px 0' }}>{t("Hệ thống AI đang tổng hợp & cân đối vi chất...", "The AI is balancing nutrients...")}</h3>
+          <p style={{ color: 'var(--med-muted)', margin: 0 }}>{t("Đang tính toán TDEE, lượng Protein và rà soát các thực phẩm kiêng cữ.", "Estimating energy and protein needs and checking food restrictions.")}</p>
         </div>
       )}
 
@@ -457,8 +460,10 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
               <div className="clinical-rationale-main">
                 <span className="clinical-rationale-icon">💡</span>
                 <div className="clinical-rationale-body">
-                  <h4>Phân tích &amp; Lý do gợi ý thực đơn:</h4>
-                  <p>{resultData.nutrition_note || "Thực đơn được thiết kế tối ưu hóa năng lượng và cân bằng lượng vi chất dinh dưỡng theo thể trạng."}</p>
+                  <h4>{t("Phân tích & Lý do gợi ý thực đơn:", "Meal Plan Analysis and Rationale:")}</h4>
+                  <p>{lang === 'en'
+                    ? resultData.nutrition_note_en || 'See the meal cards for portions, ingredients, and nutrition information.'
+                    : resultData.nutrition_note || 'Thực đơn được thiết kế tối ưu hóa năng lượng và cân bằng lượng vi chất dinh dưỡng theo thể trạng.'}</p>
                   <AiTransparencyBadge />
                 </div>
               </div>
@@ -466,20 +471,20 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
               <div className="clinical-rationale-limitations-aside">
                 <div className="rationale-limitations-header">
                   <span className="rationale-limitations-icon">⚠️</span>
-                  <span className="rationale-limitations-title">Lưu ý dị ứng &amp; Hạn chế thực phẩm</span>
+                  <span className="rationale-limitations-title">{t("Lưu ý dị ứng & Hạn chế thực phẩm", "Allergies and Food Restrictions")}</span>
                 </div>
                 {uniqueDietLimitations.length > 0 ? (
                   <div className="rationale-limitations-list">
                     {uniqueDietLimitations.map((limitText, idx) => (
                       <div key={idx} className="rationale-limitation-item">
                         <span className="rationale-limitation-bullet">•</span>
-                        <span className="rationale-limitation-text">{limitText}</span>
+                        <span className="rationale-limitation-text">{t(limitText)}</span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="rationale-limitation-empty">
-                    Định lượng chuẩn dựa trên nguyên liệu cơ bản. Điều chỉnh mức gia vị và dầu mỡ theo nhu cầu cá nhân hoặc hướng dẫn của chuyên gia.
+                    {t("Định lượng chuẩn dựa trên nguyên liệu cơ bản. Điều chỉnh mức gia vị và dầu mỡ theo nhu cầu cá nhân hoặc hướng dẫn của chuyên gia.", "Portion sizes are based on basic ingredients. Adjust seasonings and fats to your needs or a professional's guidance.")}
                   </div>
                 )}
               </div>
@@ -487,20 +492,20 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
 
             {/* Daily Macros Overview */}
             <div style={{ marginBottom: '8px' }}>
-              <DeterministicBadge label="Tính toán theo công thức chuẩn / Bộ lọc dữ liệu (TDEE, 0/1 Knapsack, Bộ lọc dị ứng Pandas)" />
+              <DeterministicBadge label={t("Tính toán theo công thức chuẩn / Bộ lọc dữ liệu (TDEE, 0/1 Knapsack, Bộ lọc dị ứng Pandas)", "Calculated using TDEE, 0/1 knapsack, and allergen filtering")} />
             </div>
           <div className="clinical-macro-overview">
             <div className="clinical-macro-box">
-              <div className="macro-box-number">{(resultData.total_calories || 0).toLocaleString()}</div>
-              <div className="macro-box-label">Tổng Calo (Kcal/Ngày)</div>
+              <div className="macro-box-number">{(resultData.total_calories || 0).toLocaleString(lang)}</div>
+              <div className="macro-box-label">{t("Tổng Calo (Kcal/Ngày)", "Total Calories (kcal/day)")}</div>
             </div>
             <div className="clinical-macro-box">
               <div className="macro-box-number" style={{ color: '#0284c7' }}>{resultData.total_protein || 0}g</div>
-              <div className="macro-box-label">Protein Cung Cấp</div>
+              <div className="macro-box-label">{t("Protein Cung Cấp", "Protein Provided")}</div>
             </div>
             <div className="clinical-macro-box">
-              <div className="macro-box-number" style={{ color: '#10b981' }}>{(resultData.total_cost || 0).toLocaleString()}đ</div>
-              <div className="macro-box-label">Tổng Chi Phí Thực Tế</div>
+              <div className="macro-box-number" style={{ color: '#10b981' }}>{(resultData.total_cost || 0).toLocaleString(lang)}{t("đ", " VND")}</div>
+              <div className="macro-box-label">{t("Tổng Chi Phí Thực Tế", "Total Cost")}</div>
             </div>
           </div>
 
@@ -511,13 +516,13 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 <div className="clinical-meal-header">
                   <div className="meal-type-badge">
                     <span>{meal.type === 'Bữa sáng' ? '🌅' : meal.type === 'Bữa trưa' ? '🌞' : '🌙'}</span>
-                    <span>{meal.type}</span>
+                    <span>{t(meal.type)}</span>
                   </div>
                   <span className="meal-time-tag">{meal.time}</span>
                 </div>
 
                 <div className="clinical-meal-body">
-                  <div className="meal-dish-name">{meal.name}</div>
+                  <div className="meal-dish-name">{formatMealName(meal.name, lang)}</div>
                   <AiTransparencyBadge />
                   {isAdaptiveHealthMode && (
                     <div
@@ -533,19 +538,19 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                         fontWeight: 600,
                       }}
                     >
-                      Đang bật chế độ ưu tiên món thanh đạm / ít natri
+                      {t("Đang bật chế độ ưu tiên món thanh đạm / ít natri", "Light, low-sodium meal preferences are on")}
                     </div>
                   )}
 
                   <div className="meal-cost-calories-row">
                     <span className="meal-calories">{meal.kcal || 0} kcal</span>
-                    <span className="meal-cost">💵 {(meal.cost || 0).toLocaleString()}đ</span>
+                    <span className="meal-cost">💵 {(meal.cost || 0).toLocaleString(lang)}{t("đ", " VND")}</span>
                   </div>
 
                   {/* Nutrients Macro Bars */}
                   <div className="meal-nutrients-list">
                     <div className="nutrient-bar-row">
-                      <span className="nutrient-name">Đạm</span>
+                      <span className="nutrient-name">{t("Đạm", "Protein")}</span>
                       <div className="nutrient-track">
                         <div className="nutrient-fill fill-protein" style={{ width: `${Math.min(100, ((meal.protein || 0) / 45) * 100)}%` }}></div>
                       </div>
@@ -561,7 +566,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                     </div>
 
                     <div className="nutrient-bar-row">
-                      <span className="nutrient-name">Béo</span>
+                      <span className="nutrient-name">{t("Béo", "Fat")}</span>
                       <div className="nutrient-track">
                         <div className="nutrient-fill fill-fat" style={{ width: `${Math.min(100, ((meal.fat || 0) / 30) * 100)}%` }}></div>
                       </div>
@@ -571,15 +576,15 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
 
                   {meal.ingredients && (
                     <div className="meal-ingredients-box">
-                      <strong>Thành phần:</strong> {meal.ingredients}
+                      <strong>{t("Thành phần:", "Ingredients:")}</strong> {formatIngredients(meal.ingredients, lang)}
                     </div>
                   )}
 
                   <div className="meal-source-citation">
-                    <span className="citation-label">Nguồn dữ liệu được ghi:</span>
+                    <span className="citation-label">{t("Nguồn dữ liệu được ghi:", "Listed data source:")}</span>
                     <span className="citation-text">
-                      {meal.source_citation || "Chưa ghi nguồn dữ liệu"}
-                      {meal.valid_period && ` · Mốc dữ liệu: ${meal.valid_period}`}
+                      {t(meal.source_citation) || t("Chưa ghi nguồn dữ liệu", "Data source unavailable")}
+                      {meal.valid_period && t(` · Mốc dữ liệu: ${meal.valid_period}`, ` · Data version: ${meal.valid_period}`)}
                     </span>
                   </div>
                 </div>
@@ -590,10 +595,10 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Action Row */}
           <div className="clinical-diet-actions">
             <button className="btn-clinical-secondary" onClick={handleReset}>
-              ↩️ Thiết lập lại mục tiêu
+              {t("↩️ Thiết lập lại mục tiêu", "↩️ Reset goals")}
             </button>
             <button className="btn-clinical-primary" onClick={(e) => handleSubmit(e, true)}>
-              🔄 Bác sĩ đề xuất thực đơn khác
+              {t("🔄 Bác sĩ đề xuất thực đơn khác", "🔄 Generate another meal plan")}
             </button>
           </div>
         </div>
