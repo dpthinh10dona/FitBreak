@@ -50,7 +50,8 @@
   display: block;
 }
 .vt header progress {
-  display: inline;
+  display: inline-block;
+  vertical-align: middle;
   width: 88px;
   margin-right: 7px;
 }
@@ -107,37 +108,118 @@
   inset: 0;
   pointer-events: none;
 }
+
 .vt-world {
-  background: url(/vitalia/worlds.png) 0 0/201% 201%;
   z-index: -2;
+  overflow: hidden;
+  --col: 0%;
+  --row: 0%;
 }
-.vt .zone0 {
-  background: url(/vitalia/tree.png) center/cover;
+.vt-world:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  background: url(/vitalia/pixel-worlds.png) var(--col) var(--row) / 201% 304%;
+  image-rendering: pixelated;
 }
-.vt .zone2 {
-  background-position: 100% 0;
+.vt .zone1,
+.vt .zone3,
+.vt .zone5 {
+  --col: 100%;
 }
+.vt .zone2,
 .vt .zone3 {
-  background-position: 0 100%;
+  --row: 50%;
 }
-.vt .zone4 {
-  background-position: 100% 100%;
+.vt .zone4,
+.vt .zone5 {
+  --row: 100%;
 }
+.vt-scene .vt-world:before {
+  min-width: 1050px;
+}
+.vt-map .vt-world:before {
+  min-width: 270px;
+}
+
 .vt-scene:after {
   background:
     linear-gradient(90deg, #051518ed 0%, #051518cb 30%, transparent 70%),
     linear-gradient(transparent 65%, #051518e8);
   z-index: -1;
 }
+
 .vt-lan {
   position: absolute;
-  bottom: -17%;
-  right: 6%;
-  height: 110%;
-  max-width: 50%;
-  object-fit: contain;
-  object-position: bottom;
+  bottom: 9%;
+  right: 13%;
+  width: min(26%, 280px);
 }
+.vt-hero,
+.vt-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.vt-hero .avatar-container {
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.vt-hero .avatar-layer,
+.vt-portrait .avatar-layer {
+  image-rendering: pixelated;
+}
+.vt-wardrobe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.vt-portrait {
+  width: 148px;
+  background: #102234;
+  border: 3px solid #ffe1a1;
+  box-shadow: 0 0 0 3px #06101d;
+}
+.vt-portrait .avatar-container {
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+.vt-hero:before,
+.vt-enemy:before,
+.vt-friend:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  width: 72%;
+  height: 9%;
+  background: #07182c88;
+  clip-path: polygon(
+    0 25%,
+    16% 25%,
+    16% 0,
+    84% 0,
+    84% 25%,
+    100% 25%,
+    100% 75%,
+    84% 75%,
+    84% 100%,
+    16% 100%,
+    16% 75%,
+    0 75%
+  );
+  z-index: -1;
+}
+
 .vt-caption {
   width: 52%;
   padding: 54px 0 54px 6%;
@@ -242,59 +324,106 @@
   padding: 8px;
   background: #234238;
 }
+
 .vt-pet,
+.vt-default,
 .vt-enemy,
 .vt-raid {
   display: block;
-  background: url(/vitalia/pets.png) no-repeat 0 center/500% auto;
-  aspect-ratio: 0.62;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  background: url(/vitalia/pixel-friends.png) var(--x, 0%) var(--y, 15%) / 300% 300% no-repeat;
+}
+.vt-pet {
   width: 100%;
-  max-width: 125px;
+  max-width: 128px;
+}
+.vt-default {
+  width: 100%;
+  background-size: 290% 290%;
+  background-position: 98% 77%;
+}
+.vt-pet.sprite-1 {
+  --x: 48%;
+}
+.vt-pet.sprite-2 {
+  --x: 96%;
+}
+.vt-pet.sprite-3 {
+  --y: 79%;
+}
+.vt-pet.sprite-4 {
+  --x: 46%;
+  --y: 79%;
 }
 .vt-friend {
   position: absolute;
-  right: 3%;
-  bottom: 0;
-  width: 10%;
+  right: 5%;
+  bottom: 8%;
+  width: min(10%, 120px);
 }
 .vt-friend.age2 {
-  width: 13%;
+  width: min(12%, 140px);
 }
 .vt-friend.age3 {
-  width: 16%;
-  filter: drop-shadow(0 0 12px #ffb);
+  width: min(14%, 155px);
+  filter: drop-shadow(0 0 10px #ffb);
+}
+.vt-friend .vt-pet {
+  max-width: none;
 }
 .vt-enemy,
 .vt-raid {
-  background-image: url(/vitalia/beasts.png);
-  aspect-ratio: 0.6;
-  max-width: 300px;
+  background-image: url(/vitalia/pixel-guardians.png);
+  background-size: 300% 200%;
+  --y: 0%;
+}
+.sprite-1,
+.sprite-4 {
+  --x: 50%;
+}
+.sprite-2 {
+  --x: 100%;
+}
+.sprite-3,
+.sprite-4 {
+  --y: 100%;
 }
 .vt-raid {
   margin: auto;
-  max-width: 150px;
+  width: min(100%, 195px);
 }
 .vt-enemy {
   position: absolute;
-  bottom: 6%;
-  right: 13%;
-  width: 27%;
-  max-height: 82%;
-  background-size: 500% 100%;
+  bottom: 11%;
+  right: 14%;
+  width: min(31%, 245px);
+  isolation: isolate;
 }
 .vt .duel:after {
-  background: linear-gradient(#041519cd, transparent 36%, #071619 99%);
-  z-index: 0;
+  background: linear-gradient(#041519ce, transparent 35%);
+  z-index: -1;
+}
+.vt .duel .vt-world {
+  bottom: 130px;
 }
 .vt .duel .vt-lan {
-  left: 8%;
-  height: 94%;
-  bottom: -14%;
+  left: 12%;
+  bottom: calc(11% + 116px);
+  width: min(26%, 215px);
+}
+.vt .duel .vt-enemy {
+  bottom: calc(11% + 86px);
 }
 .vt .duel .vt-friend {
-  left: 34%;
-  bottom: 18%;
+  left: 31%;
+  bottom: calc(11% + 108px);
+  width: min(10%, 90px);
 }
+.vt .duel {
+  min-height: 520px;
+}
+
 .vt-controls,
 .vt-bars {
   position: absolute;
@@ -348,9 +477,77 @@
     transform: translateY(-35px);
   }
 }
-.vt-pet[aria-label='clover'] {
-  clip-path: inset(0 0 0 8%);
+
+.vt,
+.vt button,
+.vt article {
+  border-radius: 0;
 }
+.vt {
+  border: 4px solid #10182e;
+  box-shadow:
+    0 0 0 2px #52717d,
+    0 8px 0 #081427;
+}
+.vt header,
+.vt nav,
+.vt article,
+.vt .vt-controls {
+  background: #15283b;
+}
+.vt nav {
+  background: #102033;
+}
+.vt header strong,
+.vt h2,
+.vt h3 {
+  font-family: Consolas, monospace;
+  font-weight: 800;
+  text-shadow: 0 4px #071123;
+}
+.vt button {
+  box-shadow:
+    inset 0 -3px #0003,
+    0 3px #081427;
+}
+.vt button.chosen,
+.vt-caption button {
+  background: #ffdb82;
+  box-shadow:
+    inset 0 -4px #d89139,
+    0 3px #071123;
+}
+.vt .vt-controls {
+  width: 100%;
+  left: 0;
+  bottom: 0;
+  padding: 7px 4px 10px;
+  border-top: 3px solid #80acaa;
+}
+.vt .vt-bars div {
+  background: #111d34e6;
+  padding: 8px 12px;
+  border: 2px solid #ade0d8;
+}
+.vt progress {
+  appearance: none;
+  border: 2px solid #08121d;
+  height: 12px;
+  background: #263b4d;
+}
+.vt progress::-webkit-progress-bar {
+  background: #263b4d;
+}
+.vt progress::-webkit-progress-value {
+  background: #ffcd6e;
+}
+.vt-bars div:first-child progress::-webkit-progress-value {
+  background: #6be3af;
+}
+.vt-bars div:last-child progress::-webkit-progress-value {
+  background: #ff8169;
+}
+
 .vt-still * {
   animation: none !important;
   transition: none !important;
@@ -394,56 +591,64 @@
     align-items: end;
     min-height: 480px;
   }
+
   .vt-scene:not(.duel) .vt-world {
-    height: 330px;
-    min-width: 550px;
-    left: 50%;
-    transform: translateX(-50%);
+    height: 245px;
+  }
+  .vt-scene .vt-world:before {
+    min-width: 690px;
   }
   .vt-scene:after {
-    background: linear-gradient(transparent 150px, #091e22 320px);
+    background: linear-gradient(transparent 210px, #091e22 246px);
   }
   .vt-scene:not(.duel) .vt-lan {
-    height: 320px;
-    top: 12px;
-    max-width: 83%;
-    right: 10%;
+    width: 152px;
+    top: 69px;
+    right: 17%;
   }
   .vt-caption {
     width: 100%;
-    padding: 244px 20px 24px;
-    background: linear-gradient(transparent 165px, #091e22 330px);
+    padding: 258px 20px 24px;
   }
-  .vt-friend {
-    width: 22% !important;
-    left: 4%;
-    top: 105px;
+  .vt-scene:not(.duel) .vt-friend {
+    width: 68px;
+    top: 155px;
+    right: 4%;
+    bottom: auto;
   }
   .vt .duel .vt-lan {
-    left: 0;
-    height: auto;
-    width: 51%;
-    bottom: 32%;
+    left: 2%;
+    width: min(40%, 170px);
+    bottom: 220px;
   }
-  .vt-enemy {
+  .vt .duel .vt-world {
+    bottom: 185px;
+  }
+  .vt .duel .vt-enemy {
     right: 2%;
-    width: 38%;
-    bottom: 32%;
+    width: min(44%, 195px);
+    bottom: 204px;
   }
   .vt .duel .vt-friend {
-    left: 0;
-    top: auto;
-    bottom: 25%;
+    left: 29%;
+    bottom: 212px;
+    width: 16%;
   }
+  .vt .duel {
+    min-height: 545px;
+  }
+  .vt .vt-controls {
+    min-height: 185px;
+    font-size: 13px;
+  }
+
   .vt-bars {
     font-size: 12px;
   }
   .vt-bars div {
     width: 47%;
   }
-  .vt-controls {
-    bottom: 3%;
-  }
+
   .vt strong {
     font-size: 18px;
   }

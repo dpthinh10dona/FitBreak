@@ -1,3 +1,5 @@
+import AvatarDisplay from './avatarDisplay';
+import { useEquippedAvatar } from '../useEquippedAvatar';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../useLanguage';
 import { chronicle } from '../vitaliaStory';
@@ -6,20 +8,39 @@ import '../style/vitalia.css';
 const pets = ['ember', 'moss', 'lumi', 'astra', 'clover'];
 const jobs = ['warrior', 'guardian', 'healer', 'mage', 'ranger'];
 function Pet({ name }) {
+  return <span className={'vt-pet sprite-' + pets.indexOf(name)} role="img" aria-label={name} />;
+}
+
+function Hero({ items, portrait = false }) {
+  const [failed, setFailed] = useState(null);
+  const equipped = items?.skin && failed !== items.skin;
   return (
-    <span
-      className="vt-pet"
+    <div
+      className={portrait ? 'vt-portrait' : 'vt-hero'}
       role="img"
-      aria-label={name}
-      style={{ backgroundPositionX: [0, 27, 52, 76, 100][pets.indexOf(name)] + '%' }}
-    />
+      aria-label="Lan"
+      onErrorCapture={(event) => {
+        if (event.target.classList.contains('layer-skin')) setFailed(items.skin);
+      }}
+    >
+      {equipped ? (
+        <AvatarDisplay
+          key={JSON.stringify(items)}
+          equippedItems={portrait ? items : { ...items, background: null }}
+        />
+      ) : (
+        <span className="vt-default sprite-5" />
+      )}
+    </div>
   );
 }
+
 function World({ index }) {
   return <div className={'vt-world zone' + index} aria-hidden="true" />;
 }
 
-export default function Adventure({ game, run, busy, error, navigate, onCoins }) {
+export default function Adventure({ game, run, busy, error, navigate, onCoins, userId, avatarVersion }) {
+  const items = useEquippedAvatar(userId, avatarVersion);
   const { t } = useLanguage();
   const [tab, select] = useState(0);
   const [page, read] = useState(null);
@@ -99,7 +120,7 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
   ];
   const title = (key) => chapters[Number(key) - 1]?.[0] || key;
   const log = b?.log || (['win', 'loss'].includes(result) && p.last);
-  const scene = b ? b.region : tab === 4 ? g.boss : end && page === null ? 0 : i;
+  const scene = b ? b.region : tab === 4 ? g.boss : end && page === null ? 5 : i;
   const message = {
     win: t('Đã hóa giải bóng tối', 'Darkness lifted'),
     loss: t('Đã hoàn năng lượng. Hãy đỡ đòn khi có cảnh báo.', 'Energy returned. Guard when warned.'),
@@ -154,17 +175,17 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
           <div className={'vt-scene ' + (b ? 'duel' : '')}>
             <World index={scene} />
             <div className="vt-motes" />
-            <img
+            <div
               className="vt-lan"
-              alt="Lan"
-              src="/vitalia/lan.png"
               style={{
                 filter:
                   'drop-shadow(0 0 18px ' +
                   ['#ffc46155', '#56ffc7', '#73aeff', '#c091ff', '#ffbd42'][p.skin] +
                   ')',
               }}
-            />
+            >
+              <Hero items={items} />
+            </div>
             {p.pet && (
               <div className={'vt-friend age' + (lv >= 30 ? 3 : lv >= 15 ? 2 : 1)}>
                 <Pet name={p.pet} />
@@ -172,7 +193,7 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
             )}
             {b ? (
               <>
-                <div className="vt-enemy" style={{ backgroundPositionX: scene * 25 + '%' }} />
+                <div className={'vt-enemy sprite-' + scene} />
                 {b.log.length > 0 && (
                   <strong className="vt-hit" key={b.turn}>
                     −{b.log.at(-1)[2]}
@@ -432,6 +453,12 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
             <h3>
               Lan · {jobName(p.job)} · ✧ {p.prestige}
             </h3>
+            <div className="vt-wardrobe">
+              <Hero items={items} portrait />
+              {userId && (
+                <button onClick={() => navigate('shop')}>{t('Đổi trang phục', 'Change outfit')}</button>
+              )}
+            </div>
             <p>
               ♥ {stats.hp} HP ⚔ {stats.attack} 🛡 {stats.defense} ✦ {stats.skill}
             </p>
@@ -513,9 +540,6 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
               '',
               lv < 15 || p.rank >= 10 || b || game.coins < 50 + p.rank * 10 - g.village.forge * 5,
             )}
-            <button onClick={() => navigate('shop')}>
-              {t('Trang bị Boss vận động', 'Workout boss equipment')}
-            </button>
           </article>
         </div>
       )}
@@ -564,7 +588,7 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins })
             <h3>
               {chapters[g.boss][1]} · {t('Tuần từ', 'Week of')} {g.week}
             </h3>
-            <div className="vt-raid" style={{ backgroundPositionX: g.boss * 25 + '%' }} />
+            <div className={'vt-raid sprite-' + g.boss} />
             <progress max={g.maximum || 1} value={g.maximum ? g.hp : 1} />
             <p>
               {g.maximum

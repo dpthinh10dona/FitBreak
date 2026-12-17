@@ -372,7 +372,7 @@ function App() {
               if (!hidden) selectTab('tasks');
             }} /> {t('Hiển thị trò chơi Vitalia trên thiết bị này', 'Show Vitalia on this device')}
           </label>}
-          {!hidden && activeTab === 'adventure' && <Adventure {...vitalia} navigate={selectTab} onCoins={handleUpdateCoins} />}
+          {!hidden && activeTab === 'adventure' && <Adventure userId={user?.id || user?.user_id} avatarVersion={avatarVersion} {...vitalia} navigate={selectTab} onCoins={handleUpdateCoins} />}
           {activeTab === 'tasks' && (
             <TaskBoard 
               user={user} 

@@ -1,3 +1,4 @@
+import { useEquippedAvatar } from '../useEquippedAvatar';
 import { useLanguage } from '../useLanguage.js';
 import { apiFetch, getToken } from '../apiFetch';
 import { API_BASE_URL } from '../config';
@@ -18,7 +19,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level 
   const token = propToken || getToken() || user?.token || user?.access_token;
   const userId = user?.id || user?.user_id;
 
-  const [equippedUrls, setEquippedUrls] = useState({});
+  const equippedUrls = useEquippedAvatar(userId, avatarVersion);
   const [boss, setBoss] = useState({
     boss_id: 1,
     boss_name: "Raid Boss Hắc Long",
@@ -66,30 +67,9 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level 
     }
   }, [token, activeTeam]);
 
-  const fetchAvatarData = useCallback(async () => {
-    if (!token || !userId) return;
-    const headers = {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    };
-    try {
-      const resAvatar = await apiFetch(`${API_BASE_URL}/user/equipped-avatar/${userId}`, {
-        headers,
-        cache: 'no-store'
-      });
-      if (resAvatar.ok) {
-        const avatarUrls = await resAvatar.json();
-        setEquippedUrls(avatarUrls);
-      }
-    } catch (err) {
-      console.error("Lỗi tải dữ liệu avatar:", err);
-    }
-  }, [token, userId]);
-
   useEffect(() => {
     fetchBossData();
-    fetchAvatarData();
-  }, [fetchBossData, fetchAvatarData, avatarVersion]);
+  }, [fetchBossData, avatarVersion]);
 
   useEffect(() => {
     const handleBossUpdated = (event) => {
