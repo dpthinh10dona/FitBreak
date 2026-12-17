@@ -8,7 +8,7 @@ import '../style/profileBanner.css';
 
 
 
-const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
+const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level }) => {
   const { lang, t } = useLanguage();
   const name = user?.nickname || "Chiến binh";
   const damage = user?.damage ?? user?.str ?? 1;
@@ -132,7 +132,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion }) => {
         <div className="user-profile-group">
           <div className="avatar-box">
             <AvatarDisplay equippedItems={equippedUrls} />
-            <div className="avatar-rank-badge">LVL 1</div>
+            {level && <div className="avatar-rank-badge">LVL {level}</div>}
           </div>
 
           <div className="user-info">

@@ -26,7 +26,9 @@ const TelehealthDoctorChatbot = lazy(() => import('./components/telehealthDoctor
 
 const getScheduleKey = (u) => (u?.id ? `workoutSchedule_${u.id}` : null);
 
-const TABS = new Set(['tasks', 'profile', 'food', 'schedule', 'team', 'shop', 'privacy']);
+import { useVitalia } from './useVitalia';
+const Adventure = lazy(() => import('./components/Adventure'));
+const TABS = new Set(['tasks', 'profile', 'food', 'schedule', 'team', 'shop', 'privacy', 'adventure']);
 const readTab = () => {
   const value = new URLSearchParams(window.location.search).get('tab');
   return TABS.has(value) ? value : 'tasks';
@@ -62,6 +64,9 @@ function App() {
   const [currentScreen, setCurrentScreen] = useState('login');
   const [activeTab, setActiveTab] = useState(readTab);
   const [user, setUser] = useState(null);
+  const [hidden, setHidden] = useState(() => localStorage.getItem('hideVitalia') === '1');
+  const enabled = !hidden && currentScreen === 'main';
+  const vitalia = useVitalia(enabled && user?.hasProfile ? user.id : null, activeTab);
   const [showCreateProfileModal, setShowCreateProfileModal] = useState(false);
   const [showOnboardingTour, setShowOnboardingTour] = useState(false);
   const [workoutSchedule, setWorkoutSchedule] = useState(null);
@@ -345,23 +350,34 @@ function App() {
           onLogout={handleLogout} 
           activeTab={activeTab} 
           onSelectTab={selectTab}
+          hideGame={hidden}
           onOpenTour={() => setShowOnboardingTour(true)}
         />
         
-        <ProfileBanner 
+        {!hidden && activeTab !== 'adventure' && <ProfileBanner
+          level={vitalia.game?.level}
           user={user} 
           teamName={user?.team || 1}
           token={getToken()}
           avatarVersion={avatarVersion}
-        />
+        />}
         
         {appNotice && <p role="status" className="main-content">{t(appNotice)}</p>}
         <div className="main-content">
           <Suspense fallback={<p role="status">{t("Đang tải…", "Loading…")}</p>}>
+          {(activeTab==='privacy'||(hidden && activeTab==='adventure')) && <label style={{display:'block',margin:'8px 0'}}>
+            <input type="checkbox" checked={!hidden} onChange={() => {
+              localStorage.setItem('hideVitalia', hidden ? '0' : '1');
+              setHidden(!hidden);
+              if (!hidden) selectTab('tasks');
+            }} /> {t('Hiển thị trò chơi Vitalia trên thiết bị này', 'Show Vitalia on this device')}
+          </label>}
+          {!hidden && activeTab === 'adventure' && <Adventure {...vitalia} navigate={selectTab} onCoins={handleUpdateCoins} />}
           {activeTab === 'tasks' && (
             <TaskBoard 
               user={user} 
-              scheduleData={workoutSchedule} 
+              scheduleData={workoutSchedule}
+              gameAction={enabled ? vitalia.run : null}
               onUpdateCoins={handleUpdateCoins}
               selectedTimeSlots={selectedTimeSlots}
             />
@@ -369,6 +385,9 @@ function App() {
           {activeTab === 'profile' && (
             <UpdateProfile user={user} onUpdateProfileSuccess={handleUpdateProfileSuccess} />
           )}
+          {activeTab === 'food' && vitalia.game && <button disabled={vitalia.busy || vitalia.game.player.quests.includes('meal')}
+            onClick={() => vitalia.run('quest','meal')}>{vitalia.game.player.quests.includes('meal') ? '✓ ' : ''}
+            {t('Vitalia · Xác nhận đã dùng bữa hôm nay', 'Vitalia · Confirm today’s meal')}</button>}
           {activeTab === 'food' && (
             <ClinicalNutritionModule
               user={user}
@@ -384,8 +403,8 @@ function App() {
               initialSelectedTimeSlots={selectedTimeSlots}
             />
           )}
-          {activeTab === 'team' && <JoinTeam />}
-          {activeTab === 'shop' && (
+          {!hidden && activeTab === 'team' && <JoinTeam />}
+          {!hidden && activeTab === 'shop' && (
             <Shop 
               user={user} 
               onUpdateCoins={handleUpdateCoins} 

@@ -65,7 +65,7 @@ const formatDayTimeRanges = (day, selectedTimeSlots = []) => {
   }
 };
 
-const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
+const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAction }) => {
   const { lang, t } = useLanguage();
   const [today, setToday] = useState(() => new Date());
   const [log, setLog] = useState(null);
@@ -130,6 +130,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
     } else if (isRunning && timeLeft === 0) {
       setIsRunning(false);
       setIsBreak(true);
+      gameAction?.('quest','focus');
       
       const randomTask = MINI_TASKS[Math.floor(Math.random() * MINI_TASKS.length)];
       setCurrentMiniTask(randomTask);
@@ -143,7 +144,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
       }
     }
     return () => clearInterval(interval);
-  }, [isRunning, t, timeLeft]);
+  }, [isRunning, t, timeLeft, gameAction]);
 
   const formatTime = (seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -186,6 +187,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [] }) => {
         exercise_ids: [...new Set([...(previous?.date === date ? previous.exercise_ids : []), id])],
       }));
       if (typeof data.new_coins === 'number') onUpdateCoins?.(data.new_coins);
+      gameAction?.();
       if (data.boss) window.dispatchEvent(new CustomEvent('raid:boss-updated', { detail: data.boss }));
       if (id === 'mini_break_task') finishBreak();
       setNotice(data.message || 'Đã ghi nhận bài tập.');

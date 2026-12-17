@@ -16,7 +16,7 @@ const PatientHeader = ({
   activeTab,
   onSelectTab,
   onLogout,
-  onOpenTour
+  hideGame, onOpenTour
 }) => {
   const { lang, t } = useLanguage();
   const name = user?.nickname || t("Chiến binh", "User");
@@ -58,8 +58,11 @@ const PatientHeader = ({
     { id: 'profile', label: t('Chỉ Số Cá Nhân', 'Health Vitals') },
     { id: 'food', label: t('Thực Đơn', 'Meal Plan') },
     { id: 'schedule', label: t('Lịch Tập', 'Schedule') },
-    { id: 'team', label: t('Nhóm', 'Team') },
-    { id: 'shop', label: t('Vật Phẩm', 'Shop') },
+    ...hideGame ? [] : [
+      { id: 'adventure', label: t('Phiêu Lưu', 'Adventure') },
+      { id: 'team', label: t('Nhóm', 'Team') },
+      { id: 'shop', label: t('Vật Phẩm', 'Shop') },
+    ],
     { id: 'privacy', label: t('Quyền Riêng Tư', 'Privacy') },
   ];
 
@@ -117,7 +120,7 @@ const PatientHeader = ({
             </button>
           )}
 
-          <div className="patient-profile-pill" title={t(`Điểm thưởng sức khỏe: ${coins}`, `Health reward coins: ${coins}`)}>
+          <div hidden={hideGame} style={hideGame ? {display:'none'} : undefined} className="patient-profile-pill">
             <CoinIcon size={16} />
             <span style={{ fontWeight: 700, fontSize: '0.85rem', color: '#b45309' }}>
               {coins.toLocaleString(lang)}

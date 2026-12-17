@@ -14,7 +14,7 @@ from app.core.database import service_client
 from app.core.ollama_client import chat as check_ollama
 from app.core.rate_limiter import RateLimitMiddleware
 from app.core.security import ALLOWED_HOSTS, ALLOWED_ORIGINS, IS_PRODUCTION, RequestBodyLimitMiddleware, SecurityMiddleware
-from app.router import auth_route, exercise, profile, foodSuggest, team, raid, schedule, stats, shop, chatbot, user_schedule, privacy
+from app.router import auth_route, exercise, profile, foodSuggest, team, raid, schedule, stats, shop, chatbot, user_schedule, privacy, vitalia
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -94,6 +94,7 @@ app.include_router(exercise.router, tags=["Exercise"])
 app.include_router(foodSuggest.router, tags=["Food Suggest"])
 app.include_router(team.router, tags=["Team"])
 app.include_router(raid.router, tags=["Raid"])
+app.include_router(vitalia.router, tags=["Vitalia"])
 app.include_router(schedule.router, tags=["Schedule"])
 app.include_router(stats.router, tags=["Stats"])
 app.include_router(shop.router, tags=["Shop"])

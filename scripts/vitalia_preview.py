@@ -1,0 +1,80 @@
+"""Local, disposable Vitalia playtest. Run python scripts/vitalia_preview.py."""
+from copy import deepcopy
+from datetime import date, timedelta
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from api.app.services.vitalia import play
+
+FRONT = ROOT / "frontend"
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+app.mount("/vitalia", StaticFiles(directory=FRONT / "public/vitalia"))
+state = dict(day=date.today().isoformat(), coins=300, player={}, guild={}, active=1,
+             team=1, trained=False, pause=False, rest=True, revision=0)
+
+
+class Action(BaseModel):
+    action: str
+    value: str = ""
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return """<!doctype html><html lang="vi"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Vitalia • Chơi thử</title><link rel="stylesheet" href="/assets/style.css">
+    <style>body{background:#05181b;color:#ffedc3;font:14px system-ui;margin:0 auto;padding:12px;max-width:1320px}
+    .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 20px}
+    .tools strong{margin-right:auto}.tools button{padding:9px 12px;cursor:pointer;color:inherit;
+    border:1px solid #485957;border-radius:8px;background:#153437}</style>
+    <div id="root"></div><script type="module" src="/assets/demo.js"></script></html>"""
+
+
+@app.post("/play")
+async def command(body: Action, request: Request):
+    if request.headers.get("origin") != "http://127.0.0.1:8765":
+        raise HTTPException(403)
+    trial = deepcopy(state)
+    action = body.action
+    if action == "tomorrow":
+        trial["day"] = (date.fromisoformat(trial["day"]) + timedelta(days=1)).isoformat()
+        trial["pause"] = False
+        play(trial, "sync")
+        trial["player"]["xp"] += 100
+        action = "sync"
+    elif action == "simulate":
+        trial["pause"] = True
+        action, body.value = "quest", "focus"
+    try:
+        response = play(trial, action, body.value)
+    except ValueError as exc:
+        raise HTTPException(422) from exc
+    trial.update(coins=response["coins"], revision=trial["revision"] + 1)
+    state.update(trial)
+    return {**response, "revision": trial["revision"]}
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory(prefix="vitalia-") as folder:
+        subprocess.run(["node", "--input-type=module", "-e", """
+            import {build} from 'vite';
+            import react from '@vitejs/plugin-react';
+            await build({configFile:false,define:{'process.env.NODE_ENV': JSON.stringify('production')},publicDir:false,plugins:[react()],build:{
+              outDir:process.argv[1],lib:{entry:'preview/vitalia.jsx',formats:['es'],
+              fileName:()=> 'demo.js',cssFileName:'style'}
+            }})
+        """, folder], cwd=FRONT, check=True)
+        app.mount("/assets", StaticFiles(directory=folder))
+        uvicorn.run(app, host="127.0.0.1", port=8765)

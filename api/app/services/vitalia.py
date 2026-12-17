@@ -1,0 +1,331 @@
+"""Server-owned Vitalia rules. No medical details enter the game state."""
+from datetime import date, timedelta
+from secrets import token_hex
+
+JOBS = ("warrior", "guardian", "healer", "mage", "ranger")
+PETS = ("ember", "moss", "lumi", "astra", "clover")
+BUILDINGS = ("hall", "forge", "tree", "market", "monument")
+XP = {"plan": 50, "break": 10, "meal": 20, "focus": 10, "check": 10, "guild": 10}
+
+
+def require(condition):
+    if not condition:
+        raise ValueError("Action unavailable")
+
+
+def level(p):
+    return min(50, 1 + p["xp"] // 100)
+
+
+def award(p, amount):
+    p["xp"] += amount + (amount // 10 if p["pet"] == "astra" else 0)
+
+
+def quest(p, key, day):
+    if key in p["quests"]:
+        return
+    p["quests"].append(key)
+    award(p, XP[key])
+    if len(p["quests"]) in (1, 3):
+        p["energy"] = min(5, p["energy"] + 1)
+    if len(p["quests"]) == 4:
+        p["days"].append(day.weekday())
+        p["seasonDays"] += 1
+
+
+def refresh(s):
+    day = date.fromisoformat(s["day"])
+    week = (day - timedelta(days=day.weekday())).isoformat()
+    season = day.strftime("%Y-%m")
+    p, g = s["player"], s["guild"]
+    if not p:
+        p.update(xp=0, stage=0, pet="", pets=[], job="", path="", gear=0, rank=0,
+                 loot=[0], wins=0, prestige=0, trip="", battle=None, trophies=[], skin=0,
+                 alias=token_hex(4), wood=0, titles=[], title="", legendary=False)
+    p.setdefault("choices", [])
+    if p.get("season") != season:
+        p.update(season=season, seasonDays=0, seasonClaim=False)
+    if p.get("week") != week:
+        p.update(week=week, days=[], weekly=False, claimed=[], event=False)
+    if p.get("day") != s["day"]:
+        p.update(day=s["day"], quests=[], chest=False, energy=3, dungeon=False, donated=False)
+    if g.get("week") != week:
+        g.update(week=week, hp=0, maximum=0, board={}, boss=day.isocalendar().week % 5,
+                 village=g.get("village", dict.fromkeys(BUILDINGS, 0)), victories=g.get("victories", 0))
+    if s["trained"]:
+        quest(p, "plan", day)
+    if s["pause"]:
+        quest(p, "break", day)
+    return day
+
+
+def stats(p, village):
+    lv, pet, gear = level(p), p["pet"], p["gear"]
+    bonus = p["rank"] + p["prestige"] + gear * 2
+    return {
+        "hp": 100 + 4 * lv + 5 * village["tree"] + 20 * (p["path"] == "ward"),
+        "attack": 17 + lv * 2 + bonus + 5 * (pet == "ember") + 6 * (p["path"] == "power"),
+        "defense": 3 + lv // 2 + 4 * (pet == "moss") + 2 * (gear >= 1),
+        "skill": 12 + lv + bonus + 6 * (gear >= 3),
+    }
+
+
+def begin(p, mode, attributes):
+    require(not p["battle"] and p["energy"] > 0)
+    stage = p["stage"] + 1
+    if mode == "story":
+        require(stage <= 50 and level(p) >= (stage - 1) // 10 * 5 + 1)
+        if stage % 10 == 4:
+            p["loot"] = sorted(set(p["loot"] + [min(4, 1 + stage // 10)]))
+            p["stage"] = stage
+            award(p, 20)
+            return 15
+    elif mode == "dungeon":
+        require(level(p) >= 10 and not p["dungeon"])
+        stage = level(p)
+    elif mode == "legend":
+        require(level(p) >= 30 and not p["legendary"])
+        stage = 45
+    else:
+        require(mode == "event" and not p["event"])
+        stage = level(p) + 2
+    elite = stage % 10 in (0, 5, 9) or mode != "story"
+    health = (56 + stage * 7) * (2 if elite else 1)
+    region = (stage - 1) // 10 if mode == "story" else (4 if mode == "legend" else stage % 5)
+    p["energy"] -= 1
+    p["battle"] = dict(mode=mode, stage=stage, hp=attributes["hp"], enemy=health,
+                       maximum=health, region=region, turn=1, cooldown=0, log=[], **{"stats": attributes})
+    return 0
+
+
+def victory(p, b):
+    mode, stage = b["mode"], b["stage"]
+    p["wins"] += 1
+    p["wood"] += 1
+    p["battle"] = None
+    award(p, 30 if mode == "story" else 45)
+    grade = 0
+    if mode == "story":
+        p["stage"] = stage
+        if stage % 10 == 8:
+            pet = PETS[(stage // 10 + 1) % 5]
+            if pet not in p["pets"]:
+                p["pets"].append(pet)
+        if stage % 10 == 0:
+            grade = min(4, stage // 10 + 1)
+            title = str(stage // 10)
+            if title not in p["titles"]:
+                p["titles"].append(title)
+            p["title"] = title
+    elif mode == "legend":
+        p["legendary"] = True
+        grade = 4
+    else:
+        p[mode] = True
+        grade = 2 + (level(p) >= 20)
+    if p["pet"] == "lumi" and p["wins"] % 5 == 0:
+        grade = min(4, grade + 1)
+    p["loot"] = sorted(set(p["loot"] + [grade]))
+    return 8 + grade * 5
+
+
+def turn(p, move):
+    b = p["battle"]
+    require(b and move in ("attack", "shield", "skill"))
+    a, job, n = b["stats"], p["job"], b["turn"]
+    region = b["region"]
+    heavy = n % (2 if region == 1 else 3) == 0
+    hit = a["attack"]
+    guard = move == "shield"
+    heal = 4 if p["pet"] == "clover" else 0
+    if move == "skill":
+        require(level(p) >= 8 and job and not b["cooldown"])
+        b["cooldown"] = 4
+        hit += a["skill"]
+        if job == "warrior":
+            hit += a["attack"]
+        elif job == "guardian":
+            guard = True
+        elif job == "healer":
+            heal += a["hp"] // 3
+        elif job == "mage":
+            hit += b["maximum"] // 6
+        elif job == "ranger":
+            hit *= 2 if n % 2 else 1
+    elif guard:
+        hit //= 3
+    if p["gear"] >= 2 and n % 4 == 0:
+        hit *= 2
+    if region == 0 and guard and heavy:
+        hit += a["attack"]
+    if region == 2 and n % 2 == 0 and move == "attack":
+        hit //= 2
+    if region == 3 and move == "shield":
+        heal += a["hp"] // 10
+    if region == 4 and b["enemy"] <= b["maximum"] // 2:
+        hit += a["skill"] // 2
+    b["enemy"] = max(0, b["enemy"] - hit)
+    incoming = max(1, 11 + b["stage"] - a["defense"]) * (3 if heavy else 1)
+    if region == 4 and b["enemy"] <= b["maximum"] // 2:
+        incoming += 10
+    if guard:
+        incoming //= 5
+    if not b["enemy"]:
+        incoming = 0
+    b["hp"] = min(a["hp"], b["hp"] + heal) - incoming
+    b["turn"] += 1
+    b["cooldown"] = max(0, b["cooldown"] - 1)
+    b["log"] = (b["log"] + [[n, move, hit, incoming]])[-4:]
+    p["last"] = b["log"]
+    if not b["enemy"]:
+        return victory(p, b)
+    if b["hp"] <= 0:
+        p["battle"] = None
+        p["energy"] = min(5, p["energy"] + 1)
+        return -1
+    return 0
+
+
+def raid(s, day):
+    p, g = s["player"], s["guild"]
+    require("guild" not in p["quests"] and (not g["maximum"] or g["hp"] > 0))
+    if not g["maximum"]:
+        g["maximum"] = g["hp"] = max(1, s["active"]) * 400
+    job = p["job"] or "warrior"
+    row = g["board"].setdefault(p["alias"], {})
+    phase = int(g["hp"] * 3 <= g["maximum"] * 2) + int(g["hp"] * 3 <= g["maximum"])
+    preferred = (("warrior", "ranger"), ("mage",), ("guardian", "healer"))[phase]
+    points = 85 + min(25, level(p)) + 5 * g["village"]["hall"] + 20 * (job in preferred)
+    points = min(g["hp"], points)
+    row[job] = row.get(job, 0) + points
+    g["hp"] -= points
+    if not g["hp"]:
+        g["victories"] += 1
+    quest(p, "guild", day)
+    p["wood"] += 2
+
+
+def play(s, action, value=""):
+    day = refresh(s)
+    p, g = s["player"], s["guild"]
+    village = g["village"]
+    delta = 0
+    result = action
+    if action == "sync":
+        pass
+    elif action == "quest":
+        require(value in ("meal", "check", "focus") or (value == "plan" and s["rest"]))
+        quest(p, value, day)
+    elif action == "chest":
+        require(len(p["quests"]) >= 4 and not p["chest"])
+        p["chest"] = True
+        p["wood"] += 3
+        delta = 15
+    elif action == "weekly":
+        require(len(p["days"]) >= 4 and not p["weekly"])
+        p["weekly"] = True
+        delta = 50
+    elif action == "season":
+        require(p["seasonDays"] >= 12 and not p["seasonClaim"])
+        p["seasonClaim"] = True
+        p["titles"].append(p["season"])
+        delta = 100
+    elif action == "choice":
+        require(value in ("light", "listen") and len(p["choices"]) < 5)
+        require(p["stage"] == len(p["choices"]) * 10 + 4)
+        p["choices"].append(value)
+        if value == "light":
+            p["wood"] += 3
+        else:
+            award(p, 20)
+    elif action == "fight":
+        if value == "story":
+            require(p["stage"] % 10 != 4 or len(p["choices"]) > p["stage"] // 10)
+        delta = begin(p, value, stats(p, village))
+        if value == "event":
+            p["battle"]["region"] = g["boss"]
+        if delta:
+            result = "treasure"
+    elif action == "retreat":
+        require(p["battle"])
+        p["battle"] = None
+        p["energy"] = min(5, p["energy"] + 1)
+    elif action == "turn":
+        require(p["battle"])
+        for _ in range(100 if value == "auto" else 1):
+            b = p["battle"]
+            move = value
+            if value == "auto":
+                ready = p["job"] and level(p) >= 8 and not b["cooldown"]
+                heavy = b["turn"] % (2 if b["region"] == 1 else 3) == 0
+                move = "shield" if heavy else "skill" if ready else "attack"
+            reward = turn(p, move)
+            if reward:
+                result = "win" if reward > 0 else "loss"
+                delta = max(0, reward)
+                break
+    elif action in ("job", "path", "pet", "title"):
+        require(not p["battle"])
+        if action == "job":
+            require(level(p) >= 5 and value in JOBS)
+        elif action == "path":
+            require(level(p) >= 20 and value in ("power", "ward"))
+        elif action == "pet":
+            require(value in p["pets"] and not p["trip"])
+        else:
+            require(value in p["titles"])
+        p[action] = value
+    elif action == "trip":
+        require(p["pet"] and not p["battle"])
+        if p["trip"]:
+            require(p["trip"] < s["day"])
+            p["trip"] = ""
+            p["pet"] = p.pop("away")
+            p["wood"] += 4
+            delta = 20
+        else:
+            p.update(trip=s["day"], away=p["pet"], pet="")
+    elif action in ("gear", "skin"):
+        require(not p["battle"] and value in [str(x) for x in p["loot"]])
+        p[action] = int(value)
+    elif action == "upgrade":
+        require(level(p) >= 15 and p["rank"] < 10 and not p["battle"])
+        delta = -(50 + 10 * p["rank"] - village["forge"] * 5)
+        p["rank"] += 1
+    elif action == "prestige":
+        require(level(p) == 50 and p["stage"] == 50 and not p["battle"])
+        p.update(stage=0, xp=0, prestige=p["prestige"] + 1, job="", path="", choices=[])
+    elif action == "raid":
+        raid(s, day)
+    elif action == "claim":
+        require(p["alias"] in g["board"])
+        for pct in (75, 50, 25, 0):
+            if g["hp"] * 100 <= g["maximum"] * pct and pct not in p["claimed"]:
+                p["claimed"].append(pct)
+                delta += 10 + village["monument"] * 2
+                if not pct:
+                    p["loot"] = sorted(set(p["loot"] + [4]))
+        require(delta > 0)
+    elif action == "build":
+        require(value in BUILDINGS and village[value] < 5 and p["wood"] >= 3 and not p["donated"])
+        p["wood"] -= 3
+        p["donated"] = True
+        village[value] += 1
+    elif action == "buy":
+        require(value in ("1", "2", "3", "4") and int(value) not in p["loot"])
+        delta = -int(value) * (80 - village["market"] * 5)
+        p["loot"] = sorted(p["loot"] + [int(value)])
+    else:
+        raise ValueError("Unknown action")
+    require(s["coins"] + delta >= 0)
+    if level(p) >= 3 and "ember" not in p["pets"]:
+        p["pets"].append("ember")
+        if not p["trip"]:
+            p["pet"] = "ember"
+    for name, condition in (("first", p["wins"]), ("steady", p["weekly"]),
+                            ("collector", len(p["pets"]) == 5), ("hero", p["stage"] == 50),
+                            ("legend", p["legendary"]), ("builder", p["donated"])):
+        if condition and name not in p["trophies"]:
+            p["trophies"].append(name)
+    return dict(player=p, guild=g, level=level(p), stats=stats(p, village), day=s["day"],
+                rest=s["rest"], coins=s["coins"] + delta, delta=delta, result=result)
