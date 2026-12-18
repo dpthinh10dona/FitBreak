@@ -132,6 +132,7 @@ export default function start(parent, io) {
   };
   io.interact = () => near && interact(near);
   function paint(time, delta) {
+    if (!bg) return;
     const { game, names, t } = io,
       p = game.player,
       b = p.battle;
@@ -481,12 +482,33 @@ export default function start(parent, io) {
     scene: {
       preload() {
         for (const name of ['village', 'friends', 'guardians'])
-          this.load.image(name, '/vitalia/' + (name === 'village' ? '' : 'pixel-') + name + '.png');
+          this.load.image(name, '/vitalia/' + (name === 'village' ? '' : 'pixel-') + name + '.png?v=7b48943');
       },
       create() {
         scene = this;
-        setup();
-        io.ready = true;
+        const files = ['village', 'friends', 'guardians'];
+        const missing = files.filter((name) => !this.textures.exists(name));
+        if (!missing.length) {
+          setup();
+          io.ready = true;
+          return;
+        }
+        Promise.all(missing.map((name) => new Promise((resolve, reject) => {
+          const picture = new Image();
+          picture.onload = async () => {
+            try {
+              await picture.decode();
+              this.textures.addImage(name, picture);
+              resolve();
+            } catch (error) { reject(error); }
+          };
+          picture.onerror = () => reject(new Error('Missing image: ' + name));
+          picture.src = '/vitalia/' + (name === 'village' ? '' : 'pixel-') + name + '.png?retry=' + Date.now();
+        }))).then(() => {
+          if (!scene?.sys?.isActive()) return;
+          setup();
+          io.ready = true;
+        }).catch(() => io.talk('failed'));
       },
       update: paint,
     },

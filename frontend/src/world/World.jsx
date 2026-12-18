@@ -555,7 +555,10 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       );
     if (dialog === 'books') return link('adventure', labels.books);
     if (dialog === 'failed')
-      return <p>{t('Không tải được bản đồ. Hãy tải lại trang.', 'Map unavailable. Please reload.')}</p>;
+      return <>
+        <p>{t('Không tải được ảnh bản đồ. Kiểm tra kết nối rồi thử lại.', 'The map image could not load. Check the connection and retry.')}</p>
+        {button(t('Tải lại ảnh', 'Reload images'), () => window.location.reload())}
+      </>;
     if (who)
       return (
         <>
@@ -785,7 +788,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       )}
       {!!error && (
         <div role="alert" className="lan-error">
-          {t('Chưa lưu được.', 'Not saved.')} {button(t('Đồng bộ', 'Sync'), () => run(), busy)}
+          {t('Chưa đồng bộ được', 'Sync failed')} ({error}).{' '}
+          {button(t('Thử lại', 'Retry'), () => run(), busy)}
         </div>
       )}
     </section>
