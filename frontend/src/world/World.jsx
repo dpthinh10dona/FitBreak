@@ -727,6 +727,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
             ].map(([code, label]) => (
               <button
                 key={code}
+                className="lan-combat"
+                aria-label={code}
                 onClick={() => {
                   io.action = actions[code];
                 }}
@@ -739,23 +741,26 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           )}
           {(!p.battle || room !== 'field' || near) && (
             <button className="lan-action" disabled={!near} onClick={() => io.interact?.()}>
-              E ·{' '}
-              {labels[near] ||
-                (near.startsWith('find') ? t('Nhặt', 'Take') : near) ||
-                t('Tương tác', 'Interact')}
+              <kbd>E</kbd>
+              <span>
+                {labels[near] ||
+                  (near.startsWith('find') ? t('Nhặt', 'Take') : near) ||
+                  t('Tương tác', 'Interact')}
+              </span>
             </button>
           )}
         </div>
         <div className="lan-short">
           {[
-            ['keeper', Backpack, 'B'],
-            ['journal', ScrollText, 'J'],
-            ['map', Map, 'M'],
-            ['menu', Settings, 'Esc'],
-          ].map(([name, Icon, k]) => (
-            <button key={k} aria-label={k} onClick={() => open(name)}>
+            ['keeper', Backpack, 'B', t('Túi đồ', 'Bag')],
+            ['journal', ScrollText, 'J', t('Nhiệm vụ', 'Quests')],
+            ['map', Map, 'M', t('Bản đồ', 'Map')],
+            ['menu', Settings, 'Esc', t('Menu', 'Menu')],
+          ].map(([name, Icon, k, label]) => (
+            <button key={k} className="lan-menu-btn" aria-label={label} title={label + ' · ' + k} onClick={() => open(name)}>
               <Icon size={18} />
-              <span>{k}</span>
+              <span>{label}</span>
+              <kbd>{k}</kbd>
             </button>
           ))}
           {online &&

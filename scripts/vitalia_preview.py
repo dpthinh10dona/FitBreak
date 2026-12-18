@@ -39,8 +39,13 @@ def index():
     <title>Vitalia • Chơi thử</title><link rel="stylesheet" href="/assets/style.css">
     <style>body{background:#05181b;color:#ffedc3;font:14px system-ui;margin:0 auto;padding:12px;max-width:1320px}
     .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 20px}
-    .tools strong{margin-right:auto}.tools button{padding:9px 12px;cursor:pointer;color:inherit;
-    border:1px solid #485957;border-radius:8px;background:#153437}</style>
+    .tools strong{margin-right:auto}.tools button{padding:10px 14px;min-height:42px;cursor:pointer;
+    color:#fff0c9;border:2px solid #68858b;border-radius:7px;
+    background:linear-gradient(#2a5360,#193644);box-shadow:0 3px #071723,inset 0 1px #ffffff30}
+    .tools button:hover{border-color:#f4cb78;background:linear-gradient(#3a6d72,#245261)}
+    .tools button:active{transform:translateY(2px);box-shadow:0 1px #071723}
+    .tools button:focus-visible{outline:3px solid #ffeba4;outline-offset:3px}
+    .tools button:disabled{opacity:.5;cursor:default}</style>
     <div id="root"></div><script type="module" src="/assets/demo.js"></script></html>"""
 
 

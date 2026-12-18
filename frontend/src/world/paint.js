@@ -1,15 +1,43 @@
 // Integer-grid art. Cache the background once on arrival.
 const ink = '#21182a',
   gold = '#ffcc68';
+const glowCache = new Map();
 export function rect(c, x, y, w, h, color) {
   c.fillStyle = color;
   c.fillRect(Math.floor(x), Math.floor(y), w, h);
 }
 export function glow(c, x, y, r, color = '#ffb437') {
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color + 'a0');
-  g.addColorStop(1, color + '00');
-  rect(c, x - r, y - r, r * 2, r * 2, g);
+  const key = color + r;
+  let sprite = glowCache.get(key);
+  if (!sprite) {
+    sprite = document.createElement('canvas');
+    sprite.width = sprite.height = r * 2;
+    const context = sprite.getContext('2d');
+    const gradient = context.createRadialGradient(r, r, 0, r, r, r);
+    gradient.addColorStop(0, color + 'a0');
+    gradient.addColorStop(1, color + '00');
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, sprite.width, sprite.height);
+    glowCache.set(key, sprite);
+  }
+  c.drawImage(sprite, Math.round(x - r), Math.round(y - r));
+}
+export function interiorAtlas(c, image, room, decor = 0) {
+  const rooms = ['home', 'shop', 'care', 'food', 'guild', 'forge', 'library'];
+  const index = rooms.indexOf(room);
+  const width = image.width / 4;
+  const height = image.height / 2;
+  c.drawImage(image, (index % 4) * width, Math.floor(index / 4) * height, width, height, 0, 0, 480, 300);
+  if (room === 'home' && decor) {
+    const flowers = decor === 1 ? ['#cde78b', '#ff9bb2'] : ['#ffd572', '#ffefae'];
+    for (const x of [180, 214, 256, 290]) {
+      rect(c, x, 52, 3, 16, '#456948');
+      rect(c, x - 4, 49, 11, 7, flowers[(x / 2) % 2 ? 0 : 1]);
+    }
+    if (decor === 2) {
+      for (const x of [174, 242, 309]) glow(c, x, 40, 16, '#ffcd78');
+    }
+  }
 }
 function random(seed) {
   return () => {

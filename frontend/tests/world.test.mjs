@@ -8,7 +8,7 @@ test('Every entrance, counter, exit and quest item is reachable from spawn', () 
   const rooms = ['village', ...village.filter((v) => v.type === 'door').map((v) => v.name)];
   assert.equal(rooms.length, 9);
   for (const room of rooms) {
-    const queue = [room === 'village' ? [222, 294] : [240, 238]],
+    const queue = [room === 'village' ? [320, 320] : [240, 238]],
       seen = new Set();
     const remaining = new Set(points(room, p));
     for (const [x, y] of queue) {
@@ -22,6 +22,13 @@ test('Every entrance, counter, exit and quest item is reachable from spawn', () 
     }
     assert.deepEqual([...remaining], [], room);
   }
+});
+test('Village walls follow the buildings and every door has a walkable approach', () => {
+  const player = { friends: {} };
+  for (const [x, y] of [[120, 220], [310, 245], [500, 235], [230, 55]])
+    assert.equal(walkable('village', x, y, player), false, `wall at ${x},${y}`);
+  for (const [x, y] of [[320, 105], [135, 132], [493, 132], [128, 289], [310, 303], [500, 287], [84, 294], [320, 338]])
+    assert.equal(walkable('village', x, y, player), true, `door at ${x},${y}`);
 });
 test('Opening battle uses bounded inputs and ends in victory', () => {
   const battle = { enemy: 63, maximum: 63, stage: 1, hp: 104, stats: { attack: 19, hp: 104, defense: 3 } };

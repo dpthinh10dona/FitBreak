@@ -4,9 +4,11 @@ import { createRoot } from 'react-dom/client';
 import Adventure from '../src/components/Adventure';
 import { LanguageProvider } from '../src/language';
 import { useLanguage } from '../src/useLanguage';
+import { CalendarDays, Clock3, Sparkles } from 'lucide-react';
+import './vitalia.css';
 
 export default function Preview() {
-  const { t, toggleLang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const [area, setArea] = useState(null);
   const [game, setGame] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -53,16 +55,31 @@ export default function Preview() {
   }
   return (
     <>
-      <div className="tools">
-        <strong>{t('Chơi thử • Tiến trình tạm', 'Preview • Temporary progress')}</strong>
-        <button onClick={toggleLang}>VI / EN</button>
-        <button disabled={busy} onClick={() => run('tomorrow')}>
-          {t('Qua ngày (+100 EXP)', 'Next day (+100 EXP)')}
-        </button>
-        <button disabled={busy} onClick={() => run('simulate')}>
-          {t('Mô phỏng Pomodoro', 'Simulate Pomodoro')}
-        </button>
-      </div>
+      <section className="preview-toolbar" aria-label={t('Công cụ chơi thử', 'Preview controls')}>
+        <div className="preview-heading">
+          <span className="preview-mark" aria-hidden="true"><Sparkles size={20} /></span>
+          <span>
+            <strong>VITALIA <em>{t('CHƠI THỬ', 'PREVIEW')}</em></strong>
+            <small>{t('Tiến trình tạm trên máy này', 'Temporary progress on this device')}</small>
+          </span>
+        </div>
+        <div className="preview-actions">
+          <div className="preview-languages" role="group" aria-label={t('Ngôn ngữ', 'Language')}>
+            {['vi', 'en'].map((code) => (
+              <button key={code} className={lang === code ? 'is-active' : ''} aria-pressed={lang === code}
+                onClick={() => setLang(code)}>{code.toUpperCase()}</button>
+            ))}
+          </div>
+          <button className="preview-simulate" disabled={busy} onClick={() => run('tomorrow')}>
+            <CalendarDays size={19} />
+            <span>{t('Qua ngày', 'Next day')}<small>+100 EXP</small></span>
+          </button>
+          <button className="preview-simulate" disabled={busy} onClick={() => run('simulate')}>
+            <Clock3 size={19} />
+            <span>{t('Pomodoro', 'Pomodoro')}<small>{t('Mô phỏng', 'Simulate')}</small></span>
+          </button>
+        </div>
+      </section>
       {hint && <p>{hint}</p>}
       <div className="v-preview">
         <Village

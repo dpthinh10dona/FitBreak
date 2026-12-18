@@ -265,3 +265,53 @@
 .v-shell .main-content .patient-header-container {
   position: static;
 }
+
+.v-bar {
+  border-bottom-color: #a77b4d;
+  background: linear-gradient(180deg, #19374b, #0d2436);
+}
+.v-bar button,
+.v-link button,
+.v-care button,
+.v-guide button {
+  border: 2px solid #607b82;
+  border-radius: 7px;
+  color: #fff1ce;
+  background: linear-gradient(180deg, #2b505e, #193645);
+  box-shadow: 0 3px 0 #071723, inset 0 1px #ffffff2c;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.v-bar button:hover,
+.v-link button:hover,
+.v-care button:hover,
+.v-guide button:hover {
+  border-color: #e5c585;
+  background: linear-gradient(180deg, #3b6871, #27505f);
+}
+.v-bar button:active,
+.v-link button:active,
+.v-care button:active,
+.v-guide button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #071723;
+}
+.v-tools > button {
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+}
+.v-bar .lang-switch-btn.active,
+.v-guide button:last-child {
+  color: #352414;
+  border-color: #fff0ba;
+  background: linear-gradient(180deg, #ffe4a4, #e9ad56);
+  box-shadow: 0 3px 0 #8d5527, inset 0 1px #fff8d9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v-bar button,
+  .v-link button,
+  .v-care button,
+  .v-guide button {
+    transition: none;
+  }
+}

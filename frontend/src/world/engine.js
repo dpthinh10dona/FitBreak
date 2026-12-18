@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { actor, glow, interior, wilderness, rect } from './paint';
+import { actor, glow, interiorAtlas, wilderness, rect } from './paint';
 import { sample, encounter } from './encounter';
 import { walkable, points, village, jobs } from './places';
 
@@ -43,6 +43,10 @@ export default function start(parent, io) {
     clock = 0,
     submitted = false;
   const keys = io.keys;
+  const imageUrl = (name, query) =>
+    '/vitalia/' +
+    (name === 'village' ? 'village' : name === 'interiors' ? 'interiors-atlas' : 'pixel-' + name) +
+    '.png?' + query;
   const players = new Map();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastMove = 0;
@@ -65,7 +69,7 @@ export default function start(parent, io) {
     c.imageSmoothingEnabled = false;
     if (room === 'village') c.drawImage(asset('village'), 0, 0, 640, 360);
     else if (room === 'field') wilderness(c, region);
-    else interior(c, room, p.decor);
+    else interiorAtlas(c, asset('interiors'), room, p.decor);
     display?.destroy();
     if (canvas) scene.textures.remove('frame');
     canvas = scene.textures.createCanvas('frame', bg.width, bg.height);
@@ -84,18 +88,7 @@ export default function start(parent, io) {
     room = out ? 'village' : next;
     if (out) {
       x = door.x;
-      y =
-        door.y < 170
-          ? 179
-          : door.name === 'home'
-            ? 294
-            : door.name === 'forge'
-              ? 179
-              : door.name === 'library'
-                ? 209
-                : 178;
-      if (door.name === 'forge') x = 119;
-      if (door.name === 'home') x = 222;
+      y = door.y < 170 ? 174 : door.name === 'home' ? 320 : Math.min(door.y + 14, 314);
     } else {
       x = 240;
       y = 238;
@@ -152,7 +145,7 @@ export default function start(parent, io) {
       paused = false;
       delta = 0;
     }
-    const dt = Math.min(delta, 60);
+    const dt = Math.min(delta, 40);
     clock += dt;
     if (previous !== [room, io.region ?? b?.region ?? Math.min(4, Math.floor(p.stage / 10)), p.decor].join())
       setup();
@@ -283,7 +276,7 @@ export default function start(parent, io) {
           Math.abs(x - o.x) < 17 &&
           Math.abs(y - o.y) < 9 &&
           moving &&
-          (o.name === 'forge' ? dx < 0 : o.y < 165 ? dy < 0 : dy > 0)
+          (o.name === 'forge' ? dx < 0 : o.name === 'home' || o.name === 'exit' ? dy > 0 : dy < 0)
         ) {
           travel(o.name);
           return;
@@ -400,8 +393,7 @@ export default function start(parent, io) {
       );
     }
     const cam = scene.cameras.main;
-    cam.centerOn(Math.round(x), Math.round(y));
-    const left = Math.round(Math.min(bg.width - cam.width, Math.max(0, x - cam.width / 2)));
+    const left = Math.min(bg.width - cam.width, Math.max(0, x - cam.width / 2));
     cam.setScroll(left, 0);
     if (!io.equipped)
       actor(
@@ -478,15 +470,15 @@ export default function start(parent, io) {
     banner: false,
     audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false },
-    fps: { target: 40, forceSetTimeOut: true },
+    fps: { target: 60 },
     scene: {
       preload() {
-        for (const name of ['village', 'friends', 'guardians'])
-          this.load.image(name, '/vitalia/' + (name === 'village' ? '' : 'pixel-') + name + '.png?v=7b48943');
+        for (const name of ['village', 'friends', 'guardians', 'interiors'])
+          this.load.image(name, imageUrl(name, 'v=2'));
       },
       create() {
         scene = this;
-        const files = ['village', 'friends', 'guardians'];
+        const files = ['village', 'friends', 'guardians', 'interiors'];
         const missing = files.filter((name) => !this.textures.exists(name));
         if (!missing.length) {
           setup();
@@ -503,7 +495,7 @@ export default function start(parent, io) {
             } catch (error) { reject(error); }
           };
           picture.onerror = () => reject(new Error('Missing image: ' + name));
-          picture.src = '/vitalia/' + (name === 'village' ? '' : 'pixel-') + name + '.png?retry=' + Date.now();
+          picture.src = imageUrl(name, 'retry=' + Date.now());
         }))).then(() => {
           if (!scene?.sys?.isActive()) return;
           setup();
