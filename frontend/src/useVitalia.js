@@ -25,7 +25,10 @@ export function useVitalia(id, tab) {
           if (!response.ok) throw response;
           const data = await response.json();
           if (!controller.signal.aborted) {
-            setGame({ ...data, owner: id });
+            setGame((previous) => {
+              const xpGain = previous?.owner === id ? Math.max(0, data.player.xp - previous.player.xp) : 0;
+              return { ...data, owner: id, xpGain };
+            });
             setError(0);
           }
         } catch (err) {
@@ -51,10 +54,10 @@ export function useVitalia(id, tab) {
     };
   }, [id, run]);
   useEffect(() => {
-    if (id && (tab === 'adventure' || game?.owner !== id)) run();
-  }, [id, tab, run, game?.owner]);
+    if (id) run();
+  }, [id, tab, run]);
   useEffect(() => {
-    if (!id || tab !== 'adventure') return;
+    if (!id) return;
     const midnight = new Date();
     midnight.setUTCHours(17, 0, 1, 0);
     if (midnight <= Date.now()) midnight.setUTCDate(midnight.getUTCDate() + 1);

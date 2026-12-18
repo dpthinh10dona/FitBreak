@@ -9,7 +9,15 @@ Bản thử dùng cùng giao diện và luật chơi với ứng dụng. Qua ng�
 ## Trong VitaLab
 
 - Áp dụng các migration hiện có đến `20261204_production_transactions.sql` trước khi chạy `api/migrations/20261217_vitalia.sql` trên dự án Supabase đích. Triển khai API trước frontend. Giữ service role ở máy chủ.
-- Vào **Phiêu Lưu** với một hồ sơ đã khởi tạo. Ẩn hoặc bật phần game tại **Quyền Riêng Tư**. Tùy chọn này chỉ thay đổi hiển thị trên thiết bị. Luồng ghi bài tập, xu và Boss vận động cũ vẫn hoạt động.
+### Khám phá và điều khiển
+
+- Nhân vật mới bắt đầu trong nhà. Đi về phía nam để ra làng, đi lên theo đường bên trái thư viện gặp Auren. Nhận nhiệm vụ, đến Chợ làng bên trái nói chuyện với Milo rồi đi qua cổng đá phía bắc. Sau trận đầu, nhặt tinh thể và về trả cho Auren. Nếu đã vượt màn đầu ở phiên bản trước, có thể nhặt tinh thể ngay sau khi nhận kiếm.
+- WASD hoặc mũi tên di chuyển, Shift chạy nhanh. Nhấn E hoặc nút tương tác khi đến gần. Trên điện thoại kéo cần tròn. B và C mở trang bị, J mở nhiệm vụ, M xem bản đồ, Esc đóng hộp thoại hoặc mở menu. Nhà riêng có giường đổi trang trí và tủ đồ. Gặp Lyra để vào lịch tập, hồ sơ và trợ lý. Cài đặt cho phép ẩn trò chơi.
+- Space hoặc 1 tấn công, Q né, 2 đỡ, 3 dùng kỹ năng, 4 hồi máu kèm tấn công. Tránh vòng đỏ khi Boss chuẩn bị đánh. Máy chủ phát lại thao tác 100 ms mỗi bước, tối đa 120 giây. Chỉ kết quả cuối được ghi vào trận. Tải lại giữa trận sẽ trở về làng và có thể vào lại từ đầu trận qua cổng, không mất thêm năng lượng. Chế độ theo lượt vẫn có trong nhật ký.
+- Đi về phía trái vùng chiến đấu để chọn đường mòn, phía phải để tìm ký ức. Gặp Hana để nấu súp bằng gỗ, Bram để rèn và phân rã, Milo để mua bán bảo vật. Lợi ích của kiếm mở đầu áp dụng trong chiến đấu trực tiếp. Nhiệm vụ phụ theo từng NPC chỉ thưởng một lần.
+- Bật chia sẻ vị trí trong menu để thấy đồng đội cùng phòng và vẫy tay. Mỗi máy chủ lưu tạm vị trí với mã ngẫu nhiên, ẩn sau 4 giây nếu không cập nhật. Thông tin đội được kiểm tra lại sau tối đa 12 giây. Chế độ này cần cùng một tiến trình API, không đồng bộ trận đánh cá nhân. Boss hội dùng dữ liệu chung như trước.
+- Bản đồ làng nằm ở `frontend/src/world/village.tmj.json`. Giữ tên lớp World trong Tiled. Các vùng floor cho phép đi lại, door và npc là điểm tương tác. Các trường mới trong JSON nhân vật được khởi tạo khi đồng bộ. Không cần thêm bảng cho bản cập nhật này.
+
 - Hoàn thành lịch cá nhân hoặc xác nhận nghỉ nếu không có bài hôm nay. Bữa ăn và điểm danh do người chơi tự xác nhận. Phiên tập trung do trình duyệt báo khi hết giờ. Đây là các tín hiệu trò chơi, không phải thông tin sức khỏe đã xác minh.
 - Mỗi ngày bắt đầu với ba năng lượng theo giờ Việt Nam. Nhiệm vụ đầu và thứ ba cộng một năng lượng. Ngày có ít nhất bốn nhiệm vụ được tính vào mục tiêu tuần và tháng. Tuần bắt đầu thứ Hai.
 - Trong hành trình, mở rương ở màn 4, chọn cách xử lý và giải cứu bạn đồng hành ở màn 8. Các chương mở ở cấp 1, 6, 11, 16 và 21 sau khi vượt chương trước. Bấm vùng đã hoàn thành để đọc nhật ký. Lựa chọn chiếm đa số quyết định kết thúc.

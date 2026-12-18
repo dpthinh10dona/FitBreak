@@ -17,9 +17,11 @@ import '../style/telehealthChatbot.css';
  * - Hiển thị Card xác nhận đề xuất y khoa (Verification Proposal) trước khi lưu vào Supabase.
  * - Tự động reload lại Header khi người dùng xác nhận cập nhật thông tin sức khỏe.
  */
-const TelehealthDoctorChatbot = ({ user, onProfileUpdated }) => {
+const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
   const { lang, t } = useLanguage();
-  const [isOpen, setIsOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const isOpen=open??localOpen;
+  const setIsOpen=onOpen??setLocalOpen;
   const [hasConsent, setHasConsent] = useState(() => {
     try {
       return localStorage.getItem(AI_HEALTH_CONSENT_KEY) === 'true';

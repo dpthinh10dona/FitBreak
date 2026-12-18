@@ -1,6 +1,7 @@
 """Server-owned Vitalia rules. No medical details enter the game state."""
 from datetime import date, timedelta
 from secrets import token_hex
+from .vitalia_field import resolve
 
 JOBS = ("warrior", "guardian", "healer", "mage", "ranger")
 PETS = ("ember", "moss", "lumi", "astra", "clover")
@@ -43,12 +44,17 @@ def refresh(s):
                  loot=[0], wins=0, prestige=0, trip="", battle=None, trophies=[], skin=0,
                  alias=token_hex(4), wood=0, titles=[], title="", legendary=False)
     p.setdefault("choices", [])
+    p.setdefault("lantern", 0)
+    p.setdefault("errands", {})
+    p.setdefault("decor", 0)
+    p.setdefault("friends", {})
+    p.setdefault("memories", [])
     if p.get("season") != season:
         p.update(season=season, seasonDays=0, seasonClaim=False)
     if p.get("week") != week:
         p.update(week=week, days=[], weekly=False, claimed=[], event=False)
     if p.get("day") != s["day"]:
-        p.update(day=s["day"], quests=[], chest=False, energy=3, dungeon=False, donated=False)
+        p.update(day=s["day"], quests=[], chest=False, energy=3, dungeon=False, donated=False, soup=False)
     if g.get("week") != week:
         g.update(week=week, hp=0, maximum=0, board={}, boss=day.isocalendar().week % 5,
                  village=g.get("village", dict.fromkeys(BUILDINGS, 0)), victories=g.get("victories", 0))
@@ -106,6 +112,8 @@ def victory(p, b):
     award(p, 30 if mode == "story" else 45)
     grade = 0
     if mode == "story":
+        if p["lantern"] == 2:
+            p["lantern"] = 3
         p["stage"] = stage
         if stage % 10 == 8:
             pet = PETS[(stage // 10 + 1) % 5]
@@ -213,6 +221,58 @@ def play(s, action, value=""):
     result = action
     if action == "sync":
         pass
+    elif action == "lantern":
+        require((p["lantern"], value) in ((0, "accept"), (1, "sword"), (3, "crystal"), (4, "return")))
+        p["lantern"] += 1
+        if value == "sword" and p["stage"] > 0:
+            p["lantern"] = 3
+        if value == "return":
+            award(p, 40)
+            p["friends"]["Auren"] = 1
+            p["wood"] += 2
+            delta = 25
+    elif action == "errand":
+        npc, step = value.split(":")
+        require(npc in ("Hana", "Bram", "Lyra", "Kael", "Milo"))
+        n = p["errands"].get(npc, 0)
+        require(n < 3 and step == ("accept", "find", "return")[n])
+        p["errands"][npc] = n + 1
+        if n == 2:
+            p["friends"][npc] = 1
+            award(p, 15)
+            p["wood"] += 1
+    elif action == "decorate":
+        require(value in ("0", "1", "2"))
+        p["decor"] = int(value)
+    elif action == "memory":
+        require(value in ("0", "1", "2", "3", "4"))
+        i = int(value)
+        require(i not in p["memories"] and p["stage"] >= i * 10 and level(p) >= 1 + i * 5)
+        p["memories"].append(i)
+        p["wood"] += 2
+        award(p, 10)
+    elif action == "cook":
+        require(not p.get("soup") and p["energy"] < 5 and p["wood"] >= 1)
+        p["wood"] -= 1
+        p["energy"] += 1
+        p["soup"] = True
+    elif action == "sell":
+        require(not p["battle"] and value in ("1", "2", "3", "4"))
+        item = int(value)
+        require(item in p["loot"] and item not in (p["gear"], p["skin"]))
+        p["loot"].remove(item)
+        delta = item * 15
+    elif action == "forge":
+        require(not p["battle"] and value in ("1", "2", "3", "4"))
+        item = int(value)
+        if item in p["loot"]:
+            require(item not in (p["gear"], p["skin"]))
+            p["loot"].remove(item)
+            p["wood"] += 2 * item
+        else:
+            require(p["wood"] >= 4 * item)
+            p["wood"] -= 4 * item
+            p["loot"] = sorted(p["loot"] + [item])
     elif action == "quest":
         require(value in ("meal", "check", "focus") or (value == "plan" and s["rest"]))
         quest(p, value, day)
@@ -250,6 +310,14 @@ def play(s, action, value=""):
         require(p["battle"])
         p["battle"] = None
         p["energy"] = min(5, p["energy"] + 1)
+    elif action == "field":
+        if resolve(p, value):
+            delta = victory(p, p["battle"])
+            result = "win"
+        else:
+            p["battle"] = None
+            p["energy"] = min(5, p["energy"] + 1)
+            result = "loss"
     elif action == "turn":
         require(p["battle"])
         for _ in range(100 if value == "auto" else 1):

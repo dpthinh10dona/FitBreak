@@ -1,3 +1,4 @@
+import { Village } from '../src/components/Village';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import Adventure from '../src/components/Adventure';
@@ -6,6 +7,7 @@ import { useLanguage } from '../src/useLanguage';
 
 export default function Preview() {
   const { t, toggleLang } = useLanguage();
+  const [area, setArea] = useState(null);
   const [game, setGame] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(0);
@@ -32,8 +34,16 @@ export default function Preview() {
     run();
   }, []);
   function navigate(link) {
-    if (link === 'tasks') run('simulate');
-    else
+    note('');
+    const n = ['adventure', 'quests', 'keeper', 'pets', 'guild', 'trials'].indexOf(link);
+    if (n >= 0) setArea(n);
+    else if (link === 'shop') setArea(2);
+    else if (link === 'food') setArea(1);
+    else if (['care', 'schedule', 'privacy', 'team'].includes(link)) setArea('care');
+    else if (link === 'tasks') {
+      run('simulate');
+      setArea(1);
+    } else
       note(
         t(
           'Tính năng này dùng tài khoản trong ứng dụng đầy đủ.',
@@ -54,7 +64,59 @@ export default function Preview() {
         </button>
       </div>
       {hint && <p>{hint}</p>}
-      <Adventure game={game} run={run} error={error} busy={busy} navigate={navigate} onCoins={() => {}} />
+      <div className="v-preview">
+        <Village
+          game={game}
+          go={navigate}
+          error={error}
+          run={run}
+          busy={busy}
+          paused={area !== null}
+          preview
+        />
+      </div>
+      {area !== null && (
+        <section className="lan-panel">
+          <div className="tools">
+            <button
+              onClick={() => {
+                note('');
+                setArea(null);
+              }}
+            >
+              × {t('Trở lại game', 'Back to game')}
+            </button>
+          </div>
+          {area === 'care' ? (
+            <div className="v-preview">
+              <section className="v-care">
+                <h2>{t('Trạm chăm sóc', 'Care station')}</h2>
+                <p>
+                  {t(
+                    'Đăng nhập VitaLab để dùng hồ sơ, lịch tập và trợ lý sức khỏe.',
+                    'Sign in to VitaLab for your profile, schedule and health assistant.',
+                  )}
+                </p>
+                <button onClick={() => navigate('tasks')}>
+                  {t('Mô phỏng Pomodoro', 'Simulate Pomodoro')}
+                </button>
+                <button onClick={() => navigate('food')}>{t('Nhiệm vụ bữa ăn', 'Meal quest')}</button>
+              </section>
+            </div>
+          ) : (
+            <Adventure
+              key={area}
+              area={area}
+              setArea={setArea}
+              game={game}
+              run={run}
+              error={error}
+              busy={busy}
+              navigate={navigate}
+            />
+          )}
+        </section>
+      )}
     </>
   );
 }

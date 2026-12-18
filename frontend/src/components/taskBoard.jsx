@@ -104,6 +104,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
         const response = await apiFetch(`${API_BASE_URL}/exercises-log/today`, { signal: controller.signal });
         if (!response.ok) throw new Error();
         const saved = await response.json();
+        if (!saved?.date || !Array.isArray(saved.exercise_ids)) throw new Error('Invalid workout log');
         if (!controller.signal.aborted) {
           setLog((previous) => previous?.date === saved.date
             ? { ...saved, exercise_ids: [...new Set([...previous.exercise_ids, ...saved.exercise_ids])] }

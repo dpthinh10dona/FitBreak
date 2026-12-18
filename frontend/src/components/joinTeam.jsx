@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
 import "../style/joinTeam.css";
 
-const JoinTeam = () => {
+const JoinTeam = ({onJoined}) => {
   const { t } = useLanguage();
   const [teamMembers, setTeamMembers] = useState([]);
   const [teamInput, setTeamInput] = useState('');
@@ -85,6 +85,7 @@ const JoinTeam = () => {
 
       alert(t("Tham gia team thành công!"));
       setTeamInput('');
+      await onJoined?.();
       fetchTeamMembers();
     } catch (err) {
       alert(t(`Lỗi: ${err.message}`, `Error: ${t(err.message)}`));

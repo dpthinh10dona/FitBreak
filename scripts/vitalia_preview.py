@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from pathlib import Path
 import subprocess
 import sys
+import os
 from tempfile import TemporaryDirectory
 
 import uvicorn
@@ -18,6 +19,7 @@ sys.path.insert(0, str(ROOT))
 from api.app.services.vitalia import play
 
 FRONT = ROOT / "frontend"
+PORT = int(os.environ.get("VITALIA_PORT", "8765"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
 app.mount("/vitalia", StaticFiles(directory=FRONT / "public/vitalia"))
@@ -44,7 +46,7 @@ def index():
 
 @app.post("/play")
 async def command(body: Action, request: Request):
-    if request.headers.get("origin") != "http://127.0.0.1:8765":
+    if request.headers.get("origin") != f"http://127.0.0.1:{PORT}":
         raise HTTPException(403)
     trial = deepcopy(state)
     action = body.action
@@ -77,4 +79,4 @@ if __name__ == "__main__":
             }})
         """, folder], cwd=FRONT, check=True)
         app.mount("/assets", StaticFiles(directory=folder))
-        uvicorn.run(app, host="127.0.0.1", port=8765)
+        uvicorn.run(app, host="127.0.0.1", port=PORT)

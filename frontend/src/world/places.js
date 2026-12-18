@@ -1,0 +1,80 @@
+import map from './village.tmj.json' with { type: 'json' };
+const objects = map.layers.find((l) => l.name === 'World').objects;
+const floor = objects.filter((o) => o.type === 'floor');
+export const village = objects.filter((o) => o.type !== 'floor');
+export const staff = {
+  shop: 'Milo',
+  care: 'Lyra',
+  food: 'Hana',
+  guild: 'Kael',
+  forge: 'Bram',
+  library: 'Auren',
+};
+export const jobs = {
+  Hana: ['home', 'Mèo lạc', 'Lost cat'],
+  Bram: ['field', 'Quặng sao', 'Star ore'],
+  Lyra: ['food', 'Lá bạc hà', 'Mint'],
+  Kael: ['library', 'Bản đồ cũ', 'Old chart'],
+  Milo: ['guild', 'Túi tiền', 'Purse'],
+};
+export function names(t) {
+  return {
+    village: t('Làng Ánh Đèn', 'Lantern Village'),
+    guild: t('Hội quán', 'Guild'),
+    care: t('Trạm chăm sóc', 'Clinic'),
+    food: t('Nhà bếp', 'Kitchen'),
+    memory: t('Ký ức', 'Memory'),
+    routes: t('Đường mòn', 'Trails'),
+    library: t('Thư viện', 'Library'),
+    shop: t('Chợ làng', 'Market'),
+    home: t('Nhà Lan', 'Home'),
+    forge: t('Lò rèn', 'Forge'),
+    field: t('Hành trình', 'Journey'),
+    exit: t('Ra ngoài', 'Exit'),
+    bed: t('Nghỉ ngơi', 'Rest'),
+    closet: t('Tủ đồ', 'Wardrobe'),
+    crystal: t('Tinh thể', 'Crystal'),
+    guardian: t('Thử thách', 'Challenge'),
+    books: t('Nhật ký', 'Journal'),
+    cat: t('Thú cưng', 'Pets'),
+    board: t('Nhiệm vụ', 'Quests'),
+  };
+}
+export function points(room, p) {
+  const items =
+    room === 'village' ? village.map((v) => ({ ...v })) : [{ name: 'exit', x: 240, y: 278, type: 'door' }];
+  if (room === 'village' && p.friends?.Kael) items.push({ name: 'field', type: 'door', x: 615, y: 181 });
+  if (room === 'home')
+    items.push(
+      { name: 'bed', x: 120, y: 213 },
+      { name: 'closet', x: 374, y: 212 },
+      { name: 'cat', x: 236, y: 145 },
+    );
+  if (staff[room])
+    items.push(
+      { name: staff[room], type: 'npc', x: 240, y: 115 },
+      { name: room === 'library' ? 'books' : 'board', x: 104, y: 212 },
+    );
+  if (room === 'field') {
+    items.push({ name: 'memory', x: 394, y: 198 }, { name: 'routes', x: 91, y: 150 });
+    if (p.lantern === 3) items.push({ name: 'crystal', x: 242, y: 172 });
+    else items.push({ name: 'guardian', x: 240, y: 134 });
+  }
+  for (const [npc, [place]] of Object.entries(jobs))
+    if (place === room && p.errands?.[npc] === 1)
+      items.push({ name: 'find' + npc, x: room === 'field' ? 112 : 329, y: 235 });
+  return items;
+}
+export function walkable(room, x, y, player) {
+  if (room === 'village' && player?.friends?.Kael && x >= 540 && x <= 622) {
+    const deck = 175 - Math.round(Math.sin((x - 540) * 0.032) * 16);
+    if (y >= deck && y <= deck + 24) return true;
+  }
+  if (room === 'village')
+    return floor.some((f) => x >= f.x && y >= f.y && x <= f.x + f.width && y <= f.y + f.height);
+  if (y > 286 || y < 85 || x < 50 || x > 430) return false;
+  if (room === 'field') return true;
+  if (y < 111 || (y > 269 && Math.abs(x - 240) > 32)) return false;
+  if (room !== 'home' && y < 151 && x > 143 && x < 337) return false;
+  return !(y >= 148 && y <= 207 && ((x >= 69 && x <= 155) || (x >= 342 && x <= 411)));
+}

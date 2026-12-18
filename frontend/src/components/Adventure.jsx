@@ -1,55 +1,32 @@
-import AvatarDisplay from './avatarDisplay';
+import { Hero, Pet } from './Sprites';
 import { useEquippedAvatar } from '../useEquippedAvatar';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../useLanguage';
 import { chronicle } from '../vitaliaStory';
 import '../style/vitalia.css';
 
 const pets = ['ember', 'moss', 'lumi', 'astra', 'clover'];
 const jobs = ['warrior', 'guardian', 'healer', 'mage', 'ranger'];
-function Pet({ name }) {
-  return <span className={'vt-pet sprite-' + pets.indexOf(name)} role="img" aria-label={name} />;
-}
-
-function Hero({ items, portrait = false }) {
-  const [failed, setFailed] = useState(null);
-  const equipped = items?.skin && failed !== items.skin;
-  return (
-    <div
-      className={portrait ? 'vt-portrait' : 'vt-hero'}
-      role="img"
-      aria-label="Lan"
-      onErrorCapture={(event) => {
-        if (event.target.classList.contains('layer-skin')) setFailed(items.skin);
-      }}
-    >
-      {equipped ? (
-        <AvatarDisplay
-          key={JSON.stringify(items)}
-          equippedItems={portrait ? items : { ...items, background: null }}
-        />
-      ) : (
-        <span className="vt-default sprite-5" />
-      )}
-    </div>
-  );
-}
-
 function World({ index }) {
   return <div className={'vt-world zone' + index} aria-hidden="true" />;
 }
 
-export default function Adventure({ game, run, busy, error, navigate, onCoins, userId, avatarVersion }) {
+export default function Adventure({
+  game,
+  run,
+  busy,
+  error,
+  navigate,
+  userId,
+  avatarVersion,
+  area,
+  setArea,
+}) {
   const items = useEquippedAvatar(userId, avatarVersion);
   const { t } = useLanguage();
-  const [tab, select] = useState(0);
+  const tab = area;
   const [page, read] = useState(null);
-  const [quiet, mute] = useState(false);
-  useEffect(() => {
-    if (game) onCoins(game.coins);
-    // Update the existing wallet only when a new game snapshot arrives.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game]);
+  const [quiet, mute] = useState(() => localStorage.getItem('vtStill') === '1');
   const warning = error && (
     <div role="alert">
       {error === 409
@@ -87,7 +64,7 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins, u
     </button>
   );
   const go = (n) => {
-    select(n);
+    setArea(n);
     read(null);
   };
   const areas = [
@@ -142,34 +119,56 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins, u
     g.board[p.alias] && [75, 50, 25, 0].some((x) => g.hp * 100 <= g.maximum * x && !p.claimed.includes(x));
   return (
     <section className={'vt ' + (quiet ? 'vt-still' : '')} aria-busy={busy}>
-      <header>
-        <strong>✧ VITALIA</strong>
-        <span>
-          Lan · {jobName(p.job)} {title(p.title)} · Lv {lv}
-        </span>
-        <span>
-          <progress aria-label="EXP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} EXP
-        </span>
-        <span>
-          ⚡ {p.energy}/5 ◉ {game.coins}
-        </span>
-        <button onClick={() => mute(!quiet)} aria-pressed={quiet}>
-          {quiet ? t('Bật hiệu ứng', 'Motion on') : t('Tắt hiệu ứng', 'Motion off')}
-        </button>
-      </header>
-      <nav>
-        {areas.map((name, n) => (
-          <button key={name} className={n === tab ? 'chosen' : ''} onClick={() => go(n)}>
-            {name}
-          </button>
-        ))}
-      </nav>
+      {!userId && (
+        <>
+          {' '}
+          <header>
+            <strong>✧ VITALIA</strong>
+            <span>
+              Lan · {jobName(p.job)} {title(p.title)} · Lv {lv}
+            </span>
+            <span>
+              <progress aria-label="EXP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} EXP
+            </span>
+            <span>
+              ⚡ {p.energy}/5 ◉ {game.coins}
+            </span>
+            <button
+              onClick={() => {
+                localStorage.setItem('vtStill', quiet ? '0' : '1');
+                mute(!quiet);
+              }}
+              aria-pressed={quiet}
+            >
+              {quiet ? t('Bật hiệu ứng', 'Motion on') : t('Tắt hiệu ứng', 'Motion off')}
+            </button>
+          </header>
+          <nav>
+            {areas.map((name, n) => (
+              <button key={name} className={n === tab ? 'chosen' : ''} onClick={() => go(n)}>
+                {name}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
       {warning || null}
       <div role="status" className="vt-notice" key={game.revision}>
         {message}
         {delta !== 0 && (delta > 0 ? ' +' : ' ')}
         {delta !== 0 && delta + ' ◉'}
       </div>
+      {userId && tab === 0 && (
+        <button
+          onClick={() => {
+            localStorage.setItem('vtStill', quiet ? '0' : '1');
+            mute(!quiet);
+          }}
+          aria-pressed={quiet}
+        >
+          {quiet ? t('Bật hiệu ứng', 'Enable motion') : t('Tắt hiệu ứng', 'Reduce motion')}
+        </button>
+      )}
       {tab === 0 && (
         <>
           <div className={'vt-scene ' + (b ? 'duel' : '')}>
@@ -315,6 +314,41 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins, u
                   <>
                     <p>
                       {step === 0 && i > 0 && chapters[i - 1][7] + ' '}
+                      {step === 0 &&
+                        i > 0 &&
+                        (p.choices[i - 1] === 'light'
+                          ? t(
+                              [
+                                '',
+                                'Bọn trẻ mang theo đèn ra bến tiễn Lan. ',
+                                'Người lái đò vẽ cho Lan đường qua cát. ',
+                                'Những người đổi ca gửi Lan một áo ấm. ',
+                                'Đoàn người từ hang đá cùng Lan xuống núi. ',
+                              ],
+                              [
+                                '',
+                                'The children bring lights to the pier to see Lan off. ',
+                                'The ferryman sketches a route across the dunes. ',
+                                'The new watch brings Lan a warm coat. ',
+                                'The travellers from the cave join Lan on the descent. ',
+                              ],
+                            )[i]
+                          : t(
+                              [
+                                '',
+                                'Sói con chạy theo Lan đến tận mép nước. ',
+                                'Tiếng chốt đập vẫn ngân trong chiếc chìa khóa Lan nhặt được. ',
+                                'Dòng nước từ ống cũ dẫn Lan đến chân đèo. ',
+                                'Lan chờ gió lặng như lúc cứu gấu, rồi bước qua khe lửa. ',
+                              ],
+                              [
+                                '',
+                                'The cub follows Lan to the water. ',
+                                'The latch still rings in a key Lan found. ',
+                                'Water from the old pipe leads Lan to the pass. ',
+                                'Lan waits for the lull as she did with the bear, then crosses the fire. ',
+                              ],
+                            )[i])}
                       {c[step < 2 ? 2 : step < 4 ? 3 : choice ? 4 : p.choices[i] === 'light' ? 5 : 6]}
                     </p>
                     {step >= 7 && (
@@ -401,7 +435,10 @@ export default function Adventure({ game, run, busy, error, navigate, onCoins, u
             ].map(([key, name, xp, link]) => (
               <div className="vt-row" key={key}>
                 <span>
-                  {name} · +{xp} EXP
+                  {name} · +{xp} EXP{' '}
+                  <small className="quest-origin">
+                    {link ? t('Tự cập nhật', 'Automatic') : t('Tự xác nhận', 'Self-reported')}
+                  </small>
                 </span>
                 <button
                   disabled={busy || done.includes(key)}

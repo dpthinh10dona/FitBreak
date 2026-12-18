@@ -16,7 +16,7 @@ const PatientHeader = ({
   activeTab,
   onSelectTab,
   onLogout,
-  hideGame, onOpenTour
+  summaryOnly, hideGame, onOpenTour
 }) => {
   const { lang, t } = useLanguage();
   const name = user?.nickname || t("Chiến binh", "User");
@@ -67,9 +67,9 @@ const PatientHeader = ({
   ];
 
   return (
-    <div className="patient-header-container" role="banner">
+    <div className="patient-header-container" role={summaryOnly ? "region" : "banner"}>
       {/* 1. TOPBAR NAVIGATION */}
-      <div className="patient-header-topbar">
+      {!summaryOnly && <div className="patient-header-topbar">
         <div 
           className="patient-brand" 
           onClick={() => onSelectTab('tasks')}
@@ -139,7 +139,7 @@ const PatientHeader = ({
 
           <LogOut onLogoutSuccess={onLogout} />
         </div>
-      </div>
+      </div>}
 
       {/* 2. PATIENT SUMMARY & CLINICAL VITALS BANNER (Chỉ hiển thị tại tab Ghi Chú Chỉ Số Cá Nhân) */}
       {activeTab === 'profile' && (
