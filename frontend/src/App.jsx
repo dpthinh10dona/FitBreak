@@ -1,3 +1,6 @@
+import { useFocus } from './world/useFocus';
+import { MealReward } from './world/Wellness';
+import HealthHeader from './world/HealthHeader';
 import { useLanguage } from './useLanguage.js';
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { apiFetch, clearSession, getToken, saveToken } from './apiFetch';
@@ -30,7 +33,7 @@ import { useVitalia } from './useVitalia';
 const Adventure = lazy(() => import('./components/Adventure'));
 const AREAS=['adventure','quests','keeper','pets','guild','trials'];
 const HEALTH=['tasks','profile','schedule','food','privacy'];
-const TABS = new Set([...AREAS, ...HEALTH, 'village','care','team','shop']);
+const TABS = new Set(['training','focus',...AREAS, ...HEALTH, 'village','care','team','shop']);
 const readTab = () => {
   const value = new URLSearchParams(window.location.search).get('tab');
   return TABS.has(value) ? value : 'village';
@@ -68,9 +71,11 @@ function App() {
   const [user, setUser] = useState(null);
   const [hidden, setHidden] = useState(() => localStorage.getItem('hideVitalia') === '1');
   const activeTab=hidden&&!HEALTH.includes(route)?'tasks':route;
+  const gameHealth = !hidden && ['food', 'schedule', 'tasks', 'training', 'focus'].includes(activeTab);
   const [chatOpen,setChatOpen]=useState(false);
   const enabled = !hidden && currentScreen === 'main';
   const vitalia = useVitalia(enabled && user?.hasProfile ? user.id : null, activeTab);
+  const focus = useFocus(currentScreen === 'main' && user?.id, enabled ? vitalia.run : null, vitalia.game, vitalia.busy);
   const [showCreateProfileModal, setShowCreateProfileModal] = useState(false);
   const [showOnboardingTour, setShowOnboardingTour] = useState(false);
   const [workoutSchedule, setWorkoutSchedule] = useState(null);
@@ -341,6 +346,7 @@ function App() {
   const handleScheduleGenerated = async (newSchedule, slots = selectedTimeSlots) => {
     if (!await saveScheduleToServer(newSchedule, slots)) throw new Error('Phiên đăng nhập đã hết hạn.');
     setWorkoutSchedule(newSchedule);
+    if (enabled) vitalia.run();
     setSelectedTimeSlots(slots);
     selectTab('schedule');
   };
@@ -371,9 +377,10 @@ function App() {
         />}
         {appNotice && <p role="status" className="main-content">{t(appNotice)}</p>}
         <div className="main-content">
-          {!hidden && <Village key={user?.id} {...vitalia} paused={activeTab!=='village'||chatOpen||showCreateProfileModal||showOnboardingTour} go={selectTab} userId={user?.id} avatarVersion={avatarVersion}/>}
-          <section className={!hidden && activeTab!=='village'?'lan-panel main-content':'lan-inline'}>
-          {!hidden && activeTab!=='village' && <button className="lan-close" onClick={()=>selectTab('village')}>× {t('Trở lại game','Back to game')}</button>}
+          {!hidden && <Village focus={focus} key={user?.id} {...vitalia} paused={activeTab!=='village'||chatOpen||showCreateProfileModal||showOnboardingTour} go={tab=>tab==='assistant'?setChatOpen(true):selectTab(tab)} userId={user?.id} avatarVersion={avatarVersion}/>}
+          <section className={gameHealth ? 'lan-panel v-health' : !hidden && activeTab!=='village'?'lan-panel main-content':'lan-inline'}>
+          {gameHealth && <HealthHeader area={activeTab} close={() => selectTab('village')} />}
+          {!gameHealth && !hidden && activeTab!=='village' && <button className="lan-close" onClick={()=>selectTab('village')}>× {t('Trở lại game','Back to game')}</button>}
           {!hidden && activeTab!=='village' && <WindowLinks tab={activeTab} go={selectTab} logout={handleLogout}/>}
           <Suspense fallback={<p role="status">{t("Đang tải…", "Loading…")}</p>}>
           {activeTab==='privacy' && <label style={{display:'block',margin:'8px 0'}}>
@@ -397,10 +404,11 @@ function App() {
             vitalia.error?t('Chưa đồng bộ được nhiệm vụ.','Quest sync unavailable.'):t('Nhiệm vụ hôm nay','Daily quests')+' · '+(vitalia.game?.player.quests.length??'–')+'/6'}
             <button onClick={()=>selectTab(activeTab==='shop'?'keeper':activeTab==='team'?'guild':'quests')}>{activeTab==='shop'?t('Túi đồ & Lò rèn','Inventory & forge'):activeTab==='team'?t('Hội quán','Guild'):t('Xem nhiệm vụ','View quests')}</button>
           </div>}
-          {activeTab === 'tasks' && (
-            <TaskBoard 
+          {['tasks','training','focus'].includes(activeTab) && (
+            <TaskBoard mode={activeTab} focus={focus} player={vitalia.game?.player}
               user={user} 
               scheduleData={workoutSchedule}
+              openSchedule={gameHealth ? () => selectTab('schedule') : undefined}
               gameAction={enabled ? vitalia.run : null}
               onUpdateCoins={handleUpdateCoins}
               selectedTimeSlots={selectedTimeSlots}
@@ -410,18 +418,16 @@ function App() {
           {activeTab === 'profile' && (
             <UpdateProfile user={user} onUpdateProfileSuccess={handleUpdateProfileSuccess} />
           )}
-          {activeTab === 'food' && vitalia.game && <button disabled={vitalia.busy || vitalia.game.player.quests.includes('meal')}
-            onClick={() => vitalia.run('quest','meal')}>{vitalia.game.player.quests.includes('meal') ? '✓ ' : ''}
-            {t('Vitalia · Xác nhận đã dùng bữa hôm nay', 'Vitalia · Confirm today’s meal')}</button>}
           {activeTab === 'food' && (
-            <ClinicalNutritionModule
+            <ClinicalNutritionModule gameMode={gameHealth} rewards={gameHealth ? vitalia : null}
               user={user}
               syncVersion={syncVersion}
               onHealthModeCleared={refreshClosedLoopState}
             />
           )}
+          {activeTab === 'food' && gameHealth && <MealReward {...vitalia} />}
           {activeTab === 'schedule' && (
-            <ClinicalRehabSchedule
+            <ClinicalRehabSchedule gameMode={gameHealth}
               key={`schedule-${syncVersion}`}
               scheduleData={workoutSchedule}
               onScheduleGenerated={handleScheduleGenerated}
@@ -460,7 +466,7 @@ function App() {
 
 
         <Suspense fallback={null}>
-          <TelehealthDoctorChatbot open={chatOpen} onOpen={setChatOpen} user={user} onProfileUpdated={refreshClosedLoopState} />
+          <TelehealthDoctorChatbot gameMode={!hidden} open={chatOpen} onOpen={setChatOpen} user={user} onProfileUpdated={refreshClosedLoopState} />
         </Suspense>
       </div>
     );

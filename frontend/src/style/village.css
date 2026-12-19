@@ -315,3 +315,37 @@
     transition: none;
   }
 }
+
+.v-shell:has(.lan) .v-bar {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) 10px auto;
+  z-index: 4;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.v-shell .v-top { max-width: none; padding: 0; flex-wrap: nowrap; }
+.v-shell .v-top .v-logo { display: none; }
+.v-shell .v-tools { pointer-events: auto; flex-wrap: nowrap; }
+.v-shell .v-wallet {
+  order: 0;
+  width: auto;
+  flex-wrap: nowrap;
+  gap: 10px;
+  background: #091e30ed;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+@media (max-width: 800px), (max-height: 520px) {
+  .v-shell .v-top { gap: 4px; }
+  .v-shell .v-wallet { font-size: 12px; gap: 6px; padding: 8px; }
+  .v-shell .v-wallet b, .v-shell .v-wallet span[aria-live] { display: none; }
+  .v-shell .v-tools { gap: 3px; }
+  .v-shell .v-tools button { min-width: 32px; padding: 5px; min-height: 36px; font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .v-shell .v-tools .lang-switch-btn.active { display: none; }
+}

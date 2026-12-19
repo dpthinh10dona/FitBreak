@@ -47,7 +47,7 @@ const groups = [
   ['quests', 'tasks'],
   ['keeper', 'pets', 'shop'],
   ['guild', 'team'],
-  ['care', 'profile', 'schedule', 'food'],
+  ['care', 'profile', 'schedule', 'tasks'],
 ];
 
 function Guide({ close }) {
@@ -63,14 +63,14 @@ function Guide({ close }) {
       <h2>{t('Chào mừng đến Làng Ánh Đèn', 'Welcome to Lantern Village')}</h2>
       <p>
         {t(
-          'Dùng WASD hoặc cần điều khiển để đi. Nhấn E khi tới gần cửa hoặc nhân vật. Ra khỏi nhà ở phía nam và tìm Auren tại quảng trường.',
-          'Walk with WASD or the joystick. Press E near doors or people. Exit south and meet Auren in the square.',
+          'Dùng WASD hoặc cần điều khiển để đi. Nhấn E khi tới gần cửa hoặc nhân vật. Theo chấm sáng tới Lyra để bắt đầu ngày mới. Nhấn J để đổi nhiệm vụ.',
+          'Walk with WASD or the joystick. Press E near doors or people. Follow the dots to Lyra to start the day. Press J to switch quests.',
         )}
       </p>
       <p>
         {t(
-          'Qua cổng đá để tiếp tục câu chuyện. Nhấn B để xem túi đồ, ghé Chợ làng để đổi trang phục.',
-          'Go through the stone gate for the story. Press B for inventory and visit the market for outfits.',
+          'Chạm ♥ để mở sổ sức khỏe. Gặp Kael để tập luyện, Hana để chọn món và ghé Cây Sinh Mệnh để tập trung.',
+          'Tap ♥ for your journal. Visit Kael for training, Hana for meals and the Life Tree for focus.',
         )}
       </p>
       <p>
@@ -183,7 +183,7 @@ export function Care({ go, chat }) {
   return (
     <section className="v-care">
       <h2>{places.care[1]}</h2>
-      {['profile', 'schedule', 'tasks', 'food'].map((k) => (
+      {['profile', 'schedule', 'tasks'].map((k) => (
         <button key={k} onClick={() => go(k)}>
           {places[k][1]}
           <ChevronRight />
@@ -201,6 +201,7 @@ export function WindowLinks({ tab, go, logout }) {
   const { t } = useLanguage();
   const places = locations(t);
   const links = groups.find((list) => list.includes(tab)) || [];
+  if (['food', 'schedule', 'tasks', 'profile'].includes(tab)) return null;
   const link = (k) => {
     const [Icon, label] = places[k];
     return (

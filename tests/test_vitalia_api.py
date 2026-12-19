@@ -39,3 +39,19 @@ def test_server_owns_wallet_and_accepts_only_current_turn(monkeypatch):
     assert result["result"] == "win" and result["coins"] == 18
     assert client.post("/vitalia", json=move).status_code == 409
     assert snapshot["coins"] == 18
+
+    # A pre-village save must pick up the new fields on sync.
+    for key in ("lantern", "decor"):
+        snapshot["player"].pop(key, None)
+    saved = client.post("/vitalia", json={"action": "sync"}).json()
+    assert saved["player"]["lantern"] == saved["player"]["decor"] == 0
+    for action, value in [("lantern", "accept"), ("decorate", "2"), ("decorate", "0")]:
+        cmd = {"action": action, "value": value, "revision": saved["revision"]}
+        response = client.post("/vitalia", json=cmd)
+        assert response.status_code == 200
+        saved = response.json()
+        assert saved["player"]["lantern"] == 1
+        if action == "decorate":
+            assert saved["player"]["decor"] == int(value)
+    assert client.post("/vitalia", json={**cmd, "revision": saved["revision"], "value": "3"}).status_code == 422
+    assert client.post("/vitalia", json={"action": "sync"}).json()["player"] == saved["player"]

@@ -462,7 +462,7 @@
 /* Slot interaction */
 .clinical-grid-table {
   display: grid;
-  grid-template-columns: 70px repeat(7, minmax(110px, 1fr));
+  grid-template-columns: 108px repeat(7, minmax(110px, 1fr));
   gap: 2px;
   background-color: var(--med-border-light);
   border: 1px solid var(--med-border-light);
@@ -477,7 +477,20 @@
   user-select: none;
 }
 
+.clinical-grid-table .slot-range {
+  align-self: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--med-navy);
+}
+
 .time-slot-cell {
+  padding: 0;
+  border: 0;
+  min-width: 0;
   background-color: #ffffff;
   height: 28px;
   cursor: pointer;

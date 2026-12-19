@@ -22,13 +22,57 @@ def award(p, amount):
     p["xp"] += amount + (amount // 10 if p["pet"] == "astra" else 0)
 
 
+DISHES = ("rice", "soup", "bread", "greens", "fruit")
+
+
+def support(s):
+    """One daily contribution per qualifying quest. Only aggregate game points leave the player."""
+    p, g = s["player"], s["guild"]
+    if s.get("team") is None:
+        return
+    for key, amount in (("plan", 32), ("break", 12), ("focus", 12)):
+        if key not in p["quests"] or key in p["sent"]:
+            continue
+        p["sent"].append(key)
+        if not g["maximum"]:
+            g["maximum"] = g["hp"] = max(1, s["active"]) * 400
+        damage = min(g["hp"], amount)
+        if damage:
+            row = g["board"].setdefault(p["alias"], {})
+            role = p["job"] or "warrior"
+            row[role] = row.get(role, 0) + damage
+            g["hp"] -= damage
+            if not g["hp"]:
+                g["victories"] += 1
+        g["spirit"] = min(100, g.get("spirit", 0) + amount)
+
+
 def quest(p, key, day):
     if key in p["quests"]:
         return
     p["quests"].append(key)
     award(p, XP[key])
-    if len(p["quests"]) in (1, 3):
-        p["energy"] = min(5, p["energy"] + 1)
+    if key in ("plan", "break"):
+        p["energy"] = min(5, p["energy"] + (2 if key == "plan" else 1))
+        if not p["grew"]:
+            p["grew"] = True
+            p["activeDays"] += 1
+    if key == "focus":
+        p["blooms"] += 1
+        p["wood"] += 1
+    if key == "plan":
+        p["planDays"].append(day.weekday())
+        if len(p["planDays"]) == 4:
+            p["wood"] += 4
+            p["gardenLight"] = True
+    if key == "check":
+        p["tonic"] = True
+    if key == "meal":
+        dish = p.get("dish") or "rice"
+        if dish not in p["recipes"]:
+            p["recipes"].append(dish)
+        p["dish"] = dish
+        p["packed"] = dish
     if len(p["quests"]) == 4:
         p["days"].append(day.weekday())
         p["seasonDays"] += 1
@@ -49,19 +93,27 @@ def refresh(s):
     p.setdefault("decor", 0)
     p.setdefault("friends", {})
     p.setdefault("memories", [])
+    for key, default in (("activeDays", 0), ("blooms", 0), ("recipes", []), ("planDays", []),
+                         ("grew", False), ("sent", []), ("gardenLight", False)):
+        p.setdefault(key, default)
     if p.get("season") != season:
         p.update(season=season, seasonDays=0, seasonClaim=False)
     if p.get("week") != week:
-        p.update(week=week, days=[], weekly=False, claimed=[], event=False)
+        p.update(week=week, planDays=[], days=[], weekly=False, claimed=[], event=False)
     if p.get("day") != s["day"]:
-        p.update(day=s["day"], quests=[], chest=False, energy=3, dungeon=False, donated=False, soup=False)
+        if p.get("day"):
+            history = p.setdefault("journey", [])
+            history.append([p["day"], p.get("quests", [])])
+            del history[:-7]
+        p.update(grew=False, sent=[], dish="", day=s["day"], quests=[], chest=False, energy=3, dungeon=False, donated=False, soup=False)
     if g.get("week") != week:
-        g.update(week=week, hp=0, maximum=0, board={}, boss=day.isocalendar().week % 5,
+        g.update(week=week, spirit=0, hp=0, maximum=0, board={}, boss=day.isocalendar().week % 5,
                  village=g.get("village", dict.fromkeys(BUILDINGS, 0)), victories=g.get("victories", 0))
     if s["trained"]:
         quest(p, "plan", day)
     if s["pause"]:
         quest(p, "break", day)
+    support(s)
     return day
 
 
@@ -77,7 +129,11 @@ def stats(p, village):
 
 
 def begin(p, mode, attributes):
-    require(not p["battle"] and p["energy"] > 0)
+    require(not p["battle"] and (mode == "practice" or p["energy"] > 0))
+    if mode == "practice":
+        p["battle"] = dict(mode=mode, stage=1, hp=attributes["hp"], enemy=75, maximum=75,
+                           region=0, turn=1, cooldown=0, log=[], stats=attributes)
+        return
     stage = p["stage"] + 1
     if mode == "story":
         require(stage <= 50 and level(p) >= (stage - 1) // 10 * 5 + 1)
@@ -98,14 +154,24 @@ def begin(p, mode, attributes):
     elite = stage % 10 in (0, 5, 9) or mode != "story"
     health = (56 + stage * 7) * (2 if elite else 1)
     region = (stage - 1) // 10 if mode == "story" else (4 if mode == "legend" else stage % 5)
-    p["energy"] -= 1
-    p["battle"] = dict(mode=mode, stage=stage, hp=attributes["hp"], enemy=health,
+    dish = p.pop("packed", "")
+    attributes["hp"] += 20 * (dish == "rice") + 10 * bool(p.pop("tonic", False))
+    attributes["defense"] += 5 * (dish == "soup")
+    attributes["attack"] += 4 * (dish == "greens")
+    if dish != "bread":
+        p["energy"] -= 1
+    p["battle"] = dict(mode=mode, stage=stage, dish=dish, hp=attributes["hp"], enemy=health,
                        maximum=health, region=region, turn=1, cooldown=0, log=[], **{"stats": attributes})
     return 0
 
 
 def victory(p, b):
     mode, stage = b["mode"], b["stage"]
+    if mode == "practice":
+        p["battle"] = None
+        return 0
+    if b.get("dish") == "fruit":
+        award(p, 10)
     p["wins"] += 1
     p["wood"] += 1
     p["battle"] = None
@@ -135,6 +201,13 @@ def victory(p, b):
         grade = min(4, grade + 1)
     p["loot"] = sorted(set(p["loot"] + [grade]))
     return 8 + grade * 5
+
+
+def cancel_battle(p):
+    b = p["battle"]
+    if b["mode"] != "practice" and b.get("dish") != "bread":
+        p["energy"] = min(5, p["energy"] + 1)
+    p["battle"] = None
 
 
 def turn(p, move):
@@ -188,8 +261,7 @@ def turn(p, move):
     if not b["enemy"]:
         return victory(p, b)
     if b["hp"] <= 0:
-        p["battle"] = None
-        p["energy"] = min(5, p["energy"] + 1)
+        cancel_battle(p)
         return -1
     return 0
 
@@ -273,6 +345,11 @@ def play(s, action, value=""):
             require(p["wood"] >= 4 * item)
             p["wood"] -= 4 * item
             p["loot"] = sorted(p["loot"] + [item])
+    elif action == "meal":
+        require(value in DISHES)
+        if "meal" not in p["quests"]:
+            p["dish"] = value
+            quest(p, "meal", day)
     elif action == "quest":
         require(value in ("meal", "check", "focus") or (value == "plan" and s["rest"]))
         quest(p, value, day)
@@ -301,24 +378,30 @@ def play(s, action, value=""):
     elif action == "fight":
         if value == "story":
             require(p["stage"] % 10 != 4 or len(p["choices"]) > p["stage"] // 10)
-        delta = begin(p, value, stats(p, village))
+        attributes = stats(p, village)
+        if value == "event":
+            attributes["attack"] += g.get("spirit", 0) // 10
+            attributes["defense"] += g.get("spirit", 0) // 25
+        delta = begin(p, value, attributes) or 0
         if value == "event":
             p["battle"]["region"] = g["boss"]
         if delta:
             result = "treasure"
     elif action == "retreat":
         require(p["battle"])
-        p["battle"] = None
-        p["energy"] = min(5, p["energy"] + 1)
+        cancel_battle(p)
     elif action == "field":
+        practice = p["battle"] and p["battle"]["mode"] == "practice"
         if resolve(p, value):
             delta = victory(p, p["battle"])
             result = "win"
         else:
-            p["battle"] = None
-            p["energy"] = min(5, p["energy"] + 1)
+            cancel_battle(p)
             result = "loss"
+        if practice:
+            result = "practice"
     elif action == "turn":
+        require(not p["battle"] or p["battle"]["mode"] != "practice")
         require(p["battle"])
         for _ in range(100 if value == "auto" else 1):
             b = p["battle"]
@@ -385,6 +468,7 @@ def play(s, action, value=""):
         p["loot"] = sorted(p["loot"] + [int(value)])
     else:
         raise ValueError("Unknown action")
+    support(s)
     require(s["coins"] + delta >= 0)
     if level(p) >= 3 and "ember" not in p["pets"]:
         p["pets"].append("ember")

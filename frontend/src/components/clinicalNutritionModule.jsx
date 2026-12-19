@@ -1,3 +1,4 @@
+import { MealReward } from '../world/Wellness';
 import { useLanguage } from '../useLanguage.js';
 import { formatIngredients, formatMealName } from '../englishFoodNames.js';
 import { apiFetch, getToken } from '../apiFetch';
@@ -14,7 +15,7 @@ import '../style/clinicalDiet.css';
  * - Kiểm soát ngân sách, lọc kiêng cữ dị ứng y khoa nghiêm ngặt.
  * - Trực quan hóa 3 bữa ăn (Sáng, Trưa, Tối) với thanh Macro vi chất, hệ số khẩu phần và phân tích lâm sàng từ AI.
  */
-const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared }) => {
+const ClinicalNutritionModule = ({ rewards, user, syncVersion = 0, onHealthModeCleared, gameMode = false }) => {
   const { lang, t } = useLanguage();
   const formatHealthNote = (note) => lang === 'en'
     ? note.split(/;\s*/).map((advice) => t(advice.trim())).join('; ')
@@ -145,6 +146,10 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
 
     try {
       const token = getToken();
+      if (!token) {
+        setError(t('Vui lòng đăng nhập để tạo thực đơn cá nhân.', 'Sign in to generate a personal meal plan.'));
+        return;
+      }
       const activityMinutesByFrequency = { 1: 60, 2: 120, 3: 180 };
       const profileFreeMinutes = Number(profile?.free_minutes_per_week);
       const derivedFreeMinutes = activityMinutesByFrequency[Number(profile?.activity_frequency)];
@@ -211,13 +216,13 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
   return (
     <div className="clinical-diet-container">
       {/* 1. MODULE BANNER */}
-      <header className="clinical-diet-header">
+      {!gameMode && <header className="clinical-diet-header">
         <div className="clinical-diet-icon">🥗</div>
         <div className="clinical-diet-title-group">
           <h2>{t("Gợi Ý Thực Đơn Tham Khảo & Thực Đơn AI", "Example Meal Plans and AI Meal Planning")}</h2>
           <p>{t("Thiết lập thực đơn tham khảo, đo lường năng lượng TDEE và vi chất cá nhân hóa theo chỉ số sức khỏe.", "Build an example meal plan based on your estimated energy and nutrient needs.")}</p>
         </div>
-      </header>
+      </header>}
 
       {profile?.birth_year && new Date().getFullYear() - Number(profile.birth_year) < 18 && (
         <div
@@ -311,12 +316,13 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Ngân sách */}
           <div>
             <div className="clinical-form-section-title">
-              {t("1. Ngân sách phân bổ khẩu phần (VNĐ / ngày)", "1. Daily meal budget (VND/day)")}
+              {gameMode ? t("Ngân sách mỗi ngày", "Daily budget") : t("1. Ngân sách phân bổ khẩu phần (VNĐ / ngày)", "1. Daily meal budget (VND/day)")}
             </div>
             <div className="clinical-budget-row">
               <div className="clinical-budget-input-box">
                 <input
                   type="number"
+                  aria-label={t('Ngân sách mỗi ngày', 'Daily budget')}
                   value={formData.daily_budget}
                   onChange={(e) => setFormData({ ...formData, daily_budget: e.target.value })}
                   placeholder="80000"
@@ -329,6 +335,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 {['50000', '80000', '120000', '180000', '250000'].map((amt) => (
                   <button
                     key={amt}
+                    aria-pressed={formData.daily_budget === amt}
                     type="button"
                     className={`clinical-budget-btn ${formData.daily_budget === amt ? 'active' : ''}`}
                     onClick={() => handleBudgetPreset(amt)}
@@ -343,7 +350,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Mục tiêu thể trạng */}
           <div>
             <div className="clinical-form-section-title">
-              {t("2. Mục tiêu thể hình & Phục hồi", "2. Fitness and recovery goal")}
+              {gameMode ? t("Mục tiêu", "Goal") : t("2. Mục tiêu thể hình & Phục hồi", "2. Fitness and recovery goal")}
             </div>
             <div className="clinical-cards-selector">
               {[
@@ -361,16 +368,18 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 { id: 'Tăng cơ', title: 'Tăng cơ', subtitle: 'Ưu tiên đạm chuẩn' },
                 { id: 'Duy trì', title: 'Duy trì', subtitle: 'Cân bằng vi chất' },
               ].map((aimItem) => (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={formData.aim === aimItem.id}
                   key={aimItem.id}
                   className={`clinical-radio-card ${formData.aim === aimItem.id ? 'selected' : ''}`}
                   onClick={() => setFormData({ ...formData, aim: aimItem.id })}
                 >
-                  <div className="clinical-radio-content">
+                  <span className="clinical-radio-content">
                     <span className="clinical-radio-title">{t(aimItem.title)}</span>
                     <span className="clinical-radio-sub">{t(aimItem.subtitle)}</span>
-                  </div>
-                </div>
+                  </span>
+                </button>
               ))}
             </div>
           </div>
@@ -378,7 +387,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Hình thức bữa ăn (Chế độ ăn) */}
           <div>
             <div className="clinical-form-section-title">
-              {t("3. Chế độ dinh dưỡng", "3. Dietary preferences")}
+              {gameMode ? t("Chế độ ăn", "Diet") : t("3. Chế độ dinh dưỡng", "3. Dietary preferences")}
             </div>
             <div className="clinical-cards-selector">
               {[
@@ -386,16 +395,18 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 { id: 'Không kiêng', title: 'Đa dạng', subtitle: 'Thực đơn đầy đủ nhóm chất' },
                 { id: 'Eat clean', title: 'Eat Clean', subtitle: 'Hạn chế gia vị công nghiệp' },
               ].map((dietItem) => (
-                <div
+                <button
+                  type="button"
+                  aria-pressed={formData.diet_type === dietItem.id}
                   key={dietItem.id}
                   className={`clinical-radio-card ${formData.diet_type === dietItem.id ? 'selected' : ''}`}
                   onClick={() => setFormData({ ...formData, diet_type: dietItem.id })}
                 >
-                  <div className="clinical-radio-content">
+                  <span className="clinical-radio-content">
                     <span className="clinical-radio-title">{t(dietItem.title)}</span>
                     <span className="clinical-radio-sub">{t(dietItem.subtitle)}</span>
-                  </div>
-                </div>
+                  </span>
+                </button>
               ))}
             </div>
           </div>
@@ -403,7 +414,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
           {/* Dị ứng y khoa */}
           <div>
             <div className="clinical-form-section-title">
-              {t("4. Thực phẩm kiêng cữ / Dị ứng y khoa", "4. Food restrictions and allergies")}
+              {gameMode ? t("Kiêng cữ & dị ứng", "Restrictions & allergies") : t("4. Thực phẩm kiêng cữ / Dị ứng y khoa", "4. Food restrictions and allergies")}
             </div>
             <div className="clinical-allergen-tags">
               {allergenOptions.map((opt) => {
@@ -411,6 +422,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 return (
                   <button
                     key={opt.id}
+                    aria-pressed={isSelected}
                     type="button"
                     className={`clinical-allergen-chip ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleAllergenToggle(opt.id)}
@@ -424,7 +436,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
 
           <div className="clinical-diet-submit-row">
             <button type="submit" className="btn-generate-diet">
-              {t("Phân Tích & Thiết Lập Thực Đơn", "Analyze and Build Meal Plan")}
+              {gameMode ? t("Tạo thực đơn", "Build meal plan") : t("Phân Tích & Thiết Lập Thực Đơn", "Analyze and Build Meal Plan")}
             </button>
           </div>
         </form>
@@ -527,6 +539,7 @@ const ClinicalNutritionModule = ({ user, syncVersion = 0, onHealthModeCleared })
                 <div className="clinical-meal-body">
                   <div className="meal-dish-name">{formatMealName(meal.name, lang)}</div>
                   <AiTransparencyBadge />
+                  {rewards && <MealReward {...rewards} name={meal.name} />}
                   {isAdaptiveHealthMode && (
                     <div
                       style={{

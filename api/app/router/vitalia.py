@@ -41,7 +41,7 @@ def command(data: Command, token: tokenAuthorization = Depends(token_authorizati
 
 class Beacon(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    room: str = Field(pattern=r"^(village|home|forge|library|guild|care|food|shop|field[0-4])$")
+    room: str = Field(pattern=r"^(village|home|forge|library|guild|care|food|shop|garden|field[0-4])$")
     x: int = Field(ge=0, le=640)
     y: int = Field(ge=0, le=360)
     wave: bool = False

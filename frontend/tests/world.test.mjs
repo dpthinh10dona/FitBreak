@@ -27,8 +27,17 @@ test('Village walls follow the buildings and every door has a walkable approach'
   const player = { friends: {} };
   for (const [x, y] of [[120, 220], [310, 245], [500, 235], [230, 55]])
     assert.equal(walkable('village', x, y, player), false, `wall at ${x},${y}`);
-  for (const [x, y] of [[320, 105], [135, 132], [493, 132], [128, 289], [310, 303], [500, 287], [84, 294], [320, 338]])
+  for (const [x, y] of [[320, 105], [135, 132], [493, 132], [128, 289], [310, 303], [500, 287], [84, 294], [304, 340]])
     assert.equal(walkable('village', x, y, player), true, `door at ${x},${y}`);
+});
+test('Home opens on the south path and stays the closest interaction on return', () => {
+  const home = village.find((door) => door.name === 'home');
+  assert.deepEqual([home.x, home.y], [304, 340]);
+  const spawnY = home.y - 16;
+  for (let y = spawnY; y <= home.y; y++) assert.ok(walkable('village', home.x, y, {}));
+  for (const point of village) {
+    if (point !== home) assert.ok(Math.hypot(point.x - home.x, point.y - spawnY) > 16);
+  }
 });
 test('Opening battle uses bounded inputs and ends in victory', () => {
   const battle = { enemy: 63, maximum: 63, stage: 1, hp: 104, stats: { attack: 19, hp: 104, defense: 3 } };

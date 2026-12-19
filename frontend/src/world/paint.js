@@ -22,23 +22,6 @@ export function glow(c, x, y, r, color = '#ffb437') {
   }
   c.drawImage(sprite, Math.round(x - r), Math.round(y - r));
 }
-export function interiorAtlas(c, image, room, decor = 0) {
-  const rooms = ['home', 'shop', 'care', 'food', 'guild', 'forge', 'library'];
-  const index = rooms.indexOf(room);
-  const width = image.width / 4;
-  const height = image.height / 2;
-  c.drawImage(image, (index % 4) * width, Math.floor(index / 4) * height, width, height, 0, 0, 480, 300);
-  if (room === 'home' && decor) {
-    const flowers = decor === 1 ? ['#cde78b', '#ff9bb2'] : ['#ffd572', '#ffefae'];
-    for (const x of [180, 214, 256, 290]) {
-      rect(c, x, 52, 3, 16, '#456948');
-      rect(c, x - 4, 49, 11, 7, flowers[(x / 2) % 2 ? 0 : 1]);
-    }
-    if (decor === 2) {
-      for (const x of [174, 242, 309]) glow(c, x, 40, 16, '#ffcd78');
-    }
-  }
-}
 function random(seed) {
   return () => {
     seed = (seed * 16807) % 2147483647;
@@ -46,7 +29,7 @@ function random(seed) {
   };
 }
 const carpets = ['#a33b41', '#176c6f', '#654481', '#385d9a', '#ac5040', '#9e445b', '#476f46'];
-export function interior(c, room, decor) {
+export function interior(c, room, decor = 0) {
   const rand = random(124),
     r = (...args) => rect(c, ...args);
   const cloth = carpets[['guild', 'care', 'library', 'shop', 'forge', 'home', 'food'].indexOf(room)];
@@ -54,6 +37,14 @@ export function interior(c, room, decor) {
     r(x - 2, y - 2, w + 4, h + 5, ink);
     r(x, y, w, h, fill);
     r(x, y, w, 2, trim);
+    r(x, y + 2, 2, h - 2, '#ffcd743d');
+    r(x + w - 3, y + 2, 3, h - 2, '#130d263f');
+    if (fill === '#945033') {
+      for (let i = 0; i < w * h / 30; i++) {
+        r(x + 2 + rand() * (w - 9), y + 2 + rand() * Math.max(0, h - 5), 5, 1, '#5b253781');
+      }
+      for (const a of [x + 2, x + w - 5]) r(a, y + 2, 2, 2, gold);
+    }
     r(x, y + h - 3, w, 3, '#0004');
   }
   function plant(x, y) {
@@ -66,6 +57,27 @@ export function interior(c, room, decor) {
       r(a, b, 6, 4, i % 3 ? '#48814b' : '#aaca54');
     }
   }
+  function flask(x, y, tint) {
+    r(x - 3, y - 16, 6, 7, ink);
+    r(x - 2, y - 15, 4, 3, gold);
+    r(x - 1, y - 12, 2, 4, '#b1edef');
+    r(x - 5, y - 10, 10, 10, ink);
+    r(x - 4, y - 9, 8, 8, '#b1edef');
+    r(x - 4, y - 7, 8, 6, tint);
+    r(x - 3, y - 8, 2, 4, '#faffea');
+    r(x - 3, y - 2, 6, 1, '#20153066');
+  }
+  function crest(x, y, pattern, scale, tint) {
+    pattern.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        if (row[i] === '.') continue;
+        const a = x + (i - Math.floor(row.length / 2)) * scale;
+        const b = y + j * scale;
+        r(a, b + 1, scale, scale, '#54273c');
+        r(a, b, scale, scale, row[i] === '+' ? '#ffefac' : tint);
+      }
+    });
+  }
   function shelf(x, y, w) {
     box(x, y, w, 62, '#462132');
     for (let j = 0; j < 3; j++) {
@@ -74,6 +86,10 @@ export function interior(c, room, decor) {
           t = y + 18 + j * 19 - h;
         r(x + i, t, 5, h, carpets[Math.floor(rand() * 7)]);
         r(x + i, t + 2, 5, 2, gold);
+      }
+      if (room === 'care' || room === 'shop' || room === 'food') {
+        r(x + 1, y + 2 + j * 19, w - 2, 16, '#341f32');
+        for (let k = 0; k < 5; k++) flask(x + 9 + k * 15, y + 17 + j * 19, ['#e75f62', '#66b881', '#749adc'][(k + j) % 3]);
       }
       box(x, y + 18 + j * 19, w, 3);
     }
@@ -89,7 +105,7 @@ export function interior(c, room, decor) {
     for (let i = -1; i < 10; i++) {
       const x = i * 51 + (j % 2) * 25,
         y = j * 14 + 10;
-      r(x, y, 50, 13, j < 6 ? '#60313a' : ['#91503c', '#a46045', '#ad6949'][Math.floor(rand() * 3)]);
+      r(x, y, 50, 13, j < 6 ? ['#67383e', '#55303a', '#63343c'][Math.floor(rand() * 3)] : ['#91503c', '#a46045', '#ad6949'][Math.floor(rand() * 3)]);
       r(x, y, 50, 1, '#ffcd703d');
       for (let k = 0; k < 7; k++)
         r(x + rand() * 42, y + rand() * 11, 2 + Math.floor(rand() * 8), 1, '#3d1d252b');
@@ -100,12 +116,27 @@ export function interior(c, room, decor) {
   box(454, 14, 23, 277);
   for (const x of [33, 137, 319, 425]) box(x, 14, 17, 82);
   box(26, 91, 425, 8);
+  for (const a of [26, 432]) {
+    for (let i = 0; i < 15; i++) {
+      const y = 103 + i * 12;
+      r(a, y, 22, 11, '#55323a');
+      r(a + 1, y, 20, 8, i % 2 ? '#965b4b' : '#78473e');
+      r(a + 1, y, 20, 1, '#f5ac6d');
+    }
+  }
   box(161, 26, 156, 54, '#5392a5');
+  for (let i = 0; i < 6; i++) r(162, 28 + i * 6, 154, 6, ['#629abe','#76bbd1','#9bdad7','#c6ebcb','#ffdf94','#ddae66'][i]);
+  for (let i = 0; i < 10; i++) r(170 + rand() * 120, 33 + rand() * 14, 22, 2, '#fff7ce');
+  glow(c, 269, 41, 31, '#ffe782');
   for (let i = 0; i < 50; i++) r(164 + rand() * 146, 48 + rand() * 26, 6, 5, i % 2 ? '#6caa6c' : '#9fcb63');
   for (let i = 0; i < 6; i++) r(162 + 26 * i, 26, 4, 55, '#543042');
   r(161, 48, 156, 4, '#593042');
   for (const x of [158, 293]) {
     box(x, 21, 26, 58, cloth);
+    for (const a of [3, 11, 19]) {
+      r(x + a, 25, 4, 51, '#1c0e2c44');
+      r(x + a + 4, 25, 2, 51, '#ffcc893b');
+    }
     r(x - 1, 58, 29, 5, gold);
   }
   box(120, 132, 240, 124, cloth, gold);
@@ -114,14 +145,55 @@ export function interior(c, room, decor) {
     c.strokeRect(120 + m + 0.5, 132 + m + 0.5, 240 - 2 * m, 124 - 2 * m);
   }
   for (let i = 0; i < 14; i++) for (const y of [147, 240]) r(134 + i * 16, y, 4, 4, gold);
-  c.save();
-  c.translate(240, 194);
-  c.rotate(Math.PI / 4);
-  c.strokeStyle = '#ffd67c8c';
-  for (const n of [19, 26, 32]) c.strokeRect(-n, -n, n * 2, n * 2);
-  c.restore();
-  shelf(55, 30, 77);
-  shelf(342, 30, 78);
+  const patterns = {
+    guild: ['#.......#','+#.....#+','.+#...#+.','..+#.#+..','...+#....','..##+#...','.#.#.#+#.','..#...#..','.#.#.#.#.'],
+    home: ['....+....','...###...','..+...+..','.#######.','..#.+.#..','..#.+.#..','..#+++#..','.#######.','....#....'],
+    forge: ['...+.....','..+##....','.####....','..##.#...','..#...#..','.......#.','#########','.######..','..####...'],
+    library: ['.........','###...###','+..#.#..+','+..#.#..+','+..#.#..+','+..#.#..+','###...###','...###...'],
+    care: ['.........','.##...##.','#++#.#++#','#...#...#','#.......#','.#..+..#.','..#...#..','...#.#...','....#....'],
+    shop: ['..#####..','...#+#...','..#####..','.#..+..#.','#..+++..#','#...+...#','#..+++..#','.#.....#.','..#####..'],
+    food: ['..+.+.+..','.+.+.+...','..+.+.+..','.........','#########','#.......#','.#.....#.','..#####..','...###...'],
+  };
+  for (let i = 0; i < 1800; i++) r(123 + rand() * 232, 136 + rand() * 115, 2, 1, '#32132820');
+  for (let i = 0; i < 42; i++) {
+    const h = 42 - i;
+    for (const a of [-1, 1]) for (const b of [-1, 1]) {
+      r(240 + a * i, 194 + b * h, 3, 2, '#ffcf7799');
+      r(240 + a * (i + 6), 194 + b * h, 2, 1, gold);
+    }
+  }
+  crest(240, 181, patterns[room], 3, gold);
+  for (const x of [169, 310]) {
+    for (const y of [161, 193, 225]) crest(x, y - 7, ['..+..','.#.#.','+...+','.#.#.','..+..'], 3, gold);
+  }
+  if (room === 'guild') {
+    // Banners and plate armour in recessed alcoves.
+    for (const x of [93, 380]) {
+      box(x - 38, 22, 76, 72, '#382032');
+      box(x - 26, 20, 52, 62, cloth, gold);
+      for (const side of [-1, 1]) {
+        r(x + side * 22, 23, 2, 54, gold);
+        r(x + side * 19, 23, 1, 54, '#f59453');
+      }
+      box(x - 21, 88, 42, 7, '#777385', '#cfb89a');
+      for (const side of [-1, 1]) {
+        box(x + side * 7 - 4, 73, 8, 14, '#697087', '#ccdee1');
+        box(x + side * 14 - 4, 55, 8, 16, '#697087', '#ccdee1');
+        box(x + side * 14 - 6, 52, 12, 8, '#8fa0b3', '#e5f5ff');
+      }
+      box(x - 10, 51, 20, 23, '#677c99', '#f2f8f2');
+      r(x - 9, 54, 7, 13, '#92acc1');
+      r(x - 1, 54, 2, 13, '#d9eaf0');
+      r(x - 10, 68, 20, 3, gold);
+      box(x - 9, 33, 18, 16, '#889bb3', '#e9edea');
+      r(x - 8, 39, 16, 4, ink);
+      r(x - 1, 34, 2, 14, gold);
+      crest(x, 25, ['..###', '.#..+', '.#...', '.#...'], 2, '#ff8461');
+    }
+  } else {
+    shelf(55, 30, 77);
+    shelf(342, 30, 78);
+  }
   for (const x of [64, 416]) {
     plant(x, 121);
     plant(x, 263);
@@ -132,6 +204,14 @@ export function interior(c, room, decor) {
     box(90, 133, 59, 22, '#fff0cc');
     box(89, 162, 61, 48, carpets[decor]);
     r(90, 166, 58, 5, gold);
+    for (let i = 0; i < 7; i++) r(92 + 8 * i, 173, 3, 32, '#ffdf9752');
+    crest(118, 175, patterns.home, 3, gold);
+    box(81, 201, 77, 8);
+    box(348, 128, 58, 78);
+    for (const a of [353, 378]) {
+      box(a, 134, 22, 66, '#703537');
+      r(a + 9, 167, 5, 6, gold);
+    }
     if (decor) for (let i = 0; i < 4; i++) plant(176 + i * 44, 112);
     if (decor === 2) for (let i = 0; i < 5; i++) lamp(173 + i * 34, 39);
   } else {
@@ -141,18 +221,39 @@ export function interior(c, room, decor) {
     for (const x of [160, 313]) lamp(x, 105);
   }
   for (const x of [78, 350]) {
-    if (room === 'home' && x === 78) continue;
+    if (room === 'home') continue;
+    r(x - 5, 201, 64, 12, '#240e2266');
     box(x, 163, 53, 43, '#602c27');
     box(x - 3, 151, 59, 39);
-    if (room === 'food' || room === 'care') {
-      for (let i = 0; i < 3; i++) {
-        r(x + 4 + i * 16, 159, 12, 17, i === 1 ? '#acd245' : '#eb6341');
-        r(x + 7 + i * 16, 154, 6, 5, '#f6eba1');
+    if (room === 'care') {
+      for (let i = 0; i < 3; i++) flask(x + 10 + i * 16, 178, ['#459e71', '#ef5a77', '#5395dc'][i]);
+      r(x + 22, 181, 10, 3, '#fff9d1');
+      r(x + 25, 178, 4, 9, '#fff9d1');
+    } else if (room === 'food' || (room === 'shop' && x === 78)) {
+      box(x + 3, 165, 47, 17, '#99422b');
+      for (let i = 0; i < 8; i++) {
+        const a = x + 6 + (i % 4) * 11, b = i < 4 ? 153 : 162;
+        r(a + 2, b, 7, 11, ink);
+        r(a, b + 2, 11, 7, ink);
+        r(a + 1, b + 2, 9, 6, ['#de453f', '#a7cd4a', '#f69330'][i % 3]);
+        r(a + 3, b + 3, 2, 2, '#fff1ae');
+        r(a + 5, b - 2, 4, 3, '#508945');
       }
-    } else if (room === 'forge' || room === 'guild' || room === 'shop') {
+      for (let a = 6; a < 49; a += 6) r(x + a, 174, 3, 7, '#d88d4e');
+    } else if (room === 'forge' && x === 350) {
+      box(x + 10, 176, 32, 7, '#586075', '#a3b2c4');
+      box(x + 16, 163, 20, 12, '#303142', '#697288');
+      box(x + 3, 153, 46, 11, '#5a6077', '#dde4ec');
+      for (let i = 0; i < 6; i++) r(x + 7 + i * 5, 155, 5, 2, '#ff923a');
+      glow(c, x + 19, 156, 18, '#ff8d32');
+    } else if (room !== 'library') {
       for (let i = 0; i < 3; i++) {
         const a = x + 9 + i * 16;
-        r(a, 143, 5, 28, '#c4eafa');
+        r(a - 1, 143, 7, 28, ink);
+        r(a + 1, 140, 3, 5, '#efffff');
+        r(a, 144, 5, 25, '#c4eafa');
+        r(a + 3, 145, 2, 23, '#5881aa');
+        r(a + 1, 145, 1, 22, '#fff');
         r(a - 4, 168, 13, 4, gold);
         r(a, 172, 5, 9, ink);
       }
@@ -165,11 +266,56 @@ export function interior(c, room, decor) {
   if (room === 'forge' || room === 'food') {
     box(340, 19, 80, 70, '#4d3840');
     box(346, 36, 68, 50, ink);
-    for (let i = 0; i < 28; i++) {
-      let h = rand() * 36;
-      r(351 + rand() * 52, 81 - h, 5, h, i % 2 ? gold : '#ff6026');
+    for (let i = 0; i < 5; i++) box(342 + 16 * i, 21, 13, 12, '#805449', '#ad7d5d');
+    for (let i = 0; i < 19; i++) {
+      const h = Math.round(12 + rand() * 17 + 7 * Math.sin(i * 2));
+      r(352 + i * 3, 81 - h, 3, h, '#df4822');
+      r(352 + i * 3, 81 - (h >> 1), 3, h >> 1, gold);
+      r(352 + i * 3, 76, 3, 5, '#fff5b3');
     }
+    for (let i = 0; i < 6; i++) r(350 + i * 11, 67, 3, 19, ink);
+    r(347, 72, 66, 3, ink);
     glow(c, 380, 70, 62);
+  }
+  if (room !== 'home') {
+    for (const x of [179, 293]) {
+      flask(x, 122, room === 'care' ? '#4ed998' : '#dc4251');
+      for (let i = 0; i < 3; i++) r(x + 8, 121 - i * 3, 9, 2, gold);
+    }
+    crest(240, 126, patterns[room], 2, gold);
+  }
+  for (const x of [8, 460]) {
+    for (let i = 0; i < 24; i++) {
+      const a = x + Math.sin(i) * 5, b = 18 + i * 11;
+      r(a, b, 10, 13, '#183932');
+      r(a + 1, b, 7, 8, '#438246');
+      r(a + 3, b, 5, 3, '#acc755');
+      if (i % 4 === 0) r(a, b + 2, 4, 5, '#fff4ab');
+    }
+  }
+  if (room === 'shop') {
+    for (let i = 0; i < 12; i++) {
+      const tint = i % 2 ? '#f8d49b' : '#b0413f';
+      const x = 156 + i * 14;
+      r(x, 14, 14, 18, tint);
+      r(x + 2, 32, 10, 3, tint);
+      r(x, 27, 14, 2, '#61203544');
+    }
+  }
+  for (const x of [103, 378]) {
+    if (room === 'library') {
+      box(x - 37, 264, 74, 16);
+      for (let i = 0; i < 3; i++) {
+        const a = x - 32 + i * 22;
+        for (let j = 0; j < 2 + (i % 2); j++) {
+          box(a + j, 269 - j * 7, 18, 5, carpets[i + j]);
+          r(a + j + 2, 270 - j * 7, 14, 2, '#ffecb6');
+        }
+      }
+      continue;
+    }
+    box(x - 36, 265, 72, 15);
+    for (let i = -1; i <= 1; i++) plant(x + i * 23, 276);
   }
   box(4, 282, 201, 15);
   box(275, 282, 200, 15);
@@ -240,12 +386,15 @@ export function wilderness(c, n) {
     glow(c, x + 8, 50, 24);
   }
 }
-export function actor(c, x, y, color, dir, step, hero = false) {
+export function actor(c, x, y, color, dir, step, hero = false, scale = 1) {
   c.save();
   c.translate(Math.round(x), Math.round(y));
   if (dir === 'left') c.scale(-1, 1);
-  const r = (...a) => rect(c, ...a),
-    side = dir === 'right' || dir === 'left';
+  // Snap both edges to the pixel grid so reduced sprites keep crisp outlines.
+  const px = (v) => Math.round(v * scale);
+  const r = (u, v, w, h, tint) =>
+    rect(c, px(u), px(v), Math.max(1, px(u + w) - px(u)), Math.max(1, px(v + h) - px(v)), tint);
+  const side = dir === 'right' || dir === 'left';
   r(-11, -3, 23, 5, '#26172760');
   for (let i = -1; i <= 1; i += 2) r(i * 5 - 3, -8, 6, 8 - (i * step > 0 ? 3 : 0), ink);
   c.translate(0, step ? -1 : 0);
@@ -298,4 +447,69 @@ export function actor(c, x, y, color, dir, step, hero = false) {
     r(7, -32, 3, 3, '#de4735');
   }
   c.restore();
+}
+
+
+// Draw the tree and garden once per change in the player's milestones.
+function lifeTree(c, x, y, blooms, mature) {
+  const rand = random(711);
+  const r = mature ? 32 : 20 + Math.min(9, blooms);
+  rect(c,x-16,y-2,32,4,'#152a3680');
+  rect(c,x-6,y-31,12,31,'#41263a');
+  rect(c,x-4,y-29,6,28,'#ac6037');
+  for (const side of [-1,1]) {
+    for(let i=0;i<7;i++) {
+      rect(c,x-2+side*i*2,y-12-i*2,5,5,'#663447');
+      rect(c,x-2+side*i*2,y-6+i,5,3,'#855333');
+    }
+  }
+  // Layer small leaf clusters from shadow to sunlit tips on the village pixel grid.
+  const palette = ['#102f39','#154843','#1b6754','#2c8651','#4ea946','#89cb44','#c8df59'];
+  for (const [dx,dy,scale] of [[-.58,-24,.64],[.58,-25,.63],[0,-30,.84],[-.22,-39,.68],[.18,-44,.52]]) {
+    const u=x+r*dx, v=y+dy, size=r*scale;
+    for(let layer=0;layer<3;layer++) {
+      for(let j=0;j<65;j++){
+        const a=rand()*Math.PI*2, d=Math.sqrt(rand())*size;
+        const cx=Math.round(u+Math.cos(a)*d), cy=Math.round(v+Math.sin(a)*d*.68-layer*2);
+        const light=Math.min(5,Math.max(0,Math.floor(layer+1.35-(cy-v)/size*2.7-(cx-u)/size+rand())));
+        rect(c,cx-3,cy-1,7,4,palette[Math.max(0,light-1)]);
+        rect(c,cx-2,cy-2,5,4,palette[light]);
+        rect(c,cx-2,cy-2,2,1,palette[light+1]);
+      }
+    }
+  }
+  for(const sign of [-1,1]) {
+    const u=x+sign*15;
+    rect(c,u,y-20,1,10,'#59343a');
+    rect(c,u-2,y-14,5,6,'#bc5b32');
+    rect(c,u-1,y-13,3,4,'#fff2a2');
+    glow(c,u,y-11,10);
+  }
+  for(let i=0;i<Math.min(20,blooms);i++){
+    const u=x+(rand()-.5)*r*1.8, v=y-23-rand()*22;
+    rect(c,u-3,v-1,7,3,'#ff8f99');
+    rect(c,u-1,v-3,3,7,'#ffccd0');
+    rect(c,u-1,v-1,3,3,gold);
+  }
+}
+export function wellnessScene(c, room, p) {
+  const garden = room === 'garden';
+  if (garden) wilderness(c,1);
+  lifeTree(c,garden?240:396,garden?109:169,p.blooms||0,garden||p.gardenLight);
+  if (p.activeDays && !garden) {
+    for(const x of [112,157]){
+      rect(c,x-3,119,7,9,gold);
+      glow(c,x,122,19);
+    }
+  }
+  if (garden || p.activeDays>=3) {
+    const rand=random(573);
+    for(let i=0;i<(garden?190:24);i++){
+      const u=(garden?240:304)+(i%2?1:-1)*(garden?76+rand()*107:33+rand()*34);
+      const v=garden?104+rand()*173:321+rand()*25;
+      rect(c,u,v,2,6,'#306c49');
+      rect(c,u-2,v,6,2,i%3?'#ff94b2':'#fcc860');
+      rect(c,u,v-2,2,6,'#fff2be');
+    }
+  }
 }

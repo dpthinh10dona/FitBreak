@@ -193,3 +193,18 @@
     padding: 8px 10px;
   }
 }
+
+.med-consent-actions:has(.med-consent-cancel) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.med-consent-actions .med-consent-cancel {
+  color: #16445b;
+  background: #f1f7fb;
+  border: 1px solid #88afc1;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.med-consent-actions:has(.med-consent-cancel) .med-consent-btn { flex: 1 1 160px; }

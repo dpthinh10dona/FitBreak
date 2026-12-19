@@ -1,6 +1,7 @@
 """Local, disposable Vitalia playtest. Run python scripts/vitalia_preview.py."""
 from copy import deepcopy
 from datetime import date, timedelta
+from hashlib import sha256
 from pathlib import Path
 import subprocess
 import sys
@@ -32,11 +33,10 @@ class Action(BaseModel):
     value: str = ""
 
 
-@app.get("/", response_class=HTMLResponse)
-def index():
+def preview_html(version):
     return """<!doctype html><html lang="vi"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Vitalia • Chơi thử</title><link rel="stylesheet" href="/assets/style.css">
+    <title>Vitalia • Chơi thử</title><link rel="stylesheet" href="/assets/style.css?v=BUILD_ID">
     <style>body{background:#05181b;color:#ffedc3;font:14px system-ui;margin:0 auto;padding:12px;max-width:1320px}
     .tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 20px}
     .tools strong{margin-right:auto}.tools button{padding:10px 14px;min-height:42px;cursor:pointer;
@@ -46,7 +46,15 @@ def index():
     .tools button:active{transform:translateY(2px);box-shadow:0 1px #071723}
     .tools button:focus-visible{outline:3px solid #ffeba4;outline-offset:3px}
     .tools button:disabled{opacity:.5;cursor:default}</style>
-    <div id="root"></div><script type="module" src="/assets/demo.js"></script></html>"""
+    <meta name="preview-version" content="BUILD_ID">
+    <div id="root"></div><script type="module" src="/assets/demo.js?v=BUILD_ID"></script></html>""".replace("BUILD_ID", version)
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    # The preview process holds the current game. Rebuilds must not restart it.
+    page = app.state.preview_page.read_text(encoding="utf-8")
+    return HTMLResponse(page, headers={"Cache-Control": "no-store"})
 
 
 @app.post("/play")
@@ -57,9 +65,15 @@ async def command(body: Action, request: Request):
     action = body.action
     if action == "tomorrow":
         trial["day"] = (date.fromisoformat(trial["day"]) + timedelta(days=1)).isoformat()
-        trial["pause"] = False
+        trial.update(pause=False, trained=False, rest=True)
         play(trial, "sync")
         trial["player"]["xp"] += 100
+        action = "sync"
+    elif action in ("demoTrain", "demoBreak"):
+        if action == "demoTrain":
+            trial.update(trained=True, rest=False)
+        else:
+            trial["pause"] = True
         action = "sync"
     elif action == "simulate":
         trial["pause"] = True
@@ -73,15 +87,28 @@ async def command(body: Action, request: Request):
     return {**response, "revision": trial["revision"]}
 
 
+def build_preview(folder):
+    folder = Path(folder)
+    subprocess.run(["node", "--input-type=module", "-e", """
+        import {build} from 'vite';
+        import react from '@vitejs/plugin-react';
+        await build({configFile:false,define:{'process.env.NODE_ENV': JSON.stringify('production')},publicDir:false,plugins:[react()],build:{
+          outDir:process.argv[1],emptyOutDir:false,lib:{entry:'preview/vitalia.jsx',formats:['es'],
+          fileName:()=> 'demo.js',cssFileName:'style'}
+        }})
+    """, str(folder)], cwd=FRONT, check=True)
+    digest = sha256()
+    for name in ("demo.js", "style.css"):
+        digest.update((folder / name).read_bytes())
+    version = digest.hexdigest()[:12]
+    page = folder / "play.html"
+    page.write_text(preview_html(version), encoding="utf-8")
+    (folder / "version.txt").write_text(version, encoding="ascii")
+    return page
+
+
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="vitalia-") as folder:
-        subprocess.run(["node", "--input-type=module", "-e", """
-            import {build} from 'vite';
-            import react from '@vitejs/plugin-react';
-            await build({configFile:false,define:{'process.env.NODE_ENV': JSON.stringify('production')},publicDir:false,plugins:[react()],build:{
-              outDir:process.argv[1],lib:{entry:'preview/vitalia.jsx',formats:['es'],
-              fileName:()=> 'demo.js',cssFileName:'style'}
-            }})
-        """, folder], cwd=FRONT, check=True)
+        app.state.preview_page = build_preview(folder)
         app.mount("/assets", StaticFiles(directory=folder))
         uvicorn.run(app, host="127.0.0.1", port=PORT)

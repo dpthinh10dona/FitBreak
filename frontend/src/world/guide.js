@@ -1,0 +1,143 @@
+import { jobs, staff, names, village, walkable } from './places.js';
+
+export function activeJobs(player) {
+  return Object.keys(jobs).filter(n => [1, 2].includes(player.errands?.[n]));
+}
+
+// Resolve the current interaction first, then the next doorway from the actual room.
+export function guide(game, room, tracked, t, chapter) {
+  const p = game.player, l = p.lantern ?? 0, stage = p.stage || 0;
+  const labels = names(t);
+  const pending = activeJobs(p);
+  const npc = pending.includes(tracked) ? tracked
+    : !tracked && l === 5 && !p.battle ? pending[0] : null;
+  let title = t('Thắp đèn cho làng', 'Light the village'), step = l + 1, total = 5;
+  function destination(place, name, action) {
+    const target = room === place ? name : room === 'village' ? place : 'exit';
+    const text = room === place ? action : target === 'exit'
+      ? t('Ra ngoài', 'Go outside')
+      : place === 'field' ? t('Qua cổng phía bắc', 'Enter the north gate')
+      : t('Vào ', 'Enter ') + labels[place];
+    return { title, step, total, target, text, npc, action };
+  }
+  if (tracked === 'garden' && p.activeDays >= 14 && !p.battle) {
+    title = labels.garden;
+    step = total = 1;
+    return { ...destination('garden','gardenBook',t('Đọc lời nhắn của Auren','Read Auren’s note')), garden:true };
+  }
+  if (tracked === 'health' && !p.battle) {
+    const actions = [
+      ['check', 'care', 'Lyra', t('Điểm danh cùng Lyra', 'Check in with Lyra')],
+      ['plan', 'guild', 'Kael', game.rest ? t('Trao đổi ngày nghỉ với Kael', 'Check rest day with Kael') : t('Luyện tập cùng Kael', 'Train with Kael')],
+      ['meal', 'food', 'Hana', t('Chọn bữa ăn với Hana', 'Plan a meal with Hana')],
+      ['focus', 'village', 'tree', t('Tập trung dưới Cây Sinh Mệnh', 'Focus at the Life Tree')],
+      ['break', 'village', 'tree', t('Nghỉ vận động cùng Lyra', 'Take a break with Lyra')],
+    ];
+    const next = actions.find(([key]) => !p.quests.includes(key));
+    if (next) {
+      title = t('Nhịp sống hôm nay', 'Today’s rhythm');
+      step = actions.filter(([key]) => p.quests.includes(key)).length + 1;
+      total = actions.length;
+      return { ...destination(...next.slice(1)), health: next[0] };
+    }
+  }
+  if (npc) {
+    const [place, vi, en] = jobs[npc];
+    title = npc + ' · ' + t(vi, en);
+    step = p.errands[npc];
+    total = 2;
+    if (step === 1) return destination(place, 'find' + npc, t('Nhặt ', 'Collect ') + t(vi, en));
+    const home = Object.keys(staff).find(key => staff[key] === npc);
+    return destination(home, npc, t('Trả nhiệm vụ cho ', 'Turn in to ') + npc);
+  }
+  if (l === 0) return destination('village', 'Auren', t('Nhận nhiệm vụ từ Auren', 'Accept the quest from Auren'));
+  if (l === 1) return destination('shop', 'Milo', t('Nhận kiếm từ Milo', 'Take the sword from Milo'));
+  if (l === 3) return destination('field', 'crystal', t('Nhặt tinh thể', 'Collect the crystal'));
+  if (l === 4) return destination('village', 'Auren', t('Đưa tinh thể cho Auren', 'Give Auren the crystal'));
+  const region = Math.min(4, Math.floor(stage / 10));
+  if (l === 5) {
+    title = chapter;
+    step = stage % 10 + 1;
+    total = 10;
+    if (stage >= 50 && !p.battle) {
+      step = 10;
+      return destination('library', 'books', t('Đọc đoạn kết', 'Read the ending'));
+    }
+  }
+  if (p.battle) return destination('field', 'guardian', t('Tiếp tục trận đấu', 'Resume battle'));
+  if (stage % 10 === 4 && p.choices.length === region)
+    return destination('field', 'guardian', t('Chọn cách đáp lại', 'Choose a response'));
+  const level = 1 + region * 5;
+  if (game.level < level || !p.energy) {
+    if (game.level >= level && p.wood && !p.soup)
+      return destination('food', 'Hana', t('Nấu súp cùng Hana', 'Cook soup with Hana'));
+    return { title, step, total, daily: true, text: game.level < level
+      ? t('Làm nhiệm vụ để đạt cấp ', 'Complete quests to reach Lv ') + level
+      : t('Kiếm thêm năng lượng', 'Recover energy') };
+  }
+  return destination('field', 'guardian', stage % 10 === 3 ? t('Mở rương', 'Open the chest')
+    : t('Thắng trận đấu', 'Win the battle'));
+}
+
+// Cache a reverse breadth-first search. Following the arrows costs only the length
+// of the trail, even when the player walks away from the destination.
+export function makeTrail(room, target, player) {
+  const stride = 4, cols = 161, size = cols * 91;
+  const next = new Int32Array(size).fill(-1);
+  const queue = new Int32Array(size);
+  const doors = room === 'village' ? village.filter(o => o.type === 'door' && o.name !== target.name) : [];
+  const inside = (x, y) => walkable(room, x, y, player) &&
+    !doors.some(d => Math.abs(x - d.x) < 18 && Math.abs(y - d.y) < 10);
+  const index = (x, y) => Math.round(y / stride) * cols + Math.round(x / stride);
+  const px = i => i % cols * stride, py = i => Math.floor(i / cols) * stride;
+  // An NPC paces horizontally. End within interaction range even at either extreme.
+  const drift = target.type === 'npc' ? (room === 'village' ? 17 : 27) : 0;
+  let end = 0;
+  for (let y = 0; y <= 360; y += stride) {
+    for (let x = 0; x <= 640; x += stride) {
+      if (!inside(x, y)) continue;
+      const i = index(x, y);
+      next[i] = 0;
+      if (Math.hypot(Math.abs(x - target.x) + drift, y - target.y) <= (drift ? 55 : 10)) {
+        next[i] = i;
+        queue[end++] = i;
+      }
+    }
+  }
+  const offsets = [1,-1,cols,-cols,cols+1,cols-1,1-cols,-cols-1];
+  for (let head = 0; head < end; head++) {
+    const from = queue[head];
+    for (const offset of offsets) {
+      const to = from + offset;
+      if (next[to] !== 0) continue;
+      if (Math.abs(offset) !== 1 && Math.abs(offset) !== cols) {
+        const v = Math.sign(offset) * cols;
+        if (next[from + v] < 0 || next[to - v] < 0) continue;
+      }
+      next[to] = from;
+      queue[end++] = to;
+    }
+  }
+  return (x, y) => {
+    let i = index(x, y);
+    if (!(next[i] > 0)) {
+      // The player may be on a wall edge or standing in an unrelated doorway.
+      let best = Infinity;
+      for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) {
+        const j = index(x, y) + dy * cols + dx;
+        const dist = Math.hypot(px(j) - x, py(j) - y);
+        if (next[j] > 0 && dist < best && walkable(room, (x + px(j)) / 2, (y + py(j)) / 2, player)) {
+          best = dist;
+          i = j;
+        }
+      }
+    }
+    const path = [];
+    while (next[i] > 0) {
+      path.push([px(i), py(i)]);
+      if (next[i] === i) break;
+      i = next[i];
+    }
+    return path;
+  };
+}

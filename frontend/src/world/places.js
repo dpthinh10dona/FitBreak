@@ -19,6 +19,9 @@ export const jobs = {
 };
 export function names(t) {
   return {
+    tree: t('Cây Sinh Mệnh', 'Life Tree'),
+    garden: t('Vườn ánh sáng', 'Light garden'),
+    gardenBook: t('Sổ vườn', 'Garden journal'),
     village: t('Làng Ánh Đèn', 'Lantern Village'),
     guild: t('Hội quán', 'Guild'),
     care: t('Trạm chăm sóc', 'Clinic'),
@@ -43,6 +46,11 @@ export function names(t) {
 export function points(room, p) {
   const items =
     room === 'village' ? village.map((v) => ({ ...v })) : [{ name: 'exit', x: 240, y: 278, type: 'door' }];
+  if (room === 'village') {
+    items.push({name:'tree',x:396,y:174});
+    if (p.activeDays >= 14) items.push({name:'garden', type:'door',x:538,y:190});
+  }
+  if (room === 'garden') items.push({name:'gardenBook', x:240, y:124});
   if (room === 'village' && p.friends?.Kael) items.push({ name: 'field', type: 'door', x: 615, y: 181 });
   if (room === 'home')
     items.push(
@@ -73,7 +81,7 @@ export function walkable(room, x, y, player) {
   if (room === 'village')
     return floor.some((f) => x >= f.x && y >= f.y && x <= f.x + f.width && y <= f.y + f.height);
   if (y > 286 || y < 85 || x < 50 || x > 430) return false;
-  if (room === 'field') return true;
+  if (room === 'field' || room === 'garden') return true;
   if (y < 111 || (y > 269 && Math.abs(x - 240) > 32)) return false;
   if (room !== 'home' && y < 151 && x > 143 && x < 337) return false;
   return !(y >= 148 && y <= 207 && ((x >= 69 && x <= 155) || (x >= 342 && x <= 411)));

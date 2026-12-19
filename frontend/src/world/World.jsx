@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Backpack, Map, ScrollText, Settings, Volume2, VolumeX } from 'lucide-react';
+import { HeartPulse, CookingPot, Backpack, Map, ScrollText, Settings, Volume2, VolumeX } from 'lucide-react';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { Hero } from '../components/Sprites';
@@ -7,9 +7,11 @@ import { useLanguage } from '../useLanguage';
 import { useEquippedAvatar } from '../useEquippedAvatar';
 import { chronicle } from '../vitaliaStory';
 import { names, jobs, staff } from './places';
+import { activeJobs, guide } from './guide';
+import { WellnessBook, RewardNotice } from './Wellness';
 import './world.css';
 
-const hotkeys = { KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
+const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
 const actions = { Space: 1, KeyQ: 2, Digit1: 1, Digit2: 3, Digit3: 4, Digit4: 5 };
 function connect(io, el) {
   let disposed = false,
@@ -67,7 +69,14 @@ function connect(io, el) {
       return;
     unlock();
     if (io.dialog) {
-      if (e.code === 'Escape' && !e.repeat) io.talk('');
+      if (!e.repeat && ['journal', 'board'].includes(io.dialog)) {
+        if (e.code === 'KeyJ') io.talk('');
+        if (e.code === 'KeyE' && io.arrived) {
+          io.talk('');
+          io.interact?.();
+        }
+      }
+      if (!e.repeat && (e.code === 'Escape' || (['KeyH', 'KeyF'].includes(e.code) && hotkeys[e.code] === io.dialog))) io.talk('');
       return;
     }
     if (
@@ -139,7 +148,7 @@ function presence(io) {
     io.peers = [];
   };
 }
-export default function World({ game, run, busy, error, go, userId, avatarVersion, paused, preview }) {
+export default function World({ game, run, busy, error, go, userId, avatarVersion, paused, preview, focus }) {
   const { t } = useLanguage(),
     items = useEquippedAvatar(userId, avatarVersion);
   const mount = useRef(null),
@@ -149,6 +158,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     [near, setNear] = useState(''),
     [dialog, talk] = useState(''),
     [online, share] = useState(false);
+  const [combat, setCombat] = useState(null);
+  const [ready, setReady] = useState(false);
   const [fieldRegion, setRegion] = useState(0);
   const [music, setMusic] = useState(() => localStorage.villageSound === '1');
   const labels = names(t),
@@ -157,17 +168,26 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     stage = p?.stage || 0,
     region = Math.min(4, Math.floor(stage / 10)),
     chapter = chapters[region];
+  const [tracked, track] = useState('health');
+  const [compact, collapse] = useState(false);
+  const practice = dialog === 'spar';
+  const task = p && guide(game, room, tracked, t, chapter[0]);
   const act = (a, v = '') => {
-    if (!busy) run(a, String(v), game?.revision);
+    if (busy) return;
+    if (a === 'errand' && v.endsWith(':accept')) track(v.split(':')[0]);
+    run(a, String(v), game?.revision);
   };
   function open(name) {
-    if (['map', 'journal', 'menu'].includes(name)) talk(name);
+    if (['map', 'journal', 'menu', 'Lyra', 'Hana'].includes(name)) talk(name);
     else {
       talk('');
       go(name);
     }
   }
   const bindings = {
+    focusing: !!focus?.end && !focus.snooze,
+    target: task?.target,
+    arrived: !!task?.target && near === task.target,
     game,
     t,
     names: labels,
@@ -176,6 +196,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     dialog,
     paused: paused || !!dialog || !game,
     talk,
+    setCombat,
+    setReady,
     setNear,
     setRoom,
     setRegion,
@@ -195,7 +217,15 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
   });
   const loaded = !!game;
   useEffect(() => {
-    if (loaded) return connect(io, mount.current);
+    if (!loaded) return;
+    const stop = connect(io, mount.current);
+    const timeout = setTimeout(() => {
+      if (!io.ready) io.talk('failed');
+    }, 30000);
+    return () => {
+      clearTimeout(timeout);
+      stop();
+    };
   }, [io, loaded]);
   useEffect(() => {
     if (online && userId) return presence(io);
@@ -215,16 +245,13 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       </section>
     );
   const l = p.lantern ?? 0;
-  const objective = [
-    t('Gặp Auren ở quảng trường', 'Meet Auren in the square'),
-    t('Nhận kiếm từ Milo ở chợ', 'Get a sword from Milo at the market'),
-    t('Qua cổng phía bắc, thắng trận đầu', 'Win a battle beyond the north gate'),
-    t('Nhặt tinh thể sau cổng phía bắc', 'Collect the crystal past the north gate'),
-    t('Mang tinh thể về cho Auren', 'Return the crystal to Auren'),
-    stage === 50
-      ? t('Đọc đoạn kết tại thư viện', 'Read the ending at the library')
-      : chapter[0] + ' · ' + ((stage % 10) + 1) + '/10',
-  ][l];
+  const objective = task.text;
+  const arrived = bindings.arrived;
+  const options = ['story', ...activeJobs(p)];
+  if (p.activeDays >= 14) options.push('garden');
+  if (['check','plan','meal','focus','break'].some(key => !p.quests.includes(key))) options.unshift('health');
+  const count = ['plan','break','meal','check','focus'].filter(key => p.quests.includes(key)).length;
+  const book = () => talk('wellness');
   const conversations = {
     Auren: t(
       'Chiếc đèn mẹ cháu để lại đã đánh thức cả làng. Tối nay ta sẽ giữ đèn cùng cháu.',
@@ -254,7 +281,18 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     </button>
   );
   const link = (id, label) => button(label || labels[id], () => open(id));
-  const cmd = (label, a, v, locked = false) => button(label, () => act(a, v), busy || locked);
+  const cmd = (label, a, v, locked = false) => {
+    const outdated = error === 'version' && ['lantern', 'decorate', 'errand', 'memory'].includes(a);
+    return button(label, () => act(a, v), busy || locked || outdated);
+  };
+  const fighting = !!combat && !!p.battle && room === 'field';
+  const moves = [
+    ['Space', 'Space / 1', t('Đánh', 'Attack')],
+    ['KeyQ', 'Q', t('Né', 'Dodge')],
+    ['Digit2', '2', t('Đỡ', 'Guard')],
+    ['Digit3', '3', t('Tuyệt kỹ', 'Skill')],
+    ['Digit4', '4', t('Hồi máu', 'Heal')],
+  ];
   const place = room === 'field' ? chapters[fieldRegion][0] : labels[room];
   const who = dialog === 'Auren' || jobs[dialog];
   const find = jobs[dialog.slice(4)];
@@ -323,6 +361,35 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     ),
   };
   function content() {
+    if (dialog === 'wellness') return <WellnessBook {...{game, open, talk, track}} />;
+    if (dialog === 'tree' || dialog === 'gardenBook') return <>
+      {dialog === 'gardenBook' && <p>{p.activeDays >= 30
+        ? t('Auren · Ba mươi ngày chăm sóc bản thân, ba mươi ánh đèn. Đêm nay cả làng sẽ thắp đèn cùng con.', 'Auren · Thirty days of care, thirty lights. Tonight the village joins you.')
+        : t('Auren · Con còn nhớ hạt mầm bên giếng? Mỗi ngày con trở về, nó lại bén rễ sâu hơn. Đó là cách khu vườn này ra đời.', 'Auren · Remember the seed by the well? Each time you returned, it took deeper root. That is how this garden grew.')}</p>}
+      <p>{t('Lyra · Mỗi ngày tập trung, cây nở thêm một bông hoa. Hãy nghỉ khi bạn muốn.',
+        'Lyra · Each focus day grows a bloom. Take a break whenever you want.')}</p>
+      <p>✿ {p.blooms || 0} · {t('Ngày khỏe', 'Wellness days')} {p.activeDays || 0}</p>
+      {link(focus?.rest || task.health !== 'break' ? 'focus' : 'tasks', focus?.rest || task.health === 'break' ? t('Đến giờ nghỉ', 'Take a break') : t('Tập trung 25 phút', 'Focus for 25 minutes'))}
+      {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
+    </>;
+    if (dialog === 'practice') return <p>{t('Đã kết thúc đấu tập. Không mất sinh lực, không nhận thưởng.', 'Practice complete. No energy spent or rewards earned.')}</p>;
+    if (dialog === 'checkin') return <>
+      <p>{t('Lyra · Hôm nay bạn thấy thế nào? Câu trả lời chỉ dùng để gợi ý bước tiếp theo, không lưu vào hồ sơ.',
+        'Lyra · How do you feel? Your answer guides the next step and is not saved to your profile.')}</p>
+      {[[t('Sẵn sàng vận động', 'Ready to move'), 'Kael'],[t('Mình muốn nghỉ', 'I need rest'), 'restNote'],[t('Mình muốn hỏi Lyra','Talk with Lyra'),'assistant']].map(([label,next]) =>
+        button(label, () => {
+          if (!p.quests.includes('check')) act('quest','check');
+          if (next === 'assistant') open(next);
+          else if (next === 'Kael') { track('health'); talk(''); }
+          else { track('story'); talk(next); }
+        }, busy))}
+    </>;
+    if (dialog === 'restNote') return <>
+      <p>{t('Lyra · Bạn có thể dừng hôm nay. Tiến trình vẫn được giữ nguyên.', 'Lyra · Take today off if you wish. Your progress stays safe.')}</p>
+      {game.rest && !p.quests.includes('plan') && cmd(t('Ghi nhận ngày nghỉ · +50 EXP', 'Log rest day · +50 XP'), 'quest','plan')}
+      {button(t('Trở lại làng', 'Back to the village'),()=>talk(''))}
+    </>;
+
     if (dialog === 'map')
       return (
         <>
@@ -349,10 +416,35 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     if (dialog === 'journal' || dialog === 'board')
       return (
         <>
-          <p>{objective}</p>
-          {Object.keys(jobs)
-            .filter((n) => errands[n])
-            .map(mission)}
+          <section className="lan-guide">
+            <header>{task.title} <strong>{t('Bước ', 'Step ')}{task.step}/{task.total}</strong></header>
+            <div className="lan-progress" aria-hidden="true">
+              {Array.from({length: task.total}, (_, i) => <i key={i} data-active={i < task.step} />)}
+            </div>
+            {task.action && task.action !== task.text && <small>{task.action}</small>}
+            <h4>{objective}</h4>
+            {fighting ? button(t('Tiếp tục trận đấu', 'Resume battle'), () => talk('')) : task.daily ? button(t('Xem nhiệm vụ ngày', 'View daily quests'), () => talk('daily')) : (
+              <>
+                <p>{arrived ? t('Đã tới nơi. Nhấn E hoặc chọn nút bên dưới.', 'You’re here. Press E or use the button below.')
+                  : t('Đi theo các chấm sáng đến dấu ! rồi nhấn E hoặc chạm nút tương tác.',
+                      'Follow the glowing dots to the ! marker. Press E or tap the interaction button.')}</p>
+                {button(arrived ? t('Tương tác', 'Interact') : t('Đi theo chỉ dẫn', 'Follow the trail'), () => {
+                  talk('');
+                  if (arrived) io.interact?.();
+                })}
+              </>
+            )}
+            {options.length > 1 && !p.battle && (
+              <button className="lan-switch" onClick={() => track(options[(options.indexOf(task.health ? 'health' : task.garden ? 'garden' : task.npc || 'story') + 1) % options.length])}>
+                {t('Đổi nhiệm vụ', 'Switch quest')}
+              </button>
+            )}
+          </section>
+        </>
+      );
+    if (dialog === 'daily')
+      return (
+        <>
           <p>
             {t('Hôm nay', 'Today')} · {p.quests.length}/6 · {p.chest ? '✓' : t('Rương ở mốc 4', 'Chest at 4')}
           </p>
@@ -362,7 +454,6 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
             cmd(t('Xác nhận ngày nghỉ', 'Confirm rest day'), 'quest', 'plan')}
           {!p.chest && p.quests.length >= 4 && cmd(t('Mở rương ngày', 'Open daily chest'), 'chest', '')}
           {link('quests', t('Nhiệm vụ ngày', 'Daily quests'))}
-          {link('adventure', t('Nhật ký cốt truyện', 'Story journal'))}
           {link('tasks', t('Vận động & Pomodoro', 'Workout & Pomodoro'))}
         </>
       );
@@ -375,9 +466,13 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
               'WASD move · Shift run · E interact · Space attack · Q dodge · 1 attack · 2 block · 3 skill · 4 heal.',
             )}
           </p>
+          {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
+          {button(t('Nhiệm vụ ngày', 'Daily quests'), () => talk('daily'))}
+          {link('adventure', t('Nhật ký cốt truyện', 'Story journal'))}
           {link('keeper', t('Nhân vật & trang bị', 'Character & gear'))}
           {link('pets', labels.cat)}
-          {link('care')}
+          {link('Hana', t('Hana · Nhà bếp', 'Hana · Kitchen'))}
+          {link('Lyra', t('Lyra · Trạm chăm sóc', 'Lyra · Clinic'))}
           {link('trials', t('Thử thách', 'Trials'))}
           {link('privacy', t('Cài đặt', 'Settings'))}
           {userId &&
@@ -438,6 +533,37 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           )}
         </>
       );
+    if (dialog === 'briefing' || dialog === 'spar') {
+      return (
+        <>
+          <p>{t('Quái chỉ tấn công khi bạn bấm sẵn sàng.', 'Enemies wait until you are ready.')}</p>
+          <dl className="lan-moves">
+            <div><dt><kbd>WASD</kbd></dt><dd>{t('Di chuyển hoặc kéo cần ảo', 'Move or drag the joystick')}</dd></div>
+            {moves.map(([code, key, label], i) => (
+              <div key={code}>
+                <dt><kbd>{key}</kbd></dt>
+                <dd>{label} · {[
+                  t('Giữ phím hoặc nút để đánh liên tục', 'Hold the key or button to repeat'),
+                  t('Lướt theo hướng di chuyển', 'Dash in your movement direction'),
+                  t('Giảm sát thương nhận vào', 'Reduce incoming damage'),
+                  t('Đánh xa, sát thương cao', 'Powerful ranged strike'),
+                  t('Hồi 25% máu tối đa', 'Restore 25% of maximum HP'),
+                ][i]}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>{t('Thấy vòng đỏ, hãy chạy ra ngoài hoặc né. Tuyệt kỹ và hồi máu dùng chung thời gian hồi. Bấm Esc để tạm dừng.',
+            'Leave the red circle or dodge. Skill and heal share a cooldown. Press Esc to pause.')}</p>
+          {button(practice && !p.battle ? t('Đấu tập miễn phí','Free practice') : p.battle ? t('Sẵn sàng', 'Ready') : t('Sẵn sàng · ⚡ 1', 'Ready · ⚡ 1'), () => {
+            io.region = null;
+            io.replay = true;
+            io.fight = true;
+            if (!p.battle) act('fight', practice ? 'practice' : 'story');
+            talk('');
+          }, busy)}
+        </>
+      );
+    }
     if (dialog === 'guardian' || dialog === 'retry') {
       const locked = game.level < 1 + region * 5 || !p.energy;
       return (
@@ -454,16 +580,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
                     : chapter[2]}
           </p>
           {p.battle ? (
-            button(
-              t('Vào trận', 'Enter battle'),
-              () => {
-                io.region = null;
-                io.fight = true;
-                io.replay = true;
-                talk('');
-              },
-              busy,
-            )
+            button(t('Xem phím & vào trận', 'Controls & battle'), () => talk('briefing'), busy)
           ) : needsChoice ? (
             <>
               {cmd(t('Giơ đèn', 'Raise the lamp'), 'choice', 'light')}
@@ -476,16 +593,17 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
                 {button(
                   stage % 10 === 3 ? t('Mở rương', 'Open chest') : t('Chiến đấu · ⚡ 1', 'Fight · ⚡ 1'),
                   () => {
-                    io.fight = stage % 10 !== 3;
+                    if (stage % 10 !== 3) return talk('briefing');
                     io.region = null;
                     act('fight', 'story');
-                    talk(stage % 10 === 3 ? 'treasure' : '');
+                    talk('treasure');
                   },
                   busy || locked,
                 )}
               </>
             )
           )}
+          {!p.battle && button(t('Đấu tập · 0 sinh lực', 'Practice · 0 energy'), () => talk('spar'))}
           {link('adventure', t('Chơi theo lượt & nhật ký', 'Turn-based mode & journal'))}
         </>
       );
@@ -540,8 +658,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           </p>
           {game.rest &&
             cmd(t('Xác nhận ngày nghỉ', 'Confirm rest day'), 'quest', 'plan', p.quests.includes('plan'))}
-          {[0, 1, 2].map((i) =>
-            cmd(['🍂', '🌿', '🏮'][i] + ' ' + t('Trang trí', 'Decor'), 'decorate', i, p.decor === i),
+          {[t('Lá thu', 'Autumn'), t('Vườn xanh', 'Garden'), t('Đêm đèn lồng', 'Lantern night')].map((label, i) =>
+            cmd(label + (p.decor === i ? ' ✓' : ''), 'decorate', i, p.decor === i),
           )}
         </>
       );
@@ -559,10 +677,33 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
         <p>{t('Không tải được ảnh bản đồ. Kiểm tra kết nối rồi thử lại.', 'The map image could not load. Check the connection and retry.')}</p>
         {button(t('Tải lại ảnh', 'Reload images'), () => window.location.reload())}
       </>;
+    if (dialog === 'Hana' && room !== 'food')
+      return (
+        <>
+          <p>{t('Chọn ngân sách, mục tiêu, chế độ ăn và thực phẩm cần tránh.', 'Choose your budget, goals, diet and foods to avoid.')}</p>
+          {link('food', t('Gợi ý món ăn', 'Food recommendations'))}
+          {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
+        </>
+      );
     if (who)
       return (
         <>
-          <p>{p.friends?.[dialog] ? conversations[dialog] + ' ♥' : words[dialog]}</p>
+          <p>{dialog === 'Kael' ? t('Lan, mình cùng chuẩn bị cho chuyến đi nhé!', 'Lan, let’s get ready for the journey!') : dialog === 'Lyra' && room !== 'care'
+            ? t('Hôm nay bạn muốn lên lịch tập hay trao đổi với trợ lý sức khỏe?', 'Would you like to plan workouts or talk to the health assistant?')
+            : p.friends?.[dialog] ? conversations[dialog] + ' ♥' : words[dialog]}</p>
+          {dialog === 'Lyra' && !p.quests.includes('check') && button(t('Điểm danh · +10 EXP và bình hồi phục', 'Check in · +10 XP and a tonic'), () => talk('checkin'))}
+          {dialog === 'Kael' && <>
+            <p>{game.rest ? t('Hôm nay không có bài tập bắt buộc. Bạn có thể nghỉ hoặc lập lịch cùng Lyra.', 'No workout due today. Rest or plan with Lyra.')
+              : t('Tập theo lịch của bạn. Bạn có thể tạm dừng hoặc bỏ qua bất kỳ bài nào.', 'Follow your plan. Pause or skip any exercise.')}</p>
+            {link('training', t('Sân tập · Bài tập hôm nay', 'Training yard · Today’s workout'))}
+            {game.rest && !p.quests.includes('plan') && cmd(t('Ghi nhận ngày nghỉ · +50 EXP', 'Log rest day · +50 XP'),'quest','plan')}
+            {link('schedule', t('Xem lịch tập','View schedule'))}
+            {button(t('Mình muốn nghỉ','I need rest'),()=>talk('restNote'))}
+          </>}
+          {dialog === 'Auren' && button(t('Xem hành trình sức khỏe','View wellness journey'),book)}
+          {dialog === 'Bram' && <p>{t('Hoàn thành kế hoạch 4 ngày trong tuần để nhận 4 gỗ.', 'Follow your plan on 4 days this week for 4 wood.')} · {p.planDays?.length||0}/4</p>}
+          {dialog === 'Milo' && <p>{t('Đổi xu từ rương ngày lấy trang bị hoặc ghé tủ đồ.', 'Spend daily chest coins on gear or visit the wardrobe.')}</p>}
+          {jobs[dialog] && staff[room] === dialog && mission(dialog)}
           {dialog === 'Auren' && (
             <>
               {l === 0 && cmd(t('Nhận nhiệm vụ', 'Accept quest'), 'lantern', 'accept')}
@@ -627,6 +768,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           )}
           {dialog === 'Kael' && (
             <>
+              <p>{t('Bóng Tối Trì Trệ · Tinh thần đồng đội', 'Shadow of Stillness · Team spirit')} {game.guild.spirit || 0}/100</p>
               {!p.quests.includes('guild') &&
                 cmd(
                   t('Tiếp sức cho hội', 'Support the guild'),
@@ -641,9 +783,10 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           )}
           {dialog === 'Lyra' && (
             <>
-              {link('care')}
-              {link('schedule', t('Lịch tập', 'Schedule'))}
-              {link('tasks', t('Vận động', 'Workout'))}
+              {link('assistant', t('Trợ lý sức khỏe', 'Health assistant'))}
+              {link('schedule', t('Lập lịch tập', 'Plan workouts'))}
+              {!preview && link('profile', t('Hồ sơ sức khỏe', 'Health profile'))}
+              {link('tasks', t('Vận động & Pomodoro', 'Workout & Pomodoro'))}
             </>
           )}
           {dialog === 'Hana' && (
@@ -654,11 +797,11 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
                 '',
                 p.wood < 1 || p.energy >= 5 || p.soup,
               )}
-              {link('food', t('Thực đơn', 'Meal plan'))}
-              {cmd(t('Đã dùng bữa', 'Had a meal'), 'quest', 'meal', p.quests.includes('meal'))}
+              {link('food', t('Gợi ý món ăn', 'Food recommendations'))}
+              {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
             </>
           )}
-          {jobs[dialog] && mission(dialog)}
+
         </>
       );
   }
@@ -677,30 +820,61 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
   const head =
     labels[dialog] ||
     {
-      journal: labels.books,
+      Lyra: t('Lyra · Trạm chăm sóc', 'Lyra · Clinic'),
+      Hana: t('Hana · Nhà bếp', 'Hana · Kitchen'),
+      wellness: t('Sổ sức khỏe', 'Wellness journal'),
+      checkin: 'Lyra', restNote: 'Lyra', practice: t('Đấu tập','Practice'),
+      journal: labels.board,
+      daily: t('Nhiệm vụ ngày', 'Daily quests'),
       map: t('Bản đồ', 'Map'),
       menu: 'Vitalia',
       win: place,
       loss: place,
       treasure: place,
       retry: place,
+      spar: t('Đấu tập', 'Practice'),
+      briefing: t('Trước trận đấu', 'Battle controls'),
     }[dialog] ||
     (find ? t(find[1], find[2]) : dialog);
   return (
-    <section className="lan" data-room={room}>
+    <section className="lan" data-room={room} data-combat={fighting}>
+      {fighting && (
+        <div className="lan-vitals">
+          <div>
+            <strong>Lan · {combat.hp}</strong>
+            <progress aria-label={t('Máu của bạn', 'Your HP')} value={combat.hp} max={p.battle.stats.hp} />
+          </div>
+          <b>{Math.floor(combat.seconds / 60)}:{String(combat.seconds % 60).padStart(2, '0')}</b>
+          <div>
+            <strong>{chapters[p.battle.region][1]} · {combat.enemy}</strong>
+            <progress aria-label={t('Máu quái', 'Enemy HP')} value={combat.enemy} max={p.battle.maximum} />
+          </div>
+          {combat.submitted && <small>{t('Đang lưu…', 'Saving…')}</small>}
+        </div>
+      )}
       <div className="lan-hud">
         <strong>◆ {place}</strong>
-        <span>{objective}</span>
+        <button onClick={() => open('journal')}>{arrived && 'E · '}{objective}</button>
         <b>
           ⚡ {p.energy} · ◉ {game.coins}
         </b>
       </div>
+      <RewardNotice player={p}/>
+      {!fighting && <aside className="well-hud">
+        <button onClick={book} aria-label={t('Sổ sức khỏe','Wellness journal')}>♥ {count}/5</button>
+        <button aria-expanded={!compact} aria-label={t('Thu gọn hoặc mở rộng','Toggle details')} onClick={()=>collapse(!compact)}>{compact ? '+' : '−'}</button>
+        {!compact && <button onClick={()=>open(focus?.rest || focus?.end ? 'focus' : 'training')}>
+          {focus?.rest ? t('Lyra · Giờ nghỉ','Lyra · Break time') : focus?.end ? t('Đang tập trung','Focusing') :
+            (p.quests.includes('plan')?'✓ ':'◇ ') + (game.rest ? t('Ngày nghỉ','Rest day') : t('Buổi tập','Workout'))}
+        </button>}
+      </aside>}
       <div className="lan-stage">
         <div ref={mount} />
-        <div className="lan-hero" ref={hero}>
+        <div className="lan-hero" ref={hero} onClick={fighting ? undefined : book} style={{pointerEvents: fighting ? 'none' : 'auto', cursor:'pointer', minHeight: '9%'}}>
           {items?.skin && <Hero items={items} />}
         </div>
       </div>
+      {!ready && <div className="lan-loading" role="status">{t('Đang thắp đèn…', 'Lighting up…')}</div>}
       <div className="lan-dock">
         <div
           className="lan-stick"
@@ -717,29 +891,34 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
           <i />
         </div>
         <div className="lan-keys">
-          {p.battle && room === 'field' ? (
-            [
-              ['Space', '⚔'],
-              ['KeyQ', 'Q'],
-              ['Digit2', '🛡'],
-              ['Digit3', '✦'],
-              ['Digit4', '♥'],
-            ].map(([code, label]) => (
+          {fighting ? (
+            moves.map(([code, key, label], i) => (
               <button
                 key={code}
                 className="lan-combat"
-                aria-label={code}
-                onClick={() => {
+                aria-label={label + ' · ' + key}
+                disabled={combat.submitted || (i >= 3 && combat.cooldown > 0)}
+                onPointerDown={(e) => {
+                  if (e.button !== 0) return;
                   io.action = actions[code];
+                  if (i === 0) {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    io.keys.add('TouchAttack');
+                  }
+                }}
+                onLostPointerCapture={() => io.keys.delete('TouchAttack')}
+                onClick={(e) => {
+                  if (!e.detail) io.action = actions[code];
                 }}
               >
+                <kbd>{i >= 3 && combat.cooldown ? combat.cooldown + 's' : key}</kbd>
                 {label}
               </button>
             ))
           ) : (
             <span>WASD · Shift</span>
           )}
-          {(!p.battle || room !== 'field' || near) && (
+          {!fighting && (
             <button className="lan-action" disabled={!near} onClick={() => io.interact?.()}>
               <kbd>E</kbd>
               <span>
@@ -752,12 +931,14 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
         </div>
         <div className="lan-short">
           {[
+            ['Hana', CookingPot, 'F', t('Nhà bếp', 'Kitchen')],
+            ['Lyra', HeartPulse, 'H', t('Trạm chăm sóc', 'Clinic')],
             ['keeper', Backpack, 'B', t('Túi đồ', 'Bag')],
             ['journal', ScrollText, 'J', t('Nhiệm vụ', 'Quests')],
             ['map', Map, 'M', t('Bản đồ', 'Map')],
             ['menu', Settings, 'Esc', t('Menu', 'Menu')],
           ].map(([name, Icon, k, label]) => (
-            <button key={k} className="lan-menu-btn" aria-label={label} title={label + ' · ' + k} onClick={() => open(name)}>
+            <button key={k} data-tool={name} className="lan-menu-btn" aria-label={label} title={label + ' · ' + k} onClick={() => open(name)}>
               <Icon size={18} />
               <span>{label}</span>
               <kbd>{k}</kbd>
@@ -793,7 +974,13 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       )}
       {!!error && (
         <div role="alert" className="lan-error">
-          {t('Chưa đồng bộ được', 'Sync failed')} ({error}).{' '}
+          {error === 'version'
+            ? t('Máy chủ chưa hỗ trợ bản game này. Hãy cập nhật API rồi đồng bộ lại.', 'Update the game server and sync again.')
+            : error === 422
+              ? t('Máy chủ từ chối thao tác. Kiểm tra điều kiện nhiệm vụ.', 'Action declined. Check quest requirements.')
+              : error === 409
+                ? t('Tiến trình đã thay đổi. Hãy kiểm tra lại trước khi tiếp tục.', 'Progress changed. Review it before continuing.')
+                : t('Chưa đồng bộ được', 'Sync failed') + ' (' + error + ').'}{' '}
           {button(t('Thử lại', 'Retry'), () => run(), busy)}
         </div>
       )}

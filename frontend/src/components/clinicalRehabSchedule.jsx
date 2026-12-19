@@ -7,7 +7,14 @@ import { useState, useEffect, Fragment } from 'react';
 import '../style/clinicalSchedule.css';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const hours = Array.from({ length: 15 }, (_, i) => i + 6); // 6:00 -> 20:00
+const timeSlots = Array.from({ length: 30 }, (_, index) => {
+  const hour = 6 + Math.floor(index / 2);
+  const half = index % 2 === 1;
+  const start = String(hour).padStart(2, '0');
+  const end = String(hour + 1).padStart(2, '0');
+  const range = half ? start + ':30–' + end + ':00' : start + ':00–' + start + ':30';
+  return { hour, half, range };
+});
 
 const dayNamesVi = {
   Mon: 'Thứ Hai',
@@ -72,7 +79,7 @@ const formatDayTimeRanges = (slotsArray, day) => {
  * Lịch trình vận động, bài tập trị liệu & phục hồi thể lực cá nhân hóa theo mức:
  * 'light' (nhẹ nhàng, phục hồi), 'medium' (vừa phải), 'heavy' (chuyên sâu).
  */
-const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelectedTimeSlots = [] }) => {
+const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelectedTimeSlots = [], gameMode = false }) => {
   const { t } = useLanguage();
   const [selectedSlots, setSelectedSlots] = useState(() => new Set(initialSelectedTimeSlots));
 
@@ -112,7 +119,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
 
   const handleMouseDown = (event, key) => {
     event.preventDefault();
-    setIsMouseDown(true);
+    setIsMouseDown(event.type === "mousedown");
     const newSelected = new Set(selectedSlots);
     if (newSelected.has(key)) {
       newSelected.delete(key);
@@ -231,7 +238,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
 
   const selectedSlotsArray = Array.from(selectedSlots);
   const selectedCount = selectedSlots.size;
-  const totalHours = (selectedCount * 0.5).toFixed(1);
+  const availableMinutes = selectedCount * 30;
 
   const levelStr = (userProfile?.status_flag === 'restrict_heavy_exercise' ? 'light' : (userProfile?.level_of_physical_activity || 'medium')).toLowerCase();
   const getPrescriptionMeta = (lvl) => {
@@ -435,21 +442,21 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
                 {t("← Quay lại xem thời khóa biểu hiện tại", "← Back to the current schedule")}
               </button>
             )}
-            <h2>{t("Đăng Ký Khung Giờ Rảnh Trong Tuần", "Set Your Weekly Availability")}</h2>
-            <p>{t("Nhấp hoặc kéo thả chuột trên bảng để đánh dấu các khung giờ bạn có thể vận động (mỗi ô là 30 phút)", "Click or drag across the grid to select times you can exercise. Each cell covers 30 minutes.")}</p>
+            <h2>{gameMode ? t("Chọn giờ rảnh", "Choose available times") : t("Đăng Ký Khung Giờ Rảnh Trong Tuần", "Set Your Weekly Availability")}</h2>
+            <p>{gameMode ? t("Chọn giờ rảnh của ít nhất 3 ngày. Mỗi ô là 30 phút rảnh, bạn không cần tập hết 30 phút.", "Choose at least 3 days. Each slot gives you 30 minutes of free time. Your workout can be shorter.") : t("Nhấp hoặc kéo thả chuột trên bảng để đánh dấu các khung giờ bạn có thể vận động (mỗi ô là 30 phút)", "Click or drag across the grid to select times you can exercise. Each cell covers 30 minutes.")}</p>
           </div>
         </div>
 
         <div className="clinical-schedule-actions">
           <div style={{ fontSize: '0.88rem', color: 'var(--med-slate)', fontWeight: 600 }}>
-            {t("Đã chọn: ", "Selected: ")}<strong style={{ color: 'var(--med-primary-dark)' }}>{selectedCount}{t(" ô (", " slots (")}{totalHours}{t(" giờ)", " hours)")}</strong>
+            {t("Đã chọn: ", "Selected: ")}<strong style={{ color: 'var(--med-primary-dark)' }}>{availableMinutes}{t(" phút rảnh", " min available")}</strong>
           </div>
           <button 
             className="btn-clinical-save-schedule"
             onClick={handleGenerateSchedule}
             disabled={loading || selectedCount === 0}
           >
-            {loading ? t('Đang phân bổ bài tập...', "Scheduling exercises...") : t('⚕️ Thiết Lập Lịch Phục Hồi AI', "⚕️ Build AI Recovery Plan")}
+            {loading ? t('Đang phân bổ bài tập...', "Scheduling exercises...") : gameMode ? t('Tạo lịch tập với AI', 'Build AI workout plan') : t('⚕️ Thiết Lập Lịch Phục Hồi AI', "⚕️ Build AI Recovery Plan")}
           </button>
         </div>
       </div>
@@ -475,33 +482,42 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
       <div className="clinical-time-grid-wrapper">
         <div
           className="clinical-grid-table"
-          onSelectStart={(event) => event.preventDefault()}
           onDragStart={(event) => event.preventDefault()}
         >
           <div style={{ padding: '8px', fontWeight: 800, fontSize: '0.78rem', color: '#64748b', textAlign: 'center' }}>
-            {t("GIỜ", "TIME")}
+            {t("30 phút/ô", "30 min/slot")}
           </div>
           {days.map(d => (
             <div key={d} style={{ padding: '8px', fontWeight: 800, fontSize: '0.82rem', color: 'var(--med-navy)', textAlign: 'center' }}>
-              {t(dayNamesVi[d])}
+              {gameMode ? (
+                <>
+                  <span className="vh-day-long">{t(dayNamesVi[d])}</span>
+                  <abbr className="vh-day-short" title={t(dayNamesVi[d])}>
+                    {t(d === 'Sun' ? 'CN' : 'T' + (days.indexOf(d) + 2), d)}
+                  </abbr>
+                </>
+              ) : t(dayNamesVi[d])}
             </div>
           ))}
 
-          {hours.map((hour) => (
-            <Fragment key={`hour-row-${hour}`}>
-              <div style={{ padding: '6px 4px', fontSize: '0.75rem', fontWeight: 700, color: '#64748b', textAlign: 'center' }}>
-                {hour}:00
-              </div>
+          {timeSlots.map(({ hour, half, range }) => (
+            <Fragment key={range}>
+              <div className="slot-range">{range}</div>
               {days.map(day => {
-                const k1 = getSlotKey(day, hour, false);
-                const isSelected = selectedSlots.has(k1);
+                const key = getSlotKey(day, hour, half);
+                const isSelected = selectedSlots.has(key);
+                const label = t(dayNamesVi[day]) + ' ' + range + t(' · 30 phút', ' · 30 minutes');
                 return (
-                  <div
-                    key={k1}
-                    className={`time-slot-cell ${isSelected ? 'selected' : ''}`}
-                    onMouseDown={(event) => handleMouseDown(event, k1)}
-                    onMouseEnter={() => handleMouseEnter(k1)}
-                    title={`${t(dayNamesVi[day])} ${hour}:00 - ${hour}:30`}
+                  <button
+                    type="button"
+                    key={key}
+                    className={isSelected ? 'time-slot-cell selected' : 'time-slot-cell'}
+                    aria-label={label}
+                    aria-pressed={isSelected}
+                    title={label}
+                    onMouseDown={(event) => event.button === 0 && handleMouseDown(event, key)}
+                    onMouseEnter={() => handleMouseEnter(key)}
+                    onClick={(event) => event.detail === 0 && handleMouseDown(event, key)}
                   />
                 );
               })}

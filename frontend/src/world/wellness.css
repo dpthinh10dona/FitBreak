@@ -1,0 +1,86 @@
+.well-hud {
+  position:absolute; z-index:4; top:74px; left:14px;
+  display:grid; grid-template-columns:1fr auto; gap:2px;
+  background:#092334ed; border:1px solid #668997; border-radius:9px;
+  padding:3px; box-shadow:0 3px #06141e;
+}
+.lan .well-hud button {
+  min-height:32px; padding:4px 8px; border:0; color:#96f1cb;
+  background:#193a49; box-shadow:none; font-size:14px;
+}
+.lan .well-hud button:last-child:nth-child(3) { grid-column:1/-1; font-size:13px; color:#ffe2a1; }
+.well-book nav { display:flex; gap:4px; clear:both; }
+.lan .well-book nav button:not(.lan-x) {
+  margin:0; padding:7px; font-size:14px; width:auto; flex:1; justify-content:center; text-align:center;
+}
+.lan .well-book nav button::before { content:none; }
+.lan .well-book nav button[aria-pressed=true] { color:#152932; background:#ffdb88; }
+.well-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #416073; font-size:14px; }
+.v-meal, .well-training {
+  padding:16px; color:#ffedce; border-radius:10px; background:linear-gradient(145deg,#1a4050,#0e2638);
+  border:1px solid #567788; margin:12px auto;
+}
+.v-meal { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.v-meal > small { flex-basis:100%; color:#a3eaca; }
+.v-dish { display:inline-flex; align-items:center; gap:8px; line-height:1.45; font-weight:bold; }
+.v-dish small { display:block; color:#bfd8de; font-weight:500; }
+.v-health .v-meal button.vh-meal { margin:0; width:auto; }
+.well-training { text-align:center; max-width:550px; }
+.well-training header,.well-training h3 { color:#ffdb88; font-size:19px; font-weight:bold; margin:6px auto; }
+.well-training p { color:#e3f1fd; font-size:15px; margin:10px 0; }
+.well-training p.well-caution { text-align:left; background:#422f20; padding:10px; color:#ffe1af; }
+.well-training strong { font: bold 32px monospace; display:block; margin:12px auto; color:#ffe29d; }
+.well-training progress { accent-color:#6ce7bc; width:86%; height:12px; }
+.well-training button, .v-health .well-training button {
+  margin:6px 4px; background:#234957; border:1px solid #779da1; padding:10px 14px;
+  color:#fff4dc; font-weight:bold; border-radius:6px; box-shadow:0 3px #071824; min-height:44px;
+}
+.well-training div button:first-child { background:#ffdc91; color:#153241; }
+.well-coach { width:min(100%,360px); margin:8px auto; display:block; border-radius:6px; image-rendering:pixelated; }
+.well-coach .coach-arm { transform-origin:50% 0; transform-box:fill-box; }
+@media (prefers-reduced-motion:no-preference) {
+  .moving .coach-body { animation:coach-hop 1.2s steps(2) infinite alternate; }
+  .moving .coach-arm { animation:coach-cheer .65s steps(5) infinite alternate; }
+  .moving .coach-arm:last-child { animation-direction:alternate-reverse; }
+  .moving.walk .coach-arm { animation-name:coach-swing; }
+  .moving.walk .coach-left { animation:coach-step .48s steps(4) infinite alternate; }
+  .moving.walk .coach-right { animation:coach-step .48s steps(4) infinite alternate-reverse; }
+}
+@keyframes coach-hop { to { transform:translateY(-1px); } }
+@keyframes coach-cheer { to { transform:rotate(165deg); } }
+@keyframes coach-swing { from {transform:rotate(-30deg)} to {transform:rotate(30deg)} }
+@keyframes coach-step { to {transform:translateY(-4px)} }
+@media (max-width:900px) {
+  .lan .well-hud { top:auto; bottom:125px; left:9px; }
+  .lan .well-hud button { font-size:12px; padding:4px 6px; }
+}
+@media (max-height:540px) {
+  .lan .well-hud { bottom:auto; top:64px; left:6px; }
+  .lan .well-hud button:nth-child(3) { display:none; }
+}
+
+.v-meal select { display:block; margin-top:5px; border:1px solid #7baca8; background:#133449; color:#ffdf98; padding:9px; border-radius:5px; }
+.well-reward {
+  position:fixed; z-index:90; bottom:14%; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:88vw; padding:12px 18px; border-radius:8px; border:1px solid #f5bf64;
+  color:#ffecaf; background:#122c39; pointer-events:none; box-shadow:0 4px #071724;
+  animation:well-reward 3s forwards; text-align:center; font-weight:bold;
+}
+@keyframes well-reward { 0%,100% {opacity:0} 10%,85% {opacity:1} }
+
+.v-health .taskboard-page-wrapper:not([data-mode="tasks"]) { display:block; margin:auto; max-width:720px; }
+.v-health .taskboard-page-wrapper[data-mode="focus"] .pomodoro-sidebar { width:100%; max-width:460px; margin:auto; position:static; }
+.v-health .taskboard-container > .vh-schedule-link { display:block; margin:10px auto; width:100%; }
+.v-health .taskboard-container > .vh-schedule-link:first-of-type { background:linear-gradient(#ffdf94,#edb056); color:#392513; font-weight:800; box-shadow:0 3px #8d5429; }
+
+.well-coach .coach-weight { transform-origin:38px 24px; }
+.well-coach :is(.coach-left,.coach-right) { transform-origin:48px 45px; }
+.well-coach:is(.squat,.chair) .coach-arm { animation:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .moving:is(.squat,.chair) .coach-torso { animation:coach-squat 1.6s steps(7) infinite alternate; }
+  .moving:is(.squat,.chair) :is(.coach-left,.coach-right) { animation:coach-knees 1.6s steps(7) infinite alternate; }
+  .moving.raise .coach-weight { animation:coach-raise 1.4s steps(10) infinite alternate; }
+}
+@keyframes coach-squat { 0%,15%{transform:translateY(0)} 90%,100%{transform:translateY(7px)} }
+@keyframes coach-knees { 0%,15%{transform:scale(1)} 90%,100%{transform:scale(1.28,.62)} }
+@keyframes coach-raise { to{transform:rotate(85deg)} }

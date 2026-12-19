@@ -6,6 +6,7 @@ export function useVitalia(id, tab) {
   const [game, setGame] = useState(null);
   const [error, setError] = useState(0);
   const [busy, setBusy] = useState(false);
+  const incompatible = useRef(false);
   const queue = useRef(Promise.resolve());
   const session = useRef(null);
   const run = useCallback(
@@ -16,12 +17,19 @@ export function useVitalia(id, tab) {
       const pending = queue.current.then(async () => {
         if (controller.signal.aborted) return;
         try {
-          const response = await apiFetch(API_BASE_URL + '/vitalia', {
+          const request = (payload) => apiFetch(API_BASE_URL + '/vitalia', {
             method: 'POST',
             signal: controller.signal,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action, value, revision }),
+            body: JSON.stringify(payload),
           });
+          const supported = !incompatible.current || !['lantern', 'decorate', 'errand', 'memory'].includes(action);
+          let response = await request(supported ? { action, value, revision } : { action: 'sync' });
+          // Refresh authoritative state without repeating a rejected purchase or quest.
+          const rejected = response.status;
+          if (supported && action !== 'sync' && [409, 422].includes(rejected)) {
+            response = await request({ action: 'sync' });
+          }
           if (!response.ok) throw response;
           const data = await response.json();
           if (!controller.signal.aborted) {
@@ -29,7 +37,8 @@ export function useVitalia(id, tab) {
               const xpGain = previous?.owner === id ? Math.max(0, data.player.xp - previous.player.xp) : 0;
               return { ...data, owner: id, xpGain };
             });
-            setError(0);
+            incompatible.current = data.player.lantern == null || data.player.decor == null;
+            setError(incompatible.current ? 'version' : [409, 422].includes(rejected) ? rejected : 0);
           }
         } catch (err) {
           if (!controller.signal.aborted) setError(err.status || 503);
@@ -45,6 +54,7 @@ export function useVitalia(id, tab) {
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
+    incompatible.current = false;
     session.current = controller;
     const sync = () => run();
     window.addEventListener('focus', sync);

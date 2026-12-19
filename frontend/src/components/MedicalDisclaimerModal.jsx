@@ -5,7 +5,7 @@ import '../style/medicalDisclaimer.css';
 
 export const AI_HEALTH_CONSENT_KEY = 'ai_health_consent_v1';
 
-const MedicalDisclaimerModal = ({ isOpen = true, onAccept }) => {
+const MedicalDisclaimerModal = ({ isOpen = true, onAccept, onCancel }) => {
   const { t } = useLanguage();
   const [checked, setChecked] = useState(false);
   const modal = useRef(null);
@@ -103,6 +103,11 @@ const MedicalDisclaimerModal = ({ isOpen = true, onAccept }) => {
         </label>
 
         <div className="med-consent-actions">
+          {onCancel && (
+            <button type="button" className="med-consent-cancel" onClick={onCancel}>
+              {t('Đóng trợ lý', 'Close assistant')}
+            </button>
+          )}
           <button
             type="button"
             className="med-consent-btn"

@@ -236,6 +236,7 @@ export default function Adventure({
                       : t('Đòn thường', 'Normal strike')}
                   </b>
                   <div>
+                    {b.mode === 'practice' ? <p>{t('Trở lại sân đấu để luyện tập hoặc rút lui.','Return to the arena to practice or retreat.')}</p> : <>
                     {button(moves.attack, 'turn', 'attack')}
                     {button(moves.shield, 'turn', 'shield')}
                     {button(
@@ -252,6 +253,7 @@ export default function Adventure({
                       lv < 8 || !p.job || b.cooldown,
                     )}
                     {button(t('Tự động', 'Auto'), 'turn', 'auto')}
+                    </>}
                     {button(t('Rút lui', 'Retreat'), 'retreat')}
                   </div>
                 </div>
@@ -429,7 +431,7 @@ export default function Adventure({
               ],
               ['break', t('Nghỉ giải lao', 'Mini break'), 10, 'tasks'],
               ['focus', 'Pomodoro', 10, 'tasks'],
-              ['meal', t('Tôi đã dùng bữa', 'I had a meal'), 20],
+              ['meal', t('Bữa ăn với Hana', 'Meals with Hana'), 20, 'food'],
               ['check', t('Điểm danh', 'Check in'), 10],
               ['guild', t('Tiếp sức cho hội', 'Support the guild'), 10, 'guild'],
             ].map(([key, name, xp, link]) => (
@@ -453,8 +455,8 @@ export default function Adventure({
             <h3>{t('Nhịp sống', 'Daily rhythm')}</h3>
             <p>
               {t(
-                '3 năng lượng mỗi ngày. Nhiệm vụ thứ nhất và thứ ba mỗi lần thêm 1. Hoàn thành 4 nhiệm vụ bất kỳ để ghi nhận một ngày.',
-                'Start with 3 energy. Quests one and three each add 1. Any four quests count as a day.',
+                '3 năng lượng mỗi ngày. Hoàn thành lịch tập hoặc ngày nghỉ thêm 2, nghỉ vận động thêm 1. Tối đa 5. Hoàn thành 4 nhiệm vụ bất kỳ để ghi nhận một ngày.',
+                'Start with 3 energy. Plans or scheduled rest add 2, movement breaks add 1. Cap 5. Any four quests count as a day.',
               )}
             </p>
             {button(
@@ -625,6 +627,12 @@ export default function Adventure({
             <h3>
               {chapters[g.boss][1]} · {t('Tuần từ', 'Week of')} {g.week}
             </h3>
+            <h4>{t('Bóng Tối Trì Trệ', 'Shadow of Stillness')}</h4>
+            <p>{t('Cả hội cùng góp sức. Hoàn thành kế hoạch hoặc ngày nghỉ gây 32 sát thương. Tập trung và nghỉ vận động mỗi việc góp 12. Chỉ cộng một lần mỗi ngày.',
+              'A completed plan or scheduled rest deals 32 damage. Focus and movement breaks contribute 12 each. Each counts once per day.')}</p>
+            <progress max={100} value={g.spirit||0}/>
+            <p>{t('Tinh thần đồng đội', 'Team spirit')} · {g.spirit||0}/100 · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>
+            <button onClick={()=>go(5)}>{t('Tham gia sự kiện tuần','Join weekly event')}</button>
             <div className={'vt-raid sprite-' + g.boss} />
             <progress max={g.maximum || 1} value={g.maximum ? g.hp : 1} />
             <p>
@@ -685,6 +693,7 @@ export default function Adventure({
       )}
       {tab === 5 && (
         <article>
+          <p>{t('Sức mạnh hội trong sự kiện tuần', 'Weekly event guild bonus')} · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>
           <h3>{t('Ngoại truyện · 1 năng lượng', 'Side stories · 1 energy')}</h3>
           {[
             [t('Sự kiện tuần', 'Weekly event'), 'event', p.event],

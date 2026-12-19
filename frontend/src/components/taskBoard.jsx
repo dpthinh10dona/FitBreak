@@ -3,22 +3,13 @@ import { API_BASE_URL } from '../config';
 import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../apiFetch';
 import '../style/taskBoard.css';
+import Training from '../world/Training';
 
 const vietnamWeekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const vietnamDate = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Ho_Chi_Minh',
 });
 const exerciseId = (exercise) => exercise.exercise || exercise.name || '';
-
-const MINI_TASKS = [
-  "Hít đất 10 cái",
-  "Đi uống 1 cốc nước đầy",
-  "Vươn vai và nhắm mắt thư giãn 2 phút",
-  "Squat 15 cái",
-  "Đi bộ quanh phòng 2 phút",
-  "Giãn cơ vai và lưng 5 phút"
-];
-
 
 const formatDayTimeRanges = (day, selectedTimeSlots = []) => {
   try {
@@ -65,7 +56,7 @@ const formatDayTimeRanges = (day, selectedTimeSlots = []) => {
   }
 };
 
-const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAction }) => {
+const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAction, openSchedule, guest = false }) => {
   const { lang, t } = useLanguage();
   const [today, setToday] = useState(() => new Date());
   const [log, setLog] = useState(null);
@@ -80,11 +71,16 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
   const currentSlots = scheduleData?.[todayName];
   const todaySchedule = Array.isArray(currentSlots) ? currentSlots.filter(Boolean) : [];
 
-  const POMODORO_TIME = 25 * 60;
-  const [timeLeft, setTimeLeft] = useState(POMODORO_TIME);
-  const [isRunning, setIsRunning] = useState(false);
-  const [isBreak, setIsBreak] = useState(false);
-  const [currentMiniTask, setCurrentMiniTask] = useState("");
+  const [session, setSession] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const isRunning = !!focus.end;
+  const isBreak = focus.rest;
+  const timeLeft = Math.max(0, Math.ceil((isRunning ? focus.end-now : focus.remaining)/1000));
+  useEffect(() => {
+    if (!isRunning) return;
+    const timer = setInterval(()=>setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [isRunning]);
 
   useEffect(() => {
     const updateClock = () => setToday(new Date());
@@ -98,6 +94,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
   }, []);
 
   useEffect(() => {
+    if (guest) return;
     const controller = new AbortController();
     const loadLog = async () => {
       try {
@@ -120,32 +117,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
       controller.abort();
       window.removeEventListener('focus', loadLog);
     };
-  }, [todayDate]);
-
-  useEffect(() => {
-    let interval = null;
-    if (isRunning && timeLeft > 0) {
-      interval = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (isRunning && timeLeft === 0) {
-      setIsRunning(false);
-      setIsBreak(true);
-      gameAction?.('quest','focus');
-      
-      const randomTask = MINI_TASKS[Math.floor(Math.random() * MINI_TASKS.length)];
-      setCurrentMiniTask(randomTask);
-      
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          new Notification(t('Đã đến giờ nghỉ'), { body: t(randomTask), icon: '/favicon.svg' });
-        } catch {
-          // Some browsers support notifications only through service workers.
-        }
-      }
-    }
-    return () => clearInterval(interval);
-  }, [isRunning, t, timeLeft, gameAction]);
+  }, [todayDate, guest]);
 
   const formatTime = (seconds) => {
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -153,16 +125,26 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
     return `${m}:${s}`;
   };
 
-  const finishBreak = () => {
-    setIsBreak(false);
-    setTimeLeft(POMODORO_TIME);
-  };
-
+  const finishBreak = focus.reset;
+  const available = todaySchedule.flatMap(slot => slot.day_type === 'Rest' ? [] : slot.exercises || [])
+    .filter(item => item && exerciseId(item) && !completed.includes(exerciseId(item)));
+  const demo = guest && preview && !available.length && !player?.quests.includes('plan');
+  const exercises = demo ? [{exercise:t('Đi bộ','Walking'), time_need:1}] : available;
   const completeExercise = async (id) => {
-    if (!id || busy.current) return;
-    if (id === 'mini_break_task' && miniRewardClaimed) {
-      finishBreak();
-      return;
+    if (!id || busy.current) return false;
+    if (id === 'mini_break_task' && (miniRewardClaimed || player?.quests.includes('break'))) {
+      if (isBreak) finishBreak();
+      return true;
+    }
+    if (guest && preview) {
+      busy.current = true;
+      setPendingId(id);
+      try {
+        const result = await gameAction(id === 'mini_break_task' ? 'demoBreak' : 'demoTrain');
+        if (!result) { setNotice(t('Chưa lưu được. Hãy thử lại.', 'Could not save. Try again.')); return false; }
+        if (id === 'mini_break_task' && isBreak) finishBreak();
+        return true;
+      } finally { busy.current = false; setPendingId(null); }
     }
     busy.current = true;
     const controller = new AbortController();
@@ -190,8 +172,9 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
       if (typeof data.new_coins === 'number') onUpdateCoins?.(data.new_coins);
       gameAction?.();
       if (data.boss) window.dispatchEvent(new CustomEvent('raid:boss-updated', { detail: data.boss }));
-      if (id === 'mini_break_task') finishBreak();
+      if (id === 'mini_break_task' && isBreak) finishBreak();
       setNotice(data.message || 'Đã ghi nhận bài tập.');
+      return true;
     } catch (error) {
       if (!controller.signal.aborted) setNotice(error.message);
     } finally {
@@ -200,14 +183,21 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
     }
   };
 
+  if (session && session.date === todayDate) {
+    return <Training exercises={session.items} complete={completeExercise} pending={pendingId} guest={guest}
+      notice={notice} close={()=>setSession(null)} />;
+  }
   return (
-    <div className="taskboard-page-wrapper">
-      <div className="pomodoro-sidebar">
+    <div className="taskboard-page-wrapper" data-mode={mode}>
+      {mode !== 'training' && <div className="pomodoro-sidebar">
         <div className="pomodoro-header-row">
           <span className="pomodoro-badge">{t("NHỊP ĐỘ LÀM VIỆC", "WORK RHYTHM")}</span>
           <h3>{t("Pomodoro Phục Hồi", "Recovery Pomodoro")}</h3>
         </div>
 
+        {focus.pending && <button className="btn-timer btn-reset" onClick={focus.retryNow}>
+          {t('Chờ đồng bộ · Thử lại','Pending sync · Retry')}
+        </button>}
         {!isBreak ? (
           <div className="timer-section">
             <div className="timer-display-wrapper">
@@ -219,6 +209,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
               </div>
             </div>
 
+            {focus.snooze && <b>{t("Nhắc nghỉ sau 5 phút","Break reminder in 5 minutes")}</b>}
             <p className="timer-desc">{t("Tập trung làm việc. Nghỉ ngơi giải lao và vận động sau mỗi 25 phút.", "Focus for 25 minutes, then take a short movement break.")}</p>
 
             <div className="timer-controls">
@@ -228,7 +219,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
                   if (!isRunning && 'Notification' in window && Notification.permission === 'default') {
                     Promise.resolve().then(() => Notification.requestPermission()).catch(() => {});
                   }
-                  setIsRunning(!isRunning);
+                  setNow(Date.now()); focus.toggle();
                 }}
               >
                 {isRunning ? t('Tạm dừng', "Paused") : t('Bắt đầu', "Start")}
@@ -236,8 +227,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
               <button 
                 className="btn-timer btn-reset"
                 onClick={() => {
-                  setIsRunning(false);
-                  setTimeLeft(POMODORO_TIME);
+                  focus.reset();
                 }}
               >
                 {t("Đặt lại", "Reset")}
@@ -248,14 +238,14 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
           <div className="break-section fade-in">
             <div className="break-badge-alert">{t("THỜI GIAN NGHỈ", "BREAK TIME")}</div>
             <h4 className="break-title">{t("Hết 25 phút làm việc", "Your 25-minute focus session is over")}</h4>
-            <p className="break-task-text">{t("Đứng lên và thực hiện vận động nhẹ:", "Stand up and do some light movement:")}</p>
-            <div className="highlight-task">{t(currentMiniTask)}</div>
+            <p className="break-task-text">{t("Lyra · Bạn muốn nghỉ ngơi hay vận động nhẹ theo khả năng hôm nay?", "Lyra · Would you like to rest or take a movement break?")}</p>
+            <button className="btn-skip-mini" onClick={focus.later}>{t("Nhắc lại sau 5 phút", "Remind me in 5 minutes")}</button>
             <button 
               className="btn-complete-mini"
               disabled={pendingId !== null}
               onClick={() => completeExercise('mini_break_task')}
             >
-              {pendingId === 'mini_break_task' ? t('Đang ghi nhận...', "Recording...") : miniRewardClaimed ? t('Kết thúc nghỉ', "End break") : t('Đã hoàn thành (+2 Xu nếu còn lượt thưởng)', "Mark complete (+2 coins if eligible)")}
+              {pendingId === 'mini_break_task' ? t('Đang ghi nhận...', "Recording...") : miniRewardClaimed ? t('Kết thúc nghỉ', 'End break') : t('Đã vận động', 'Movement break complete')}
             </button>
             <button 
               className="btn-skip-mini"
@@ -265,9 +255,9 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
             </button>
           </div>
         )}
-      </div>
+      </div>}
 
-      <div className="taskboard-container">
+      {mode !== 'focus' && <div className="taskboard-container">
         <div className="taskboard-header">
           <div className="taskboard-header-content">
             <h2>{t("Kế hoạch vận động trong ngày", "Today's Workout Plan")}</h2>
@@ -275,11 +265,24 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
           </div>
         </div>
 
+        {openSchedule && <>
+          {exercises.length > 0 && <button className="vh-schedule-link" disabled={!!pendingId} onClick={()=>{
+            setNotice('');
+            setSession({date:todayDate, items:exercises});
+          }}>{demo ? t('Thử sân tập của Kael · 1 phút', 'Try Kael’s training yard · 1 minute') : t('Luyện tập cùng Kael', 'Train with Kael')} →</button>}
+          {!player?.quests.includes('break') && !isBreak && <button className="vh-schedule-link" disabled={!!pendingId} onClick={()=>completeExercise('mini_break_task')}>
+            {t('Tôi vừa nghỉ vận động', 'I took a movement break')}</button>}
+          {player?.quests.includes('plan') && <p>✓ {t('Đã ghi nhận kế hoạch hôm nay','Today’s plan recorded')}</p>}
+        </>}
         {notice && <p role="status">{t(notice)}</p>}
         {todaySchedule.length === 0 ? (
           <div className="empty-schedule-card">
             <h3>{t("Chưa có lịch vận động hôm nay", "No workout scheduled today")}</h3>
-            <p>{t("Vui lòng chuyển sang mục Lịch Trình Vận Động để đăng ký khung giờ rảnh và tạo lịch phục hồi.", "Go to Schedule to choose your available times and create a recovery plan.")}</p>
+            {openSchedule ? (
+              <button type="button" className="vh-schedule-link" onClick={openSchedule}>
+                {t('Chọn giờ rảnh cùng Lyra', 'Plan your week with Lyra')} →
+              </button>
+            ) : <p>{t("Vui lòng chuyển sang mục Lịch Trình Vận Động để đăng ký khung giờ rảnh và tạo lịch phục hồi.", "Go to Schedule to choose your available times and create a recovery plan.")}</p>}
           </div>
         ) : (
           todaySchedule.map((slot, slotIndex) => {
@@ -371,7 +374,7 @@ const TaskBoard = ({ scheduleData, onUpdateCoins, selectedTimeSlots = [], gameAc
             );
           })
         )}
-      </div>
+      </div>}
     </div>
   );
 };

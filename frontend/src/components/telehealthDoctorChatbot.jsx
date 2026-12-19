@@ -1,3 +1,4 @@
+import { Portrait } from '../world/HealthHeader';
 import { useLanguage } from '../useLanguage.js';
 import { formatBrandText } from '../brand.js';
 import { apiFetch, getToken } from '../apiFetch';
@@ -17,7 +18,7 @@ import '../style/telehealthChatbot.css';
  * - Hiển thị Card xác nhận đề xuất y khoa (Verification Proposal) trước khi lưu vào Supabase.
  * - Tự động reload lại Header khi người dùng xác nhận cập nhật thông tin sức khỏe.
  */
-const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
+const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMode = false }) => {
   const { lang, t } = useLanguage();
   const [localOpen, setLocalOpen] = useState(false);
   const isOpen=open??localOpen;
@@ -33,6 +34,7 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
+      isGreeting: true,
       content: 'Kính chào bạn! Tôi là Bác sĩ Trợ lý Y khoa VitaLab. Bạn đang gặp phải triệu chứng, vấn đề tiêu hóa, xương khớp hay cần tư vấn điều chỉnh chế độ sinh hoạt như thế nào?',
     }
   ]);
@@ -258,7 +260,7 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
   const currentCharacters = inputMessage.length;
 
   return (
-    <div className="telehealth-widget" role="complementary" aria-label={t("Trợ lý tra cứu thông tin sức khỏe VitaLab", "VitaLab health information assistant")}>
+    <div className={gameMode ? 'telehealth-widget vh-chat' : 'telehealth-widget'} role="complementary" aria-label={t("Trợ lý tra cứu thông tin sức khỏe VitaLab", "VitaLab health information assistant")}>
       {!isOpen && (
         <button 
           className="telehealth-launcher-btn" 
@@ -275,15 +277,16 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
           <MedicalDisclaimerModal
             isOpen={!hasConsent}
             onAccept={() => setHasConsent(true)}
+            onCancel={() => setIsOpen(false)}
           />
           {/* Header */}
           <div className="telehealth-header">
             <div className="doctor-identity-meta">
               <div className="doctor-avatar-circle" aria-hidden="true">
-                AI
+                {gameMode ? <Portrait /> : 'AI'}
               </div>
               <div className="doctor-text-info">
-                <h4>{t("Trợ Lý Tra Cứu Thông Tin Sức Khỏe", "Health Information Assistant")}</h4>
+                <h4>{gameMode && 'Lyra · '}{t("Trợ Lý Tra Cứu Thông Tin Sức Khỏe", "Health Information Assistant")}</h4>
                 <span className="doctor-availability">{t("Hỗ trợ tra cứu vận động & sức khỏe", "Helps you look up exercise and health information")}</span>
               </div>
             </div>
@@ -303,7 +306,10 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen }) => {
               <div key={idx} className={`chat-bubble-clinical ${m.role}`}>
                 <div lang={m.language}>
                   {m.isNotice && t('⚠️ Thông báo y tế: ', '⚠️ Health notice: ')}
-                  {formatClinicalMessage(m.role === 'user' ? m.content : t(m.content))}
+                  {formatClinicalMessage(m.isGreeting && gameMode
+                    ? t('Chào bạn, mình là Lyra ở Trạm chăm sóc Làng Ánh Đèn! Hôm nay bạn thấy thế nào? Bạn có thể hỏi mình về ăn uống, vận động hay giấc ngủ nhé.',
+                        'Hi, I’m Lyra from the Lantern Village clinic! How are you feeling today? You can ask me about food, exercise or sleep.')
+                    : m.role === 'user' ? m.content : t(m.content))}
                 </div>
                 {m.role !== 'user' && <AiTransparencyBadge />}
                 {m.role !== 'user' && <RagProvenanceDrawer chunks={m.retrieved_chunks} />}

@@ -1,6 +1,12 @@
+import { useFocus } from '../src/world/useFocus';
+import HealthHeader from '../src/world/HealthHeader';
+import '../src/index.css';
+import '../src/style/medtech-theme.css';
 import { Village } from '../src/components/Village';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import HealthPreview from './HealthPreview';
+import TelehealthDoctorChatbot from '../src/components/telehealthDoctorChatbot';
 import Adventure from '../src/components/Adventure';
 import { LanguageProvider } from '../src/language';
 import { useLanguage } from '../src/useLanguage';
@@ -9,7 +15,32 @@ import './vitalia.css';
 
 export default function Preview() {
   const { t, lang, setLang } = useLanguage();
-  const [area, setArea] = useState(null);
+  const [hasUpdate, setHasUpdate] = useState(false);
+  useEffect(() => {
+    const version = document.querySelector('meta[name="preview-version"]')?.content;
+    if (!version) return;
+    async function checkBuild() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/assets/version.txt', { cache: 'no-store' });
+        if (res.ok && (await res.text()).trim() !== version) setHasUpdate(true);
+      } catch {
+        // Keep the current game available while the preview is offline.
+      }
+    }
+    const timer = window.setInterval(checkBuild, 30000);
+    window.addEventListener('focus', checkBuild);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', checkBuild);
+    };
+  }, []);
+  const [area, setArea] = useState(() => {
+    const screen = new URLSearchParams(window.location.search).get('open');
+    if (screen === 'health') return 'food';
+    return ['food', 'schedule', 'assistant', 'tasks', 'training', 'focus'].includes(screen) ? screen : null;
+  });
+  const [plan, setPlan] = useState({ schedule: null, slots: [] });
   const [game, setGame] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(0);
@@ -24,8 +55,10 @@ export default function Preview() {
         body: JSON.stringify({ action, value }),
       });
       if (!res.ok) throw res;
-      setGame(await res.json());
+      const saved = await res.json();
+      setGame(saved);
       setError(0);
+      return saved;
     } catch (err) {
       setError(err.status || 503);
     } finally {
@@ -35,17 +68,15 @@ export default function Preview() {
   useEffect(() => {
     run();
   }, []);
+  const focus = useFocus('preview', run, game, busy);
   function navigate(link) {
     note('');
     const n = ['adventure', 'quests', 'keeper', 'pets', 'guild', 'trials'].indexOf(link);
     if (n >= 0) setArea(n);
     else if (link === 'shop') setArea(2);
-    else if (link === 'food') setArea(1);
-    else if (['care', 'schedule', 'privacy', 'team'].includes(link)) setArea('care');
-    else if (link === 'tasks') {
-      run('simulate');
-      setArea(1);
-    } else
+    else if (link === 'care') setArea('assistant');
+    else if (['food', 'schedule', 'assistant', 'tasks', 'training', 'focus'].includes(link)) setArea(link);
+    else
       note(
         t(
           'Tính năng này dùng tài khoản trong ứng dụng đầy đủ.',
@@ -55,34 +86,42 @@ export default function Preview() {
   }
   return (
     <>
-      <section className="preview-toolbar" aria-label={t('Công cụ chơi thử', 'Preview controls')}>
-        <div className="preview-heading">
-          <span className="preview-mark" aria-hidden="true"><Sparkles size={20} /></span>
-          <span>
-            <strong>VITALIA <em>{t('CHƠI THỬ', 'PREVIEW')}</em></strong>
-            <small>{t('Tiến trình tạm trên máy này', 'Temporary progress on this device')}</small>
-          </span>
-        </div>
-        <div className="preview-actions">
-          <div className="preview-languages" role="group" aria-label={t('Ngôn ngữ', 'Language')}>
-            {['vi', 'en'].map((code) => (
-              <button key={code} className={lang === code ? 'is-active' : ''} aria-pressed={lang === code}
-                onClick={() => setLang(code)}>{code.toUpperCase()}</button>
-            ))}
+      {hasUpdate && (
+        <button className="preview-update" onClick={() => window.location.reload()}>
+          {t('Có bản mới · Tải lại', 'Update available · Reload')}
+        </button>
+      )}
+      <details className="preview-menu">
+        <summary>{t('Chơi thử', 'Preview')}</summary>
+        <section className="preview-toolbar" aria-label={t('Công cụ chơi thử', 'Preview controls')}>
+          <div className="preview-heading">
+            <span className="preview-mark" aria-hidden="true"><Sparkles size={20} /></span>
+            <span>
+              <strong>VITALIA <em>{t('CHƠI THỬ', 'PREVIEW')}</em></strong>
+              <small>{t('Tiến trình tạm trên máy này', 'Temporary progress on this device')}</small>
+            </span>
           </div>
-          <button className="preview-simulate" disabled={busy} onClick={() => run('tomorrow')}>
-            <CalendarDays size={19} />
-            <span>{t('Qua ngày', 'Next day')}<small>+100 EXP</small></span>
-          </button>
-          <button className="preview-simulate" disabled={busy} onClick={() => run('simulate')}>
-            <Clock3 size={19} />
-            <span>{t('Pomodoro', 'Pomodoro')}<small>{t('Mô phỏng', 'Simulate')}</small></span>
-          </button>
-        </div>
-      </section>
-      {hint && <p>{hint}</p>}
+          <div className="preview-actions">
+            <div className="preview-languages" role="group" aria-label={t('Ngôn ngữ', 'Language')}>
+              {['vi', 'en'].map((code) => (
+                <button key={code} className={lang === code ? 'is-active' : ''} aria-pressed={lang === code}
+                  onClick={() => setLang(code)}>{code.toUpperCase()}</button>
+              ))}
+            </div>
+            <button className="preview-simulate" disabled={busy} onClick={() => run('tomorrow')}>
+              <CalendarDays size={19} />
+              <span>{t('Qua ngày', 'Next day')}<small>+100 EXP</small></span>
+            </button>
+            <button className="preview-simulate" disabled={busy} onClick={() => run('simulate')}>
+              <Clock3 size={19} />
+              <span>{t('Pomodoro', 'Pomodoro')}<small>{t('Mô phỏng', 'Simulate')}</small></span>
+            </button>
+          </div>
+        </section>
+      </details>
+      {hint && <p className="preview-hint">{hint}</p>}
       <div className="v-preview">
-        <Village
+        <Village focus={focus}
           game={game}
           go={navigate}
           error={error}
@@ -92,9 +131,14 @@ export default function Preview() {
           preview
         />
       </div>
-      {area !== null && (
-        <section className="lan-panel">
-          <div className="tools">
+      {area === 'assistant' && (
+        <TelehealthDoctorChatbot gameMode open onOpen={(open) => { if (!open) setArea(null); }} />
+      )}
+      {area !== null && area !== 'assistant' && (
+        <section className={typeof area === "string" ? "lan-panel v-health" : "lan-panel"}>
+          {typeof area === 'string' ? (
+            <HealthHeader area={area} close={() => setArea(null)} />
+          ) : <div className="tools">
             <button
               onClick={() => {
                 note('');
@@ -103,23 +147,9 @@ export default function Preview() {
             >
               × {t('Trở lại game', 'Back to game')}
             </button>
-          </div>
-          {area === 'care' ? (
-            <div className="v-preview">
-              <section className="v-care">
-                <h2>{t('Trạm chăm sóc', 'Care station')}</h2>
-                <p>
-                  {t(
-                    'Đăng nhập VitaLab để dùng hồ sơ, lịch tập và trợ lý sức khỏe.',
-                    'Sign in to VitaLab for your profile, schedule and health assistant.',
-                  )}
-                </p>
-                <button onClick={() => navigate('tasks')}>
-                  {t('Mô phỏng Pomodoro', 'Simulate Pomodoro')}
-                </button>
-                <button onClick={() => navigate('food')}>{t('Nhiệm vụ bữa ăn', 'Meal quest')}</button>
-              </section>
-            </div>
+          </div>}
+          {typeof area === 'string' ? (
+            <HealthPreview {...{ focus, area, navigate, game, busy, error, run, plan, setPlan }} />
           ) : (
             <Adventure
               key={area}
