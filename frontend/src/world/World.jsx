@@ -148,7 +148,7 @@ function presence(io) {
     io.peers = [];
   };
 }
-export default function World({ game, run, busy, error, go, userId, avatarVersion, paused, preview, focus }) {
+export default function World({ playerName, game, run, busy, error, go, userId, avatarVersion, paused, preview, focus }) {
   const { t } = useLanguage(),
     items = useEquippedAvatar(userId, avatarVersion);
   const mount = useRef(null),
@@ -162,8 +162,9 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
   const [ready, setReady] = useState(false);
   const [fieldRegion, setRegion] = useState(0);
   const [music, setMusic] = useState(() => localStorage.villageSound === '1');
-  const labels = names(t),
-    chapters = chronicle(t);
+  const name = playerName || t('Bạn', 'You');
+  const labels = names(t, playerName),
+    chapters = chronicle(t, playerName);
   const p = game?.player,
     stage = p?.stage || 0,
     region = Math.min(4, Math.floor(stage / 10)),
@@ -171,7 +172,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
   const [tracked, track] = useState('health');
   const [compact, collapse] = useState(false);
   const practice = dialog === 'spar';
-  const task = p && guide(game, room, tracked, t, chapter[0]);
+  const task = p && guide(game, room, tracked, t, chapter[0], playerName);
   const act = (a, v = '') => {
     if (busy) return;
     if (a === 'errand' && v.endsWith(':accept')) track(v.split(':')[0]);
@@ -282,8 +283,10 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
   );
   const link = (id, label) => button(label || labels[id], () => open(id));
   const cmd = (label, a, v, locked = false) => {
-    const outdated = error === 'version' && ['lantern', 'decorate', 'errand', 'memory'].includes(a);
-    return button(label, () => act(a, v), busy || locked || outdated);
+    if (game.unavailable?.includes(a)) {
+      return button(label + t(' · Chờ đồng bộ', ' · Awaiting sync'), () => run(), true);
+    }
+    return button(label, () => act(a, v), busy || locked);
   };
   const fighting = !!combat && !!p.battle && room === 'field';
   const moves = [
@@ -336,8 +339,8 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     Milo:
       l === 1
         ? t(
-            'Mẹ cháu để thanh kiếm này lại. Giữ chắc nhé, Lan.',
-            'Your mother left this blade. Hold it tight, Lan.',
+            `Mẹ cháu để thanh kiếm này lại. Giữ chắc nhé, ${name}.`,
+            `Your mother left this blade. Hold it tight, ${name}.`,
           )
         : t(
             'Rơi mất túi tiền ở Hội quán rồi. May mà ta vẫn còn cả kho đồ!',
@@ -688,7 +691,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
     if (who)
       return (
         <>
-          <p>{dialog === 'Kael' ? t('Lan, mình cùng chuẩn bị cho chuyến đi nhé!', 'Lan, let’s get ready for the journey!') : dialog === 'Lyra' && room !== 'care'
+          <p>{dialog === 'Kael' ? t(name + ' ơi, mình cùng chuẩn bị cho chuyến đi nhé!', name + ', let’s get ready for the journey!') : dialog === 'Lyra' && room !== 'care'
             ? t('Hôm nay bạn muốn lên lịch tập hay trao đổi với trợ lý sức khỏe?', 'Would you like to plan workouts or talk to the health assistant?')
             : p.friends?.[dialog] ? conversations[dialog] + ' ♥' : words[dialog]}</p>
           {dialog === 'Lyra' && !p.quests.includes('check') && button(t('Điểm danh · +10 EXP và bình hồi phục', 'Check in · +10 XP and a tonic'), () => talk('checkin'))}
@@ -841,7 +844,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       {fighting && (
         <div className="lan-vitals">
           <div>
-            <strong>Lan · {combat.hp}</strong>
+            <strong>{name} · {combat.hp}</strong>
             <progress aria-label={t('Máu của bạn', 'Your HP')} value={combat.hp} max={p.battle.stats.hp} />
           </div>
           <b>{Math.floor(combat.seconds / 60)}:{String(combat.seconds % 60).padStart(2, '0')}</b>
@@ -871,7 +874,7 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
       <div className="lan-stage">
         <div ref={mount} />
         <div className="lan-hero" ref={hero} onClick={fighting ? undefined : book} style={{pointerEvents: fighting ? 'none' : 'auto', cursor:'pointer', minHeight: '9%'}}>
-          {items?.skin && <Hero items={items} />}
+          {items?.skin && <Hero playerName={name} items={items} />}
         </div>
       </div>
       {!ready && <div className="lan-loading" role="status">{t('Đang thắp đèn…', 'Lighting up…')}</div>}
@@ -968,15 +971,22 @@ export default function World({ game, run, busy, error, go, userId, avatarVersio
               ×
             </button>
             <h3>{head}</h3>
+            {game.unavailable?.some(action => ({
+              lantern: ['Auren', 'Milo', 'crystal'], decorate: ['bed'], memory: ['memory'],
+              errand: [staff[room], ...Object.keys(jobs).map(n => 'find' + n)],
+            })[action]?.includes(dialog)) && (
+              <p role="status">
+                {t('Máy chủ chưa gửi đủ tiến trình cho mục này.', 'Some progress is still missing from the server.')}
+                {button(t('Đồng bộ lại', 'Sync again'), () => run(), busy)}
+              </p>
+            )}
             {content()}
           </div>
         </div>
       )}
       {!!error && (
         <div role="alert" className="lan-error">
-          {error === 'version'
-            ? t('Máy chủ chưa hỗ trợ bản game này. Hãy cập nhật API rồi đồng bộ lại.', 'Update the game server and sync again.')
-            : error === 422
+          {error === 422
               ? t('Máy chủ từ chối thao tác. Kiểm tra điều kiện nhiệm vụ.', 'Action declined. Check quest requirements.')
               : error === 409
                 ? t('Tiến trình đã thay đổi. Hãy kiểm tra lại trước khi tiếp tục.', 'Progress changed. Review it before continuing.')

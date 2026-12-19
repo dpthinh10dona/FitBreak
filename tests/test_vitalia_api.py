@@ -45,6 +45,11 @@ def test_server_owns_wallet_and_accepts_only_current_turn(monkeypatch):
         snapshot["player"].pop(key, None)
     saved = client.post("/vitalia", json={"action": "sync"}).json()
     assert saved["player"]["lantern"] == saved["player"]["decor"] == 0
+    snapshot["player"].update(lantern=0, decor=None, friends=None, errands=None, memories=None)
+    saved = client.post("/vitalia", json={"action": "sync"}).json()
+    assert saved["player"]["decor"] == 0
+    assert saved["player"]["friends"] == saved["player"]["errands"] == {}
+    assert saved["player"]["memories"] == []
     for action, value in [("lantern", "accept"), ("decorate", "2"), ("decorate", "0")]:
         cmd = {"action": action, "value": value, "revision": saved["revision"]}
         response = client.post("/vitalia", json=cmd)

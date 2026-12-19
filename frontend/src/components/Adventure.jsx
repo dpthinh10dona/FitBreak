@@ -17,6 +17,7 @@ export default function Adventure({
   busy,
   error,
   navigate,
+  playerName,
   userId,
   avatarVersion,
   area,
@@ -40,7 +41,8 @@ export default function Adventure({
   if (!game) return <div className="vt">{warning || t('Đang mở hành trình…', 'Opening journey…')}</div>;
   const { player: p, guild: g, level: lv, stats, result, delta } = game;
   const b = p.battle;
-  const chapters = chronicle(t);
+  const name = playerName || t('Bạn', 'You');
+  const chapters = chronicle(t, playerName);
   const current = Math.min(4, Math.floor(p.stage / 10));
   const i = page ?? current;
   const c = chapters[i];
@@ -87,7 +89,7 @@ export default function Adventure({
     t('Pháp sư', 'Mage'),
     t('Xạ thủ', 'Ranger'),
   ];
-  const jobName = (key) => classes[jobs.indexOf(key)] || t('Lữ khách', 'Traveller');
+  const jobName = (key) => classes[jobs.indexOf(key)] || '';
   const petBonus = [
     t('+5 công', '+5 attack'),
     t('+4 thủ', '+4 defense'),
@@ -125,7 +127,7 @@ export default function Adventure({
           <header>
             <strong>✧ VITALIA</strong>
             <span>
-              Lan · {jobName(p.job)} {title(p.title)} · Lv {lv}
+              {name}{p.job && ' · ' + jobName(p.job)} {title(p.title)} · Lv {lv}
             </span>
             <span>
               <progress aria-label="EXP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} EXP
@@ -183,7 +185,7 @@ export default function Adventure({
                   ')',
               }}
             >
-              <Hero items={items} />
+              <Hero playerName={name} items={items} />
             </div>
             {p.pet && (
               <div className={'vt-friend age' + (lv >= 30 ? 3 : lv >= 15 ? 2 : 1)}>
@@ -200,7 +202,7 @@ export default function Adventure({
                 )}
                 <div className="vt-bars">
                   <div>
-                    Lan · {b.hp}/{b.stats.hp}
+                    {name} · {b.hp}/{b.stats.hp}
                     <progress value={b.hp} max={b.stats.hp} />
                   </div>
                   <div>
@@ -289,12 +291,12 @@ export default function Adventure({
                       <p>
                         {light
                           ? t(
-                              'Lan bẻ khóa lò. Mỗi nhà góp một đèn, đủ sáng đến bình minh. Lần đầu tiên, mẹ ngồi xuống ăn cùng cả nhà khi cơm còn nóng.',
-                              'Lan breaks the lock. Each house lends a lamp until dawn. For once Mother joins the family while the rice is still warm.',
+                              `${name} bẻ khóa lò. Mỗi nhà góp một đèn, đủ sáng đến bình minh. Lần đầu tiên, mẹ ngồi xuống ăn cùng cả nhà khi cơm còn nóng.`,
+                              `${name} break${playerName ? "s" : ""} the lock. Each house lends a lamp until dawn. For once Mother joins the family while the rice is still warm.`,
                             )
                           : t(
-                              'Lan gieo hạt. Rễ cây ôm lấy lò, hoa chỉ nở ban ngày. Tối ấy mẹ dạy Lan nhận ra từng chòm sao trên bầu trời đã lâu không còn tối.',
-                              'Lan plants the seed. Roots cradle the furnace and flowers bloom by day. That night Mother teaches Lan the stars in a sky that has finally gone dark.',
+                              `${name} gieo hạt. Rễ cây ôm lấy lò, hoa chỉ nở ban ngày. Tối ấy mẹ dạy ${name} nhận ra từng chòm sao trên bầu trời đã lâu không còn tối.`,
+                              `${name} plant${playerName ? "s" : ""} the seed. Roots cradle the furnace and flowers bloom by day. That night Mother teaches ${name} the stars in a sky that has finally gone dark.`,
                             )}
                       </p>
                       <p>
@@ -322,33 +324,33 @@ export default function Adventure({
                           ? t(
                               [
                                 '',
-                                'Bọn trẻ mang theo đèn ra bến tiễn Lan. ',
-                                'Người lái đò vẽ cho Lan đường qua cát. ',
-                                'Những người đổi ca gửi Lan một áo ấm. ',
-                                'Đoàn người từ hang đá cùng Lan xuống núi. ',
+                                `Bọn trẻ mang theo đèn ra bến tiễn ${name}. `,
+                                `Người lái đò vẽ cho ${name} đường qua cát. `,
+                                `Những người đổi ca gửi ${name} một áo ấm. `,
+                                `Đoàn người từ hang đá cùng ${name} xuống núi. `,
                               ],
                               [
                                 '',
-                                'The children bring lights to the pier to see Lan off. ',
+                                `The children bring lights to the pier to see ${name} off. `,
                                 'The ferryman sketches a route across the dunes. ',
-                                'The new watch brings Lan a warm coat. ',
-                                'The travellers from the cave join Lan on the descent. ',
+                                `The new watch brings ${name} a warm coat. `,
+                                `The people from the cave join ${name} on the descent. `,
                               ],
                             )[i]
                           : t(
                               [
                                 '',
-                                'Sói con chạy theo Lan đến tận mép nước. ',
-                                'Tiếng chốt đập vẫn ngân trong chiếc chìa khóa Lan nhặt được. ',
-                                'Dòng nước từ ống cũ dẫn Lan đến chân đèo. ',
-                                'Lan chờ gió lặng như lúc cứu gấu, rồi bước qua khe lửa. ',
+                                `Sói con chạy theo ${name} đến tận mép nước. `,
+                                `Tiếng chốt đập vẫn ngân trong chiếc chìa khóa ${name} nhặt được. `,
+                                `Dòng nước từ ống cũ dẫn ${name} đến chân đèo. `,
+                                `${name} chờ gió lặng như lúc cứu gấu, rồi bước qua khe lửa. `,
                               ],
                               [
                                 '',
-                                'The cub follows Lan to the water. ',
-                                'The latch still rings in a key Lan found. ',
-                                'Water from the old pipe leads Lan to the pass. ',
-                                'Lan waits for the lull as she did with the bear, then crosses the fire. ',
+                                `The cub follows ${name} to the water. `,
+                                `The latch still rings in a key ${name} found. `,
+                                `Water from the old pipe leads ${name} to the pass. `,
+                                `${name} wait${playerName ? "s" : ""} for the lull as before, when rescuing the bear, then ${playerName ? "crosses" : "cross"} the fire. `,
                               ],
                             )[i])}
                       {c[step < 2 ? 2 : step < 4 ? 3 : choice ? 4 : p.choices[i] === 'light' ? 5 : 6]}
@@ -490,10 +492,10 @@ export default function Adventure({
         <div className="vt-grid">
           <article>
             <h3>
-              Lan · {jobName(p.job)} · ✧ {p.prestige}
+              {name}{p.job && ' · ' + jobName(p.job)} · ✧ {p.prestige}
             </h3>
             <div className="vt-wardrobe">
-              <Hero items={items} portrait />
+              <Hero playerName={name} items={items} portrait />
               {userId && (
                 <button onClick={() => navigate('shop')}>{t('Đổi trang phục', 'Change outfit')}</button>
               )}

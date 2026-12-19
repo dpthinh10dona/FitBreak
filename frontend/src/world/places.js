@@ -17,7 +17,7 @@ export const jobs = {
   Kael: ['library', 'Bản đồ cũ', 'Old chart'],
   Milo: ['guild', 'Túi tiền', 'Purse'],
 };
-export function names(t) {
+export function names(t, playerName) {
   return {
     tree: t('Cây Sinh Mệnh', 'Life Tree'),
     garden: t('Vườn ánh sáng', 'Light garden'),
@@ -30,7 +30,7 @@ export function names(t) {
     routes: t('Đường mòn', 'Trails'),
     library: t('Thư viện', 'Library'),
     shop: t('Chợ làng', 'Market'),
-    home: t('Nhà Lan', 'Home'),
+    home: playerName ? t('Nhà của ' + playerName, playerName + '’s home') : t('Nhà của bạn', 'Your home'),
     forge: t('Lò rèn', 'Forge'),
     field: t('Hành trình', 'Journey'),
     exit: t('Ra ngoài', 'Exit'),

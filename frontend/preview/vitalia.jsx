@@ -42,6 +42,8 @@ export default function Preview() {
   });
   const [plan, setPlan] = useState({ schedule: null, slots: [] });
   const [game, setGame] = useState(null);
+  const [alias, setAlias] = useState(() => localStorage.getItem('vitalia-preview-name') || '');
+  const playerName = alias.trim();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(0);
   const [hint, note] = useState('');
@@ -101,6 +103,13 @@ export default function Preview() {
               <small>{t('Tiến trình tạm trên máy này', 'Temporary progress on this device')}</small>
             </span>
           </div>
+          <label className="preview-name">{t('Tên trong game', 'Player name')}
+            <input maxLength={32} value={alias} placeholder={t('Nhập tên của bạn', 'Enter your name')}
+              onChange={event => {
+                setAlias(event.target.value);
+                localStorage.setItem('vitalia-preview-name', event.target.value);
+              }} />
+          </label>
           <div className="preview-actions">
             <div className="preview-languages" role="group" aria-label={t('Ngôn ngữ', 'Language')}>
               {['vi', 'en'].map((code) => (
@@ -121,7 +130,7 @@ export default function Preview() {
       </details>
       {hint && <p className="preview-hint">{hint}</p>}
       <div className="v-preview">
-        <Village focus={focus}
+        <Village focus={focus} playerName={playerName}
           game={game}
           go={navigate}
           error={error}
@@ -151,7 +160,7 @@ export default function Preview() {
           {typeof area === 'string' ? (
             <HealthPreview {...{ focus, area, navigate, game, busy, error, run, plan, setPlan }} />
           ) : (
-            <Adventure
+            <Adventure playerName={playerName}
               key={area}
               area={area}
               setArea={setArea}

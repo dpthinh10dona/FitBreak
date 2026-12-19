@@ -1,3 +1,4 @@
+import { displayName } from './world/identity';
 import { useFocus } from './world/useFocus';
 import { MealReward } from './world/Wellness';
 import HealthHeader from './world/HealthHeader';
@@ -69,6 +70,7 @@ function App() {
   const [currentScreen, setCurrentScreen] = useState('login');
   const [route, setActiveTab] = useState(readTab);
   const [user, setUser] = useState(null);
+  const playerName = displayName(user);
   const [hidden, setHidden] = useState(() => localStorage.getItem('hideVitalia') === '1');
   const activeTab=hidden&&!HEALTH.includes(route)?'tasks':route;
   const gameHealth = !hidden && ['food', 'schedule', 'tasks', 'training', 'focus'].includes(activeTab);
@@ -377,7 +379,7 @@ function App() {
         />}
         {appNotice && <p role="status" className="main-content">{t(appNotice)}</p>}
         <div className="main-content">
-          {!hidden && <Village focus={focus} key={user?.id} {...vitalia} paused={activeTab!=='village'||chatOpen||showCreateProfileModal||showOnboardingTour} go={tab=>tab==='assistant'?setChatOpen(true):selectTab(tab)} userId={user?.id} avatarVersion={avatarVersion}/>}
+          {!hidden && <Village playerName={playerName} focus={focus} key={user?.id} {...vitalia} paused={activeTab!=='village'||chatOpen||showCreateProfileModal||showOnboardingTour} go={tab=>tab==='assistant'?setChatOpen(true):selectTab(tab)} userId={user?.id} avatarVersion={avatarVersion}/>}
           <section className={gameHealth ? 'lan-panel v-health' : !hidden && activeTab!=='village'?'lan-panel main-content':'lan-inline'}>
           {gameHealth && <HealthHeader area={activeTab} close={() => selectTab('village')} />}
           {!gameHealth && !hidden && activeTab!=='village' && <button className="lan-close" onClick={()=>selectTab('village')}>× {t('Trở lại game','Back to game')}</button>}
@@ -397,7 +399,7 @@ function App() {
             <ProfileBanner key={user?.team} level={vitalia.game?.level} user={user} teamName={user?.team||1} token={getToken()} avatarVersion={avatarVersion}/>
             <h2>{t('Boss tuần','Weekly boss')}</h2>
           </section>}
-          {!hidden && AREAS.includes(activeTab) && <Adventure key={activeTab} area={AREAS.indexOf(activeTab)} setArea={n=>selectTab(AREAS[n])} userId={user?.id || user?.user_id} avatarVersion={avatarVersion} {...vitalia} navigate={selectTab} />}
+          {!hidden && AREAS.includes(activeTab) && <Adventure playerName={playerName} key={activeTab} area={AREAS.indexOf(activeTab)} setArea={n=>selectTab(AREAS[n])} userId={user?.id || user?.user_id} avatarVersion={avatarVersion} {...vitalia} navigate={selectTab} />}
           {!hidden && ['food','tasks','shop','schedule','team'].includes(activeTab) && <div className="v-link">
            {activeTab==='shop'?t('Trang phục dùng chung toàn thế giới. Sức mạnh của đồ chợ áp dụng cho Boss vận động. Rèn bảo vật trong Túi đồ để tăng sức mạnh hành trình.','Outfits appear everywhere. Market gear powers workout raids. Forge journey relics in Inventory.'):
             activeTab==='team'?t('Tham gia đội để cùng đánh cả hai Boss.','Join a team for both bosses.'):

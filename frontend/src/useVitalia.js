@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from './apiFetch';
 import { API_BASE_URL } from './config';
+import { readSnapshot } from './world/snapshot';
 
 export function useVitalia(id, tab) {
   const [game, setGame] = useState(null);
   const [error, setError] = useState(0);
   const [busy, setBusy] = useState(false);
-  const incompatible = useRef(false);
+  const latest = useRef(null);
   const queue = useRef(Promise.resolve());
   const session = useRef(null);
   const run = useCallback(
@@ -23,7 +24,7 @@ export function useVitalia(id, tab) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
-          const supported = !incompatible.current || !['lantern', 'decorate', 'errand', 'memory'].includes(action);
+          const supported = !latest.current?.unavailable.includes(action);
           let response = await request(supported ? { action, value, revision } : { action: 'sync' });
           // Refresh authoritative state without repeating a rejected purchase or quest.
           const rejected = response.status;
@@ -33,12 +34,9 @@ export function useVitalia(id, tab) {
           if (!response.ok) throw response;
           const data = await response.json();
           if (!controller.signal.aborted) {
-            setGame((previous) => {
-              const xpGain = previous?.owner === id ? Math.max(0, data.player.xp - previous.player.xp) : 0;
-              return { ...data, owner: id, xpGain };
-            });
-            incompatible.current = data.player.lantern == null || data.player.decor == null;
-            setError(incompatible.current ? 'version' : [409, 422].includes(rejected) ? rejected : 0);
+            latest.current = readSnapshot(data, latest.current, id);
+            setGame(latest.current);
+            setError([409, 422].includes(rejected) ? rejected : 0);
           }
         } catch (err) {
           if (!controller.signal.aborted) setError(err.status || 503);
@@ -54,7 +52,7 @@ export function useVitalia(id, tab) {
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
-    incompatible.current = false;
+    latest.current = null;
     session.current = controller;
     const sync = () => run();
     window.addEventListener('focus', sync);
@@ -63,6 +61,14 @@ export function useVitalia(id, tab) {
       window.removeEventListener('focus', sync);
     };
   }, [id, run]);
+  const partial = !!game && game.owner === id && game.unavailable.length > 0;
+  useEffect(() => {
+    if (!id || !partial) return;
+    const timer = setInterval(() => {
+      if (!document.hidden && !latest.current?.player.battle) run();
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [id, partial, run]);
   useEffect(() => {
     if (id) run();
   }, [id, tab, run]);

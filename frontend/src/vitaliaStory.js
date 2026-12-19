@@ -1,15 +1,16 @@
-export function chronicle(t) {
+export function chronicle(t, playerName) {
+  const name = playerName || t('Bạn', 'You');
   return [
     [
       t('Rừng Mạch Nguồn', 'Heartwood'),
       t('Sói Sừng Rêu', 'Moss Antler'),
       t(
-        'Đêm mẹ mất tích, mọi chiếc đèn trong làng đều tắt. Chỉ chiếc đèn mẹ để lại cho Lan còn ấm. Trong tim đèn, một hạt cây khẽ đập.',
-        'The night Mother vanished, every lamp in the village went out. Only the lantern she left Lan was warm. A seed beat inside its wick.',
+        `Đêm mẹ mất tích, mọi chiếc đèn trong làng đều tắt. Chỉ chiếc đèn mẹ để lại cho ${name} còn ấm. Trong tim đèn, một hạt cây khẽ đập.`,
+        `The night Mother vanished, every lamp in the village went out. Only the lantern she left ${name} was warm. A seed beat inside its wick.`,
       ),
       t(
-        'Một con sói đứng chắn lối vào Cây Mẹ. Dưới chân nó là chiếc guốc nhỏ của em trai Lan. Đất rung mỗi lần con sói thở.',
-        'A wolf guards the Mother Tree. Beneath its paw lies her little brother’s wooden shoe. The ground rises with every breath.',
+        `Một con sói đứng chắn lối vào Cây Mẹ. Dưới chân nó là chiếc guốc nhỏ của em trai ${name}. Đất rung mỗi lần con sói thở.`,
+        `A wolf guards the Mother Tree. Beneath its paw lies ${playerName ? name + "’s" : "your"} little brother’s wooden shoe. The ground rises with every breath.`,
       ),
       t(
         'Trong rương có một mẩu thư của mẹ. “Nếu nghe tiếng khóc dưới rễ cây, con sẽ làm gì?”',
@@ -20,8 +21,8 @@ export function chronicle(t) {
         'The lantern reveals a tunnel. Children follow its glow back to the village.',
       ),
       t(
-        'Lan áp tai vào đất. Tiếng khóc là tiếng sói con. Cô đào một lối nhỏ cho nó về với mẹ.',
-        'Lan puts her ear to the earth. A wolf cub is crying. She digs a way back to its mother.',
+        `${name} áp tai vào đất. Tiếng khóc là tiếng sói con. Bạn đào một lối nhỏ cho nó về với mẹ.`,
+        `With an ear to the earth, ${name} can hear a wolf cub crying. You dig a way back to its mother.`,
       ),
       t(
         'Lớp gai đen trên sừng sói rụng xuống. Lần đầu sau ba mùa hạn, nước chảy về ruộng. Một chiếc thuyền giấy trôi ngược dòng.',
@@ -44,12 +45,12 @@ export function chronicle(t) {
         'A ferryman loses his way in the fog. A bell answers from the lake bed.',
       ),
       t(
-        'Lan treo đèn lên cột buồm. Từng chiếc thuyền nhỏ tìm được nhau trong sương.',
-        'Lan hangs the lamp from the mast. One by one the boats find each other.',
+        `${name} treo đèn lên cột buồm. Từng chiếc thuyền nhỏ tìm được nhau trong sương.`,
+        `${name} hang${playerName ? "s" : ""} the lamp from the mast. One by one the boats find each other.`,
       ),
       t(
-        'Lan đếm nhịp chuông. Trong quãng lặng giữa hai tiếng ngân, cô nghe thấy chốt đập kẹt dưới đá.',
-        'Between two chimes Lan hears a latch caught under a stone.',
+        `${name} đếm nhịp chuông. Trong quãng lặng giữa hai tiếng ngân, bạn nghe thấy chốt đập kẹt dưới đá.`,
+        `Between two chimes ${name} hear${playerName ? "s" : ""} a latch caught under a stone.`,
       ),
       t(
         'Cửa đập bật mở. Dưới lớp vảy nứt, Giao Long giữ một nắm cát còn ấm.',
@@ -68,19 +69,19 @@ export function chronicle(t) {
         'Thousands of gears turn day and night. The keeper cannot recall the last time he slept.',
       ),
       t(
-        '“Nếu dừng guồng, ai sẽ đưa nước lên làng?” Ông đưa cho Lan chiếc chìa khóa nóng rực.',
-        '“Who will lift the water if I stop?” He gives Lan a burning key.',
+        `“Nếu dừng guồng, ai sẽ đưa nước lên làng?” Ông đưa cho ${name} chiếc chìa khóa nóng rực.`,
+        `“Who will lift the water if I stop?” He gives ${name} a burning key.`,
       ),
       t(
-        'Lan thắp đèn trên tháp. Hàng xóm kéo tới, chia nhau từng phiên trực.',
-        'Lan lights the tower. Neighbours arrive and take turns at the wheel.',
+        `${name} thắp đèn trên tháp. Hàng xóm kéo tới, chia nhau từng phiên trực.`,
+        `${name} light${playerName ? "s" : ""} the tower. Neighbours arrive and take turns at the wheel.`,
       ),
       t(
-        'Lan tắt máy một nhịp. Từ dưới cát vọng lên tiếng nước chảy qua một ống dẫn cũ.',
-        'Lan stops the engine for a moment. Beneath the sand, water trickles through an old pipe.',
+        `${name} tắt máy một nhịp. Từ dưới cát vọng lên tiếng nước chảy qua một ống dẫn cũ.`,
+        `${name} stop${playerName ? "s" : ""} the engine for a moment. Beneath the sand, water trickles through an old pipe.`,
       ),
       t(
-        'Người giữ tháp ngủ thiếp trên bậc đá. Trong giấc ngủ ông gọi tên mẹ Lan và chỉ về đỉnh tuyết.',
+        `Người giữ tháp ngủ thiếp trên bậc đá. Trong giấc ngủ ông gọi tên mẹ ${name} và chỉ về đỉnh tuyết.`,
         'The keeper sleeps on the steps. In his dreams he calls Mother’s name and points to the snowy pass.',
       ),
     ],
@@ -88,8 +89,8 @@ export function chronicle(t) {
       t('Đèo Lặng Gió', 'Stillwind Pass'),
       t('Gấu Băng', 'Frost Bear'),
       t(
-        'Giữa hai vách núi treo một cây cầu. Từng tấm ván khắc tên một người từng mang đèn. Tấm cuối cùng khắc tên Lan.',
-        'The bridge planks bear the names of lantern keepers. The last bears Lan’s own.',
+        `Giữa hai vách núi treo một cây cầu. Từng tấm ván khắc tên một người từng mang đèn. Tấm cuối cùng khắc tên ${name}.`,
+        `The bridge planks bear the names of lantern keepers. The last bears the name “${name}”.`,
       ),
       t(
         'Gấu trắng nằm chắn cầu, bàn chân mắc vào dây thép. Những sợi dây kéo dài đến tận miệng núi lửa.',
@@ -97,15 +98,15 @@ export function chronicle(t) {
       ),
       t(
         'Tuyết bắt đầu lở. Đoàn người phía sau vẫn chưa qua cầu.',
-        'Snow breaks loose. The travellers behind Lan have yet to cross.',
+        `Snow breaks loose. The people behind ${name} have yet to cross.`,
       ),
       t(
-        'Đèn của Lan dẫn mọi người vào một hang đá. Họ bện áo thành dây cứu gấu.',
-        'Lan guides the group into a cave. They braid coats into a rope to rescue the bear.',
+        `Đèn của ${name} dẫn mọi người vào một hang đá. Họ bện áo thành dây cứu gấu.`,
+        `${name} guide${playerName ? "s" : ""} the group into a cave. They braid coats into a rope to rescue the bear.`,
       ),
       t(
-        'Lan cảm thấy sợi dây chùng theo từng cơn gió. Cô chờ đúng nhịp để gỡ chân gấu.',
-        'The wire gives with each gust. Lan waits for the right moment to free the paw.',
+        `${name} cảm thấy sợi dây chùng theo từng cơn gió. Bạn chờ đúng nhịp để gỡ chân gấu.`,
+        `The wire gives with each gust. ${name} wait${playerName ? "s" : ""} for the right moment to free the paw.`,
       ),
       t(
         'Gấu đứng dậy, để lộ một trang sổ. Mẹ đã tự buộc mình vào lò lửa để cả làng không phải chịu rét.',
@@ -120,20 +121,20 @@ export function chronicle(t) {
         'Beyond the lava, Mother sleeps. Each breath feeds the furnace a little light from her chest.',
       ),
       t(
-        'Rồng Tro chìa ra một vòng xích vừa cổ tay Lan. “Đến lượt con rồi.” Chiếc đèn trong tay cô bỗng nặng trĩu.',
-        'The dragon offers a shackle shaped to Lan’s wrist. “Your turn.” The lantern suddenly feels heavy.',
+        `Rồng Tro chìa ra một vòng xích vừa cổ tay ${name}. “Đến lượt con rồi.” Chiếc đèn trong tay bạn bỗng nặng trĩu.`,
+        `The dragon offers a shackle shaped to ${playerName ? name + "’s" : "your"} wrist. “Your turn.” The lantern suddenly feels heavy.`,
       ),
       t(
-        'Lan mở đèn. Hạt cây đã nứt vỏ. Cô có thể giơ nó lên cao hoặc đặt nó xuống đất.',
-        'Lan opens her lamp. The seed has split. She can hold it high or lay it in the earth.',
+        `${name} mở đèn. Hạt cây đã nứt vỏ. Bạn có thể giơ nó lên cao hoặc đặt nó xuống đất.`,
+        `Inside the lamp, the seed has split. ${name} can hold it high or lay it in the earth.`,
       ),
       t(
         'Cả thung lũng nhìn thấy ánh sáng. Từ xa, hàng trăm đốm lửa nhỏ cùng đáp lại.',
         'The valley sees the glow. Hundreds of little fires answer.',
       ),
       t(
-        'Trong đất có một nhịp đập khác. Rễ Cây Mẹ đã đi cùng Lan suốt chặng đường.',
-        'Another pulse answers underground. The Mother Tree’s roots have followed Lan all this way.',
+        `Trong đất có một nhịp đập khác. Rễ Cây Mẹ đã đi cùng ${name} suốt chặng đường.`,
+        `Another pulse answers underground. The Mother Tree’s roots have followed ${name} all this way.`,
       ),
       t(
         'Khi lớp tro cuối cùng tan đi, con rồng bé xíu cuộn tròn ngủ trong lòng bàn tay mẹ.',

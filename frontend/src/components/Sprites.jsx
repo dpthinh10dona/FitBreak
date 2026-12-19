@@ -7,14 +7,14 @@ export function Pet({ name }) {
   return <span className={'vt-pet sprite-' + pets.indexOf(name)} role="img" aria-label={name} />;
 }
 
-export function Hero({ items, portrait = false }) {
+export function Hero({ items, portrait = false, playerName }) {
   const [failed, setFailed] = useState(null);
   const equipped = items?.skin && failed !== items.skin;
   return (
     <div
       className={portrait ? 'vt-portrait' : 'vt-hero'}
       role="img"
-      aria-label="Lan"
+      aria-label={playerName}
       onErrorCapture={(event) => {
         if (event.target.classList.contains('layer-skin')) setFailed(items.skin);
       }}

@@ -5,9 +5,9 @@ export function activeJobs(player) {
 }
 
 // Resolve the current interaction first, then the next doorway from the actual room.
-export function guide(game, room, tracked, t, chapter) {
+export function guide(game, room, tracked, t, chapter, playerName) {
   const p = game.player, l = p.lantern ?? 0, stage = p.stage || 0;
-  const labels = names(t);
+  const labels = names(t, playerName);
   const pending = activeJobs(p);
   const npc = pending.includes(tracked) ? tracked
     : !tracked && l === 5 && !p.battle ? pending[0] : null;

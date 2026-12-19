@@ -99,7 +99,7 @@
   height: 20px;
   border-radius: 9999px;
   border: 1px solid var(--med-border-strong, #cbd5e1);
-  background: #ffffff;
+  background: var(--med-bg-surface, #ffffff);
   color: var(--med-primary, #0284c7);
   cursor: pointer;
   padding: 0;
@@ -113,7 +113,7 @@
   width: min(290px, 80vw);
   padding: 10px 12px;
   border-radius: var(--med-radius-md, 10px);
-  background: #ffffff;
+  background: var(--med-bg-surface, #ffffff);
   border: 1px solid var(--med-border-light, #e2e8f0);
   box-shadow: var(--med-shadow-md);
   font-size: 0.78rem;

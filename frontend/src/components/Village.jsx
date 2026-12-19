@@ -18,6 +18,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useLanguage } from '../useLanguage';
+import { displayName } from '../world/identity';
 
 import LanguageSelect from './LanguageSelect';
 import LogOut from './logOut';
@@ -131,7 +132,7 @@ export function GameBar({ go, user, game, guide, setGuide }) {
             </span>
           </button>
           <div className="v-wallet">
-            <b>{user.nickname || 'Lan'}</b>
+            <b>{displayName(user) || t('Bạn', 'You')}</b>
             {game && (
               <>
                 <span>Lv {game.level}</span>

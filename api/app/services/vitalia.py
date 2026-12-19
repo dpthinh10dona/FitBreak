@@ -88,11 +88,11 @@ def refresh(s):
                  loot=[0], wins=0, prestige=0, trip="", battle=None, trophies=[], skin=0,
                  alias=token_hex(4), wood=0, titles=[], title="", legendary=False)
     p.setdefault("choices", [])
-    p.setdefault("lantern", 0)
-    p.setdefault("errands", {})
-    p.setdefault("decor", 0)
-    p.setdefault("friends", {})
-    p.setdefault("memories", [])
+    # Older saves may have explicit nulls as well as absent village fields.
+    for key, default in (("lantern", 0), ("decor", 0), ("errands", {}),
+                         ("friends", {}), ("memories", [])):
+        if p.get(key) is None:
+            p[key] = default
     for key, default in (("activeDays", 0), ("blooms", 0), ("recipes", []), ("planDays", []),
                          ("grew", False), ("sent", []), ("gardenLight", False)):
         p.setdefault(key, default)
