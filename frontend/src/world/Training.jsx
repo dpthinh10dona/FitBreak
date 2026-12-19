@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../useLanguage';
+import { apiFetch } from '../apiFetch';
+import { API_BASE_URL } from '../config';
 
 const motions = {
   'walking': 'walk', 'đi bộ': 'walk',
@@ -63,19 +65,62 @@ export default function Training({ exercises, complete, pending, close, guest, n
   const [done, count] = useState(0);
   const item = exercises[index];
   const name = item?.exercise || item?.name;
-  const reps = !rest && Number(item?.reps) > 0;
-  const limit = rest ? 30 : reps ? Number(item.reps) : Math.round(Number(item?.time_need || 0)*60);
+  const [clock, setClock] = useState(null);
+  const [failure, setFailure] = useState('');
+  const [reps, setReps] = useState(0);
+  const goal = Number(item?.reps) || 0;
+  const limit = rest ? 30 : clock?.duration ?? Math.round(Number(item?.time_need || 0)*60);
   const left = Math.max(0, limit-elapsed);
+  const ready = limit > 0 && !left && (guest || clock?.seconds >= limit);
+  const needsSync = !guest && !rest && name && !failure && (
+    (running && !clock) || (clock && (elapsed - clock.seconds >= 10 || (!left && !ready)))
+  );
   const motion = !rest && motions[name?.trim().toLowerCase()];
+  const ceiling = useRef(0);
+  const ticking = running && left > 0 && (rest || guest || !!clock);
   useEffect(()=>{
-    if (!running || !left || reps) return;
-    const timer = setInterval(()=>tick(n=>n+1),1000);
+    ceiling.current = rest || guest ? limit : Math.min(limit, (clock?.seconds ?? 0) + 14);
+  },[rest, guest, limit, clock]);
+  useEffect(()=>{
+    if (!ticking) return;
     const pause = () => { if(document.hidden) start(false); };
+    const timer = setInterval(()=>{
+      if (document.hidden) return;
+      const maximum = ceiling.current;
+      tick(n=>Math.min(maximum,n+1));
+    },1000);
     document.addEventListener('visibilitychange',pause);
     return ()=>{clearInterval(timer); document.removeEventListener('visibilitychange',pause);};
-  },[running, left, reps]);
+  },[ticking]);
+  useEffect(()=>{
+    if (!needsSync) return;
+    const controller = new AbortController();
+    const seconds = !clock ? 0 : Math.min(limit, clock.seconds + 10);
+    async function sync() {
+      try {
+        const response = await apiFetch(API_BASE_URL + '/exercises-log/training', {
+          method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({exercise_id:name, session_id:clock?.session_id, elapsed:seconds}),
+        });
+        if (!response.ok) throw response;
+        const result = await response.json();
+        if (!result.session_id || !(result.duration > 0)) throw new Error();
+        if (controller.signal.aborted) return;
+        setClock(result);
+        if (result.seconds < seconds) tick(result.seconds);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        start(false);
+        setFailure(error.status === 409 ? 'expired' : 'offline');
+        tick(error.status === 409 ? 0 : clock?.seconds || 0);
+        if (error.status === 409) setClock(null);
+      }
+    }
+    sync();
+    return ()=>controller.abort();
+  },[needsSync, clock, name, limit]);
   function advance(pause) {
-    start(false); tick(0);
+    start(false); tick(0); setClock(null); setFailure(''); setReps(0);
     recover(pause && index+1 < exercises.length);
     step(index+1);
   }
@@ -93,17 +138,24 @@ export default function Training({ exercises, complete, pending, close, guest, n
         {item.limitation_type && <p className="well-caution">{t(item.limitation_type)}</p>}
         {item.source_citation && <small>{t('Nguồn','Source')} · {item.source_citation}</small>}
       </>}
-      <strong aria-live="off">{reps ? elapsed+' / '+limit+' '+t('lần','reps') :
+      {failure && <p role="alert">{failure==='expired'
+        ? t('Phiên đã hết hạn. Hãy bắt đầu lại.', 'Session expired. Start again.')
+        : t('Mất kết nối. Bấm tiếp tục để thử lại từ mốc đã lưu.', 'Connection interrupted. Resume from your last checkpoint.')}</p>}
+      <strong aria-live="off">{
         String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}</strong>
       <progress value={elapsed} max={limit||1}/>
+      {!rest && <p>{ready ? t('Đã đủ thời gian tập.', 'Workout time complete.')
+        : needsSync && (!clock || !left) ? t('Đang xác nhận thời gian…','Verifying time…')
+        : t('Tạm dừng và chuyển tab sẽ dừng đồng hồ.', 'Pausing or switching tabs stops the timer.')}</p>}
       <div>
-        {left>0 && (reps ? <button onClick={()=>tick(n=>n+1)}>+1</button> :
-          <button onClick={()=>start(!running)}>{running?t('Tạm dừng','Pause'):t('Bắt đầu','Start')}</button>)}
+        {left>0 && <button onClick={()=>{setFailure('');start(!running)}}>
+          {running?t('Tạm dừng','Pause'):elapsed || failure ? t('Tiếp tục','Resume'):t('Bắt đầu','Start')}</button>}
+        {!rest && goal>0 && <button disabled={reps>=goal || !running} onClick={()=>setReps(n=>n+1)}>+1 · {reps}/{goal}</button>}
         {rest ? <button onClick={()=>{recover(false);tick(0);start(false)}}>{t('Tiếp theo','Next')} · {name}</button> : <>
-          <button disabled={!!pending} onClick={async()=>{
+          {ready && <button disabled={!!pending || reps<goal} onClick={async()=>{
             start(false);
-            if(await complete(name)) { count(n=>n+1); advance(true); }
-          }}>{t('Xác nhận đã tập','Mark complete')}</button>
+            if(await complete(name, clock?.session_id)) { count(n=>n+1); advance(true); }
+          }}>{t('Xác nhận hoàn thành','Confirm completion')}</button>}
           <button disabled={!!pending} onClick={()=>advance(false)}>{t('Bỏ qua','Skip')}</button>
         </>}
       </div>

@@ -230,13 +230,6 @@
   border-color: var(--border-medium);
 }
 
-.exercise-checkbox {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent-primary);
-  cursor: pointer;
-}
-
 .exercise-info {
   flex: 1;
 }

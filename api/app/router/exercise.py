@@ -4,13 +4,14 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.token_authorization import tokenAuthorization, token_authorization
-from app.schemas.exerciseLog import exerciseLog
+from app.schemas.exerciseLog import exerciseLog, TrainingProgress
+from app.services.training import training_progress
 from app.services.game_transactions import game_transaction
 from app.services.schedule_service import DF_EXERCISES_CACHE
 
 router = APIRouter()
 EXERCISES = DF_EXERCISES_CACHE.fillna("").to_dict("records")
-EXERCISE_NAMES = {row["exercise"] for row in EXERCISES}
+EXERCISE_SECONDS = {row["exercise"]: int(row["time_need"] * 60) for row in EXERCISES}
 FITBREAK_TIMEZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 
@@ -44,8 +45,21 @@ def get_exercises_today(token: tokenAuthorization = Depends(token_authorization)
     return {"date": today.isoformat(), "exercise_ids": sorted({row["exercise_id"] for row in response.data or []})}
 
 
+def duration_for(name):
+    if not EXERCISE_SECONDS.get(name):
+        raise HTTPException(422, "Bài tập không có trong danh mục.")
+    return EXERCISE_SECONDS[name]
+
+
+@router.post("/exercises-log/training")
+def train(data: TrainingProgress, token: tokenAuthorization = Depends(token_authorization)):
+    return training_progress(token.user_id, datetime.now(FITBREAK_TIMEZONE).date(),
+                             data.exercise_id, duration_for(data.exercise_id), data.session_id, data.elapsed)
+
+
 @router.post("/exercises-log")
 def log_exercise(data: exerciseLog, token: tokenAuthorization = Depends(token_authorization)):
-    if data.exercise_id != "mini_break_task" and data.exercise_id not in EXERCISE_NAMES:
-        raise HTTPException(status_code=422, detail="Bài tập không có trong danh mục.")
+    if data.exercise_id != "mini_break_task":
+        training_progress(token.user_id, datetime.now(FITBREAK_TIMEZONE).date(),
+                          data.exercise_id, duration_for(data.exercise_id), data.session_id, finish=True)
     return game_transaction("fitbreak_log_exercise", token.user_id, p_exercise=data.exercise_id)

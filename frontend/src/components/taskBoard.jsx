@@ -130,7 +130,7 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
     .filter(item => item && exerciseId(item) && !completed.includes(exerciseId(item)));
   const demo = guest && preview && !available.length && !player?.quests.includes('plan');
   const exercises = demo ? [{exercise:t('Đi bộ','Walking'), time_need:1}] : available;
-  const completeExercise = async (id) => {
+  const completeExercise = async (id, sessionId) => {
     if (!id || busy.current) return false;
     if (id === 'mini_break_task' && (miniRewardClaimed || player?.quests.includes('break'))) {
       if (isBreak) finishBreak();
@@ -156,7 +156,7 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exercise_id: id }),
+        body: JSON.stringify({ exercise_id: id, session_id: sessionId }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -265,11 +265,14 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
           </div>
         </div>
 
-        {openSchedule && <>
-          {exercises.length > 0 && <button className="vh-schedule-link" disabled={!!pendingId} onClick={()=>{
+        {exercises.length > 0 && <>
+          <button className="vh-schedule-link" disabled={!!pendingId} onClick={()=>{
             setNotice('');
             setSession({date:todayDate, items:exercises});
-          }}>{demo ? t('Thử sân tập của Kael · 1 phút', 'Try Kael’s training yard · 1 minute') : t('Luyện tập cùng Kael', 'Train with Kael')} →</button>}
+          }}>{demo ? t('Thử sân tập của Kael · 1 phút', 'Try Kael’s training yard · 1 minute') : t('Luyện tập cùng Kael', 'Train with Kael')} →</button>
+          <p>{t('Tập đủ thời gian từng bài cùng Kael để nhận thưởng.', 'Finish each exercise timer with Kael to earn rewards.')}</p>
+        </>}
+        {openSchedule && <>
           {!player?.quests.includes('break') && !isBreak && <button className="vh-schedule-link" disabled={!!pendingId} onClick={()=>completeExercise('mini_break_task')}>
             {t('Tôi vừa nghỉ vận động', 'I took a movement break')}</button>}
           {player?.quests.includes('plan') && <p>✓ {t('Đã ghi nhận kế hoạch hôm nay','Today’s plan recorded')}</p>}
@@ -337,17 +340,6 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
 
                     return (
                       <div key={taskId} className="exercise-card">
-                        <div className="exercise-checkbox-wrapper">
-                          <input
-                            type="checkbox"
-                            id={`chk-${taskId}`}
-                            className="exercise-checkbox"
-                            checked={pendingId === id}
-                            aria-label={t(`Hoàn thành ${exerciseTitle}`, `Complete ${exerciseTitle}`)}
-                            disabled={!id || pendingId !== null}
-                            onChange={() => completeExercise(id)}
-                          />
-                        </div>
                         <div className="exercise-info">
                           <div className="exercise-header-row">
                             <h4>{exerciseTitle}</h4>
