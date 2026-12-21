@@ -482,3 +482,116 @@
   .v-shell .v-tools > button,
   .v-shell .v-bar .lang-switch-btn { transition: none; }
 }
+
+/* Unified oak, parchment & antique-brass RPG chrome across Vitalia shell */
+.v-shell {
+  background: radial-gradient(ellipse at top, #36271d, #16100c 78%);
+}
+.v-shell .v-wallet {
+  height: 44px;
+  padding: 0 14px;
+  gap: 12px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #3a281d 0%, #241812 62%, #19100c 100%);
+  color: #ffe28a;
+  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 2px 0 #120b07;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+}
+.v-shell .v-wallet b {
+  color: #fff6dc;
+}
+.v-shell .v-wallet em {
+  color: #7ef2b6;
+}
+.v-bar button:not(.lang-switch-btn):not(.v-logo),
+.v-link button,
+.v-care button,
+.v-guide button,
+.v-shell .main-content > button {
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #4b3425 0%, #312117 60%, #21150e 100%);
+  color: #fff2d1;
+  font: 700 13px/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 2px 0 #140c08;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0d0704;
+}
+.v-bar button:not(.lang-switch-btn):not(.v-logo):hover,
+.v-link button:hover,
+.v-care button:hover,
+.v-guide button:hover {
+  outline: none;
+  border-color: #ffe07d;
+  background: linear-gradient(180deg, #634430 0%, #422c1f 60%, #2d1d14 100%);
+  color: #fffaf0;
+}
+.v-bar button[aria-current],
+.v-guide button:last-child {
+  color: #2c1708;
+  border-color: #fff2bd;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.6);
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 224, 0.5),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0d0704;
+}
+.v-care,
+.v-link,
+.v-guide {
+  border-radius: 0;
+  border: 2px solid #c7954f;
+  background: linear-gradient(180deg, #332319 0%, #221711 100%);
+  color: #f7e9cd;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.16),
+    inset 0 0 0 3px #140d09,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 8px 0 0 #0b0604;
+}
+.v-guide h2,
+.v-care h2,
+.v-boss h2 {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffdf8c;
+  text-shadow: 0 3px 0 #120b07;
+}
+.v-guide p,
+.v-boss p {
+  color: #eddcc0;
+}
+.v-shell .vt {
+  box-shadow: 0 0 0 2px #b88a4e, 0 8px 0 #0d0704;
+}
+@media (max-width: 800px), (max-height: 520px) {
+  .v-shell .v-wallet {
+    height: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 7px;
+  }
+}

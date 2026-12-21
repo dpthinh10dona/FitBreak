@@ -330,3 +330,112 @@ body:has(.v-health, .vh-chat .telehealth-window) :is(.v-bar,.preview-menu,.lan-h
   .v-health :is(.clinical-rationale-card,.clinical-prescription-card) { padding: 12px; flex-direction: column; }
   .v-health .clinical-meals-grid { grid-template-columns: 1fr; }
 }
+
+/* Harmonize in-game health & chat panels with the warm oak & brass RPG theme */
+.v-health,
+.vh-chat {
+  --gold: #ffdf8a;
+  --paper: #fff3d6;
+  --muted: #dbc8a8;
+  --edge: #755635;
+  --well: #1a120d;
+  --panel: #2b1e16;
+  --radius-md: 0;
+  --med-radius-lg: 0;
+  --med-radius-md: 0;
+}
+.lan-panel.v-health {
+  border-radius: 0;
+  border: 3px solid #c99750;
+  background: linear-gradient(180deg, #2d1f16 0%, #1a110c 72%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.18),
+    0 0 0 3px #120b07,
+    0 0 0 100vmax rgba(8, 5, 3, 0.74);
+  scrollbar-color: #9e743f #18100c;
+}
+.lan-panel.v-health > .vh-banner {
+  border-bottom: 2px solid #9c723f;
+  background: #221711;
+}
+.vh-banner::before {
+  background: linear-gradient(90deg, #221711 15%, #221711f0 36%, #22171144 72%, #140d09b0);
+}
+.lan-panel.v-health .vh-banner .lan-close {
+  border-radius: 0;
+  border: 2px solid #fff2bd;
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  color: #2c1708;
+  text-shadow: none;
+  box-shadow: inset 0 -3px 0 #8f521c, 0 3px 0 #120b07;
+}
+.v-health :is(.clinical-form-card,.clinical-schedule-header-card,.clinical-time-grid-wrapper,.pomodoro-sidebar,.taskboard-container) {
+  border-radius: 0;
+  border: 2px solid #755635;
+  background: #221711;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.08), 0 4px 0 #0d0704;
+}
+.v-health :is(.clinical-budget-btn,.clinical-radio-card,.clinical-allergen-chip,.vh-meal,.btn-reset,.btn-clinical-secondary,.btn-clinical-reschedule,.vh-schedule-link) {
+  border-radius: 0;
+  border: 2px solid #9c7442;
+  background: linear-gradient(180deg, #473123 0%, #2d1e15 100%);
+  color: #fff2d1;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.16), inset 0 -3px 0 rgba(12, 7, 5, 0.5), 0 3px 0 #120b07;
+}
+.v-health :is(.btn-generate-diet,.btn-clinical-primary,.btn-clinical-save-schedule,.btn-start,.btn-pause),
+.vh-chat :is(.telehealth-send-btn,.med-consent-btn) {
+  border-radius: 0;
+  border: 2px solid #fff2bd;
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  color: #2c1708;
+  box-shadow: inset 0 -3px 0 #8f521c, 0 3px 0 #120b07;
+}
+.v-health .clinical-budget-btn.active {
+  border-color: #fff2bd;
+  background: linear-gradient(180deg, #ffe89a 0%, #e8a84a 100%);
+  color: #2c1708;
+  box-shadow: inset 0 -3px 0 #8f521c, 0 3px 0 #120b07;
+}
+.v-health .clinical-budget-input-box input {
+  border-radius: 0;
+  background: #17100b;
+  border-color: #8c693d;
+}
+.v-health .clinical-grid-table,
+.v-health .clinical-grid-table > :nth-child(-n+8) {
+  background: #1a120d;
+  box-shadow: 0 -12px #1a120d, 0 0 0 3px #1a120d;
+}
+.v-health .time-slot-cell {
+  border-radius: 0;
+  background: #33241a;
+  border-color: #5c432c;
+}
+.v-health .time-slot-cell:hover {
+  background: #4f3828;
+}
+.v-health .time-slot-cell.selected {
+  background: #68cca6;
+  border-color: #b8ffe0;
+}
+.vh-chat .telehealth-window,
+.vh-chat .med-consent-modal {
+  border-radius: 0;
+  border: 3px solid #c99750;
+  background: linear-gradient(180deg, #2d1f16 0%, #1a110c 100%);
+  box-shadow: 0 0 0 3px #120b07, 0 18px 46px rgba(0, 0, 0, 0.72);
+}
+.vh-chat .telehealth-header {
+  border-bottom: 2px solid #9c723f;
+  background: linear-gradient(180deg, #422d20 0%, #2b1d14 100%);
+}
+.vh-chat .chat-bubble-clinical.assistant {
+  background: #2b1f17;
+  border-color: #755635;
+}
+.vh-chat .med-consent-actions .med-consent-cancel {
+  border-radius: 0;
+  border: 2px solid #9c7442;
+  background: linear-gradient(180deg, #473123 0%, #2d1e15 100%);
+  color: #fff2d1;
+}

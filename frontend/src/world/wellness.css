@@ -84,3 +84,116 @@
 @keyframes coach-squat { 0%,15%{transform:translateY(0)} 90%,100%{transform:translateY(7px)} }
 @keyframes coach-knees { 0%,15%{transform:scale(1)} 90%,100%{transform:scale(1.28,.62)} }
 @keyframes coach-raise { to{transform:rotate(85deg)} }
+
+/* Unified oak & brass pixel styling for wellness HUD, journal & rewards */
+.well-hud {
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #3a281d 0%, #241812 100%);
+  padding: 4px;
+  gap: 4px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.2),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+}
+.lan .well-hud button {
+  border-radius: 0;
+  border: 2px solid #6b4f31;
+  background: #1f1610;
+  color: #82f0be;
+  font: 700 13px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  text-shadow: 0 1px 0 #0d0704;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
+}
+.lan .well-hud button:hover:not(:disabled) {
+  border-color: #ffe07d;
+  background: #33241a;
+  color: #b8ffe0;
+}
+.lan .well-hud button:last-child:nth-child(3) {
+  color: #ffe396;
+}
+.well-book nav {
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.lan .well-book nav button:not(.lan-x) {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  justify-content: center;
+  text-align: center;
+}
+.lan .well-book nav button[aria-pressed=true] {
+  border-color: #fff2bd;
+  color: #2c1708;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.6);
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 224, 0.5),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 3px 0 0 #0d0704;
+}
+.well-row {
+  border-bottom-color: rgba(184, 138, 78, 0.3);
+  color: #f3e2c4;
+}
+.v-meal,
+.well-training {
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #332319 0%, #20150f 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.16),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704;
+}
+.v-meal select {
+  border-radius: 0;
+  border: 2px solid #9c7442;
+  background: #18100c;
+  color: #ffe294;
+}
+.well-training button,
+.v-health .well-training button {
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #4b3425 0%, #312117 100%);
+  color: #fff2d1;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.2),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
+    0 3px 0 #120b07;
+}
+.well-training div button:first-child {
+  border-color: #fff2bd;
+  color: #2c1708;
+  background: linear-gradient(180deg, #ffe89a 0%, #e9aa47 100%);
+  box-shadow: inset 0 -3px 0 #8f521c, 0 3px 0 #120b07;
+}
+.well-reward {
+  border-radius: 0;
+  border: 2px solid #ffe07d;
+  background: linear-gradient(180deg, #422d20 0%, #241812 100%);
+  color: #ffefc4;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  box-shadow:
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704;
+}

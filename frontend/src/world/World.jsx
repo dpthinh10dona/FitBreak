@@ -969,10 +969,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       {dialog && (
         <div className="lan-shade">
           <div role="dialog" aria-label={head} className="lan-dialog">
-            <button className="lan-x" onClick={() => talk('')}>
-              ×
-            </button>
-            <h3>{head}</h3>
+            <header className="lan-dialog-head">
+              <h3>{head}</h3>
+              <button className="lan-x" aria-label={t('Đóng', 'Close')} onClick={() => talk('')}>
+                ×
+              </button>
+            </header>
             {game.unavailable?.some(action => ({
               lantern: ['Auren', 'Milo', 'crystal'], decorate: ['bed'], memory: ['memory'],
               errand: [staff[room], ...Object.keys(jobs).map(n => 'find' + n)],
