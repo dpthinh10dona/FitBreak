@@ -225,7 +225,7 @@ body:has(.lan-panel) {
     min-width: 40px;
   }
   .lan-keys > span,
-  .lan-menu-btn > span {
+  .lan-menu-btn > .lan-label {
     display: none;
   }
   .lan-short {
@@ -513,7 +513,7 @@ body:has(.lan) { overflow: hidden; }
   .v-shell .lan .lan-hud { top: 68px; flex-direction: row; justify-content: center; }
   .lan-hud strong { padding: 4px 8px; font-size: 14px; }
   .lan .lan-hud button { padding: 6px; font-size: 13px; }
-  .lan-menu-btn > span, .lan-keys > span { display: none; }
+  .lan-menu-btn > .lan-label, .lan-keys > span { display: none; }
 }
 @media (max-width: 800px), (pointer: coarse) {
   .lan .lan-short { width: auto; position: absolute; right: 10px; bottom: 112px; flex-direction: column; }
@@ -634,7 +634,7 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-short [data-tool="Hana"] { background: #683528; border-color: #ffc185; }
 .lan .lan-short [data-tool="Hana"] svg { color: #ffcf93; }
 @media (max-width: 1400px) {
-  .lan .lan-menu-btn > span { display: none; }
+  .lan .lan-menu-btn > .lan-label { display: none; }
 }
 @media (max-width: 800px), (pointer: coarse) {
   .lan .lan-short [data-tool="Hana"], .lan .lan-short [data-tool="Lyra"] {
@@ -660,3 +660,181 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-guide button:not(.lan-x) { margin: 4px 0; width: 100%; justify-content: center; }
 .lan .lan-guide button.lan-switch { background: transparent; border: none; box-shadow: none; font-size: 14px; color: #bcd6e6; }
 .lan .lan-guide button.lan-switch::before { content: none; }
+
+/* Pixel-crafted RPG hotbar plaques for the village shortcut dock */
+.lan .lan-short {
+  gap: 8px;
+  align-items: center;
+}
+.lan .lan-short > button {
+  --plaque-top: #4b3425;
+  --plaque-mid: #322117;
+  --plaque-bot: #21150e;
+  --plaque-rim: #b88a4e;
+  --plaque-hover-top: #634430;
+  --plaque-hover-mid: #432d20;
+  --plaque-hover-bot: #2d1d14;
+  --plaque-hover-rim: #ffe07d;
+
+  position: relative;
+  min-height: 46px;
+  padding: 5px 10px 5px 6px !important;
+  gap: 8px;
+  border-radius: 0;
+  border: 2px solid var(--plaque-rim);
+  background: linear-gradient(180deg, var(--plaque-top) 0%, var(--plaque-mid) 58%, var(--plaque-bot) 100%);
+  color: #fff2d1;
+  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 #140c08;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.56),
+    inset 2px 0 0 rgba(255, 224, 150, 0.1),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704,
+    0 7px 14px rgba(0, 0, 0, 0.5);
+  transition: transform 100ms ease, border-color 100ms ease, background 100ms ease, box-shadow 100ms ease;
+}
+.lan .lan-short > button .lan-ico {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: rgba(12, 7, 5, 0.48);
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 224, 150, 0.2);
+}
+.lan .lan-short > button .lan-label {
+  color: #fff3d6;
+  white-space: nowrap;
+}
+.lan .lan-short > button kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0 5px;
+  border-radius: 0;
+  border: 2px solid #8c693d;
+  background: #140d09;
+  color: #ffe08a;
+  font: 800 10px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.03em;
+  text-shadow: none;
+  opacity: 1;
+  box-shadow: inset 0 -2px 0 #080403;
+}
+.lan .lan-short [data-tool="Hana"] {
+  --plaque-top: #7d3a27;
+  --plaque-mid: #5b2619;
+  --plaque-bot: #3f1810;
+  --plaque-rim: #e39e62;
+  --plaque-hover-top: #994932;
+  --plaque-hover-mid: #713121;
+  --plaque-hover-bot: #4f1f14;
+  --plaque-hover-rim: #ffd28f;
+}
+.lan .lan-short [data-tool="Lyra"] {
+  --plaque-top: #236353;
+  --plaque-mid: #17453a;
+  --plaque-bot: #0f2f27;
+  --plaque-rim: #70d4ad;
+  --plaque-hover-top: #2d7d69;
+  --plaque-hover-mid: #1e594b;
+  --plaque-hover-bot: #143d33;
+  --plaque-hover-rim: #abffe0;
+}
+.lan .lan-short [data-tool="keeper"] {
+  --plaque-top: #5e3c24;
+  --plaque-mid: #402716;
+  --plaque-bot: #2b1a0e;
+  --plaque-rim: #cf9c55;
+  --plaque-hover-top: #754b2e;
+  --plaque-hover-mid: #52331e;
+  --plaque-hover-bot: #382213;
+}
+.lan .lan-short [data-tool="journal"] {
+  --plaque-top: #47392e;
+  --plaque-mid: #31271f;
+  --plaque-bot: #211a14;
+  --plaque-rim: #c7a060;
+  --plaque-hover-top: #5c4a3b;
+  --plaque-hover-mid: #403228;
+  --plaque-hover-bot: #2b221b;
+}
+.lan .lan-short [data-tool="map"] {
+  --plaque-top: #2f4947;
+  --plaque-mid: #1f3331;
+  --plaque-bot: #142221;
+  --plaque-rim: #b89a60;
+  --plaque-hover-top: #3e615e;
+  --plaque-hover-mid: #294542;
+  --plaque-hover-bot: #1b2e2c;
+}
+.lan .lan-short [data-tool="menu"] {
+  --plaque-top: #41383f;
+  --plaque-mid: #2b242a;
+  --plaque-bot: #1d181c;
+  --plaque-rim: #ad946a;
+  --plaque-hover-top: #544952;
+  --plaque-hover-mid: #393037;
+  --plaque-hover-bot: #262025;
+}
+.lan .lan-short > button:hover:not(:disabled) {
+  border-color: var(--plaque-hover-rim);
+  background: linear-gradient(180deg, var(--plaque-hover-top) 0%, var(--plaque-hover-mid) 58%, var(--plaque-hover-bot) 100%);
+  color: #fffaf0;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 244, 200, 0.36),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.52),
+    inset 2px 0 0 rgba(255, 234, 175, 0.14),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 7px 0 0 #0d0704,
+    0 10px 18px rgba(0, 0, 0, 0.55);
+}
+.lan .lan-short > button:hover:not(:disabled) kbd {
+  border-color: #ffd873;
+  color: #fff6c2;
+}
+.lan .lan-short > button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(12, 7, 5, 0.4),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 2px 0 0 #0d0704;
+}
+.lan .lan-short > button:focus-visible {
+  outline: 2px solid #ffe98f;
+  outline-offset: 4px;
+}
+@media (max-width: 1400px) {
+  .lan .lan-short > button .lan-label { display: none; }
+  .lan .lan-short > button { padding: 5px 6px !important; gap: 6px; }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .lan .lan-short { gap: 6px; }
+  .lan .lan-short > button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px !important;
+    gap: 0;
+  }
+  .lan .lan-short > button .lan-label,
+  .lan .lan-short > button kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lan .lan-short > button { transition: none; }
+}

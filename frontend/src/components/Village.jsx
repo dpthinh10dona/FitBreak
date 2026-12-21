@@ -11,14 +11,12 @@ import {
   Store,
   PawPrint,
   CookingPot,
-  Volume2,
-  VolumeX,
-  CircleHelp,
   Swords,
   ChevronRight,
 } from 'lucide-react';
 import { useLanguage } from '../useLanguage';
 import { displayName } from '../world/identity';
+import { PixelIcon } from '../world/PixelIcons';
 
 import LanguageSelect from './LanguageSelect';
 import LogOut from './logOut';
@@ -149,19 +147,20 @@ export function GameBar({ go, user, game, guide, setGuide }) {
             <button
               aria-pressed={sound}
               aria-label={t('Âm thanh', 'Sound')}
+              title={t('Âm thanh', 'Sound')}
               onClick={() => {
                 setSound(!sound);
                 localStorage.setItem('villageSound', sound ? '0' : '1');
                 if (!sound) chime();
               }}
             >
-              {sound ? <Volume2 /> : <VolumeX />}
+              <PixelIcon name={sound ? 'sound' : 'mute'} size={22} />
             </button>
-            <button aria-label={t('Hướng dẫn', 'Guide')} onClick={() => setGuide(true)}>
-              <CircleHelp />
+            <button aria-label={t('Hướng dẫn', 'Guide')} title={t('Hướng dẫn', 'Guide')} onClick={() => setGuide(true)}>
+              <PixelIcon name="help" size={22} />
             </button>
-            <button aria-label={places.privacy[1]} onClick={() => go('privacy')}>
-              <Settings />
+            <button aria-label={places.privacy[1]} title={places.privacy[1]} onClick={() => go('privacy')}>
+              <PixelIcon name="gear" size={22} />
             </button>
           </div>
         </div>

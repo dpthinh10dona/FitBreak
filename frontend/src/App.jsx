@@ -145,7 +145,7 @@ function App() {
       setAuthNotice(failure.detail || 'Không thể kiểm tra hồ sơ hiện có. Vui lòng thử lại sau.');
       return undefined;
     } catch (error) {
-      console.error("Lá»—i khi láº¥y thÃ´ng tin profile:", error);
+      console.error("Lỗi khi lấy thông tin profile:", error);
       return undefined;
     }
   };
@@ -166,7 +166,7 @@ function App() {
       }
       return null;
     } catch (error) {
-      console.error("Lá»—i khi láº¥y thÃ´ng tin stats:", error);
+      console.error("Lỗi khi lấy thông tin stats:", error);
       return null;
     }
   };

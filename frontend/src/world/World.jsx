@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { HeartPulse, CookingPot, Backpack, Map, ScrollText, Settings, Volume2, VolumeX } from 'lucide-react';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { Hero } from '../components/Sprites';
@@ -9,6 +8,7 @@ import { chronicle } from '../vitaliaStory';
 import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
 import { WellnessBook, RewardNotice } from './Wellness';
+import { PixelIcon } from './PixelIcons';
 import './world.css';
 
 const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
@@ -934,16 +934,18 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         </div>
         <div className="lan-short">
           {[
-            ['Hana', CookingPot, 'F', t('Nhà bếp', 'Kitchen')],
-            ['Lyra', HeartPulse, 'H', t('Trạm chăm sóc', 'Clinic')],
-            ['keeper', Backpack, 'B', t('Túi đồ', 'Bag')],
-            ['journal', ScrollText, 'J', t('Nhiệm vụ', 'Quests')],
-            ['map', Map, 'M', t('Bản đồ', 'Map')],
-            ['menu', Settings, 'Esc', t('Menu', 'Menu')],
-          ].map(([name, Icon, k, label]) => (
+            ['Hana', 'pot', 'F', t('Nhà bếp', 'Kitchen')],
+            ['Lyra', 'heart', 'H', t('Trạm chăm sóc', 'Clinic')],
+            ['keeper', 'bag', 'B', t('Túi đồ', 'Bag')],
+            ['journal', 'scroll', 'J', t('Nhiệm vụ', 'Quests')],
+            ['map', 'map', 'M', t('Bản đồ', 'Map')],
+            ['menu', 'gear', 'Esc', t('Menu', 'Menu')],
+          ].map(([name, icon, k, label]) => (
             <button key={k} data-tool={name} className="lan-menu-btn" aria-label={label} title={label + ' · ' + k} onClick={() => open(name)}>
-              <Icon size={18} />
-              <span>{label}</span>
+              <span className="lan-ico" aria-hidden="true">
+                <PixelIcon name={icon} size={20} />
+              </span>
+              <span className="lan-label">{label}</span>
               <kbd>{k}</kbd>
             </button>
           ))}
@@ -959,7 +961,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 setMusic(!music);
               }}
             >
-              {music ? <Volume2 /> : <VolumeX />}
+              <PixelIcon name={music ? 'sound' : 'mute'} size={20} />
             </button>
           )}
         </div>
