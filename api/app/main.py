@@ -69,7 +69,7 @@ app.add_middleware(
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
+    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Fitbreak-User"],
     expose_headers=["Retry-After", "X-Has-More", "X-Request-ID"],
 )
 
@@ -138,6 +138,14 @@ async def readiness_check():
         database = await run_in_threadpool(service_client().rpc("fitbreak_release_ready", {}).execute)
         if database.data is not True:
             raise RuntimeError("Missing release prerequisites")
+        if IS_PRODUCTION:
+            # The new browser auth flow requires the private session RPC.
+            empty = "00000000-0000-0000-0000-000000000000"
+            probe = await run_in_threadpool(service_client().rpc("fitbreak_devices", {
+                "p_user": empty, "p_session": empty,
+            }).execute)
+            if probe.data != []:
+                raise RuntimeError("Missing session prerequisites")
         await daily_chatbot_quota.check_connection()
     except Exception:
         return JSONResponse(status_code=503, content={"status": "not_ready"})

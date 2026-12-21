@@ -2,8 +2,10 @@
 
 The app enforces strong signup passwords, generic authentication errors, per-IP and
 per-account rate limits, ownership checks, admin-only knowledge ingestion with MFA,
-upload signature/size checks, restricted CORS, CSRF origin checks, security headers,
+upload signature/size checks, restricted CORS, CSRF token and origin checks, security headers,
 request-size limits and PII-safe audit events.
+
+See [AUTH_SETUP.md](AUTH_SETUP.md) for the required SQL migration, provider settings and rollout order.
 
 ## Required production configuration
 
@@ -13,7 +15,7 @@ request-size limits and PII-safe audit events.
    `FRONTEND_URL`, `ALLOWED_ORIGINS` and `ALLOWED_HOSTS`. Configure
    `FORWARDED_ALLOW_IPS` with the trusted proxy addresses or CIDRs for Uvicorn.
    Use the publishable or legacy anon key in `SUPABASE_KEY`.
-2. In Supabase Auth enable: minimum 8-character passwords, leaked-password
+2. In Supabase Auth enable: minimum 12-character passwords, leaked-password
    protection, email verification and JWT expiry at most one hour. When the
    administrator also needs `app_metadata.role=admin` and an MFA session.
    `ADMIN_EMAILS` can further restrict that role. Keep

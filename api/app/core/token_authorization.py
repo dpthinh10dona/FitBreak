@@ -14,6 +14,7 @@ class tokenAuthorization:
     user_email: str
     is_admin: bool = False
     auth_level: str = "aal1"
+    recent: bool = False
 
 
 def token_authorization(
@@ -47,6 +48,7 @@ def token_authorization(
         user_email = user_email,
         is_admin = is_admin,
         auth_level = auth_level,
+        recent=current_user["state"]["recent"],
     )
 
 

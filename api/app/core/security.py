@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import secrets
 import logging
 import os
 from uuid import uuid4
@@ -68,16 +69,17 @@ class SecurityMiddleware(BaseHTTPMiddleware):
             except ValueError:
                 return JSONResponse(status_code=400, content={"detail": "Content-Length không hợp lệ."})
 
-        # Bearer requests are not CSRF-prone. Cookie-authenticated state changes must
-        # originate from an explicitly allowed frontend.
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-            is_session_cookie_route = request.url.path in {"/session/refresh", "/session/logout"}
-            uses_auth_cookie = "access_token" in request.cookies or is_session_cookie_route
-            has_bearer = request.headers.get("authorization", "").lower().startswith("bearer ")
-            if uses_auth_cookie and (not has_bearer or is_session_cookie_route):
-                origin = request.headers.get("origin", "")
-                if not origin or not _origin_allowed(origin):
-                    return JSONResponse(status_code=403, content={"detail": "Nguồn request không được phép."})
+            # Browser mutations (including login) need both an allowed origin and
+            # an unpredictable double-submit nonce. No ambient bearer fallback.
+            if (request.cookies.get("access_token") or request.url.path.startswith(
+                    ("/session/", "/auth/", "/login", "/logout", "/register"))):
+                nonce = request.cookies.get("fb_csrf", "")
+                supplied = request.headers.get("x-csrf-token", "")
+                if (not _origin_allowed(request.headers.get("origin", ""))
+                        or len(nonce) < 32 or not secrets.compare_digest(nonce.encode(), supplied.encode())):
+                    return JSONResponse(status_code=403, content={"detail": "csrf"},
+                                        headers={"Cache-Control": "no-store"})
 
         try:
             response = await call_next(request)
@@ -103,7 +105,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         )
         is_personal = (
             "authorization" in request.headers or "access_token" in request.cookies
-            or request.url.path.startswith(("/login", "/logout", "/register", "/session", "/profiles", "/api/privacy", "/user-schedules"))
+            or request.url.path.startswith(("/auth/", "/login", "/logout", "/register", "/session", "/profiles", "/api/privacy", "/user-schedules"))
         )
         response.headers["Cache-Control"] = "no-store" if is_personal else response.headers.get("Cache-Control", "no-cache")
         if is_https or IS_PRODUCTION:
@@ -155,4 +157,3 @@ class RequestBodyLimitMiddleware:
             return await receive()
 
         await self.app(scope, replay, send)
-

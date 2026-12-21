@@ -1,7 +1,7 @@
 import { MealReward } from '../world/Wellness';
 import { useLanguage } from '../useLanguage.js';
 import { formatIngredients, formatMealName } from '../englishFoodNames.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
 import SafetyGuardrailAlert from './safetyGuardrailAlert';
@@ -40,16 +40,9 @@ const ClinicalNutritionModule = ({ rewards, user, syncVersion = 0, onHealthModeC
   useEffect(() => {
     const fetchUserProfile = async () => {
       try {
-        const token = getToken();
         let data = null;
-        if (token) {
-          const res = await apiFetch(`${API_BASE_URL}/profiles/me`, {
-            headers: { 'Authorization': `Bearer ${token}` },
-          });
-          if (res.ok) {
-            data = await res.json();
-          }
-        }
+        const res = await apiFetch(`${API_BASE_URL}/profiles/me`);
+        if (res.ok) data = await res.json();
 
         if (data) {
           setProfile((current) => ({ ...current, ...data }));
@@ -85,11 +78,8 @@ const ClinicalNutritionModule = ({ rewards, user, syncVersion = 0, onHealthModeC
     setClearingHealthMode(true);
     setHealthModeError(null);
     try {
-      const token = getToken();
-      if (!token) throw new Error('Phiên đăng nhập đã hết hạn.');
       const res = await apiFetch(`${API_BASE_URL}/chatbot/health-flags`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         setProfile((prev) => (prev ? { ...prev, status_flag: 'maintain_activity' } : prev));
@@ -145,11 +135,7 @@ const ClinicalNutritionModule = ({ rewards, user, syncVersion = 0, onHealthModeC
     }
 
     try {
-      const token = getToken();
-      if (!token) {
-        setError(t('Vui lòng đăng nhập để tạo thực đơn cá nhân.', 'Sign in to generate a personal meal plan.'));
-        return;
-      }
+
       const activityMinutesByFrequency = { 1: 60, 2: 120, 3: 180 };
       const profileFreeMinutes = Number(profile?.free_minutes_per_week);
       const derivedFreeMinutes = activityMinutesByFrequency[Number(profile?.activity_frequency)];
@@ -184,7 +170,6 @@ const ClinicalNutritionModule = ({ rewards, user, syncVersion = 0, onHealthModeC
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify(payload)
       });

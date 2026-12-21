@@ -1,5 +1,5 @@
 import { useLanguage } from '../useLanguage.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import '../style/createProfile.css';
@@ -46,7 +46,6 @@ const CreateProfile = ({ user, onCreateProfileSuccess }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${getToken()}`,
         },
         body: JSON.stringify(payload),
       });

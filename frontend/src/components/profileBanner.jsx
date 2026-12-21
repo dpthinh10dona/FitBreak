@@ -1,6 +1,6 @@
 import { useEquippedAvatar } from '../useEquippedAvatar';
 import { useLanguage } from '../useLanguage.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import AvatarDisplay from './avatarDisplay';
@@ -9,14 +9,13 @@ import '../style/profileBanner.css';
 
 
 
-const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level }) => {
+const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
   const { lang, t } = useLanguage();
   const name = user?.nickname || "Chiến binh";
   const damage = user?.damage ?? user?.str ?? 1;
   const coins = user?.coins ?? 0;
 
   const activeTeam = user?.team || teamName || 1;
-  const token = propToken || getToken() || user?.token || user?.access_token;
   const userId = user?.id || user?.user_id;
 
   const equippedUrls = useEquippedAvatar(userId, avatarVersion);
@@ -33,11 +32,10 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level 
   const requestIdRef = useRef(0);
 
   const fetchBossData = useCallback(async () => {
-    if (!token || !activeTeam) return;
+    if (!activeTeam) return;
     const myRequestId = ++requestIdRef.current;
 
     const headers = {
-      'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
     };
     try {
@@ -65,7 +63,7 @@ const ProfileBanner = ({ user, teamName, token: propToken, avatarVersion, level 
     } catch (err) {
       console.error("Lỗi tải dữ liệu boss:", err);
     }
-  }, [token, activeTeam]);
+  }, [activeTeam]);
 
   useEffect(() => {
     fetchBossData();

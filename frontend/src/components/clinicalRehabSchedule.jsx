@@ -1,5 +1,5 @@
 import { useLanguage } from '../useLanguage.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import SafetyGuardrailAlert from './safetyGuardrailAlert';
 import KnapsackExplainPopover from './KnapsackExplainPopover';
@@ -98,12 +98,8 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const token = getToken();
-        if (!token) return;
 
-        const res = await apiFetch(`${API_BASE_URL}/profiles/me`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+        const res = await apiFetch(`${API_BASE_URL}/profiles/me`);
         if (res.ok) {
           const data = await res.json();
           setUserProfile(data);
@@ -201,12 +197,7 @@ const ClinicalRehabSchedule = ({ scheduleData, onScheduleGenerated, initialSelec
 
     setLoading(true);
     try {
-      const token = getToken();
-      if (!token) {
-        setErrorMsg('Vui lòng đăng nhập để thiết lập lịch phục hồi thể lực!');
-        setLoading(false);
-        return;
-      }
+
 
       const response = await apiFetch(`${API_BASE_URL}/schedule/generate`, {
         method: 'POST',

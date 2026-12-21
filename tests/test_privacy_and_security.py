@@ -117,7 +117,7 @@ class FakeSupabase:
 @pytest.fixture
 def api_client(monkeypatch):
     db = FakeSupabase()
-    auth = SimpleNamespace(client=db, user_id=USER_ID, user_email="user@example.com")
+    auth = SimpleNamespace(client=db, recent=True, user_id=USER_ID, user_email="user@example.com")
     app.dependency_overrides[token_authorization] = lambda: auth
     monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "offline-service-role-key")
     monkeypatch.setattr(privacy, "service_client", lambda: db)
@@ -180,6 +180,14 @@ def test_clear_health_logs_preserves_account(api_client):
     assert profile["status_flag"] is None and profile["status_note"] is None
     assert USER_ID in db.auth_users
     assert db.table("vitals").select("*").eq("user_id", OTHER_ID).execute().data
+
+
+def test_old_session_cannot_delete_account(api_client):
+    client, db = api_client
+    app.dependency_overrides[token_authorization]().recent = False
+    assert client.delete("/api/privacy/account").status_code == 403
+    assert USER_ID in db.auth_users
+    assert db.tables["profiles"]
 
 
 def test_hard_delete_account_and_all_data(api_client):

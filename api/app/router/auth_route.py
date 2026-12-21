@@ -1,212 +1,313 @@
+"""Browser authentication. Supabase credentials stay in HttpOnly cookies."""
+import base64
 import hashlib
-import logging
 import os
+import secrets
+from urllib.parse import urlencode
+from uuid import UUID
+
 import httpx
-
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from supabase_auth.errors import AuthApiError, AuthWeakPasswordError
-
-
-logger = logging.getLogger(__name__)
-
 from starlette.concurrency import run_in_threadpool
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel, EmailStr, Field
 
 from app.core.audit import audit_event
-from app.core.database import SUPABASE_KEY, SUPABASE_URL, client_for
+from app.core.auth import get_current_user
+from app.core.database import SUPABASE_KEY, SUPABASE_URL, service_client
 from app.core.rate_limiter import RateLimiter, _limiter
-from app.schemas.authResponse import authResponse
+from app.core.security import IS_PRODUCTION
 from app.schemas.logIn import logIn
-from app.schemas.signUp import signUp
+from app.schemas.signUp import Handle, Password, signUp
 
 router = APIRouter()
+AUTH = SUPABASE_URL.rstrip("/") + "/auth/v1"
+FRONTEND = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+MAIL_LIMIT = [Depends(RateLimiter(5, 300, "auth:mail"))]
+VERIFY_LIMIT = [Depends(RateLimiter(8, 300, "auth:verify"))]
 
 
-@router.post(
-    "/register",
-    dependencies=[Depends(RateLimiter(times=5, seconds=60, scope="auth:register"))],
-)
-async def register(data: signUp, request: Request, response: Response = None):
+class Mail(BaseModel):
+    captcha: str = Field("", max_length=2048, repr=False)
+    email: EmailStr
+
+
+class Confirmation(Mail):
+    code: str = Field(pattern=r"^[0-9]{6,10}$", repr=False)
+
+
+class Reset(Confirmation, Password):
+    totp: str | None = Field(None, pattern=r"^[0-9]{6}$", repr=False)
+
+
+class Exchange(BaseModel):
+    code: str = Field(min_length=8, max_length=512, repr=False)
+
+
+class Factor(BaseModel):
+    factor_id: UUID
+    code: str = Field(pattern=r"^[0-9]{6}$", repr=False)
+
+
+def cookie(response, name, value, age, path="/"):
+    secure = IS_PRODUCTION or os.getenv("COOKIE_SECURE", "false").lower() == "true"
+    same = os.getenv("COOKIE_SAMESITE", "lax").lower()
+    response.set_cookie(name, value, httponly=True, secure=secure, samesite=same,
+                        path=path, max_age=age)
+    # CHIPS for browsers partitioning third-party cookies (Vercel / Render).
+    if same == "none" and secure:
+        key, header = response.raw_headers[-1]
+        response.raw_headers[-1] = (key, header + b"; Partitioned")
+
+
+def set_session(response, data):
+    if not data.get("access_token") or not data.get("refresh_token"):
+        raise HTTPException(401, "invalid_credentials")
+    cookie(response, "access_token", data["access_token"], min(3600, int(data["expires_in"])))
+    cookie(response, "refresh_token", data["refresh_token"], 30 * 86400, "/session")
+    return {"success": True}
+
+
+def clear(response):
+    cookie(response, "access_token", "", 0)
+    cookie(response, "refresh_token", "", 0, "/session")
+
+
+def captcha(data):
+    return {"gotrue_meta_security": {"captcha_token": data.captcha}} if data.captcha else {}
+
+
+def provider(path, body=None, token=None, method="POST", *, private_mail=False):
+    headers = {"apikey": SUPABASE_KEY}
+    if token:
+        headers["Authorization"] = "Bearer " + token
     try:
-        auth_response = await run_in_threadpool(client_for(SUPABASE_KEY).auth.sign_up, {
-            "email": data.email,
-            "password": data.password,
-        })
-        if auth_response is None:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Register that bai")
-        session_token = auth_response.session.access_token if auth_response.session else None
-        if response is not None and auth_response.session:
-            _set_session_cookies(response, auth_response.session)
-        msg = "Đăng ký thành công" if session_token else "Đăng ký thành công. Vui lòng xác nhận email trước khi đăng nhập."
-        result = authResponse(
-            success=True,
-            message=msg,
-            access_token=session_token,
-            user={"id": str(auth_response.user.id)} if auth_response.user else None,
-        )
-        audit_event("auth.register", request, user_id=str(data.email), outcome="success")
-        return result
-    except HTTPException:
-        audit_event("auth.register", request, user_id=str(data.email), outcome="failure")
-        raise
-    except AuthWeakPasswordError:
-        audit_event("auth.register", request, user_id=str(data.email), outcome="weak_password")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Mật khẩu chưa đáp ứng chính sách bảo mật của hệ thống.",
-        )
-    except AuthApiError as exc:
-        audit_event("auth.register", request, user_id=str(data.email), outcome="provider_rejected")
-        error_code = str(getattr(exc, "code", "") or "").lower()
-        error_message = str(exc).lower()
-        if error_code in {"user_already_exists", "email_exists"} or (
-            not error_code and error_message.strip() == "user already registered"
-        ):
-            detail = "Email này đã được đăng ký. Vui lòng đăng nhập hoặc sử dụng email khác."
-            response_status = status.HTTP_409_CONFLICT
-        elif error_code in {"over_email_send_rate_limit", "over_request_rate_limit", "too_many_requests"}:
-            detail = "Bạn đã đăng ký quá nhiều lần. Vui lòng đợi một lúc rồi thử lại."
-            response_status = status.HTTP_429_TOO_MANY_REQUESTS
-        elif "email" in error_message and "invalid" in error_message:
-            detail = "Địa chỉ email không hợp lệ hoặc không được nhà cung cấp chấp nhận."
-            response_status = status.HTTP_400_BAD_REQUEST
-        elif getattr(exc, "status", 0) >= 500:
-            detail = "Dịch vụ đăng ký tạm thời không khả dụng."
-            response_status = 503
-        else:
-            detail = "Supabase từ chối đăng ký. Vui lòng kiểm tra email và chính sách mật khẩu."
-            response_status = status.HTTP_400_BAD_REQUEST
-        logger.warning(
-            "Supabase rejected registration: code=%s status=%s",
-            error_code,
-            getattr(exc, "status", None),
-        )
-        raise HTTPException(status_code=response_status, detail=detail)
-    except Exception:
-        audit_event("auth.register", request, user_id=str(data.email), outcome="failure")
-        logger.warning("Registration provider unavailable")
-        raise HTTPException(status_code=503, detail="Dịch vụ đăng ký tạm thời không khả dụng.")
+        result = httpx.request(method, AUTH + path, headers=headers, json=body, timeout=8)
+        if result.status_code == 429:
+            raise HTTPException(429, "rate_limit")
+        if result.status_code >= 500:
+            raise HTTPException(503, "auth_unavailable")
+        if not result.is_success:
+            code = result.json().get("error_code")
+            if code == "captcha_failed":
+                raise HTTPException(400, "captcha")
+            if private_mail and code in {"user_already_exists", "email_exists", "user_not_found",
+                                         "email_not_confirmed", "email_already_confirmed"}:
+                return {}
+            if code in {"weak_password", "same_password"}:
+                raise HTTPException(400, "password_policy")
+            raise HTTPException(400, "invalid_request")
+        return result.json() if result.content else {}
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(503, "auth_unavailable") from exc
 
 
-@router.post(
-    "/login",
-    dependencies=[Depends(RateLimiter(times=10, seconds=60, scope="auth:login"))],
-)
-async def logIn(request: Request, response: Response, data: logIn):
-    # response dung de ghi cookie cho cac lan dang nhap sau
+def rpc(name, **params):
     try:
-        account_key = hashlib.sha256(str(data.email).lower().encode()).hexdigest()[:20]
-        allowed, retry_after = await _limiter.is_allowed(f"auth-account:{account_key}", 5, 300)
-        if not allowed:
-            audit_event("auth.login", request, user_id=str(data.email), outcome="rate_limited")
-            raise HTTPException(
-                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Đăng nhập tạm thời bị giới hạn. Vui lòng thử lại sau.",
-                headers={"Retry-After": str(retry_after)},
-            )
-        auth_response = await run_in_threadpool(client_for(SUPABASE_KEY).auth.sign_in_with_password, {
-            "email": data.email,
-            "password": data.password,
-        })
-        if auth_response.user is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Email hoặc mật khẩu không chính xác",
-            )
-        if not auth_response.session:
-            raise HTTPException(status_code=401, detail="Không thể khởi tạo phiên đăng nhập.")
-        access_token = auth_response.session.access_token
-        _set_session_cookies(response, auth_response.session)
-        audit_event("auth.login", request, user_id=str(data.email), outcome="success")
-        return authResponse(
-            success=True,
-            message="Login successful",
-            access_token=access_token,
-            user={"id": str(auth_response.user.id)} if auth_response.user else None,
-        )
-    except HTTPException:
-        raise
-    except AuthApiError as exc:
-        audit_event("auth.login", request, user_id=str(data.email), outcome="provider_rejected")
-        if exc.status == 429:
-            raise HTTPException(status_code=429, detail="Dịch vụ xác thực đang giới hạn yêu cầu.") from exc
-        if not 400 <= (exc.status or 0) < 500:
-            raise HTTPException(status_code=503, detail="Dịch vụ xác thực tạm thời không khả dụng.") from exc
-        raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không chính xác.") from exc
-    except httpx.TimeoutException as exc:
-        raise HTTPException(status_code=504, detail="Dịch vụ xác thực phản hồi quá chậm.") from exc
+        return service_client().rpc("fitbreak_" + name, params).execute().data
     except Exception as exc:
-        audit_event("auth.login", request, user_id=str(data.email), outcome="provider_unavailable")
-        raise HTTPException(status_code=503, detail="Dịch vụ xác thực tạm thời không khả dụng.") from exc
+        raise HTTPException(503, "auth_unavailable") from exc
 
 
-def _cookie_options():
-    return {
-        "httponly": True,
-        "samesite": os.getenv("COOKIE_SAMESITE", "lax"),
-        "secure": os.getenv("COOKIE_SECURE", "true").lower() == "true",
-    }
+@router.get("/session/csrf")
+def csrf(request: Request, response: Response):
+    nonce = request.cookies.get("fb_csrf") or secrets.token_urlsafe(32)
+    cookie(response, "fb_csrf", nonce, 86400)
+    return {"csrf": nonce}
 
 
-def _set_session_cookies(response: Response, session):
-    max_age = min(int(os.getenv("SESSION_MAX_AGE_SECONDS", "3600")), int(session.expires_in))
-    response.set_cookie("access_token", session.access_token, max_age=max_age, **_cookie_options())
-    response.set_cookie("refresh_token", session.refresh_token, path="/session", **_cookie_options())
+@router.post("/register", dependencies=MAIL_LIMIT)
+def register(data: signUp, request: Request):
+    # Preferred handle only. Metadata is user-editable, never a source of authority.
+    result = provider("/signup", {**captcha(data), "email": data.email, "password": data.password,
+                                 "data": {"preferred_handle": data.username}}, private_mail=True)
+    if result.get("access_token"):
+        provider("/logout?scope=local", token=result["access_token"])
+        raise HTTPException(503, "confirmation_disabled")
+    audit_event("auth.register", request, user_id=data.email, outcome="requested")
+    return {"success": True}
 
 
-@router.post(
-    "/session/refresh",
-    dependencies=[Depends(RateLimiter(times=20, seconds=60, scope="auth:refresh"))],
-)
-async def refresh_session(request: Request, response: Response):
+@router.post("/auth/resend", dependencies=MAIL_LIMIT)
+def resend(data: Mail):
+    provider("/resend", {**captcha(data), "email": data.email, "type": "signup"}, private_mail=True)
+    return {"success": True}
+
+
+@router.post("/auth/confirm", dependencies=VERIFY_LIMIT)
+def confirm(data: Confirmation, response: Response):
+    return set_session(response, provider("/verify", {"email": data.email, "token": data.code, "type": "signup"}))
+
+
+@router.post("/auth/forgot", dependencies=MAIL_LIMIT)
+def forgot(data: Mail):
+    provider("/recover", {**captcha(data), "email": data.email}, private_mail=True)
+    return {"success": True}
+
+
+def challenge(token, factor_id, code):
+    path = f"/factors/{UUID(str(factor_id))}"
+    challenge_id = provider(path + "/challenge", {}, token)["id"]
+    return provider(path + "/verify", {"challenge_id": challenge_id, "code": code}, token)
+
+
+@router.post("/auth/reset", dependencies=VERIFY_LIMIT)
+def reset(data: Reset, request: Request, response: Response):
+    result = provider("/verify", {"email": data.email, "token": data.code, "type": "recovery"})
+    token = result["access_token"]
+    scope = "local"
+    try:
+        user = provider("/user", token=token, method="GET")
+        factors = verified(user)
+        if factors:
+            if not data.totp:
+                raise HTTPException(400, "totp_required")
+            token = challenge(token, factors[0], data.totp)["access_token"]
+        provider("/user", {"password": data.password}, token, "PUT")
+        scope = "global"
+        audit_event("auth.password", request, user_id=user["id"], outcome="changed")
+    finally:
+        clear(response)
+        provider("/logout?scope=" + scope, token=token)
+    return {"success": True}
+
+
+@router.post("/login", dependencies=[Depends(RateLimiter(10, 60, "auth:login"))])
+async def login(data: logIn, request: Request, response: Response):
+    value = data.identifier.strip().lower()
+    email = value if "@" in value else await run_in_threadpool(rpc, "login_email", p_handle=value)
+    account = hashlib.sha256((email or value).lower().encode()).hexdigest()
+    allowed, retry = await _limiter.is_allowed("auth-account:" + account, 5, 300)
+    if not allowed:
+        audit_event("auth.login", request, user_id=value, outcome="rate_limited")
+        raise HTTPException(429, "rate_limit", headers={"Retry-After": str(retry)})
+    try:
+        result = await run_in_threadpool(provider, "/token?grant_type=password",
+                                         {**captcha(data), "email": email or "missing@example.invalid", "password": data.password})
+        if not email:
+            raise HTTPException(400)
+        status = set_session(response, result)
+    except HTTPException as exc:
+        audit_event("auth.login", request, user_id=value, outcome="failure")
+        if exc.status_code == 400:
+            raise HTTPException(401, "invalid_credentials") from exc
+        raise
+    audit_event("auth.login", request, user_id=value, outcome="success")
+    return status
+
+
+@router.post("/auth/google", dependencies=[Depends(RateLimiter(10, 60))])
+def google(response: Response):
+    verifier = secrets.token_urlsafe(48)
+    digest = hashlib.sha256(verifier.encode()).digest()
+    params = urlencode({"provider": "google", "redirect_to": FRONTEND + "/",
+                        "code_challenge": base64.urlsafe_b64encode(digest).decode().rstrip("="),
+                        "code_challenge_method": "s256"})
+    cookie(response, "fb_pkce", verifier, 600, "/auth/exchange")
+    return {"url": AUTH + "/authorize?" + params}
+
+
+@router.post("/auth/exchange", dependencies=VERIFY_LIMIT)
+def exchange(data: Exchange, request: Request, response: Response):
+    verifier = request.cookies.get("fb_pkce")
+    if not verifier:
+        raise HTTPException(400, "callback_expired")
+    result = provider("/token?grant_type=pkce", {"auth_code": str(data.code), "code_verifier": verifier})
+    cookie(response, "fb_pkce", "", 0, "/auth/exchange")
+    audit_event("auth.google", request, user_id=result["user"]["id"], outcome="success")
+    return set_session(response, result)
+
+
+def verified(user):
+    return [str(f["id"]) for f in user.get("factors") or [] if f["status"] == "verified"]
+
+
+@router.get("/session/me")
+def me(ctx=Depends(get_current_user)):
+    info, user = ctx["state"], ctx["user"]
+    if info["mfa"] and info["aal"] != "aal2":
+        return {"mfa_required": True, "factors": verified(user)}
+    preferred = (user.get("user_metadata") or {}).get("preferred_handle")
+    return {"user": {"id": str(user["id"]), "username": info["username"]},
+            "preferred": preferred if isinstance(preferred, str) else "", "mfa": info["mfa"]}
+
+
+@router.post("/session/username", dependencies=VERIFY_LIMIT)
+def claim(data: Handle, request: Request, ctx=Depends(get_current_user)):
+    uid = str(ctx["user"]["id"])
+    handle = rpc("claim_handle", p_user=uid, p_handle=data.username)
+    if handle != data.username:
+        raise HTTPException(409, "username_taken")
+    audit_event("auth.handle", request, user_id=uid, outcome="claimed")
+    return {"success": True}
+
+
+def require_recent(ctx):
+    if not ctx["state"]["recent"]:
+        raise HTTPException(403, "recent_login_required")
+
+
+@router.post("/session/mfa/enroll", dependencies=VERIFY_LIMIT)
+def enroll(ctx=Depends(get_current_user)):
+    require_recent(ctx)
+    if ctx["state"]["mfa"]:
+        raise HTTPException(409, "mfa_enabled")
+    for factor in ctx["user"].get("factors") or []:
+        if factor["status"] == "unverified" and factor["factor_type"] == "totp":
+            provider("/factors/" + str(UUID(str(factor["id"]))), token=ctx["token"], method="DELETE")
+    data = provider("/factors", {"factor_type": "totp", "issuer": "VitaLab"}, ctx["token"])
+    return {"factor_id": data["id"], "secret": data["totp"]["secret"]}
+
+
+@router.post("/session/mfa/verify", dependencies=VERIFY_LIMIT)
+def verify(data: Factor, request: Request, response: Response, ctx=Depends(get_current_user)):
+    if not ctx["state"]["mfa"]:
+        require_recent(ctx)
+    result = challenge(ctx["token"], data.factor_id, data.code)
+    audit_event("auth.mfa", request, user_id=str(ctx["user"]["id"]), outcome="verified")
+    return set_session(response, result)
+
+
+@router.get("/session/devices")
+def devices(ctx=Depends(get_current_user)):
+    return {"devices": rpc("devices", p_user=str(ctx["user"]["id"]), p_session=ctx["state"]["session_id"]),
+            "mfa": ctx["state"]["mfa"]}
+
+
+@router.post("/session/others", dependencies=VERIFY_LIMIT)
+def others(request: Request, ctx=Depends(get_current_user)):
+    require_recent(ctx)
+    provider("/logout?scope=others", token=ctx["token"])
+    audit_event("auth.devices", request, user_id=str(ctx["user"]["id"]), outcome="others_revoked")
+    return {"success": True}
+
+
+@router.post("/session/refresh", dependencies=[Depends(RateLimiter(20, 60))])
+def refresh(request: Request, response: Response):
     refresh_token = request.cookies.get("refresh_token")
     if not refresh_token:
-        raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn.")
+        raise HTTPException(401, "expired")
     try:
-        result = await run_in_threadpool(client_for(SUPABASE_KEY).auth.refresh_session, refresh_token)
-        if not result.session:
-            raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn.")
-        _set_session_cookies(response, result.session)
-        return {"access_token": result.session.access_token, "user_id": str(result.session.user.id)}
-    except HTTPException:
+        data = provider("/token?grant_type=refresh_token", {"refresh_token": refresh_token})
+    except HTTPException as exc:
+        if exc.status_code == 400:
+            raise HTTPException(401, "expired") from exc
         raise
-    except AuthApiError as exc:
-        if exc.status in {400, 401, 403}:
-            raise HTTPException(status_code=401, detail="Phiên đăng nhập đã hết hạn.") from exc
-        raise HTTPException(status_code=503, detail="Dịch vụ xác thực tạm thời không khả dụng.") from exc
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail="Dịch vụ xác thực tạm thời không khả dụng.") from exc
+    return set_session(response, data)
 
 
-@router.post("/logout")
 @router.post("/session/logout")
-async def logOut(request: Request, response: Response):
-    raw_token = request.headers.get("authorization", "")
-    access_token = (
-        raw_token.split(" ", 1)[1] if raw_token.lower().startswith("bearer ")
-        else request.cookies.get("access_token", "").removeprefix("Bearer ").strip()
-    )
+def logout(request: Request, response: Response):
+    access = request.cookies.get("access_token")
     refresh_token = request.cookies.get("refresh_token")
     revoked = False
     try:
-        if refresh_token and not access_token:
-            result = await run_in_threadpool(client_for(SUPABASE_KEY).auth.refresh_session, refresh_token)
-            access_token = result.session.access_token if result.session else ""
-        if access_token:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                result = await client.post(
-                    f"{SUPABASE_URL.rstrip('/')}/auth/v1/logout",
-                    params={"scope": "local"},
-                    headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {access_token}"},
-                )
-                revoked = result.is_success
-    except Exception:
-        logger.warning("Auth provider did not confirm session revocation")
-
-    response.delete_cookie("access_token", **_cookie_options())
-    response.delete_cookie("refresh_token", path="/session", **_cookie_options())
+        if not access and refresh_token:
+            access = provider("/token?grant_type=refresh_token", {"refresh_token": refresh_token})["access_token"]
+        if access:
+            provider("/logout?scope=local", token=access)
+            revoked = True
+    except HTTPException:
+        pass
+    clear(response)
     audit_event("auth.logout", request, outcome="revoked" if revoked else "local_only")
-    return {
-        "success": True,
-        "revoked": revoked,
-        "message": "Đã đăng xuất khỏi thiết bị." if revoked else "Đã kết thúc phiên trên thiết bị. Chưa xác nhận thu hồi phiên từ máy chủ.",
-    }
+    return {"success": True, "revoked": revoked}

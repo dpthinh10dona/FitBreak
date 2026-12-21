@@ -1,7 +1,7 @@
 import { Portrait } from '../world/HealthHeader';
 import { useLanguage } from '../useLanguage.js';
 import { formatBrandText } from '../brand.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config';
 import MedicalDisclaimerModal, { AI_HEALTH_CONSENT_KEY } from './MedicalDisclaimerModal';
@@ -74,13 +74,10 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
 
   useEffect(() => {
     const fetchQuota = async () => {
-      const token = getAuthToken();
-      if (!token) return;
 
       try {
         const res = await apiFetch(`${API_BASE_URL}/chatbot/quota`, {
           headers: {
-            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           },
           credentials: 'include'
@@ -99,7 +96,6 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
     };
 
     fetchQuota();
-  // The token/key helpers intentionally read the latest localStorage snapshot;
   // quota synchronization should rerun only when the authenticated user changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
@@ -125,10 +121,6 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
     });
   };
 
-  const getAuthToken = () => {
-    return getToken();
-  };
-
   const handleSendMessage = async (e) => {
     e.preventDefault();
     const trimmed = inputMessage.trim();
@@ -137,13 +129,6 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
     const characterCount = trimmed.length;
     if (characterCount > 99) {
       alert(t(`Câu hỏi của bạn hiện có ${characterCount} ký tự. Giới hạn tối đa là 99 ký tự.`, `Your question is ${characterCount} characters long. The limit is 99 characters.`));
-      return;
-    }
-
-
-    const token = getAuthToken();
-    if (!token) {
-      alert(t('Vui lòng đăng nhập để kết nối với Bác sĩ Trợ lý.'));
       return;
     }
 
@@ -156,9 +141,6 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
       const headers = {
         'Content-Type': 'application/json',
       };
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
 
       const response = await apiFetch(`${API_BASE_URL}/chatbot/ask?language=${lang}`, {
         method: 'POST',
@@ -214,13 +196,9 @@ const TelehealthDoctorChatbot = ({ user, onProfileUpdated, open, onOpen, gameMod
   };
 
   const handleConfirmProposal = async (proposal) => {
-    const token = getAuthToken();
     const headers = {
       'Content-Type': 'application/json',
     };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
 
     try {
       const res = await apiFetch(`${API_BASE_URL}/chatbot/confirm-update`, {

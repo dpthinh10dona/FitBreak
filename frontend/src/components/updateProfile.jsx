@@ -1,5 +1,5 @@
 import { useLanguage } from '../useLanguage.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect } from 'react';
 import ClinicalVitalCheckup from './clinicalVitalCheckup';
@@ -102,7 +102,6 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify(payload),
       });

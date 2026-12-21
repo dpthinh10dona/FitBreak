@@ -41,6 +41,8 @@ def clear_health_logs(auth: tokenAuthorization = Depends(token_authorization)):
 def delete_account_permanently(auth: tokenAuthorization = Depends(token_authorization)):
     if not auth.user_id:
         raise HTTPException(status_code=401, detail="Authentication required.")
+    if not auth.recent:
+        raise HTTPException(403, "recent_login_required")
     game_transaction("fitbreak_delete_user_data", auth.user_id)
     try:
         service_client().auth.admin.delete_user(auth.user_id)

@@ -1,5 +1,5 @@
 import { useLanguage } from '../useLanguage.js';
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect, useCallback } from 'react';
 import AvatarDisplay from './avatarDisplay';
@@ -49,15 +49,9 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
     try {
       setLoading(true);
       setError('');
-      const token = getToken();
-      if (!token) {
-        setError('Không tìm thấy token, vui lòng đăng nhập lại.');
-        setLoading(false);
-        return;
-      }
+
 
       const headers = {
-        'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json'
       };
 
@@ -103,12 +97,10 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
     }
 
     try {
-      const token = getToken();
       const res = await apiFetch(`${API_BASE_URL}/purchase`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           user_id: String(currentUserId),
@@ -137,12 +129,10 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
 
   const handleEquip = async (item) => {
     try {
-      const token = getToken();
       const res = await apiFetch(`${API_BASE_URL}/equip`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           user_id: currentUserId,

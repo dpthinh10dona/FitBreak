@@ -1,4 +1,4 @@
-import { apiFetch, getToken, clearSession } from '../apiFetch';
+import { apiFetch, clearSession } from '../apiFetch';
 import React, { useState } from 'react';
 import {
   ShieldCheck,
@@ -13,6 +13,7 @@ import {
 import { API_BASE_URL } from '../config';
 import { useLanguage } from '../useLanguage.js';
 import '../style/privacyCenter.css';
+import AccountSecurity from './AccountSecurity';
 
 const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
   const { t } = useLanguage();
@@ -27,16 +28,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [confirmText, setConfirmText] = useState('');
 
-  const getAuthHeaders = () => {
-    const token =
-      getToken() ||
-      sessionStorage.getItem('access_token') ||
-      '';
-    return {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-  };
+  const getAuthHeaders = () => ({ 'Content-Type': 'application/json' });
 
   // Chức năng 1: Xem & Tải xuống dữ liệu (Export JSON)
   const handleFetchExport = async () => {
@@ -135,7 +127,10 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.detail || 'Không thể xóa vĩnh viễn tài khoản.');
+        setShowDeleteModal(false);
+        throw new Error(err.detail === 'recent_login_required'
+          ? t('Hãy đăng nhập lại rồi xóa trong vòng 5 phút.', 'Sign in again and delete within five minutes.')
+          : t('Không thể xóa tài khoản.', 'Unable to delete account.'));
       }
 
       clearSession();
@@ -170,6 +165,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
         </div>
       </div>
 
+      <AccountSecurity onLogout={onAccountDeleted} />
       {statusMessage && (
         <div className={`privacy-alert ${statusMessage.type}`}>
           {statusMessage.type === 'success' ? (
@@ -373,6 +369,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
                 'This action cannot be undone. All profile data, vital logs, workout schedules, and your login account will be permanently deleted.'
               )}
             </p>
+            <p>{t('Yêu cầu đăng nhập trong 5 phút gần nhất.', 'Requires a sign-in within the last five minutes.')}</p>
             <p>
               {t('Vui lòng nhập chính xác XOA vào ô bên dưới để xác nhận:', 'Please type XOA below to confirm:')}
             </p>

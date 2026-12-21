@@ -1,4 +1,4 @@
-import { apiFetch, getToken } from '../apiFetch';
+import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import { useLanguage } from '../useLanguage.js';
@@ -12,7 +12,6 @@ const LogOut = ({ onLogoutSuccess }) => {
     setLoading(true);
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 5000);
-    const token = getToken();
 
     let notice = '';
     try {
@@ -20,7 +19,6 @@ const LogOut = ({ onLogoutSuccess }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         credentials: "include",
         signal: controller.signal,
@@ -30,7 +28,7 @@ const LogOut = ({ onLogoutSuccess }) => {
         throw new Error(t("Đăng xuất thất bại", "Sign out failed"));
       }
       const data = await response.json();
-      if (!data.revoked) notice = data.message;
+      if (!data.revoked) notice = t('Chưa xác nhận thu hồi phiên trên máy chủ.', 'Server sign-out could not be confirmed.');
     } catch {
       // Thu hồi phiên phía máy chủ là best-effort. Người dùng vẫn phải có thể
       // đăng xuất khỏi thiết bị khi backend chậm, mất mạng hoặc lỗi CORS.

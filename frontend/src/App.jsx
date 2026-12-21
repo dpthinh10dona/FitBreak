@@ -4,12 +4,11 @@ import { MealReward } from './world/Wellness';
 import HealthHeader from './world/HealthHeader';
 import { useLanguage } from './useLanguage.js';
 import { useState, useEffect, Suspense, lazy } from 'react';
-import { apiFetch, clearSession, getToken, saveToken } from './apiFetch';
+import { apiFetch, clearSession, bindSession } from './apiFetch';
 import { API_BASE_URL } from './config';
 import PatientHeader from './components/patientHeader';
 import ProfileBanner from './components/profileBanner';
-import LogIn from "./components/logIn";
-import SignUp from "./components/signUp";
+import AuthGate from './components/AuthGate';
 import UpdateProfile from './components/updateProfile';
 import CreateProfile from "./components/createProfile";
 import TaskBoard from "./components/taskBoard";
@@ -109,25 +108,17 @@ function App() {
   };
 
   const refreshClosedLoopState = async () => {
-    const token = getToken();
-    if (token) {
-      const updatedProfile = await fetchUserProfile(token);
-      if (updatedProfile) {
-        const newFull = { ...user, ...updatedProfile };
-        setUser(newFull);
-        cacheUser(newFull);
-      }
-    }
+    const updatedProfile = await fetchUserProfile();
+    if (updatedProfile) setUser(prev => ({ ...prev, ...updatedProfile }));
     setSyncVersion((prev) => prev + 1);
   };
-  const fetchUserProfile = async (token, signal) => {
+  const fetchUserProfile = async (signal) => {
     try {
       const response = await apiFetch(`${API_BASE_URL}/profiles/me`, {
         method: 'GET',
         signal,
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
 
@@ -150,14 +141,12 @@ function App() {
     }
   };
 
-  const fetchUserStats = async (token) => {
-    if (!token) return null;
+  const fetchUserStats = async () => {
     try {
       const response = await apiFetch(`${API_BASE_URL}/get-stats`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
         },
       });
 
@@ -171,14 +160,11 @@ function App() {
     }
   };
 
-  const saveScheduleToServer = async (schedule, slots, tokenOverride) => {
-    const token = tokenOverride || getToken();
-    if (!token) return false;
+  const saveScheduleToServer = async (schedule, slots) => {
     const response = await apiFetch(`${API_BASE_URL}/user-schedules/me`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
       },
       body: JSON.stringify({
         workout_schedule: schedule || {},
@@ -192,12 +178,9 @@ function App() {
     return true;
   };
 
-  const loadScheduleFromServer = async (token, userObj) => {
-    if (!token) return { schedule: null, slots: [] };
+  const loadScheduleFromServer = async (userObj) => {
     try {
-      const response = await apiFetch(`${API_BASE_URL}/user-schedules/me`, {
-        headers: { 'Authorization': `Bearer ${token}` },
-      });
+      const response = await apiFetch(`${API_BASE_URL}/user-schedules/me`);
       if (!response.ok) throw new Error('Không thể tải lịch tập');
       const data = await response.json();
       let schedule = data.workout_schedule;
@@ -209,7 +192,7 @@ function App() {
         if (legacySchedule) {
           schedule = legacySchedule;
           slots = legacySlots;
-          await saveScheduleToServer(schedule, slots, token);
+          await saveScheduleToServer(schedule, slots);
           const legacyKey = getScheduleKey(userObj);
           if (legacyKey) localStorage.removeItem(legacyKey);
           localStorage.removeItem('workoutSchedule');
@@ -227,9 +210,9 @@ function App() {
     }
   };
 
-  const openSession = async (identity, token, signal) => {
-    const profile = await fetchUserProfile(token, signal);
-    if (profile === undefined || signal?.aborted) return;
+  const openSession = async (identity, signal) => {
+    const profile = await fetchUserProfile(signal);
+    if (profile === undefined || signal?.aborted) throw new Error('profile');
     let stats = null;
     let savedSchedule = { schedule: null, slots: [] };
     if (profile) {
@@ -241,9 +224,8 @@ function App() {
       } catch {
         if (!signal?.aborted) setAppNotice('Chưa thể kiểm tra cấu hình đội và vật phẩm.');
       }
-      const currentToken = getToken();
       [stats, savedSchedule] = await Promise.all([
-        fetchUserStats(currentToken), loadScheduleFromServer(currentToken, identity),
+        fetchUserStats(), loadScheduleFromServer(identity),
       ]);
     }
     if (signal?.aborted) return;
@@ -257,43 +239,15 @@ function App() {
     setShowOnboardingTour(Boolean(profile) && !localStorage.getItem('villageIntro'));
   };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const checkUserStatus = async () => {
-      const identity = JSON.parse(localStorage.getItem('user') || 'null');
-      if (!identity?.id) return;
-      const token = getToken() || identity.token || identity.access_token;
-      if (token) saveToken(token);
-      cacheUser(identity);
-      await openSession({ id: identity.id }, token, controller.signal);
-    };
-    checkUserStatus().catch(() => {
-      if (!controller.signal.aborted) setAuthNotice('Không thể khôi phục phiên. Vui lòng thử đăng nhập lại.');
-    });
-    return () => controller.abort();
-    // The session is loaded once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleAuthSuccess = async (data, isSignUp = false) => {
-    const token = data?.access_token;
-    if (!token && isSignUp) {
-      setAuthNotice(data?.message || 'Đăng ký thành công. Vui lòng xác nhận email rồi đăng nhập.');
-      setCurrentScreen('login');
-      return;
-    }
-    if (!token || !data?.user?.id) return;
-    clearSession();
-    saveToken(token);
-    cacheUser(data.user);
+  const handleAuthSuccess = async identity => {
+    bindSession(identity.id);
     setAuthNotice('');
     setAppNotice('');
-    await openSession(data.user, token);
+    await openSession(identity);
   };
 
   const handleUpdateProfileSuccess = async (updatedData) => {
-    const token = getToken();
-    const refreshedProfile = await fetchUserProfile(token);
+    const refreshedProfile = await fetchUserProfile();
     const newProfileInfo = refreshedProfile || updatedData?.profile || updatedData?.user || updatedData || {};
 
     setUser((prevUser) => {
@@ -304,10 +258,9 @@ function App() {
   };
 
   const handleCreateProfileSuccess = async (data) => {
-    const token = getToken();
     const [profile, stats] = await Promise.all([
-      fetchUserProfile(token),
-      fetchUserStats(token),
+      fetchUserProfile(),
+      fetchUserStats(),
     ]);
     if (!profile) return false;
     const updatedUser = { ...user, ...(data?.user || {}), ...profile, ...stats, hasProfile: true };
@@ -334,8 +287,7 @@ function App() {
   },[vitalia.game]);
 
   const handleRefreshStats = async () => {
-    const token = getToken();
-    const stats = await fetchUserStats(token);
+    const stats = await fetchUserStats();
     if (!stats) return;
 
     setUser((prevUser) => {
@@ -396,7 +348,7 @@ function App() {
           {!hidden && activeTab==='guild' && <section className="v-boss">
             <h2>{t('Boss vận động','Workout boss')}</h2>
             <p>{t('Bài tập có thưởng tự động gây sát thương theo trang bị Chợ làng. Hạ Boss để cả đội nhận xu.','Rewarded exercises deal damage based on market gear. Defeat the boss for team coins.')}</p>
-            <ProfileBanner key={user?.team} level={vitalia.game?.level} user={user} teamName={user?.team||1} token={getToken()} avatarVersion={avatarVersion}/>
+            <ProfileBanner key={user?.team} level={vitalia.game?.level} user={user} teamName={user?.team||1} avatarVersion={avatarVersion}/>
             <h2>{t('Boss tuần','Weekly boss')}</h2>
           </section>}
           {!hidden && AREAS.includes(activeTab) && <Adventure playerName={playerName} key={activeTab} area={AREAS.indexOf(activeTab)} setArea={n=>selectTab(AREAS[n])} userId={user?.id || user?.user_id} avatarVersion={avatarVersion} {...vitalia} navigate={selectTab} />}
@@ -474,22 +426,7 @@ function App() {
     );
   }
 
-  if (currentScreen === 'signup') {
-    return (
-      <SignUp 
-        onSignUpSuccess={(data) => handleAuthSuccess(data, true)}
-        onGoToLogIn={() => setCurrentScreen('login')} 
-      />
-    );
-  }
-
-  return (
-    <LogIn 
-      onLoginSuccess={handleAuthSuccess} 
-      onGoToSignUp={() => setCurrentScreen('signup')} 
-      notice={authNotice}
-    />
-  );
+  return <AuthGate onReady={handleAuthSuccess} notice={authNotice} />;
 }
 
 export default App;

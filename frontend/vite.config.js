@@ -4,6 +4,7 @@ import process from 'node:process'
 
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => {
+  const plugins = [react()]
   if (command === 'build') {
     const value = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL?.trim()
     let url
@@ -20,6 +21,15 @@ export default defineConfig(({ command, mode }) => {
     if (process.env.VERCEL && local) {
       throw new Error('Vercel requires a public HTTPS VITE_API_URL.')
     }
+    plugins.push({
+      name: 'api-origin-policy',
+      transformIndexHtml() {
+        return [{ tag: 'meta', injectTo: 'head-prepend', attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: "connect-src 'self' " + url.origin + " https://challenges.cloudflare.com",
+        } }]
+      },
+    })
   }
-  return { plugins: [react()] }
+  return { plugins }
 })

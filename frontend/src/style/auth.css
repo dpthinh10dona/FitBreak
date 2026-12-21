@@ -1,0 +1,43 @@
+.gate {
+  min-height:100dvh; padding:74px 16px 36px; display:grid; place-items:center;
+  background:linear-gradient(#08192744,#0616269e),url('/vitalia/village.png') center/cover fixed #102536;
+}
+.gate-card,.account-guard {
+  box-sizing:border-box; width:min(100%,430px); padding:clamp(18px,4vw,32px);
+  background:linear-gradient(155deg,#193d50,#0b1f30 75%); color:#fff4d9;
+  border:2px solid #e6b965; border-radius:14px; box-shadow:0 0 0 5px #081827,0 16px 45px #04132080;
+}
+.gate-brand {font:bold 21px monospace; letter-spacing:.17em; color:#ffcf71;text-align:center}
+.gate-card h1,.account-guard h3 {margin:10px 0 20px;color:#fff4d9;text-align:center;font-size:1.4rem}
+.gate-card fieldset,.account-guard { display:grid;gap:12px;min-width:0 }
+.gate-card fieldset { margin:0;border:0;padding:0 }
+.gate-card label,.account-guard label {display:grid;gap:5px;color:#fff2ce;font-weight:600;font-size:.97rem}
+.gate-card input,.account-guard input,.gate-card select {
+  display:block;box-sizing:border-box;width:100%;min-width:0;border-radius:7px;
+  color:white;background:#081b2a;border:1px solid #62909e;font-size:16px;padding:12px;
+}
+.gate-card :focus-visible,.account-guard :focus-visible {outline:3px solid #7aecd5;outline-offset:2px}
+.gate-card button,.account-guard button {
+  font:inherit;font-weight:600;color:#a6eadb;display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:34px;border:none;background:transparent;padding:4px;cursor:pointer;
+}
+.gate-card button:hover,.account-guard button:hover {text-decoration:underline}
+.gate-card button:disabled,.account-guard button:disabled {opacity:.6;cursor:wait}
+.gate-card .gate-primary,.gate-card .gate-google,.account-guard button {
+  padding:11px;border-radius:8px;background:#234759;color:#fff4d9;
+  border:1px solid #739da4;box-shadow:0 3px #041522;
+}
+.gate-card .gate-google {background:#fff;color:#192734}
+.gate-card .gate-primary {background:linear-gradient(#ffdf94,#f5b958);border-color:#ffecb6;color:#17283b;box-shadow:0 4px #955529}
+.gate-pass {position:relative}
+.gate-pass input {padding-right:48px}
+.gate-pass button {position:absolute;right:4px;top:3px;width:40px;height:calc(100% - 6px)}
+.gate-card small,.account-guard small,.gate-divider {color:#bdced9;font-size:.88rem;line-height:1.45}
+.gate-divider,.gate-links {display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:.9rem}
+.gate-divider::before,.gate-divider::after {content:'';height:1px;flex:1;background:#476576}
+.gate-card p,.account-guard p {margin:0;color:#ffe5a9;font-size:1rem}
+.account-guard {width:100%;margin:18px 0;box-shadow:none}
+.account-guard h3 {margin:0}
+.account-guard code {background:#071b29;color:#96efdf;padding:8px;overflow-wrap:anywhere;user-select:all}
+.account-guard form {display:grid;gap:10px}
+@media(max-width:480px){.gate-card{max-width:calc(100vw - 32px)}.gate-links{flex-wrap:wrap}}
