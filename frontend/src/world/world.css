@@ -684,7 +684,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid var(--plaque-rim);
   background: linear-gradient(180deg, var(--plaque-top) 0%, var(--plaque-mid) 58%, var(--plaque-bot) 100%);
   color: #fff2d1;
-  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
+  font: 700 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
   letter-spacing: 0.02em;
   text-shadow: 0 2px 0 #140c08;
   box-shadow:
@@ -724,7 +724,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #8c693d;
   background: #140d09;
   color: #ffe08a;
-  font: 800 10px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 11px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   text-shadow: none;
   opacity: 1;
@@ -889,14 +889,14 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-hud strong {
   color: #ffe08a;
-  font: 800 14px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 16px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #120b07;
   padding: 6px 14px 2px;
 }
 .lan .lan-hud button {
   color: #f7ead0;
-  font: 600 13px/1.3 system-ui, sans-serif;
+  font: 600 15px/1.3 system-ui, sans-serif;
   text-shadow: 0 1px 0 #120b07;
   padding: 3px 14px 7px;
   border-radius: 0;
@@ -915,7 +915,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #b88a4e;
   background: rgba(28, 19, 13, 0.94);
   color: #fff2d1;
-  font: 700 clamp(12px, 1.05vw, 17px)/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 clamp(13px, 1.2vw, 19px)/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 1px 0 #0f0805;
   padding: 3px 8px;
   box-shadow:
@@ -939,7 +939,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #7d5d38;
   background: rgba(24, 16, 11, 0.9);
   color: #e6d1ab;
-  font: 700 11px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.08em;
   padding: 9px 11px;
   text-shadow: 0 1px 0 #0d0704;
@@ -957,7 +957,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #fff0b8;
   padding: 6px 12px 6px 8px;
   gap: 8px;
-  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
+  font: 800 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
   text-shadow: 0 1px 0 rgba(255, 248, 214, 0.55);
   box-shadow:
     inset 0 2px 0 rgba(255, 250, 224, 0.5),
@@ -1059,7 +1059,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-dialog-head h3 {
   margin: 0;
   color: #ffe08a;
-  font: 800 19px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 22px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #120b07;
 }
@@ -1105,7 +1105,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-dialog p {
   margin: 0 0 14px;
-  font: 500 14.5px/1.55 system-ui, sans-serif;
+  font: 500 16.5px/1.55 system-ui, sans-serif;
   color: #eddcc0 !important;
 }
 .lan-dialog > div {
@@ -1115,9 +1115,9 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan .lan-dialog button:not(.lan-x) {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   margin: 0 0 10px;
-  padding: 10px 14px;
+  padding: 11px 15px;
   gap: 10px;
   justify-content: flex-start;
   text-align: left;
@@ -1125,7 +1125,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #a87d47;
   background: linear-gradient(180deg, #4b3425 0%, #322117 62%, #241710 100%);
   color: #fff2d1;
-  font: 700 14px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #120b07;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.2),
@@ -1215,12 +1215,13 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #755635;
   background: #221711;
   color: #f2e1c2;
-  font: 700 13px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   padding: 9px;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
 .lan-guide header strong {
   color: #82f0be;
+  font-size: 15px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .lan-progress {
@@ -1237,6 +1238,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-guide h4 {
   color: #ffe396;
+  font-size: 23px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
 }
 .lan-moves > div {
@@ -1327,7 +1329,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #fff2bd;
   background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
   color: #2c1708;
-  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 800 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 1px 0 rgba(255, 248, 214, 0.55);
   box-shadow:
     inset 0 2px 0 rgba(255, 250, 224, 0.5),

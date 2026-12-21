@@ -386,7 +386,7 @@
   border: 2px solid transparent;
   background: transparent;
   color: #bfa57c;
-  font: 800 12px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.06em;
   text-shadow: 0 1px 0 #0f0805;
   box-shadow: none;
@@ -471,7 +471,7 @@
 @media (max-width: 800px), (max-height: 520px) {
   .v-shell .v-tools { gap: 5px; }
   .v-shell .v-bar .lang-switch-group { height: 36px; padding: 2px; gap: 2px; }
-  .v-shell .v-bar .lang-switch-btn { min-width: 30px; padding: 0 5px; font-size: 11px; }
+  .v-shell .v-bar .lang-switch-btn { min-width: 32px; padding: 0 5px; font-size: 12px; }
   .v-shell .v-tools > button { width: 36px; height: 36px; min-height: 36px; }
   .v-shell .v-tools .px-icon { width: 18px; height: 18px; }
 }
@@ -495,7 +495,7 @@
   border: 2px solid #b88a4e;
   background: linear-gradient(180deg, #3a281d 0%, #241812 62%, #19100c 100%);
   color: #ffe28a;
-  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #120b07;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.22),
@@ -522,7 +522,7 @@
   border: 2px solid #b88a4e;
   background: linear-gradient(180deg, #4b3425 0%, #312117 60%, #21150e 100%);
   color: #fff2d1;
-  font: 700 13px/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #140c08;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.22),
@@ -591,7 +591,7 @@
   .v-shell .v-wallet {
     height: 36px;
     padding: 0 9px;
-    font-size: 12px;
+    font-size: 13px;
     gap: 7px;
   }
 }

@@ -106,7 +106,7 @@
   border: 2px solid #6b4f31;
   background: #1f1610;
   color: #82f0be;
-  font: 700 13px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   text-shadow: 0 1px 0 #0d0704;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
@@ -124,8 +124,8 @@
 }
 .lan .well-book nav button:not(.lan-x) {
   margin: 0;
-  padding: 8px 10px;
-  font-size: 12.5px;
+  padding: 9px 10px;
+  font-size: 14.5px;
   justify-content: center;
   text-align: center;
 }
@@ -146,6 +146,7 @@
 .well-row {
   border-bottom-color: rgba(184, 138, 78, 0.3);
   color: #f3e2c4;
+  font-size: 15.5px;
 }
 .v-meal,
 .well-training {
@@ -189,6 +190,7 @@
   border: 2px solid #ffe07d;
   background: linear-gradient(180deg, #422d20 0%, #241812 100%);
   color: #ffefc4;
+  font-size: 15.5px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   box-shadow:
     0 -2px 0 0 #120b07,
