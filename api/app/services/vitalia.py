@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from secrets import token_hex
 from .vitalia_field import resolve
+from .vitalia_market import market, ANSWERS
 
 JOBS = ("warrior", "guardian", "healer", "mage", "ranger")
 PETS = ("ember", "moss", "lumi", "astra", "clover")
@@ -100,6 +101,9 @@ def refresh(s):
         p.update(season=season, seasonDays=0, seasonClaim=False)
     if p.get("week") != week:
         p.update(week=week, planDays=[], days=[], weekly=False, claimed=[], event=False)
+    p.setdefault("basket", dict(apple=0, banana=0, orange=0))
+    if p.get("day") != s["day"] or "stall" not in p:
+        p["stall"] = dict(used=[], limit=len(ANSWERS))
     if p.get("day") != s["day"]:
         if p.get("day"):
             history = p.setdefault("journey", [])
@@ -155,6 +159,7 @@ def begin(p, mode, attributes):
     health = (56 + stage * 7) * (2 if elite else 1)
     region = (stage - 1) // 10 if mode == "story" else (4 if mode == "legend" else stage % 5)
     dish = p.pop("packed", "")
+    attributes["hp"] += 15 * bool(p.pop("compote", False))
     attributes["hp"] += 20 * (dish == "rice") + 10 * bool(p.pop("tonic", False))
     attributes["defense"] += 5 * (dish == "soup")
     attributes["attack"] += 4 * (dish == "greens")
@@ -323,6 +328,8 @@ def play(s, action, value=""):
         p["memories"].append(i)
         p["wood"] += 2
         award(p, 10)
+    elif action in ("drawFruit", "sortFruit", "craft"):
+        market(p, action, value)
     elif action == "cook":
         require(not p.get("soup") and p["energy"] < 5 and p["wood"] >= 1)
         p["wood"] -= 1

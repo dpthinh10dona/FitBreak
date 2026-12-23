@@ -9,6 +9,7 @@ import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
 import { WellnessBook, RewardNotice } from './Wellness';
 import { PixelIcon } from './PixelIcons';
+import FruitMarket from './FruitMarket';
 import './world.css';
 
 const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
@@ -153,7 +154,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     items = useEquippedAvatar(userId, avatarVersion);
   const mount = useRef(null),
     hero = useRef(null);
-  const [io] = useState(() => ({ keys: new Set(), peers: [], sound: () => {} }));
+  const io = useRef({ keys: new Set(), peers: [], sound: () => {} });
   const [room, setRoom] = useState('home'),
     [near, setNear] = useState(''),
     [dialog, talk] = useState(''),
@@ -209,19 +210,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     error,
   };
   useLayoutEffect(() => {
-    Object.assign(io, bindings, { hero: hero.current });
-    if (io.paused) {
-      io.keys.clear();
-      io.axis = null;
-      io.action = 0;
+    Object.assign(io.current, bindings, { hero: hero.current });
+    if (io.current.paused) {
+      io.current.keys.clear();
+      io.current.axis = null;
+      io.current.action = 0;
     }
   });
   const loaded = !!game;
   useEffect(() => {
     if (!loaded) return;
-    const stop = connect(io, mount.current);
+    const stop = connect(io.current, mount.current);
     const timeout = setTimeout(() => {
-      if (!io.ready) io.talk('failed');
+      if (!io.current.ready) io.current.talk('failed');
     }, 30000);
     return () => {
       clearTimeout(timeout);
@@ -229,7 +230,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     };
   }, [io, loaded]);
   useEffect(() => {
-    if (online && userId) return presence(io);
+    if (online && userId) return presence(io.current);
   }, [online, userId, io]);
   if (!game)
     return (
@@ -252,6 +253,11 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   if (p.activeDays >= 14) options.push('garden');
   if (['check','plan','meal','focus','break'].some(key => !p.quests.includes(key))) options.unshift('health');
   const count = ['plan','break','meal','check','focus'].filter(key => p.quests.includes(key)).length;
+  const route = target => button(t('Dẫn đường · ', 'Guide me · ') + labels[target], () => {
+    track(target);
+    collapse(false);
+    talk('');
+  });
   const book = () => talk('wellness');
   const conversations = {
     Auren: t(
@@ -364,6 +370,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     ),
   };
   function content() {
+    if (dialog === 'produce' || dialog === 'kitchen')
+      return <FruitMarket {...{p, cmd, route, t}} kitchen={dialog === 'kitchen'} />;
     if (dialog === 'wellness') return <WellnessBook {...{game, open, talk, track}} />;
     if (dialog === 'tree' || dialog === 'gardenBook') return <>
       {dialog === 'gardenBook' && <p>{p.activeDays >= 30
@@ -403,12 +411,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             )}
           </p>
           <div className="lan-grid">
-            {['guild', 'field', 'care', 'forge', 'village', 'shop', 'library', 'home', 'food'].map((id) => (
+            {['guild', 'field', 'care', 'forge', 'village', 'shop', 'library', 'home', 'food', 'market'].map((id) => (
               <span key={id}>
                 {labels[id]} {staff[id]} {id === room ? '◆' : ''}
               </span>
             ))}
           </div>
+          <p>{t('Qua cầu phía đông để đến chợ ven sông.', 'Cross the eastern bridge to reach the market.')}</p>
+          {route('market')}{route('kitchen')}
           {chapters.map(([name], i) => (
             <p key={name}>
               {stage >= i * 10 && game.level >= 1 + i * 5 ? '◆' : '◇'} {name} · Lv {i * 5 + 1}
@@ -431,10 +441,10 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 <p>{arrived ? t('Đã tới nơi. Nhấn E hoặc chọn nút bên dưới.', 'You’re here. Press E or use the button below.')
                   : t('Đi theo các chấm sáng đến dấu ! rồi nhấn E hoặc chạm nút tương tác.',
                       'Follow the glowing dots to the ! marker. Press E or tap the interaction button.')}</p>
-                {button(arrived ? t('Tương tác', 'Interact') : t('Đi theo chỉ dẫn', 'Follow the trail'), () => {
+                <button onClick={() => {
                   talk('');
-                  if (arrived) io.interact?.();
-                })}
+                  if (arrived) io.current.interact?.();
+                }}>{arrived ? t('Tương tác', 'Interact') : t('Đi theo chỉ dẫn', 'Follow the trail')}</button>
               </>
             )}
             {options.length > 1 && !p.battle && (
@@ -497,14 +507,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       return (
         <>
           {chapters.map(([name], i) =>
-            button(
-              name + ' · Lv ' + (1 + i * 5),
-              () => {
-                io.visit(i);
-                talk('');
-              },
-              i === fieldRegion || stage < i * 10 || game.level < i * 5 + 1 || !!p.battle,
-            ),
+            <button key={name} disabled={i === fieldRegion || stage < i * 10 || game.level < i * 5 + 1 || !!p.battle} onClick={() => {
+              io.current.visit(i);
+              talk('');
+            }}>
+              {name + ' · Lv ' + (1 + i * 5)}
+            </button>,
           )}
         </>
       );
@@ -526,14 +534,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       return (
         <>
           <p>{chapters[fieldRegion][7]}</p>
-          {button(
-            t('Tiếp tục hành trình', 'Continue journey'),
-            () => {
-              io.visit(region);
-              talk('');
-            },
-            game.level < region * 5 + 1,
-          )}
+          <button disabled={game.level < region * 5 + 1} onClick={() => {
+            io.current.visit(region);
+            talk('');
+          }}>
+            {t('Tiếp tục hành trình', 'Continue journey')}
+          </button>
         </>
       );
     if (dialog === 'briefing' || dialog === 'spar') {
@@ -557,13 +563,15 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           </dl>
           <p>{t('Thấy vòng đỏ, hãy chạy ra ngoài hoặc né. Tuyệt kỹ và hồi máu dùng chung thời gian hồi. Bấm Esc để tạm dừng.',
             'Leave the red circle or dodge. Skill and heal share a cooldown. Press Esc to pause.')}</p>
-          {button(practice && !p.battle ? t('Đấu tập miễn phí','Free practice') : p.battle ? t('Sẵn sàng', 'Ready') : t('Sẵn sàng · ⚡ 1', 'Ready · ⚡ 1'), () => {
-            io.region = null;
-            io.replay = true;
-            io.fight = true;
+          <button disabled={busy} onClick={() => {
+            io.current.region = null;
+            io.current.replay = true;
+            io.current.fight = true;
             if (!p.battle) act('fight', practice ? 'practice' : 'story');
             talk('');
-          }, busy)}
+          }}>
+            {practice && !p.battle ? t('Đấu tập miễn phí','Free practice') : p.battle ? t('Sẵn sàng', 'Ready') : t('Sẵn sàng · ⚡ 1', 'Ready · ⚡ 1')}
+          </button>
         </>
       );
     }
@@ -593,16 +601,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             stage < 50 && (
               <>
                 {locked && <p>Lv {region * 5 + 1} · ⚡ 1</p>}
-                {button(
-                  stage % 10 === 3 ? t('Mở rương', 'Open chest') : t('Chiến đấu · ⚡ 1', 'Fight · ⚡ 1'),
-                  () => {
-                    if (stage % 10 !== 3) return talk('briefing');
-                    io.region = null;
-                    act('fight', 'story');
-                    talk('treasure');
-                  },
-                  busy || locked,
-                )}
+                <button disabled={busy || locked} onClick={() => {
+                  if (stage % 10 !== 3) return talk('briefing');
+                  io.current.region = null;
+                  act('fight', 'story');
+                  talk('treasure');
+                }}>
+                  {stage % 10 === 3 ? t('Mở rương', 'Open chest') : t('Chiến đấu · ⚡ 1', 'Fight · ⚡ 1')}
+                </button>
               </>
             )
           )}
@@ -683,6 +689,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'Hana' && room !== 'food')
       return (
         <>
+          {route('kitchen')}{route('market')}
           <p>{t('Chọn ngân sách, mục tiêu, chế độ ăn và thực phẩm cần tránh.', 'Choose your budget, goals, diet and foods to avoid.')}</p>
           {link('food', t('Gợi ý món ăn', 'Food recommendations'))}
           {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
@@ -801,6 +808,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 p.wood < 1 || p.energy >= 5 || p.soup,
               )}
               {link('food', t('Gợi ý món ăn', 'Food recommendations'))}
+              {button(labels.kitchen, () => talk('kitchen'))}
               {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
             </>
           )}
@@ -812,12 +820,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     const r = e.currentTarget.getBoundingClientRect(),
       dx = e.clientX - r.left - r.width / 2,
       dy = e.clientY - r.top - r.height / 2;
-    io.axis = [dx, dy].map((v) => (Math.abs(v) > 10 ? Math.sign(v) : 0));
+    io.current.axis = [dx, dy].map((v) => (Math.abs(v) > 10 ? Math.sign(v) : 0));
     e.currentTarget.style.setProperty('--x', Math.min(24, Math.max(-24, dx)) + 'px');
     e.currentTarget.style.setProperty('--y', Math.min(24, Math.max(-24, dy)) + 'px');
   };
   const reset = (e) => {
-    io.axis = null;
+    io.current.axis = null;
     e.currentTarget.style.cssText = '';
   };
   const head =
@@ -903,15 +911,15 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 disabled={combat.submitted || (i >= 3 && combat.cooldown > 0)}
                 onPointerDown={(e) => {
                   if (e.button !== 0) return;
-                  io.action = actions[code];
+                  io.current.action = actions[code];
                   if (i === 0) {
                     e.currentTarget.setPointerCapture(e.pointerId);
-                    io.keys.add('TouchAttack');
+                    io.current.keys.add('TouchAttack');
                   }
                 }}
-                onLostPointerCapture={() => io.keys.delete('TouchAttack')}
+                onLostPointerCapture={() => io.current.keys.delete('TouchAttack')}
                 onClick={(e) => {
-                  if (!e.detail) io.action = actions[code];
+                  if (!e.detail) io.current.action = actions[code];
                 }}
               >
                 <kbd>{i >= 3 && combat.cooldown ? combat.cooldown + 's' : key}</kbd>
@@ -922,7 +930,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <span>WASD · Shift</span>
           )}
           {!fighting && (
-            <button className="lan-action" disabled={!near} onClick={() => io.interact?.()}>
+            <button className="lan-action" disabled={!near} onClick={() => io.current.interact?.()}>
               <kbd>E</kbd>
               <span>
                 {labels[near] ||
@@ -950,9 +958,9 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             </button>
           ))}
           {online &&
-            button('✋', () => {
-              io.wave = Date.now() + 3000;
-            })}
+            <button onClick={() => {
+              io.current.wave = Date.now() + 3000;
+            }}>✋</button>}
           {preview && (
             <button
               aria-label="Sound"

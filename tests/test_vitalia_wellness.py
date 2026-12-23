@@ -18,6 +18,41 @@ def tomorrow(s):
     play(s, "sync")
 
 
+def test_market_daily_round_and_basket():
+    from api.app.services.vitalia_market import ANSWERS
+    from pathlib import Path
+
+    s = world()
+    p = s["player"]
+    for i in range(12):
+        play(s, "drawFruit")
+        card = p["stall"]["card"]
+        assert (Path(__file__).parents[1] / "frontend/public/vitalia/fruit" / (card + ".png")).is_file()
+        assert card not in p["stall"]["used"]
+        fruit, answer = ANSWERS[card]
+        if not i:
+            answer = "rotten" if answer == "fresh" else "fresh"
+        before = p["basket"][fruit]
+        play(s, "sortFruit", card + ":" + answer)
+        assert p["basket"][fruit] == before + int(i > 0)
+        with pytest.raises(ValueError):
+            play(s, "sortFruit", card + ":" + answer)
+    with pytest.raises(ValueError):
+        play(s, "drawFruit")
+    tomorrow(s)
+    assert not p["stall"]["used"] and sum(p["basket"].values()) == 11
+    play(s, "craft", "smoothie")
+    assert p["energy"] == 4
+    play(s, "craft", "compote")
+    p["energy"] = 5
+    for recipe in ("smoothie", "compote"):
+        with pytest.raises(ValueError):
+            play(s, "craft", recipe)
+    assert sum(p["basket"].values()) == 7
+    play(s, "fight", "story")
+    assert p["battle"]["hp"] == 119 and not p.get("compote")
+
+
 def test_duplicate_events_and_guild_privacy():
     s = world(trained=True, pause=True, rest=False)
     for _ in range(4):

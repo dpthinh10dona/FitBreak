@@ -20,6 +20,13 @@ export function guide(game, room, tracked, t, chapter, playerName) {
       : t('Vào ', 'Enter ') + labels[place];
     return { title, step, total, target, text, npc, action };
   }
+  if (tracked === 'market' || tracked === 'kitchen') {
+    title = labels[tracked];
+    step = total = 1;
+    return tracked === 'market'
+      ? destination('market', 'produce', t('Chọn trái cây', 'Sort fruit'))
+      : destination('food', 'Hana', t('Chế biến cùng Hana', 'Cook with Hana'));
+  }
   if (tracked === 'garden' && p.activeDays >= 14 && !p.battle) {
     title = labels.garden;
     step = total = 1;

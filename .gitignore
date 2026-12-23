@@ -52,3 +52,4 @@ evidence_live_rag_results.json
 pyproject.toml
 *.png
 !frontend/public/vitalia/*.png
+!frontend/public/vitalia/fruit/*.png

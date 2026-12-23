@@ -545,6 +545,17 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-action :is(kbd, span) { color: inherit; }
 .v-shell:has(.lan) .telehealth-launcher-btn { display: none; }
 
+.lan-dialog .fruit-photo {
+  display: block;
+  width: 100%;
+  height: min(32vh, 240px);
+  object-fit: contain;
+  background: #fff;
+  border: 3px solid #d29a52;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.lan-dialog a { color: #91e9db; }
 /* Battle controls stay readable independently of the map's pixel scale. */
 .lan-moves { margin: 0; clear: both; }
 .lan-moves > div {

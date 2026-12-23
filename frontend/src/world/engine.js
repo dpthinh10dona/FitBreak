@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { drawMarket } from './marketScene';
 import { wellnessScene, actor, glow, interior, wilderness, rect } from './paint';
 import { sample, encounter } from './encounter';
 import { makeTrail } from './guide';
@@ -117,6 +118,7 @@ export default function start(parent, io) {
     c.imageSmoothingEnabled = false;
     if (room === 'village') c.drawImage(asset('village'), 0, 0, 640, 360);
     else if (room === 'field') drawField(c);
+    else if (room === 'market') drawMarket(c);
     else if (room === 'garden') wellnessScene(c,room,p);
     else interior(c, room, p.decor);
     if (room === 'village') wellnessScene(c,room,p);
@@ -136,7 +138,13 @@ export default function start(parent, io) {
     const out = next === 'exit',
       door = points('village', io.game.player).find((d) => d.name === room);
     room = out ? 'village' : next;
-    if (out) {
+    if (out && door.name === 'market') {
+      x = 567;
+      y = 173;
+    } else if (room === 'market') {
+      x = 91;
+      y = 184;
+    } else if (out) {
       x = door.x;
       y = door.name === 'garden' ? 175 : door.y < 170 ? 174 : door.name === 'home' ? door.y - 16 : Math.min(door.y + 14, 314);
     } else {
@@ -273,7 +281,11 @@ export default function start(parent, io) {
       }
     } else {
       const speed = (dt * (k('ShiftLeft', 'ShiftRight') ? 0.165 : 0.101)) / (Math.hypot(dx, dy) || 1);
-      if (walkable(room, x + dx * speed, y, p)) x += dx * speed;
+      const nextX = x + dx * speed;
+      if (room === 'village' && dx && nextX > 556 && nextX <= 622) {
+        y = 187 - Math.round(Math.sin((nextX - 540) * 0.032) * 16);
+      }
+      if (walkable(room, nextX, y, p)) x = nextX;
       if (walkable(room, x, y + dy * speed, p)) y += dy * speed;
     }
     const moving = x !== oldX || y !== oldY;
@@ -284,12 +296,12 @@ export default function start(parent, io) {
     c.drawImage(bg, 0, 0);
     const night = (1 - Math.cos((clock / 180000) * Math.PI * 2)) / 2;
     const actorScale = room === 'field' ? 0.7 : room === 'village' ? 0.75 : 1;
-    const outdoor = room === 'village' || room === 'field' || room === 'garden';
+    const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
     if (outdoor) {
       c.globalAlpha = night * (arena ? 0.14 : 0.53);
       rect(c, 0, 0, bg.width, bg.height, '#10113d');
       c.globalAlpha = 1;
-      if (room === 'village' && p.friends?.Kael) {
+      if (room === 'village') {
         for (let u = 540; u < 640; u += 9) {
           const py = 175 - Math.round(Math.sin((u - 540) * 0.032) * 16);
           rect(c, u, py, 8, 25, '#874c2c');
@@ -367,7 +379,7 @@ export default function start(parent, io) {
       const targets = points(room, p);
       const goal = targets.find(o => o.name === io.target);
       if (goal && near !== goal.name) {
-        const key = [room, goal.name, !!p.friends?.Kael].join();
+        const key = [room, goal.name].join();
         if (key !== trailKey) {
           trailKey = key;
           trail = makeTrail(room, goal, p);
@@ -400,7 +412,7 @@ export default function start(parent, io) {
           Math.abs(x - o.x) < 17 &&
           Math.abs(y - o.y) < 9 &&
           moving &&
-          (o.name === 'forge' ? dx < 0 : o.name === 'home' || o.name === 'exit' ? dy > 0 : dy < 0)
+          (o.name === 'market' ? dx > 0 : room === 'market' || o.name === 'forge' ? dx < 0 : o.name === 'home' || o.name === 'exit' ? dy > 0 : dy < 0)
         ) {
           travel(o.name);
           return;

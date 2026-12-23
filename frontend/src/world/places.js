@@ -29,7 +29,10 @@ export function names(t, playerName) {
     memory: t('Ký ức', 'Memory'),
     routes: t('Đường mòn', 'Trails'),
     library: t('Thư viện', 'Library'),
-    shop: t('Chợ làng', 'Market'),
+    shop: t('Tiệm Milo', 'Milo’s shop'),
+    market: t('Chợ ven sông', 'Riverside market'),
+    produce: t('Quầy trái cây', 'Fruit stall'),
+    kitchen: t('Bếp trái cây', 'Fruit kitchen'),
     home: playerName ? t('Nhà của ' + playerName, playerName + '’s home') : t('Nhà của bạn', 'Your home'),
     forge: t('Lò rèn', 'Forge'),
     field: t('Hành trình', 'Journey'),
@@ -51,7 +54,11 @@ export function points(room, p) {
     if (p.activeDays >= 14) items.push({name:'garden', type:'door',x:538,y:190});
   }
   if (room === 'garden') items.push({name:'gardenBook', x:240, y:124});
-  if (room === 'village' && p.friends?.Kael) items.push({ name: 'field', type: 'door', x: 615, y: 181 });
+  if (room === 'market') return [
+    { name: 'exit', type: 'door', x: 52, y: 184 },
+    { name: 'produce', x: 240, y: 148 },
+  ];
+  if (room === 'village') items.push({ name: 'market', type: 'door', x: 615, y: 181 });
   if (room === 'home')
     items.push(
       { name: 'bed', x: 120, y: 213 },
@@ -73,8 +80,9 @@ export function points(room, p) {
       items.push({ name: 'find' + npc, x: room === 'field' ? 112 : 329, y: 235 });
   return items;
 }
-export function walkable(room, x, y, player) {
-  if (room === 'village' && player?.friends?.Kael && x >= 540 && x <= 622) {
+export function walkable(room, x, y) {
+  if (room === 'market') return x >= 42 && x <= 440 && y >= 146 && y <= 236;
+  if (room === 'village' && x >= 540 && x <= 622) {
     const deck = 175 - Math.round(Math.sin((x - 540) * 0.032) * 16);
     if (y >= deck && y <= deck + 24) return true;
   }

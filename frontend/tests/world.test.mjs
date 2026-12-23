@@ -7,8 +7,8 @@ test('Every entrance, counter, exit and quest item is reachable from spawn', () 
   const p = { lantern: 2, errands: { Hana: 1, Kael: 1, Milo: 1, Lyra: 1, Bram: 1 } };
   const rooms = ['village', ...village.filter((v) => v.type === 'door').map((v) => v.name)];
   assert.equal(rooms.length, 9);
-  for (const room of rooms) {
-    const queue = [room === 'village' ? [320, 320] : [240, 238]],
+  for (const room of [...rooms, 'market']) {
+    const queue = [room === 'village' ? [320, 320] : room === 'market' ? [91,184] : [240, 238]],
       seen = new Set();
     const remaining = new Set(points(room, p));
     for (const [x, y] of queue) {
