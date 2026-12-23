@@ -90,12 +90,9 @@ export default function start(parent, io) {
     el.hidden = false;
     el.classList.toggle('hot', hot);
     if (name === 'exit' && y > 239) u -= 44;
-    el.style.left = ((u - left) * 100) / cam.width + '%';
-    // Anchor the home sign below the entrance, clear of the player returning to town.
-    const screenY = (worldY) => ((worldY - top) * 100) / cam.height + '%';
-    el.style.top = name === 'home'
-      ? `min(${screenY(v - 1)}, calc(${screenY(bg.height)} - 21px))`
-      : screenY(v + 8);
+    const anchorY = v + (name === 'home' ? -1 : 8);
+    el.style.setProperty('--marker-x', ((u - left) * 100) / cam.width + 'cqw');
+    el.style.setProperty('--marker-y', ((anchorY - top) * 100) / cam.height + 'cqh');
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastMove = 0;
@@ -436,6 +433,8 @@ export default function start(parent, io) {
               '#ffe687',
             );
         }
+        // Clamp only visible landmarks. Off-camera labels would pile up along the edges.
+        if (o.x < left || o.x > left + cam.width || o.y < top || o.y > top + cam.height) continue;
         const fixed = room === 'village' ? villageLabels[o.name] : undefined;
         const ly = fixed ?? (o.name === 'guardian' ? 52 : npc ? o.y - 21 - 38 * actorScale
           : above ? o.y - 33 : o.name === 'exit' ? o.y - 25 : o.y + 12);

@@ -528,12 +528,23 @@ body:has(.lan) { overflow: hidden; }
   .lan .lan-hud strong { display: none; }
 }
 
-.lan-labels { position: absolute; inset: 0; pointer-events: none; }
+.lan-labels { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .lan .lan-labels span {
   position: absolute;
-  transform: translate(-50%, -50%);
+  left: var(--marker-x);
+  top: var(--marker-y);
+  /* Container units follow the camera viewport. Translate percentages use the label's own size. */
+  transform: translate(
+    clamp(8px - var(--marker-x), -50%, 100cqw - var(--marker-x) - 100% - 8px),
+    clamp(8px - var(--marker-y), -50%, 100cqh - var(--marker-y) - 100% - 8px)
+  );
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  overflow-wrap: anywhere;
+  text-align: center;
   padding: 3px 9px;
-  white-space: nowrap;
+  white-space: normal;
   border: 1px solid #e3ae57;
   border-radius: 4px;
   box-shadow: 0 2px 0 #081421b5;
