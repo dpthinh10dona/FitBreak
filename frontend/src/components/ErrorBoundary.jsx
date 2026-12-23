@@ -21,13 +21,22 @@ class ErrorBoundary extends React.Component {
   handleReset = () => {
     try {
       clearSession();
-    } catch (e) {}
+    } catch {
+      // Storage may be unavailable. Still let the user reload.
+    }
+    this.reloadPage();
+  };
+
+  reloadPage = () => {
     window.location.reload();
   };
 
   render() {
     const { t } = this.context;
     if (this.state.hasError) {
+      const loadFailed = /dynamically imported module|importing a module script failed|loading chunk|unable to preload css/i.test(
+        this.state.error?.message || ''
+      );
       return (
         <div style={{
           minHeight: '100vh',
@@ -55,25 +64,12 @@ class ErrorBoundary extends React.Component {
               VitaLab
             </h2>
             <p style={{ fontSize: '14px', color: '#64748b', marginBottom: '20px', lineHeight: '1.5' }}>
-              {t("Hệ thống phát hiện phiên làm việc cũ không tương thích hoặc có lỗi hiển thị giao diện.", "An incompatible session or a display error was detected.")}
+              {loadFailed
+                ? t("Không tải được một phần ứng dụng. Kiểm tra kết nối rồi tải lại trang để nhận phiên bản mới nhất.", "Part of the app could not load. Check your connection and reload the page to get the latest version.")
+                : t("Hệ thống phát hiện phiên làm việc cũ không tương thích hoặc có lỗi hiển thị giao diện.", "An incompatible session or a display error was detected.")}
             </p>
-            {this.state.error && (
-              <div style={{
-                background: '#fef2f2',
-                color: '#dc2626',
-                padding: '12px',
-                borderRadius: '8px',
-                fontSize: '12px',
-                marginBottom: '20px',
-                textAlign: 'left',
-                overflowX: 'auto',
-                fontFamily: 'monospace'
-              }}>
-                {this.state.error.toString()}
-              </div>
-            )}
             <button
-              onClick={this.handleReset}
+              onClick={loadFailed ? this.reloadPage : this.handleReset}
               style={{
                 width: '100%',
                 padding: '12px 20px',
@@ -86,7 +82,7 @@ class ErrorBoundary extends React.Component {
                 fontSize: '14px'
               }}
             >
-              {t("Làm mới phiên làm việc", "Reset session")}
+              {loadFailed ? t("Tải lại trang", "Reload page") : t("Làm mới phiên làm việc", "Reset session")}
             </button>
           </div>
         </div>

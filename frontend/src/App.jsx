@@ -9,6 +9,7 @@ import { API_BASE_URL } from './config';
 import PatientHeader from './components/patientHeader';
 import ProfileBanner from './components/profileBanner';
 import AuthGate from './components/AuthGate';
+import PrivacyCenter from './components/PrivacyCenter';
 import UpdateProfile from './components/updateProfile';
 import CreateProfile from "./components/createProfile";
 import TaskBoard from "./components/taskBoard";
@@ -22,8 +23,6 @@ const ClinicalRehabSchedule = lazy(() => import('./components/clinicalRehabSched
 const JoinTeam = lazy(() => import('./components/joinTeam'));
 
 const Shop = lazy(() => import('./components/shop'));
-
-const PrivacyCenter = lazy(() => import('./components/PrivacyCenter'));
 
 const TelehealthDoctorChatbot = lazy(() => import('./components/telehealthDoctorChatbot'));
 
