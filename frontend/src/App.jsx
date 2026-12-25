@@ -322,9 +322,9 @@ function App() {
     return (
       <div className={hidden?'app-container':'app-container v-shell'}>
         {!hidden ? <GameBar go={selectTab} user={user} game={vitalia.game} guide={showOnboardingTour&&!showCreateProfileModal} setGuide={setShowOnboardingTour}/> : <PatientHeader
-          user={user} 
-          onLogout={handleLogout} 
-          activeTab={activeTab} 
+          user={user}
+          onLogout={handleLogout}
+          activeTab={activeTab}
           onSelectTab={selectTab}
           hideGame={hidden}
         />}
@@ -359,7 +359,7 @@ function App() {
           </div>}
           {['tasks','training','focus'].includes(activeTab) && (
             <TaskBoard mode={activeTab} focus={focus} player={vitalia.game?.player}
-              user={user} 
+              user={user}
               scheduleData={workoutSchedule}
               openSchedule={gameHealth ? () => selectTab('schedule') : undefined}
               gameAction={enabled ? vitalia.run : null}
@@ -389,9 +389,9 @@ function App() {
           )}
           {!hidden && activeTab === 'team' && <JoinTeam onJoined={async()=>{await handleRefreshStats();vitalia.run()}} />}
           {!hidden && activeTab === 'shop' && (
-            <Shop 
-              user={user} 
-              onUpdateCoins={handleUpdateCoins} 
+            <Shop
+              user={user}
+              onUpdateCoins={handleUpdateCoins}
               onAvatarUpdated={handleAvatarUpdated}
               onStatsUpdated={handleRefreshStats}
             />
@@ -410,7 +410,7 @@ function App() {
         </div>
 
         {showCreateProfileModal && (
-          <CreateProfile 
+          <CreateProfile
             user={user}
             onCreateProfileSuccess={handleCreateProfileSuccess}
           />

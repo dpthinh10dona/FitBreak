@@ -69,7 +69,7 @@ if GEMINI_API_KEY:
         _genai_client = genai.Client(api_key=GEMINI_API_KEY)
         _HAS_GENAI = True
     except Exception as e:
-        logger.debug(f"Không thể khởi tạo google.genai: {e}")
+        logger.debug(f"Không thể khởi tạo google.genai: {type(e).__name__}")
 
 # Kiểm tra thư viện LlamaParse / LlamaCloud v2 & LlamaIndex
 _HAS_LLAMA_CLOUD = False
@@ -140,7 +140,7 @@ class SupabaseLlamaSync:
             )
             return bool(res.data and len(res.data) > 0)
         except Exception as e:
-            logger.debug(f"Không thể kiểm tra trạng thái tài liệu cũ ({e}).")
+            logger.debug(f"Không thể kiểm tra trạng thái tài liệu cũ ({type(e).__name__}).")
             return False
 
     def generate_embeddings(self, texts: List[str], batch_size: int = 20) -> List[Optional[List[float]]]:
@@ -176,55 +176,33 @@ class SupabaseLlamaSync:
                             vec = raw_vals[:768] if len(raw_vals) > 768 else raw_vals
                             break
                     except Exception as e:
-                        logger.debug(f"Thử model {model_name} không thành công: {e}")
+                        logger.debug(f"Thử model {model_name} không thành công: {type(e).__name__}")
                         continue
                 embeddings.append(vec)
 
         return embeddings
 
     def _ensure_bucket_exists(self) -> None:
-        """Kiểm tra và tạo bucket nếu chưa tồn tại trên Supabase Storage."""
-        try:
-            buckets = self.client.storage.list_buckets()
-            bucket_names = [b.name for b in buckets] if buckets else []
-            if self.bucket_name not in bucket_names:
-                logger.info(f"Bucket '{self.bucket_name}' chưa tồn tại. Đang tạo bucket mới...")
-                self.client.storage.create_bucket(self.bucket_name, options={"public": True})
-                logger.info(f"Đã tạo bucket '{self.bucket_name}' thành công.")
-        except Exception as e:
-            logger.warning(f"Không thể kiểm tra/tạo bucket tự động ({e}). Sử dụng bucket mặc định: '{self.bucket_name}'.")
+        bucket = self.client.storage.get_bucket(self.bucket_name)
+        if getattr(bucket, "public", None) is not False:
+            raise RuntimeError("A preconfigured private medical bucket is required")
 
-    def upload_file_to_storage(self, local_path: Path, remote_filename: Optional[str] = None) -> str:
-        """
-        Upload tệp tài liệu lên Supabase Storage bucket.
-        Trả về URL công khai (Public URL) hoặc Signed URL của tệp.
-        """
-        p = Path(local_path)
-        if not p.exists():
-            raise FileNotFoundError(f"Không tìm thấy file: {local_path}")
+    def upload_file_to_storage(self, local_path: Path) -> str:
+        """Store an opaque object reference, never a public or signed URL."""
+        from uuid import uuid4
 
-        file_name = remote_filename or p.name
-        logger.info(f"Đang tải file '{file_name}' lên Supabase Storage bucket: [{self.bucket_name}]...")
-
-        with open(p, "rb") as f:
-            file_bytes = f.read()
-
-        # Upload với cơ chế ghi đè (upsert)
-        response = self.client.storage.from_(self.bucket_name).upload(
-            path=file_name,
-            file=file_bytes,
-            file_options={"x-upsert": "true"},
+        path = Path(local_path)
+        self._ensure_bucket_exists()
+        object_name = f"imports/{uuid4().hex}{path.suffix.lower()}"
+        content_type = {
+            ".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".md": "text/markdown", ".txt": "text/plain",
+        }[path.suffix.lower()]
+        self.client.storage.from_(self.bucket_name).upload(
+            path=object_name, file=path.read_bytes(),
+            file_options={"content-type": content_type, "upsert": "false"},
         )
-
-        # Lấy Public URL của tệp
-        try:
-            public_url = self.client.storage.from_(self.bucket_name).get_public_url(file_name)
-        except Exception:
-            # Fallback nếu bucket là private: tạo signed URL có hạn 24 giờ
-            public_url = self.client.storage.from_(self.bucket_name).create_signed_url(file_name, expires_in=86400).get("signedURL", "")
-
-        logger.info(f"[+] Tải lên thành công! URL: {public_url}")
-        return public_url
+        return object_name
 
     def _extract_local_fallback(self, local_path: Path) -> str:
         """Trích xuất văn bản dự phòng nếu LlamaParse gặp sự cố hoặc trả về rỗng."""
@@ -240,7 +218,7 @@ class SupabaseLlamaSync:
                         pages_text.append(f"## Trang {idx}\n\n{t.strip()}")
                 return "\n\n".join(pages_text)
             except Exception as e:
-                logger.warning(f"Lỗi khi đọc PDF bằng pypdf: {e}")
+                logger.warning(f"Lỗi khi đọc PDF bằng pypdf: {type(e).__name__}")
         elif ext in [".txt", ".md"]:
             try:
                 with open(local_path, "r", encoding="utf-8") as f:
@@ -281,7 +259,7 @@ class SupabaseLlamaSync:
             )
             return resp.text or ""
         except Exception as e:
-            logger.warning(f"Lỗi khi gọi Gemini parsing ({e}), tự động chuyển sang local parser...")
+            logger.warning(f"Lỗi khi gọi Gemini parsing ({type(e).__name__}), tự động chuyển sang local parser...")
             return self._extract_local_fallback(local_path)
 
     def parse_document(self, local_path: Path, public_url: Optional[str] = None) -> str:
@@ -352,7 +330,7 @@ class SupabaseLlamaSync:
                     
                     time.sleep(2)
             except Exception as e:
-                logger.warning(f"LlamaParse v2 API gặp sự cố ({e}). Tự động chuyển sang fallback...")
+                logger.warning(f"LlamaParse v2 API gặp sự cố ({type(e).__name__}). Tự động chuyển sang fallback...")
 
         # Nếu LlamaParse v2 không trả về nội dung
         if not full_text.strip():
@@ -442,9 +420,9 @@ class SupabaseLlamaSync:
                         logger.info(f"  -> Đã lưu {total_saved}/{total_chunks} chunks (dạng văn bản)...")
                         continue
                     except Exception as inner_err:
-                        logger.error(f"Lỗi khi lưu batch text: {inner_err}")
+                        logger.error(f"Lỗi khi lưu batch text: {type(inner_err).__name__}")
                 else:
-                    logger.error(f"Lỗi khi lưu batch chunks {i} - {i+len(batch)}: {e}")
+                    logger.error(f"Lỗi khi lưu batch chunks {i} - {i+len(batch)}: {type(e).__name__}")
 
                 # Thử lại từng record để không mất toàn bộ batch
                 for row in batch:
@@ -491,16 +469,16 @@ class SupabaseLlamaSync:
         logger.info(f"BẮT ĐẦU XỬ LÝ: {file_name}")
         logger.info(f"============================================================")
 
-        # 1. Upload lên Supabase Storage
-        public_url = self.upload_file_to_storage(path_obj, remote_filename=file_name)
+        # Keep private object paths out of public citation links.
+        storage_object = self.upload_file_to_storage(path_obj)
 
         # 2. Phân tích văn bản qua Parser Engine được chọn (local / gemini / llama)
-        markdown_text = self.parse_document(path_obj, public_url=public_url)
+        markdown_text = self.parse_document(path_obj)
 
         # 3. Phân mảnh Markdown thành các node ngữ nghĩa
         chunks = self.chunk_markdown(markdown_text, source_name=file_name)
         for c in chunks:
-            c["source_url"] = public_url
+            c["source_url"] = ""
 
         # 4. Sinh vector ngữ nghĩa text-embedding-004 (nếu có Gemini API Key)
         if _HAS_GENAI and _genai_client:
@@ -517,7 +495,7 @@ class SupabaseLlamaSync:
 
         return {
             "file_name": file_name,
-            "public_url": public_url,
+            "storage_object": storage_object,
             "chunks_count": saved_count,
             "elapsed_seconds": round(elapsed, 2),
             "status": "success",
@@ -548,7 +526,7 @@ class SupabaseLlamaSync:
                 else:
                     success_count += 1
             except Exception as e:
-                logger.error(f"[FAILED] Không thể xử lý '{f.name}': {e}")
+                logger.error(f"[FAILED] Không thể xử lý '{f.name}': {type(e).__name__}")
 
         logger.info(f"TỔNG KẾT: Đã xử lý mới: {success_count} | Bỏ qua (đã có từ trước): {skipped_count} / {len(files)} tệp.")
         return results
@@ -597,7 +575,6 @@ if __name__ == "__main__":
     print("FITBREAK SUPABASE DOCUMENT INGESTION PIPELINE")
     print("=" * 65)
     print(f"Parser Engine:   {args.parser.upper()} [{engine_desc}]")
-    print(f"Supabase URL:    {SUPABASE_URL or '[Chưa cấu hình trong .env]'}")
     print(f"Supabase Key:    {'[Đã cấu hình]' if SUPABASE_KEY else '[CHƯA CÓ TRONG .ENV]'}")
     if args.parser in ("v2", "llama"):
         print(f"Llama Cloud Key: {'[Đã cấu hình]' if LLAMA_API_KEY else '[CHƯA CÓ TRONG .ENV]'}")

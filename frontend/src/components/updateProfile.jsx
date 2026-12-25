@@ -146,7 +146,7 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
             <span>✅ {t(successMsg)}</span>
           </div>
         )}
-        
+
         <div className="update-profile-card">
           <div className="update-profile-form-content">
             <div className="update-profile-form-column">
@@ -263,13 +263,13 @@ const UpdateProfile = ({ user, onUpdateProfileSuccess }) => {
       </form>
 
       {/* MEDICAL CHECKUP SECTION (CLINICAL MEDTECH INTEGRATION) */}
-      <ClinicalVitalCheckup 
-        user={user} 
+      <ClinicalVitalCheckup
+        user={user}
         onCheckupSuccess={() => {
           if (onUpdateProfileSuccess) {
             onUpdateProfileSuccess();
           }
-        }} 
+        }}
       />
     </div>
   );

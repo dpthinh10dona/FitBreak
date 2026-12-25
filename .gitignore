@@ -23,7 +23,7 @@ ENV/
 
 # Node & Frontend
 node_modules/
-package-lock.json
+!package-lock.json
 uv.lock
 frontend/node_modules/
 dist/

@@ -37,6 +37,7 @@ def get_current_user(request: Request):
             "/session/me", "/session/mfa/verify"
         }:
             raise HTTPException(403, "mfa_required")
+        request.state.audit_user = uid
         return {
             "state": state,
             "user" : user_response.user.model_dump(),

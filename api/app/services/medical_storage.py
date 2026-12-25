@@ -7,6 +7,7 @@ import os
 from functools import lru_cache
 
 from supabase import Client, create_client
+from app.core.security import IS_PRODUCTION
 
 
 logger = logging.getLogger(__name__)
@@ -25,14 +26,15 @@ def persist_medical_document(object_name: str, content: bytes, content_type: str
     """Upload with the backend-only service role. Returns False in local dev fallback."""
     client = _service_client()
     if client is None:
+        if IS_PRODUCTION:
+            raise RuntimeError("Private storage unavailable")
         logger.warning("SUPABASE_SERVICE_ROLE_KEY is missing; document is only processed locally.")
         return False
 
     bucket = os.getenv("SUPABASE_MEDICAL_BUCKET", "FitBreak Medical Knowledge")
-    try:
-        client.storage.get_bucket(bucket)
-    except Exception:
-        client.storage.create_bucket(bucket, options={"public": False})
+    metadata = client.storage.get_bucket(bucket)
+    if getattr(metadata, "public", None) is not False:
+        raise RuntimeError("Medical storage must be private")
 
     client.storage.from_(bucket).upload(
         object_name,

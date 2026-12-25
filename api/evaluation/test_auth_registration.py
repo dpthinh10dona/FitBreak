@@ -124,3 +124,77 @@ def test_revocation_and_mfa_gate(monkeypatch):
         with pytest.raises(HTTPException) as error:
             auth.get_current_user(request)
         assert error.value.status_code == status
+
+
+def test_logout_recovers_expired_access(browser):
+    client, remote = browser
+    client.cookies.set("access_token", "stale")
+    client.cookies.set("refresh_token", "refresh", path="/session")
+    remote.side_effect = [httpx.Response(401, json={}), httpx.Response(200, json=TOKENS),
+                          httpx.Response(204)]
+    result = client.post("/session/logout")
+    assert result.json() == {"success": True, "revoked": True}
+    assert remote.call_args.kwargs["headers"]["Authorization"] == "Bearer test-access"
+
+
+def test_logout_provider_outage(browser):
+    client, remote = browser
+    client.cookies.set("access_token", "old")
+    remote.return_value = httpx.Response(503)
+    result = client.post("/session/logout")
+    assert result.status_code == 503
+    assert result.json() == {"success": False, "revoked": False}
+    assert sum("Max-Age=0" in c for c in result.headers.get_list("set-cookie")) >= 2
+
+
+def test_csrf_error_has_headers_and_safe_audit(browser, monkeypatch, caplog):
+    import logging
+    client, _ = browser
+    monkeypatch.setattr(security, "IS_PRODUCTION", True)
+    with caplog.at_level(logging.INFO, logger="fitbreak.audit"):
+        result = client.post("/login", headers={"Origin": "https://other.example.org",
+                            "User-Agent": EMAIL}, json=FORM)
+    assert result.status_code == 403
+    assert result.headers["X-Frame-Options"] == "DENY"
+    assert "localhost" not in result.headers["Content-Security-Policy"]
+    assert result.headers["X-Request-ID"] in caplog.text
+    assert EMAIL not in caplog.text and FORM["password"] not in caplog.text
+
+
+def test_admin_mfa_mandatory(monkeypatch):
+    from app.core.token_authorization import require_admin
+    monkeypatch.setenv("REQUIRE_ADMIN_MFA", "false")
+    with pytest.raises(HTTPException) as error:
+        require_admin(SimpleNamespace(is_admin=True, auth_level="aal1"))
+    assert error.value.status_code == 403
+    assert require_admin(SimpleNamespace(is_admin=True, auth_level="aal2")).is_admin
+
+
+def test_public_bucket_never_receives_upload(monkeypatch):
+    from app.services import medical_storage
+    client = Mock()
+    client.storage.get_bucket.return_value = SimpleNamespace(public=True)
+    monkeypatch.setattr(medical_storage, "_service_client", lambda: client)
+    with pytest.raises(RuntimeError):
+        medical_storage.persist_medical_document("a.txt", b"doc", "text/plain")
+    client.storage.from_.assert_not_called()
+
+
+def test_docx_validation():
+    from io import BytesIO
+    from zipfile import ZipFile
+    from app.services.document_validation import validate_docx, WORD, MAIN
+
+    def document(extra=None):
+        output = BytesIO()
+        with ZipFile(output, "w") as archive:
+            archive.writestr("[Content_Types].xml", f'<Types><Override PartName="/word/document.xml" ContentType="{MAIN}"/></Types>')
+            archive.writestr("word/document.xml", f'<document xmlns="{WORD}"><body/></document>')
+            if extra:
+                archive.writestr(extra, b"data")
+        return output.getvalue()
+
+    assert validate_docx(document())
+    assert not validate_docx(b"PK\x03\x04")
+    assert not validate_docx(document("../other"))
+    assert not validate_docx(document("word/vbaProject.bin"))

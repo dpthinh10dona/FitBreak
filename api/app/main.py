@@ -4,12 +4,14 @@ import jwt
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Depends
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
+from app.core.token_authorization import require_admin
+from app.core.audit import configure_audit
 from app.core.database import service_client
 from app.core.ollama_client import chat as check_ollama
 from app.core.rate_limiter import RateLimitMiddleware
@@ -19,6 +21,7 @@ from app.router import auth_route, exercise, profile, foodSuggest, team, raid, s
 @asynccontextmanager
 async def lifespan(_app):
     if IS_PRODUCTION:
+        configure_audit()
         required = (
             "SUPABASE_URL", "SUPABASE_KEY", "SUPABASE_SERVICE_ROLE_KEY",
             "FRONTEND_URL", "REDIS_URL",
@@ -28,6 +31,12 @@ async def lifespan(_app):
             missing.append("GEMINI_API_KEY or GROQ_API_KEY")
         if missing:
             raise RuntimeError("Missing production settings: " + ", ".join(missing))
+        if os.getenv("COOKIE_SAMESITE", "lax").lower() not in {"lax", "strict", "none"}:
+            raise RuntimeError("Invalid COOKIE_SAMESITE")
+        for origin in ALLOWED_ORIGINS:
+            url = urlsplit(origin)
+            if url.scheme != "https" or not url.hostname or origin != f"https://{url.netloc}" or url.username is not None:
+                raise RuntimeError("Use exact HTTPS origins for CORS")
         for name in ("SUPABASE_URL", "FRONTEND_URL"):
             url = urlsplit(os.environ[name])
             if url.scheme != "https" or not url.hostname or url.username or url.password or url.path.rstrip("/") or url.query or url.fragment:
@@ -60,16 +69,16 @@ app = FastAPI(
     openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
 app.add_middleware(RequestBodyLimitMiddleware)
-app.add_middleware(SecurityMiddleware)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 app.add_middleware(RateLimitMiddleware, max_requests=100, window_seconds=60)
 
+app.add_middleware(SecurityMiddleware)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Fitbreak-User"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "X-Fitbreak-User"],
     expose_headers=["Retry-After", "X-Has-More", "X-Request-ID"],
 )
 
@@ -116,7 +125,7 @@ async def lightweight_health():
         "message": "Server is awake and active"
     }
 
-@app.get("/api/health", tags=["Health"])
+@app.get("/api/health", tags=["Health"], dependencies=[Depends(require_admin)])
 async def health_check():
     """Deep AI-provider check. Do not use this endpoint as the host liveness probe."""
     try:
@@ -153,4 +162,4 @@ async def readiness_check():
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to FitBreak API! Go to /docs for API documentation."}
+    return {"status": "ok"}

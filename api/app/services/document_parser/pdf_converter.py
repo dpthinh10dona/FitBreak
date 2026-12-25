@@ -8,10 +8,6 @@ from typing import Dict, List, Tuple, Optional
 from collections import Counter, defaultdict
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-try:
-    from PIL import Image
-except ImportError:
-    Image = None
 from app.services.document_parser.converter_registry import register
 
 logger = logging.getLogger("pdf_converter")
@@ -195,7 +191,7 @@ class FontStatsAnalyzer:
         font_counter: Counter = Counter()
         bold_font_names = set()
         max_font_size = 0.0
-        
+
         sampled_pages = pdf.pages[:max_sample_pages]
         for page in sampled_pages:
             # Tối ưu: Lấy trực thuộc thuộc tính từ đối tượng thay vì quét sâu glyph phức tạp nếu không cần thiết
@@ -213,12 +209,12 @@ class FontStatsAnalyzer:
                         max_font_size = float(size)
                     if "bold" in fname.lower() or fname.endswith("-Bold") or fname.endswith("Bold"):
                         bold_font_names.add(fname)
-                        
+
         most_used_size = size_counter.most_common(1)[0][0] if size_counter else 10.0
         most_used_font = font_counter.most_common(1)[0][0] if font_counter else ""
         if max_font_size == 0.0:
             max_font_size = most_used_size
-            
+
         return {
             "most_used_font_size": most_used_size,
             "most_used_font_name": most_used_font,
@@ -232,12 +228,12 @@ class TableConverter:
     def to_markdown(raw_table: List[List[Optional[str]]]) -> str:
         if not raw_table or not raw_table[0]:
             return ""
-            
+
         def clean_cell(cell: Optional[str]) -> str:
             if cell is None:
                 return ""
             return PDFTextCleaner.clean(str(cell).replace("\n", " ").replace("|", "\\|").strip())
-            
+
         headers = [clean_cell(c) for c in raw_table[0]]
         num_cols = len(headers)
         lines = [
@@ -257,15 +253,15 @@ class TextLineGrouper:
     def group(words: List[dict], y_tolerance: float = 3.0) -> List[TextLine]:
         if not words:
             return []
-            
+
         # Sắp xếp theo trục dọc trước
         sorted_words = sorted(words, key=lambda w: float(w["top"]))
         lines: List[List[dict]] = []
-        
+
         for word in sorted_words:
             top = float(word["top"])
             bottom = float(word["bottom"])
-            
+
             placed = False
             # Kiểm tra nhanh dòng cuối cùng hiện tại xem có cùng nằm trên một dòng quét không
             if lines:
@@ -273,25 +269,25 @@ class TextLineGrouper:
                 ref_word = last_line[0]
                 ref_top = float(ref_word["top"])
                 ref_bottom = float(ref_word["bottom"])
-                
+
                 # Tính độ giao thoa theo trục Y
                 overlap = max(0.0, min(bottom, ref_bottom) - max(top, ref_top))
                 min_h = min(bottom - top, ref_bottom - ref_top)
-                
+
                 if min_h > 0 and (overlap / min_h) > 0.5:
                     last_line.append(word)
                     placed = True
-            
+
             if not placed:
                 lines.append([word])
-                
+
         result: List[TextLine] = []
         for lw in lines:
             sw = sorted(lw, key=lambda w: w["x0"])
             text = " ".join(str(w["text"]) for w in sw).strip()
             if not text:
                 continue
-                
+
             result.append(TextLine(
                 text=text,
                 bbox=BoundingBox(
@@ -432,16 +428,16 @@ class LocalPDFParser:
         margin = page_width * 0.08
         bucket_size = 3.0
         buckets: Dict[int, int] = {}
-        
+
         for char in page.chars:
             x = float(char.get("x0", 0))
             if margin <= x <= page_width - margin:
                 b = int(x / bucket_size)
                 buckets[b] = buckets.get(b, 0) + 1
-                
+
         if not buckets:
             return [(0.0, page_width)]
-            
+
         max_b = max(buckets.keys())
         gap_start = None
         gaps = []
@@ -457,7 +453,7 @@ class LocalPDFParser:
                     if gap_w > 15 and (page_width * 0.30) < gap_cx < (page_width * 0.70):
                         gaps.append((gap_cx, gap_w))
                     gap_start = None
-                    
+
         if not gaps:
             return [(0.0, page_width)]
         best_gap_cx = max(gaps, key=lambda g: g[1])[0]
@@ -808,7 +804,7 @@ class LocalPDFParser:
         blocks: List[DocumentBlock] = []
         text_content = cropped_page.extract_text(x_tolerance=3, y_tolerance=3)
         use_layout = False
-        
+
         if text_content:
             words_normal = text_content.split()
             long_no_space = sum(1 for w in words_normal if len(w) > 15)
@@ -1262,7 +1258,7 @@ class LocalCoreEngine:
         with open(output_md_path, "w", encoding="utf-8") as f:
             f.write(md)
         logger.info(f"Hoàn tất lưu trữ cấu trúc: {output_md_path}")
-        
+
     def shutdown(self):
         """Giải phóng tài nguyên ThreadPool khi tắt ứng dụng API."""
         self.executor.shutdown(wait=True)

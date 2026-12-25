@@ -22,7 +22,7 @@ where pronamespace='public'::regnamespace
 and proname in ('fitbreak_login_email','fitbreak_claim_handle','fitbreak_session','fitbreak_devices');
 ```
 
-Giữ fitbreak_private ngoài Exposed schemas. Nếu lỗi do auth.sessions hay auth.mfa_factors, dừng deploy và kiểm tra phiên bản schema của project. Không cấp quyền đọc auth.users cho trình duyệt. Đối chiếu riêng [RLS](api/migrations/supabase_rls_audit.sql) cho bảng sức khỏe và game.
+Giữ fitbreak_private ngoài Exposed schemas. Nếu lỗi do auth.sessions hay auth.mfa_factors, dừng deploy và kiểm tra phiên bản schema của project. Không cấp quyền đọc auth.users cho trình duyệt. Đối chiếu riêng [RLS chỉ đọc](api/checks/security_review.sql) cho bảng sức khỏe và game.
 
 ## 3. Email và khôi phục mật khẩu
 

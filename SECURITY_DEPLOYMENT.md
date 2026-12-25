@@ -1,5 +1,7 @@
 # FitBreak production security runbook
 
+See [Hướng dẫn triển khai và kiểm tra](SECURITY_SETUP_VI.md) for the current dashboard steps. Use the read-only [security review](api/checks/security_review.sql) before considering schema changes. The older supabase_rls_audit.sql modifies policies.
+
 The app enforces strong signup passwords, generic authentication errors, per-IP and
 per-account rate limits, ownership checks, admin-only knowledge ingestion with MFA,
 upload signature/size checks, restricted CORS, CSRF token and origin checks, security headers,
@@ -42,9 +44,7 @@ See [AUTH_SETUP.md](AUTH_SETUP.md) for the required SQL migration, provider sett
    semgrep --config p/owasp-top-ten api frontend/src
    ```
 
-8. Run OWASP ZAP against staging. For multi-instance production, move uploaded medical
-   documents to a private S3/R2/Supabase bucket, enable malware scanning, random names,
-   no public execution and a separate download domain.
+8. Run OWASP ZAP against staging. Provision a private Supabase bucket before ingestion. Enable malware scanning upstream and use a separate domain for downloads. Never upload patient files to the shared knowledge base.
 
 ## Infrastructure evidence
 

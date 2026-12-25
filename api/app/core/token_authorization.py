@@ -55,6 +55,6 @@ def token_authorization(
 def require_admin(token: tokenAuthorization = Depends(token_authorization)) -> tokenAuthorization:
     if not token.is_admin:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Yêu cầu quyền quản trị viên")
-    if os.getenv("REQUIRE_ADMIN_MFA", "true").lower() == "true" and token.auth_level != "aal2":
+    if token.auth_level != "aal2":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Quản trị viên phải xác thực đa yếu tố")
     return token

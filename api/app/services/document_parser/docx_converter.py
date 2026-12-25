@@ -11,6 +11,7 @@ import re
 import zipfile
 import logging
 import xml.etree.ElementTree as ET
+from defusedxml.ElementTree import fromstring
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Union
 
@@ -42,7 +43,7 @@ class DocxOpenXMLParser:
         with zipfile.ZipFile(file_path, "r") as zf:
             xml_content = zf.read("word/document.xml")
 
-        tree = ET.fromstring(xml_content)
+        tree = fromstring(xml_content, forbid_dtd=True)
         body = tree.find("w:body", NS_MAP)
         if body is None:
             return ""

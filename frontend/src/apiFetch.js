@@ -24,7 +24,7 @@ export function bindSession(id) {
 function csrf() {
   if (!csrfRequest) {
     csrfRequest = fetch(API_BASE_URL + '/session/csrf', {
-      credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(45000),
+      credentials: 'include', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(45000),
     }).then(async res => {
       if (!res.ok) throw new Error('auth_unavailable');
       return (await res.json()).csrf;

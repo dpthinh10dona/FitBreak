@@ -41,6 +41,12 @@ frontend/dist/
 # Environment variables
 .env
 .env.*
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
+api/app/core/dataset/chatbot_daily_usage.json
+api/app/services/supabase_llama_sync.py
 !.env.example
 
 # OS files

@@ -213,7 +213,7 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
             <p className="timer-desc">{t("Tập trung làm việc. Nghỉ ngơi giải lao và vận động sau mỗi 25 phút.", "Focus for 25 minutes, then take a short movement break.")}</p>
 
             <div className="timer-controls">
-              <button 
+              <button
                 className={`btn-timer ${isRunning ? 'btn-pause' : 'btn-start'}`}
                 onClick={() => {
                   if (!isRunning && 'Notification' in window && Notification.permission === 'default') {
@@ -224,7 +224,7 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
               >
                 {isRunning ? t('Tạm dừng', "Paused") : t('Bắt đầu', "Start")}
               </button>
-              <button 
+              <button
                 className="btn-timer btn-reset"
                 onClick={() => {
                   focus.reset();
@@ -240,14 +240,14 @@ const TaskBoard = ({ mode = 'tasks', focus, preview, player, scheduleData, onUpd
             <h4 className="break-title">{t("Hết 25 phút làm việc", "Your 25-minute focus session is over")}</h4>
             <p className="break-task-text">{t("Lyra · Bạn muốn nghỉ ngơi hay vận động nhẹ theo khả năng hôm nay?", "Lyra · Would you like to rest or take a movement break?")}</p>
             <button className="btn-skip-mini" onClick={focus.later}>{t("Nhắc lại sau 5 phút", "Remind me in 5 minutes")}</button>
-            <button 
+            <button
               className="btn-complete-mini"
               disabled={pendingId !== null}
               onClick={() => completeExercise('mini_break_task')}
             >
               {pendingId === 'mini_break_task' ? t('Đang ghi nhận...', "Recording...") : miniRewardClaimed ? t('Kết thúc nghỉ', 'End break') : t('Đã vận động', 'Movement break complete')}
             </button>
-            <button 
+            <button
               className="btn-skip-mini"
               onClick={finishBreak}
             >

@@ -4,6 +4,8 @@ let loading;
 function loadWidget() {
   if (!loading) loading = new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    // Cloudflare updates this loader in place. Restrict its origin in vercel.json.
+    script.referrerPolicy = 'no-referrer';
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.onload = () => resolve(window.turnstile);
     script.onerror = reject;

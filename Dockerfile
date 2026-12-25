@@ -18,12 +18,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy toàn bộ mã nguồn vào container
-COPY . .
+# Chỉ đóng gói mã API và dữ liệu ứng dụng
+COPY api/app ./api/app
+RUN useradd --system --create-home fitbreak \
+    && mkdir -p /app/api/app/core/dataset/medical_knowledge \
+    && chown -R fitbreak /app/api/app/core/dataset/medical_knowledge
+USER fitbreak
 
 # Mở cổng API
 EXPOSE 8000
 
 # Khởi chạy server FastAPI
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --no-server-header --no-access-log --host 0.0.0.0 --port ${PORT:-8000}"]
 

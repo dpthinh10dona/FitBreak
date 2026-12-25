@@ -322,4 +322,3 @@ async def medical_checkup(
         "details": details,
         "recommendations": recommendations,
     }
-

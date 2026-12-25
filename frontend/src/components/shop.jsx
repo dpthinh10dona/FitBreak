@@ -120,7 +120,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
 
       await fetchShopAndAvatarData();
       if (onAvatarUpdated) onAvatarUpdated();
-      if (onStatsUpdated) await onStatsUpdated(); 
+      if (onStatsUpdated) await onStatsUpdated();
     } catch (err) {
       console.error('Lỗi mua hàng:', err);
       setMessage('Có lỗi xảy ra khi mua hàng!');
@@ -166,7 +166,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
           <span className="shop-preview-badge">HERO PREVIEW</span>
           <h3>{t("Xem trước Nhân vật", "Character Preview")}</h3>
         </div>
-        
+
         <div className="avatar-preview-box">
           <AvatarDisplay equippedItems={equippedUrls} />
         </div>

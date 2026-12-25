@@ -1,5 +1,7 @@
 import asyncio
+import hashlib
 import math
+import secrets
 import os
 import time
 import logging
@@ -69,11 +71,11 @@ return {1, now}
 
         if self._redis is not None:
             try:
-                member = f"{now:.6f}:{id(asyncio.current_task())}"
+                member = secrets.token_hex(16)
                 allowed, oldest = await self._redis.eval(
                     self._REDIS_SCRIPT,
                     1,
-                    f"fitbreak:rate-limit:{key}",
+                    "fitbreak:rate-limit:" + hashlib.sha256(key.encode()).hexdigest(),
                     now,
                     window_start,
                     max_requests,
@@ -162,7 +164,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self.max_requests = max_requests
         self.window_seconds = window_seconds
-        self.exempt_paths = {"/docs", "/redoc", "/openapi.json", "/api/health", "/health", "/ping", "/ready"}
+        self.exempt_paths = {"/docs", "/redoc", "/openapi.json", "/health", "/ping"}
 
     async def dispatch(self, request: Request, call_next):
         # Bỏ qua các endpoint không cần giới hạn

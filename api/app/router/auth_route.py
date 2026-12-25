@@ -70,6 +70,7 @@ def set_session(response, data):
 def clear(response):
     cookie(response, "access_token", "", 0)
     cookie(response, "refresh_token", "", 0, "/session")
+    cookie(response, "fb_pkce", "", 0, "/auth/exchange")
 
 
 def captcha(data):
@@ -299,15 +300,25 @@ def refresh(request: Request, response: Response):
 def logout(request: Request, response: Response):
     access = request.cookies.get("access_token")
     refresh_token = request.cookies.get("refresh_token")
-    revoked = False
+    revoked = not (access or refresh_token)
     try:
-        if not access and refresh_token:
-            access = provider("/token?grant_type=refresh_token", {"refresh_token": refresh_token})["access_token"]
         if access:
+            try:
+                provider("/logout?scope=local", token=access)
+                revoked = True
+            except HTTPException as exc:
+                if exc.status_code != 400 or not refresh_token:
+                    raise
+        # A stale access cookie can outlive its JWT. Rotate only on rejection,
+        # never retry a refresh token after an ambiguous network failure.
+        if not revoked and refresh_token:
+            access = provider("/token?grant_type=refresh_token", {"refresh_token": refresh_token})["access_token"]
+            if not access:
+                raise HTTPException(503, "auth_unavailable")
             provider("/logout?scope=local", token=access)
             revoked = True
-    except HTTPException:
-        pass
+    except (HTTPException, KeyError, TypeError):
+        response.status_code = 503
     clear(response)
     audit_event("auth.logout", request, outcome="revoked" if revoked else "local_only")
-    return {"success": True, "revoked": revoked}
+    return {"success": revoked, "revoked": revoked}

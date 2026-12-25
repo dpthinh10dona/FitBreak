@@ -12,6 +12,8 @@ from fastapi import Request, status
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, RedirectResponse
 
+from app.core.audit import audit_event
+
 logger = logging.getLogger(__name__)
 
 
@@ -54,10 +56,23 @@ class SecurityMiddleware(BaseHTTPMiddleware):
     """Apply HTTPS policy, request limits, CSRF origin checks and security headers."""
 
     async def dispatch(self, request: Request, call_next):
-        request_id = uuid4().hex
+        request.state.request_id = uuid4().hex
+        response = await self._process(request, call_next)
+        route = getattr(request.scope.get("route"), "name", "unknown")
+        if (response.status_code >= 400 or request.method not in {"GET", "HEAD", "OPTIONS"}
+                or route in {"export_user_data", "get_knowledge_statistics", "devices", "health_check"}):
+            method = request.method if request.method in {"GET", "POST", "PUT", "PATCH", "DELETE"} else "OTHER"
+            audit_event(f"http.{method}.{route}", request,
+                        user_id=getattr(request.state, "audit_user", None),
+                        outcome=str(response.status_code))
+        return self._headers(response, request)
+
+    async def _process(self, request, call_next):
+        request_id = request.state.request_id
         is_https = request.url.scheme == "https"
 
-        if env_flag("FORCE_HTTPS", IS_PRODUCTION) and not is_https and request.url.path not in {"/ready", "/health", "/ping"}:
+        if ((IS_PRODUCTION or env_flag("FORCE_HTTPS")) and not is_https
+                and request.url.path not in {"/ready", "/health", "/ping"}):
             https_url = request.url.replace(scheme="https")
             return RedirectResponse(str(https_url), status_code=status.HTTP_308_PERMANENT_REDIRECT)
 
@@ -92,7 +107,11 @@ class SecurityMiddleware(BaseHTTPMiddleware):
                 "detail": "Hệ thống gặp lỗi nội bộ. Vui lòng thử lại sau.",
                 "request_id": request_id,
             })
-        response.headers["X-Request-ID"] = request_id
+        return response
+
+    @staticmethod
+    def _headers(response, request):
+        response.headers["X-Request-ID"] = request.state.request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
@@ -103,12 +122,16 @@ class SecurityMiddleware(BaseHTTPMiddleware):
             "style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; "
             "font-src 'self' data:; connect-src 'self' https: http://localhost:* ws://localhost:*"
         )
+        if IS_PRODUCTION:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            )
         is_personal = (
             "authorization" in request.headers or "access_token" in request.cookies
             or request.url.path.startswith(("/auth/", "/login", "/logout", "/register", "/session", "/profiles", "/api/privacy", "/user-schedules"))
         )
         response.headers["Cache-Control"] = "no-store" if is_personal else response.headers.get("Cache-Control", "no-cache")
-        if is_https or IS_PRODUCTION:
+        if request.url.scheme == "https" or IS_PRODUCTION:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
 

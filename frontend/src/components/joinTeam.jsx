@@ -136,7 +136,7 @@ const JoinTeam = ({onJoined}) => {
               <div className="profile-index-badge">
                 #{String(index + 1).padStart(2, '0')}
               </div>
-              
+
               <div className="profile-info">
                 <div className="profile-header-meta">
                   <h4 className="member-name">{member.nickname || t('Chiến Binh', "Warrior")}</h4>

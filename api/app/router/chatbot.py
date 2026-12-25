@@ -27,6 +27,9 @@ from app.services.chatbot_agent import (
     out_of_scope_result,
 )
 from app.services.clinical_rag import get_medical_knowledge_stats, ingest_new_medical_document
+from app.core.security import IS_PRODUCTION
+from app.core.rate_limiter import RateLimiter
+from app.services.document_validation import validate_docx
 from app.services.medical_storage import persist_medical_document
 from app.services.runtime_store import daily_chatbot_quota
 from app.services.knowledge_ingestor import DEFAULT_KNOWLEDGE_DIR, load_source_catalog
@@ -246,7 +249,7 @@ async def live_evaluate_chatbot(
     """Run the real chatbot path with request-scoped evidence and no daily quota usage."""
     expected = os.getenv("FITBREAK_LIVE_EVAL_SECRET", "")
     if (
-        os.getenv("FITBREAK_LIVE_EVAL_ENABLED", "false").lower() != "true"
+        IS_PRODUCTION or os.getenv("FITBREAK_LIVE_EVAL_ENABLED", "false").lower() != "true"
         or not expected
         or not x_live_eval_secret
         or not secrets.compare_digest(x_live_eval_secret, expected)
@@ -320,7 +323,7 @@ async def get_knowledge_statistics(
     return get_medical_knowledge_stats()
 
 
-@router.post("/ingest-document")
+@router.post("/ingest-document", dependencies=[Depends(RateLimiter(5, 300))])
 async def ingest_medical_document(
     file: UploadFile = File(...),
     auth_data: tokenAuthorization = Depends(require_admin)
@@ -348,9 +351,11 @@ async def ingest_medical_document(
     if len(content) > max_upload_bytes:
         raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="Tài liệu vượt quá dung lượng cho phép.")
 
-    if ext == ".pdf" and not content.startswith(b"%PDF-"):
+    if not content or (ext in {".txt", ".md"} and b"\x00" in content):
+        raise HTTPException(status_code=400, detail="Nội dung không hợp lệ.")
+    if ext == ".pdf" and (not content.startswith(b"%PDF-") or b"%%EOF" not in content[-1024:]):
         raise HTTPException(status_code=400, detail="Nội dung file không phải PDF hợp lệ.")
-    if ext == ".docx" and not content.startswith(b"PK\x03\x04"):
+    if ext == ".docx" and not await run_in_threadpool(validate_docx, content):
         raise HTTPException(status_code=400, detail="Nội dung file không phải DOCX hợp lệ.")
     if ext in {".md", ".txt"}:
         try:
@@ -360,9 +365,12 @@ async def ingest_medical_document(
 
     object_name = f"uploads/{uuid.uuid4().hex}{ext}"
     try:
-        stored_remotely = await run_in_threadpool(persist_medical_document, object_name, content, file.content_type)
+        stored_remotely = await run_in_threadpool(persist_medical_document, object_name, content, {
+            ".pdf": "application/pdf", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".txt": "text/plain", ".md": "text/markdown",
+        }[ext])
         with tempfile.TemporaryDirectory(prefix="fitbreak-ingest-") as temp_dir:
-            save_path = Path(temp_dir) / filename
+            save_path = Path(temp_dir) / Path(object_name).name
             await run_in_threadpool(save_path.write_bytes, content)
             res = await run_in_threadpool(ingest_new_medical_document, save_path)
         return {

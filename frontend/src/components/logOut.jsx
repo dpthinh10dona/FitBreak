@@ -11,7 +11,7 @@ const LogOut = ({ onLogoutSuccess }) => {
   const handleLogout = async () => {
     setLoading(true);
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
 
     let notice = '';
     try {
@@ -33,8 +33,8 @@ const LogOut = ({ onLogoutSuccess }) => {
       // Thu hồi phiên phía máy chủ là best-effort. Người dùng vẫn phải có thể
       // đăng xuất khỏi thiết bị khi backend chậm, mất mạng hoặc lỗi CORS.
       notice = t(
-        'Đã thoát trên thiết bị. Chưa thể xác nhận thu hồi phiên từ máy chủ.',
-        'Signed out on this device. Server session revocation could not be confirmed.'
+        'Chưa xác nhận đăng xuất. Hãy kết nối lại và kiểm tra phiên trên thiết bị này.',
+        'Sign-out unconfirmed. Reconnect and check the session on this device.'
       );
     } finally {
       window.clearTimeout(timeoutId);
