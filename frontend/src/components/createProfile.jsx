@@ -154,7 +154,7 @@ const CreateProfile = ({ user, onCreateProfileSuccess }) => {
                   required
                 >
                   <option value="">{t("-- Chọn giới tính --", "-- Select a gender --")}</option>
-                  <option value="true">Nam</option>
+                  <option value="true">{t("Nam", "Male")}</option>
                   <option value="false">{t("Nữ", "Female")}</option>
                 </select>
               </div>
