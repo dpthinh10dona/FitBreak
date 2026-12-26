@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '../useLanguage';
+import { PixelIcon } from './PixelIcons';
 import './wellness.css';
 
 const foods = {
@@ -46,7 +47,7 @@ export function MealReward({ game, run, busy, name }) {
     </label>}
     <Dish id={done ? p.dish || 'rice' : id}/>
     <button type="button" className="vh-meal" disabled={busy || done} onClick={() => run('meal', id, game.revision)}>
-      {done ? t('✓ Đã nhận quà hôm nay', '✓ Claimed today') : name
+      {done ? <><PixelIcon name="check" size={14} /> {t('Đã nhận quà hôm nay', 'Claimed today')}</> : name
         ? t('Đã ăn món này · +20 EXP', 'I ate this · +20 XP')
         : t('Xác nhận đã ăn · +20 EXP', 'Confirm meal · +20 XP')}
     </button>
@@ -75,7 +76,7 @@ export function WellnessBook({ game, open, talk, track }) {
       {flags.map(([key,person,label])=><button key={key} onClick={()=>{
         if(person==='tasks') open('tasks');
         else talk(person);
-      }}>{p.quests.includes(key)?'✓':'◇'} {label} · {person==='tree'?t('Cây Sinh Mệnh','Life Tree'):person==='tasks'?'Pomodoro':person}</button>)}
+      }}><span className={`well-mark${p.quests.includes(key) ? ' is-done' : ''}`} aria-hidden="true">{p.quests.includes(key) && <PixelIcon name="check" size={12} />}</span> {label} · {person==='tree'?t('Cây Sinh Mệnh','Life Tree'):person==='tasks'?'Pomodoro':person}</button>)}
       <button onClick={()=>{track('health');talk('journal')}}>{t('Dẫn đường hôm nay','Guide me today')}</button>
       <button onClick={()=>open('schedule')}>{t('Lịch tập của tôi','My schedule')}</button>
     </>}
@@ -84,7 +85,7 @@ export function WellnessBook({ game, open, talk, track }) {
       <p>{days} {t('ngày vận động hoặc nghỉ theo lịch','active or scheduled rest days')} · {p.blooms||0} {t('hoa tập trung','focus blooms')}</p>
       <p>{t('Kế hoạch tuần','Weekly plan')} · {p.planDays?.length||0}/4 · {t('Mốc 4 ngày tặng 4 gỗ','4 days earn 4 wood')}</p>
       {[[1,'Đèn hội quán','Guild lamp'],[3,'Hoa trước nhà','Home flowers'],[14,'Vườn ánh sáng','Light garden'],[30,'Lễ hội đèn','Lantern festival']].map(([n,vi,en])=>
-        <div className="well-row" key={n}>{days>=n?'✓':'◇'} {n} · {t(vi,en)}</div>)}
+        <div className="well-row" key={n}><span className={`well-mark${days>=n ? ' is-done' : ''}`} aria-hidden="true">{days>=n && <PixelIcon name="check" size={12} />}</span> {n} · {t(vi,en)}</div>)}
       {days>=14 && <button onClick={()=>{track('garden');talk('journal')}}>{t('Tìm Vườn ánh sáng','Find the Light garden')}</button>}
       <h4>{t('7 ngày ghi nhận gần nhất','Last 7 recorded days')}</h4>
       {rows.map(([date,done])=><div className="well-row" key={date}><b>{date.slice(5)}</b> {flags.filter(([k])=>done.includes(k)).map(([k,,label])=>k==='plan'?t('Kế hoạch','Plan'):label).join(' · ') || '—'}</div>)}
@@ -94,7 +95,7 @@ export function WellnessBook({ game, open, talk, track }) {
       <p>{t('Bộ sưu tập vật phẩm pixel. Món mới thay món chưa dùng. Hiệu ứng chỉ áp dụng trong game.',
         'Pixel collectibles. A new gift replaces an unused one. Effects apply in game only.')}</p>
       {Object.keys(foods).map(id=><div key={id} className="well-row">
-        {p.recipes?.includes(id)?'✓':'◇'} <Dish id={id}/> {p.packed===id && t('Đang mang','Packed')}
+        <span className={`well-mark${p.recipes?.includes(id) ? ' is-done' : ''}`} aria-hidden="true">{p.recipes?.includes(id) && <PixelIcon name="check" size={12} />}</span> <Dish id={id}/> {p.packed===id && <span className="well-packed">{t('Đang mang','Packed')}</span>}
       </div>)}
       <button onClick={()=>open('food')}>{t('Vào bếp với Hana','Cook with Hana')}</button>
     </>}
@@ -118,5 +119,5 @@ export function RewardNotice({ player }) {
     meal: t('Quà của Hana · +20 EXP', 'Hana’s gift · +20 XP'),
   };
   const text = reward.split(',').map(key=>labels[key]).filter(Boolean).join(' • ');
-  return text ? <div key={reward} role="status" onAnimationEnd={()=>setReward('')} className="well-reward">✦ {text}</div> : null;
+  return text ? <div key={reward} role="status" onAnimationEnd={()=>setReward('')} className="well-reward"><PixelIcon name="sparkles" size={15} /> {text}</div> : null;
 }

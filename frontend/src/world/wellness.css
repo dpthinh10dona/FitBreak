@@ -8,14 +8,40 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  padding: 9px 10px 8px;
+  padding: 10px 11px 9px;
+  border-radius: 0;
   border: 2px solid #c99750;
-  background: linear-gradient(180deg, rgba(56, 38, 27, 0.96) 0%, rgba(30, 20, 14, 0.96) 100%);
+  background-color: #261912;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(180deg, rgba(58, 39, 27, 0.97) 0%, rgba(28, 19, 13, 0.97) 100%);
+  background-size:
+    3px 3px, 3px 3px, 3px 3px, 3px 3px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 100%;
+  background-position:
+    left 4px top 4px,
+    right 4px top 4px,
+    left 4px bottom 4px,
+    right 4px bottom 4px,
+    left 3px top 3px,
+    right 3px top 3px,
+    left 3px bottom 3px,
+    right 3px bottom 3px,
+    0 0;
+  background-repeat: no-repeat;
   color: #fff2d6;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.22),
-    inset 0 -3px 0 rgba(12, 7, 5, 0.58),
+    inset 0 2px 0 rgba(255, 232, 176, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.6),
     0 -2px 0 0 #120b07,
     0 2px 0 0 #120b07,
     -2px 0 0 0 #120b07,
@@ -159,6 +185,9 @@
   white-space: nowrap;
 }
 .rpg-mini-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 10.5px;
   font-weight: 700;
   color: #ffe07d;
@@ -202,6 +231,9 @@
   gap: 4px;
 }
 .rpg-bar-lbl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: 10px;
   font-weight: 800;
   color: #e6cf9f;
@@ -217,20 +249,34 @@
   white-space: nowrap;
 }
 .rpg-bar {
-  height: 9px;
-  border: 1.5px solid #120b07;
+  height: 10px;
+  border-radius: 0;
+  border: 2px solid #120b07;
   background: #140d09;
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 232, 176, 0.14);
   overflow: hidden;
   position: relative;
 }
+.rpg-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 12px,
+    rgba(18, 11, 7, 0.55) 12px,
+    rgba(18, 11, 7, 0.55) 14px
+  );
+}
 .rpg-hud.is-compact .rpg-bar {
-  height: 7px;
+  height: 8px;
 }
 .rpg-bar i {
   display: block;
   height: 100%;
-  transition: width 220ms ease;
+  transition: width 220ms steps(8, end);
 }
 .rpg-bar.is-hp i {
   background: linear-gradient(180deg, #ff998a 0%, #e04a3f 55%, #a82824 100%);
@@ -290,6 +336,9 @@
 }
 .lan .rpg-hud .rpg-well-btn,
 .lan .rpg-hud .rpg-well-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   justify-content: center;
   text-align: center;
   min-height: 26px;
@@ -379,7 +428,7 @@
 .lan .well-book nav button[aria-pressed=true] { color:#152932; background:#ffdb88; }
 .well-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #416073; font-size:14px; }
 .v-meal, .well-training {
-  padding:16px; color:#ffedce; border-radius:10px; background:linear-gradient(145deg,#1a4050,#0e2638);
+  padding:16px; color:#ffedce; border-radius:0; background:linear-gradient(145deg,#1a4050,#0e2638);
   border:1px solid #567788; margin:12px auto;
 }
 .v-meal { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
@@ -395,10 +444,10 @@
 .well-training progress { accent-color:#6ce7bc; width:86%; height:12px; }
 .well-training button, .v-health .well-training button {
   margin:6px 4px; background:#234957; border:1px solid #779da1; padding:10px 14px;
-  color:#fff4dc; font-weight:bold; border-radius:6px; box-shadow:0 3px #071824; min-height:44px;
+  color:#fff4dc; font-weight:bold; border-radius:0; box-shadow:0 3px #071824; min-height:44px;
 }
 .well-training div button:first-child { background:#ffdc91; color:#153241; }
-.well-coach { width:min(100%,360px); margin:8px auto; display:block; border-radius:6px; image-rendering:pixelated; }
+.well-coach { width:min(100%,360px); margin:8px auto; display:block; border-radius:0; image-rendering:pixelated; }
 .well-coach .coach-arm { transform-origin:50% 0; transform-box:fill-box; }
 @media (prefers-reduced-motion:no-preference) {
   .moving .coach-body { animation:coach-hop 1.2s steps(2) infinite alternate; }
@@ -413,10 +462,10 @@
 @keyframes coach-swing { from {transform:rotate(-30deg)} to {transform:rotate(30deg)} }
 @keyframes coach-step { to {transform:translateY(-4px)} }
 
-.v-meal select { display:block; margin-top:5px; border:1px solid #7baca8; background:#133449; color:#ffdf98; padding:9px; border-radius:5px; }
+.v-meal select { display:block; margin-top:5px; border:1px solid #7baca8; background:#133449; color:#ffdf98; padding:9px; border-radius:0; }
 .well-reward {
   position:fixed; z-index:90; bottom:14%; left:50%; transform:translateX(-50%);
-  width:max-content; max-width:88vw; padding:12px 18px; border-radius:8px; border:1px solid #f5bf64;
+  width:max-content; max-width:88vw; padding:12px 18px; border-radius:0; border:1px solid #f5bf64;
   color:#ffecaf; background:#122c39; pointer-events:none; box-shadow:0 4px #071724;
   animation:well-reward 3s forwards; text-align:center; font-weight:bold;
 }
@@ -466,22 +515,109 @@
     0 3px 0 0 #0d0704;
 }
 .well-row {
-  border-bottom-color: rgba(184, 138, 78, 0.3);
+  border-bottom: 2px solid rgba(184, 138, 78, 0.25);
   color: #f3e2c4;
-  font-size: 15.5px;
+  font-size: 15px;
+}
+.well-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #7a5c39;
+  background: #160f0b;
+  color: #82f0be;
+}
+.well-mark.is-done {
+  border-color: #7de8b2;
+  background: #1d4232;
+}
+.well-packed {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1.5px solid #ffe08a;
+  background: #3d2a16;
+  color: #ffe08a;
+  font: 800 11px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.well-train-head,
+.well-train-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.well-training progress {
+  appearance: none;
+  width: 86%;
+  height: 14px;
+  border-radius: 0;
+  border: 2px solid #120b07;
+  background: #17100c;
+  box-shadow: 0 2px 0 #0d0704, inset 0 1px 0 rgba(0, 0, 0, 0.65);
+}
+.well-training progress::-webkit-progress-bar {
+  background: #17100c;
+}
+.well-training progress::-webkit-progress-value {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(18, 11, 7, 0.45) 10px, rgba(18, 11, 7, 0.45) 12px),
+    linear-gradient(180deg, #a8ffd6 0%, #44c992 60%, #238760 100%);
+}
+.well-training progress::-moz-progress-bar {
+  background: linear-gradient(180deg, #a8ffd6 0%, #44c992 60%, #238760 100%);
+}
+.v-dish svg {
+  border: 2px solid #9c7442;
+  background: #17100c;
+  padding: 2px;
+  image-rendering: pixelated;
 }
 .v-meal,
 .well-training {
   border-radius: 0;
-  border: 2px solid #b88a4e;
-  background: linear-gradient(180deg, #332319 0%, #20150f 100%);
+  border: 2px solid #c99750;
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(#120b07, #120b07),
+    linear-gradient(180deg, #36251a 0%, #1e140f 100%);
+  background-size:
+    3px 3px, 3px 3px, 3px 3px, 3px 3px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 100%;
+  background-position:
+    left 4px top 4px,
+    right 4px top 4px,
+    left 4px bottom 4px,
+    right 4px bottom 4px,
+    left 3px top 3px,
+    right 3px top 3px,
+    left 3px bottom 3px,
+    right 3px bottom 3px,
+    0 0;
+  background-repeat: no-repeat;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.16),
+    inset 0 2px 0 rgba(255, 232, 176, 0.2),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
     0 -2px 0 0 #120b07,
     0 2px 0 0 #120b07,
     -2px 0 0 0 #120b07,
     2px 0 0 0 #120b07,
     0 5px 0 0 #0d0704;
+}
+.well-coach {
+  border-radius: 0;
+  border: 2px solid #8c693d;
+  box-shadow: 0 3px 0 #120b07;
 }
 .v-meal select {
   border-radius: 0;
@@ -508,16 +644,25 @@
   box-shadow: inset 0 -3px 0 #8f521c, 0 3px 0 #120b07;
 }
 .well-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border-radius: 0;
   border: 2px solid #ffe07d;
   background: linear-gradient(180deg, #422d20 0%, #241812 100%);
   color: #ffefc4;
-  font-size: 15.5px;
+  font-size: 15px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   box-shadow:
+    inset 0 2px 0 rgba(255, 240, 190, 0.24),
     0 -2px 0 0 #120b07,
     0 2px 0 0 #120b07,
     -2px 0 0 0 #120b07,
     2px 0 0 0 #120b07,
     0 5px 0 0 #0d0704;
+}
+@media (prefers-reduced-motion: reduce) {
+  .well-reward {
+    animation-duration: 0.01ms !important;
+  }
 }

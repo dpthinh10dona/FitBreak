@@ -445,108 +445,531 @@ export function wilderness(c, n) {
     glow(c, x + 8, 50, 24);
   }
 }
+function shiftHex(hex, amt) {
+  if (!hex || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) return hex || '#888888';
+  const full =
+    hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+  const n = parseInt(full.slice(1), 16);
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  const r = clamp(((n >> 16) & 255) + amt);
+  const g = clamp(((n >> 8) & 255) + amt);
+  const b = clamp((n & 255) + amt);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
+
+// Crisp 2x sub-pixel 16-bit JRPG sprite renderer.
+// Internal coordinates map at 0.5x logical (1 device px per unit at SCALE=2).
 export function actor(c, x, y, color, dir, step, hero = false, scale = 1, role = '', clock = 0) {
+  const oInk = '#18101c';
+  const mid = color || '#4c74a8';
+  const dark = shiftHex(mid, -34);
+  const deep = shiftHex(mid, -56);
+  const hi = shiftHex(mid, 38);
+  const rim = '#fff0c46b';
+  const skin = role === 'Auren' ? '#f5c79e' : '#ffcf98';
+  const skinShade = '#dc976c';
+  const blush = '#eb927c88';
+  const hairBase =
+    role === 'Auren'
+      ? '#dcd5cc'
+      : role === 'Lyra'
+        ? '#2d6e5e'
+        : role === 'Bram'
+          ? '#643225'
+          : role === 'Hana'
+            ? '#703e2f'
+            : role === 'Milo'
+              ? '#5c3c29'
+              : role === 'Kael'
+                ? '#2f3342'
+                : role === 'Minh'
+                  ? '#3f2826'
+                  : role === 'Mother'
+                    ? '#8a4c38'
+                    : role === 'Sori'
+                      ? '#2e2438'
+                      : role === 'Visitor'
+                        ? '#4c4657'
+                        : '#4b2a32';
+  const hairDark = shiftHex(hairBase, -28);
+  const hairHi = shiftHex(hairBase, 34);
+  const mini = role === 'Minh';
+  const s = scale * (mini ? 0.88 : 1);
+
   c.save();
   c.translate(Math.round(x), Math.round(y));
   if (dir === 'left') c.scale(-1, 1);
-  // Snap both edges to the pixel grid so reduced sprites keep crisp outlines.
-  const px = (v) => Math.round(v * scale);
+  // Half-scale so integer coords render crisp 1px edges at canvas SCALE=2
+  c.scale(0.5, 0.5);
+
+  const px = (v) => Math.round(v * s);
   const r = (u, v, w, h, tint) =>
     rect(c, px(u), px(v), Math.max(1, px(u + w) - px(u)), Math.max(1, px(v + h) - px(v)), tint);
+
   const side = dir === 'right' || dir === 'left';
-  // Soft grounded contact shadow
-  c.fillStyle = 'rgba(18,10,20,0.42)';
+  const up = dir === 'up';
+  const down = !side && !up;
+  const move = Math.sign(step || 0);
+  const stride = move ? (move > 0 ? 4 : -4) : 0;
+  const bob = move ? -2 : Math.sin(clock * 0.004 + x * 0.1) > 0.35 ? -1 : 0;
+  const blink = !up && clock > 0 && Math.floor((clock + x * 73) / 3800) !== Math.floor((clock + x * 73 - 120) / 3800);
+  const sway = move ? -move * 2 : 0;
+
+  // Grounded elliptical shadow
+  c.fillStyle = 'rgba(18,10,20,0.44)';
   c.beginPath();
-  c.ellipse(0, px(-1), px(12), px(4), 0, 0, Math.PI * 2);
+  c.ellipse(0, px(-1), px(22), px(7), 0, 0, Math.PI * 2);
   c.fill();
-  const breathe = !step && Math.sin(clock * 0.004 + x * 0.1) > 0.35 ? -1 : 0;
-  for (let i = -1; i <= 1; i += 2) r(i * 5 - 3, -8, 6, 8 - (i * step > 0 ? 3 : 0), ink);
-  c.translate(0, step ? -1 : breathe);
-  r(-10, -20, 21, 14, ink);
-  r(-8, -18, 17, 10, color);
-  r(-8, -11, 17, 2, gold);
-  r(-12, -33, 24, 16, ink);
-  r(-9, -35, 18, 21, ink);
-  if (dir !== 'up') {
-    r(side ? -3 : -8, -28, side ? 14 : 17, 11, '#ffca90');
-    for (const i of side ? [6] : [-5, 4]) r(i, -25, 2, 4, ink);
-    r(0, -18, 3, 1, '#bd664d');
+  c.fillStyle = 'rgba(12,6,16,0.28)';
+  c.beginPath();
+  c.ellipse(0, px(-1), px(14), px(4), 0, 0, Math.PI * 2);
+  c.fill();
+
+  // Legs & leather boots with distinct walk swing
+  const leftLift = move > 0 ? 4 : 0;
+  const rightLift = move < 0 ? 4 : 0;
+  const lx = side ? -8 + stride : -12;
+  const rx = side ? 2 - stride : 2;
+  const ly = -14 - leftLift;
+  const ry = -14 - rightLift;
+  // Back leg first in side view
+  const drawBoot = (bx, by, tone) => {
+    r(bx - 1, by - 2, 12, 16, oInk);
+    r(bx + 1, by, 8, 6, deep);
+    r(bx + 1, by + 5, 8, 7, tone);
+    r(bx + 1, by + 5, 4, 2, '#9e6947');
+    r(bx + 1, by + 11, 9, 2, '#2d1c24');
+  };
+  drawBoot(lx, ly, '#523026');
+  drawBoot(rx, ry, '#5e382b');
+
+  c.translate(0, px(bob));
+
+  // Rear flowing cloak / cape tail
+  r(-18 + sway, -38, 36, 26, oInk);
+  r(-16 + sway, -36, 32, 22, deep);
+  r(-14 + sway, -34, 12, 18, dark);
+  r(-14 + sway, -18, 28, 3, shiftHex(deep, -10));
+
+  // Torso tunic & layered cloak shoulders
+  r(-19, -41, 38, 27, oInk);
+  r(-17, -39, 34, 22, dark);
+  r(-15, -39, 30, 19, mid);
+  // Lit upper-left chest shading & right shadow fold
+  r(-15, -39, 13, 14, hi);
+  r(7, -38, 8, 18, dark);
+  r(-15, -39, 30, 2, rim);
+  // Vertical fabric folds
+  r(-7, -32, 2, 12, dark);
+  r(5, -32, 2, 12, deep);
+  // Gold belt, buckle & side pouch
+  r(-17, -23, 34, 5, '#2f1a24');
+  r(-16, -22, 32, 3, '#6b3b28');
+  r(-4, -23, 8, 5, oInk);
+  r(-2, -22, 4, 3, '#ffda78');
+  r(-1, -22, 2, 1, '#fff8d4');
+  if (!up) {
+    r(-13, -21, 5, 5, '#8c5330');
+    r(-12, -20, 3, 2, '#d18e54');
   }
-  r(-12, -34, 24, 5, color);
-  r(-8, -37, 15, 6, color);
-  // Sleeves, highlights, hair and a travelling cloak.
-  r(-10, -18, 3, 7, '#904827');
-  r(-10, -11, 4, 3, '#e7a263');
-  r(8, -17, 3, 7, '#593749');
-  r(8, -11, 3, 3, '#f1b475');
-  r(-6, -15, 2, 4, '#ffffff46');
-  r(1, -15, 2, 2, gold);
-  r(-9, -30, 13, 4, '#482538');
-  r(-9, -27, 4, 4, '#482538');
-  r(-11, -20, 3, 5, '#46253a');
-  r(-11, -32, 4, 3, '#775043');
-  if (dir === 'up') {
-    r(-8, -26, 16, 6, '#392335');
-    r(-5, -21, 10, 5, '#482539');
-    r(-4, -17, 8, 4, '#2e2135');
+
+  // Collar / brass cloak clasp
+  if (down) {
+    r(-10, -40, 20, 5, shiftHex(mid, 24));
+    r(-3, -38, 6, 4, '#ffd46b');
+    r(-2, -37, 2, 2, '#fff8d4');
+  } else if (up) {
+    r(-12, -40, 24, 6, dark);
+    r(-10, -39, 20, 2, hi);
   }
-  if (!hero) {
-    r(-8, -36, 16, 2, '#ffefbf77');
-    r(5, -32, 3, 3, gold);
+
+  // Swinging sleeves & hands
+  const lArmY = -36 + (move > 0 ? 3 : move < 0 ? -2 : 0);
+  const rArmY = -36 + (move < 0 ? 3 : move > 0 ? -2 : 0);
+  const drawArm = (ax, ay, mainTone, shadeTone) => {
+    r(ax - 1, ay - 1, 9, 17, oInk);
+    r(ax, ay, 7, 10, shadeTone);
+    r(ax, ay, 5, 8, mainTone);
+    r(ax + 1, ay + 1, 2, 4, hi);
+    r(ax, ay + 9, 7, 3, '#f0b868');
+    r(ax + 1, ay + 12, 5, 4, skin);
+    r(ax + 1, ay + 12, 2, 2, '#ffe8c2');
+  };
+  if (side) {
+    drawArm(-3 + (move ? -stride : 0), lArmY, mid, dark);
+  } else {
+    drawArm(-22, lArmY, mid, dark);
+    drawArm(15, rArmY, dark, deep);
   }
-  // Bespoke per-NPC silhouette accents & props
-  if ((role === 'Auren' || color === '#7760ae') && dir === 'down') {
-    r(-7, -20, 14, 5, '#eacbab');
-    r(-4, -15, 8, 4, '#fbebbf');
-    r(-9, -25, 3, 6, '#ded5c6');
-    r(7, -25, 3, 6, '#ded5c6');
-    // Book held at side
-    r(9, -16, 6, 8, '#3b2436');
-    r(10, -15, 4, 6, '#f4dfb0');
+
+  // Head silhouette (crisp rounded 16-bit ink outline)
+  r(-19, -68, 38, 29, oInk);
+  r(-16, -71, 32, 34, oInk);
+  r(-21, -64, 42, 21, oInk);
+
+  if (up) {
+    // Back of head & layered hair strands
+    r(-17, -68, 34, 29, hairDark);
+    r(-15, -69, 30, 24, hairBase);
+    r(-13, -67, 22, 6, hairHi);
+    r(-14, -67, 24, 2, rim);
+    for (const hx of [-11, -3, 5, 11]) r(hx, -51, 4, 8, hairDark);
+  } else {
+    // Face plate
+    const fx = side ? -6 : -15;
+    const fw = side ? 24 : 30;
+    r(fx, -61, fw, 22, skin);
+    r(fx, -43, fw, 4, skinShade);
+    if (side) {
+      // Soft cheek & nose highlight
+      r(fx + 17, -50, 4, 4, skin);
+      r(fx + 10, -47, 5, 3, blush);
+      // Single eye with crisp white eye-shine
+      if (blink) {
+        r(fx + 12, -52, 6, 2, oInk);
+      } else {
+        r(fx + 13, -55, 5, 8, oInk);
+        r(fx + 14, -54, 2, 3, '#fff9ec');
+        r(fx + 15, -49, 2, 2, '#5e456e');
+      }
+      r(fx + 12, -58, 6, 2, hairDark);
+      r(fx + 14, -44, 4, 2, '#c87158');
+    } else {
+      // Cheek blush & subtle smile
+      r(-13, -47, 5, 3, blush);
+      r(8, -47, 5, 3, blush);
+      r(-2, -44, 5, 2, '#be6b56');
+      // Crisp 16-bit eyes with twin white eye-shine
+      for (const ex of [-10, 5]) {
+        if (blink) {
+          r(ex, -51, 5, 2, oInk);
+        } else {
+          r(ex, -56, 5, 8, oInk);
+          r(ex + 1, -55, 2, 3, '#fff9ec');
+          r(ex + 2, -50, 2, 2, '#4a3d66');
+        }
+        r(ex - 1, -59, 6, 2, hairDark);
+      }
+    }
+
+    // Hair bangs, side locks & multi-tone crown sheen
+    r(-17, -69, 34, 12, hairDark);
+    r(-15, -70, 30, 10, hairBase);
+    r(-13, -69, 20, 4, hairHi);
+    r(-13, -70, 22, 2, rim);
+    if (side) {
+      r(-17, -62, 12, 18, hairBase);
+      r(-17, -62, 5, 16, hairDark);
+      r(6, -61, 10, 5, hairBase);
+      r(11, -59, 5, 5, hairDark);
+    } else {
+      // Layered bangs framing the forehead
+      r(-17, -62, 6, 17, hairBase);
+      r(11, -62, 6, 17, hairDark);
+      r(-11, -61, 5, 5, hairBase);
+      r(-2, -62, 6, 4, hairHi);
+      r(5, -61, 6, 5, hairBase);
+    }
+  }
+
+  // Bespoke silhouette accents, outfits & props for hero + all 10 NPCs
+  if (role === 'Auren' || (color === '#7760ae' && !hero && !role)) {
+    // Tall scholar cap with gold star sigil
+    r(-18, -74, 36, 10, oInk);
+    r(-16, -72, 32, 7, '#5c4694');
+    r(-12, -80, 24, 9, oInk);
+    r(-10, -78, 20, 6, '#7a5eb5');
+    r(-8, -77, 10, 2, '#b9a2eb');
+    r(-16, -67, 32, 3, gold);
+    r(-2, -75, 4, 4, '#fff2b0');
+    if (down) {
+      // Flowing cream-silver sage beard & mustache
+      r(-14, -47, 28, 8, '#cfc7bc');
+      r(-12, -45, 24, 8, '#f0e7d8');
+      r(-8, -38, 16, 7, '#fbf2e1');
+      r(-4, -32, 8, 4, '#fff9eb');
+      r(-11, -46, 22, 2, '#b8ae9e');
+    }
+    // Bound grimoire tome at side with brass corners
+    r(16, -34, 13, 18, oInk);
+    r(17, -33, 11, 16, '#4a233d');
+    r(19, -31, 8, 12, '#f5e1b5');
+    r(19, -29, 8, 1, '#9e6c45');
+    r(19, -25, 8, 1, '#9e6c45');
+    r(17, -33, 3, 3, gold);
+    r(17, -20, 3, 3, gold);
   } else if (role === 'Lyra') {
-    r(-9, -19, 18, 3, '#79f0cb');
-    r(8, -14, 5, 5, '#3b826d');
-    r(10, -13, 1, 3, '#fff9de');
-    r(9, -12, 3, 1, '#fff9de');
+    // Healer headband with emerald emblem
+    r(-17, -66, 34, 5, '#edf8ef');
+    r(-4, -67, 8, 7, oInk);
+    r(-3, -66, 6, 5, '#34a883');
+    r(-1, -65, 2, 3, '#fffde6');
+    r(-2, -64, 4, 1, '#fffde6');
+    if (down) {
+      // Cream healer apron & sash
+      r(-10, -34, 20, 14, '#eff7ee');
+      r(-10, -34, 20, 3, '#72e3bf');
+      r(-2, -29, 4, 6, '#39a381');
+      r(-4, -27, 8, 2, '#39a381');
+    }
+    // Glowing mint medicine vial held at side
+    r(17, -28, 10, 12, oInk);
+    r(19, -31, 6, 4, '#d18d4e');
+    r(18, -27, 8, 10, '#8af5df');
+    r(18, -24, 8, 7, '#3cd1a3');
+    r(19, -26, 2, 5, '#ffffff');
+    glow(c, px(22), px(-22), px(14), '#6ef5cd');
   } else if (role === 'Bram') {
-    r(-7, -18, 14, 9, '#5e3528');
-    r(9, -24, 3, 13, '#6e402a');
-    r(7, -27, 7, 5, '#99a8bd');
+    // Banded leather headband
+    r(-18, -66, 36, 5, '#9c3a2c');
+    r(-16, -65, 32, 2, '#de684c');
+    r(-17, -64, 4, 3, '#ffda78');
+    if (down) {
+      // Thick chestnut beard & riveted forge apron
+      r(-14, -46, 28, 10, '#542a1e');
+      r(-11, -43, 22, 6, '#783f2e');
+      r(-13, -36, 26, 17, '#4d2b22');
+      r(-11, -35, 22, 14, '#6e3d2d');
+      r(-10, -34, 3, 3, '#c8d6e3');
+      r(7, -34, 3, 3, '#c8d6e3');
+    }
+    // Heavy steel blacksmith hammer
+    r(17, -50, 5, 32, '#593322');
+    r(18, -48, 2, 28, '#9e623d');
+    r(11, -56, 17, 11, oInk);
+    r(12, -55, 15, 9, '#7a8a9e');
+    r(13, -54, 13, 3, '#cdd9e6');
+    r(12, -48, 15, 2, '#485263');
   } else if (role === 'Hana') {
-    r(-10, -37, 20, 4, '#fff4dc');
-    r(-6, -16, 12, 7, '#fff2d6');
-    r(9, -22, 3, 12, '#c9884a');
+    // Puffy crisp cream chef toque
+    r(-19, -78, 38, 15, oInk);
+    r(-17, -76, 34, 10, '#f0e2c8');
+    r(-15, -80, 30, 8, '#fff7e6');
+    r(-11, -79, 8, 4, '#ffffff');
+    r(-16, -66, 32, 4, '#d96f62');
+    if (down) {
+      // Clean ruffled kitchen apron
+      r(-11, -34, 22, 15, '#fff4df');
+      r(-11, -34, 22, 3, '#e87d6b');
+      r(-6, -27, 12, 5, '#edd9b8');
+    }
+    // Wooden soup ladle
+    r(17, -46, 4, 28, '#8a522f');
+    r(18, -44, 2, 24, '#cc8952');
+    r(14, -49, 10, 7, oInk);
+    r(15, -48, 8, 5, '#c9884a');
+    r(16, -47, 4, 2, '#f5c782');
   } else if (role === 'Milo') {
-    r(-13, -32, 26, 3, '#f2b84b');
-    r(9, -15, 6, 5, '#ffcf5c');
+    // Wide golden merchant beret with cobalt feather
+    r(-22, -73, 44, 11, oInk);
+    r(-20, -72, 40, 8, '#cf943a');
+    r(-17, -75, 32, 7, '#f7c55c');
+    r(-12, -74, 16, 3, '#ffea9c');
+    r(12, -80, 6, 10, '#3a6db8');
+    r(14, -81, 4, 7, '#7cb5ff');
+    if (down) {
+      // Trimmed brass-button vest
+      r(-3, -36, 6, 15, '#f2ca5c');
+      r(-2, -33, 2, 2, '#5c3c1b');
+      r(-2, -28, 2, 2, '#5c3c1b');
+    }
+    // Overflowing gold coin pouch
+    r(16, -30, 12, 12, oInk);
+    r(17, -29, 10, 10, '#a86728');
+    r(18, -28, 8, 4, '#ffd75e');
+    r(20, -27, 3, 2, '#fff9d1');
   } else if (role === 'Kael') {
-    r(-10, -21, 20, 4, '#a63838');
-    r(-11, -18, 4, 5, '#9ab2c4');
-    r(8, -18, 4, 5, '#9ab2c4');
+    // Disciplined captain brow strap & pauldrons
+    r(-18, -66, 36, 4, '#9c3232');
+    r(-16, -65, 16, 2, '#e35d52');
+    r(-22, -41, 10, 10, oInk);
+    r(-21, -40, 8, 8, '#7c92a6');
+    r(-20, -39, 5, 3, '#dce8f2');
+    r(12, -41, 10, 10, oInk);
+    r(13, -40, 8, 8, '#6a7f94');
+    r(14, -39, 5, 3, '#c9d9e6');
+    if (down) {
+      r(-16, -39, 32, 4, '#a63838');
+    }
+    // Tall guild halberd/spear held straight
+    r(19, -62, 4, 54, '#593322');
+    r(20, -60, 1, 50, '#a66b43');
+    r(16, -72, 10, 14, oInk);
+    r(17, -71, 8, 12, '#9eb3c4');
+    r(18, -70, 3, 9, '#edf6ff');
+    r(17, -59, 8, 3, gold);
   } else if (role === 'Minh') {
-    r(-8, -33, 16, 4, '#ffca6b');
-    r(9, -12, 4, 3, '#ffe49e');
+    // Cozy knitted amber cap with fluffy pom-pom
+    r(-18, -75, 36, 12, oInk);
+    r(-16, -73, 32, 9, '#d99138');
+    r(-14, -76, 28, 6, '#f7c55c');
+    r(-16, -66, 32, 3, '#fff0c4');
+    r(-4, -82, 9, 8, '#fff7dc');
+    r(-2, -80, 5, 4, '#ffffff');
+    // Striped scarf
+    r(-15, -40, 30, 5, '#e85d4a');
+    r(-11, -39, 4, 3, '#fff2c4');
+    r(-1, -39, 4, 3, '#fff2c4');
+    r(9, -39, 4, 3, '#fff2c4');
+    // Little paper star lantern held out
+    r(16, -29, 10, 12, oInk);
+    r(17, -28, 8, 10, '#ffcf5c');
+    r(19, -26, 4, 6, '#fffce0');
+    glow(c, px(21), px(-23), px(16), '#ffcf5c');
   } else if (role === 'Mother') {
-    r(-10, -35, 20, 4, '#e6b27c');
-    r(-6, -18, 12, 8, '#f0a69e');
-    r(9, -18, 5, 7, '#ffcf6b');
-    glow(c, px(11), px(-15), px(12), '#ffcb5e');
+    // Warm bun with peach blossom pin
+    r(-9, -78, 18, 10, oInk);
+    r(-7, -77, 14, 8, '#96543e');
+    r(-5, -76, 8, 3, '#cc8460');
+    r(5, -73, 7, 7, '#ff98b4');
+    r(7, -71, 3, 3, '#fff4b8');
+    if (down) {
+      // Woven shawl & rose apron
+      r(-16, -39, 32, 8, '#f0d8b6');
+      r(-10, -32, 20, 13, '#f2a8a2');
+      r(-10, -32, 20, 2, '#fff0d6');
+    }
+    // Glowing golden basket lantern
+    r(16, -33, 12, 15, oInk);
+    r(17, -32, 10, 13, '#c77a32');
+    r(18, -30, 8, 9, '#ffe282');
+    r(20, -28, 4, 5, '#fffde6');
+    glow(c, px(22), px(-26), px(18), '#ffcb5e');
   } else if (role === 'Sori') {
-    r(-13, -34, 26, 3, '#d9b56a');
-    r(-8, -37, 16, 3, '#eed18a');
-    r(9, -16, 5, 5, '#f46d3d');
+    // Iconic woven conical bamboo hat (non la)
+    r(-28, -68, 56, 7, oInk);
+    r(-26, -67, 52, 5, '#caa054');
+    r(-20, -73, 40, 7, oInk);
+    r(-18, -72, 36, 5, '#e0ba6c');
+    r(-12, -78, 24, 6, oInk);
+    r(-10, -77, 20, 5, '#eed18a');
+    r(-6, -81, 12, 5, '#fae4a6');
+    r(-3, -81, 5, 2, '#fff9db');
+    r(-26, -64, 52, 2, '#996d34');
+    if (down) {
+      // Crimson chin tie ribbon
+      r(-10, -56, 2, 14, '#d94c4c');
+      r(8, -56, 2, 14, '#d94c4c');
+    }
+    // Woven river fruit basket
+    r(15, -29, 13, 12, oInk);
+    r(16, -24, 11, 6, '#c48642');
+    r(17, -28, 4, 4, '#f04f3e');
+    r(21, -28, 4, 4, '#ffcf38');
+    r(19, -27, 3, 2, '#fff4b8');
+  } else if (role === 'Visitor') {
+    // Fur collar & weathered traveler scarf
+    r(-18, -42, 36, 8, oInk);
+    r(-16, -40, 32, 5, '#d1d5de');
+    r(-14, -40, 20, 2, '#f5f7fa');
+    if (up) {
+      // Traveler rucksack backpack
+      r(-14, -40, 28, 22, oInk);
+      r(-12, -38, 24, 18, '#6e4c32');
+      r(-10, -36, 20, 5, '#9e704a');
+      r(-3, -31, 6, 4, gold);
+    }
+    // Tall carved walking staff with cyan compass crystal tip
+    r(19, -58, 4, 52, '#4d3224');
+    r(20, -56, 1, 48, '#8c6244');
+    r(16, -66, 10, 10, oInk);
+    r(17, -65, 8, 8, '#3d9ec4');
+    r(18, -64, 5, 5, '#8ef2ff');
+    r(19, -63, 2, 2, '#ffffff');
+    glow(c, px(21), px(-61), px(14), '#74ebff');
   }
+
   if (hero) {
-    r(-16, -32, 32, 4, ink);
-    r(-14, -33, 28, 3, gold);
-    r(-10, -36, 20, 4, '#bc703b');
-    r(-6, -39, 12, 4, gold);
-    r(-12, -18, 23, 4, '#fd973f');
-    r(-11, -14, 3, 7, '#cd4936');
-    r(-4, -36, 4, 2, '#fff8c4');
-    r(7, -32, 3, 3, '#de4735');
+    // Iconic adventurer broad-brimmed hat with gold band & crimson feather
+    r(-28, -67, 56, 8, oInk);
+    r(-26, -66, 52, 6, '#e0a943');
+    r(-24, -65, 48, 3, '#ffd46e');
+    r(-20, -76, 40, 11, oInk);
+    r(-18, -74, 36, 8, '#a65c2e');
+    r(-16, -77, 32, 6, '#c77a3c');
+    r(-12, -79, 24, 5, '#e8a84a');
+    r(-8, -78, 12, 2, '#fff5bf');
+    r(-18, -67, 36, 3, '#f7cd60');
+    // Crimson feather tucked into right band
+    r(12, -75, 6, 10, oInk);
+    r(13, -74, 4, 8, '#de4735');
+    r(14, -73, 2, 4, '#ff9878');
+    // Flowing amber-red scarf & fluttering tail
+    r(-17, -41, 34, 6, oInk);
+    r(-16, -40, 32, 4, '#fd973f');
+    r(-14, -39, 14, 2, '#ffda8a');
+    r(-22 + sway, -37, 8, 15, oInk);
+    r(-20 + sway, -36, 5, 13, '#d44c37');
+    r(-19 + sway, -35, 2, 9, '#ff8e52');
+    // Diagonal leather adventurer strap
+    if (down) {
+      for (let i = 0; i < 6; i++) r(-11 + i * 3, -36 + i * 3, 4, 3, '#693924');
+    }
+  } else if (!role) {
+    // Generic peer adventurer rim highlight & brass pin
+    r(-14, -71, 28, 3, '#ffefbf77');
+    r(8, -66, 5, 5, gold);
   }
   c.restore();
+}
+
+// Crisp pixel oak-and-brass diorama border around contain-fitted 480x300 rooms.
+export function drawInteriorFrame(c, w = 480, h = 300) {
+  const r = (x, y, bw, bh, tint) => rect(c, x, y, bw, bh, tint);
+  // Outer ink edge
+  r(0, 0, w, 2, '#120b07');
+  r(0, h - 2, w, 2, '#120b07');
+  r(0, 0, 2, h, '#120b07');
+  r(w - 2, 0, 2, h, '#120b07');
+  // Oak bevel body
+  r(2, 2, w - 4, 4, '#5a3520');
+  r(2, h - 6, w - 4, 4, '#3d2214');
+  r(2, 2, 4, h - 4, '#4d2d1b');
+  r(w - 6, 2, 4, h - 4, '#381e12');
+  // Subtle wood highlight edge
+  r(3, 2, w - 6, 1, '#8c5a37');
+  r(2, 3, 1, h - 6, '#7a4b2c');
+  // Inner brass trim frame
+  r(6, 6, w - 12, 1, '#c99750');
+  r(6, 7, w - 12, 1, '#ffe08a99');
+  r(6, h - 8, w - 12, 1, '#9c6e32');
+  r(6, h - 7, w - 12, 1, '#c99750');
+  r(6, 6, 1, h - 12, '#c99750');
+  r(w - 7, 6, 1, h - 12, '#a37636');
+  // Inner ink lip separating border from room artwork
+  r(8, 8, w - 16, 1, '#120b07cc');
+  r(8, h - 9, w - 16, 1, '#120b07cc');
+  r(8, 8, 1, h - 16, '#120b07cc');
+  r(w - 9, 8, 1, h - 16, '#120b07cc');
+
+  // Corner brass plates with stepped pixel rivets
+  const corners = [
+    [1, 1],
+    [w - 13, 1],
+    [1, h - 13],
+    [w - 13, h - 13],
+  ];
+  for (const [cx, cy] of corners) {
+    r(cx, cy, 12, 12, '#120b07');
+    r(cx + 1, cy + 1, 10, 10, '#8f6229');
+    r(cx + 1, cy + 1, 10, 2, '#ffe08a');
+    r(cx + 1, cy + 1, 2, 10, '#e8bc68');
+    r(cx + 3, cy + 3, 6, 6, '#b8833c');
+    r(cx + 4, cy + 4, 4, 4, '#6e471a');
+    r(cx + 5, cy + 5, 2, 2, '#ffe89c');
+  }
+  // Midpoint brass clasps along top & sides
+  for (const [mx, my, mw, mh] of [
+    [Math.round(w / 2) - 8, 1, 16, 7],
+    [Math.round(w / 2) - 8, h - 8, 16, 7],
+    [1, Math.round(h / 2) - 8, 7, 16],
+    [w - 8, Math.round(h / 2) - 8, 7, 16],
+  ]) {
+    r(mx, my, mw, mh, '#120b07');
+    r(mx + 1, my + 1, mw - 2, mh - 2, '#c99750');
+    r(mx + 1, my + 1, mw - 2, 2, '#ffe08a');
+    r(mx + Math.floor(mw / 2) - 1, my + Math.floor(mh / 2) - 1, 2, 2, '#5c3a14');
+  }
 }
 
 export function drawAct2Boss(c, u, v, region, size, clock = 0) {

@@ -466,7 +466,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         <b>
           {npc} · {t(vi, en)}
         </b>{' '}
-        {n === 1 ? '→ ' + labels[place] : n === 2 ? '→ ' + npc : n === 3 ? '♥' : null}
+        {n === 1 ? '→ ' + labels[place] : n === 2 ? '→ ' + npc : n === 3 ? <PixelIcon name="check" size={13} /> : null}
         {dialog === npc &&
           n !== 1 &&
           n !== 3 &&
@@ -539,7 +539,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         : t('Con còn nhớ hạt mầm bên giếng? Mỗi ngày con trở về, nó lại bén rễ sâu hơn. Đó là cách khu vườn này ra đời.', 'Remember the seed by the well? Each time you returned, it took deeper root. That is how this garden grew.')}</p>}
       <p>{t('Mỗi ngày tập trung, cây nở thêm một bông hoa. Hãy nghỉ khi bạn muốn.',
         'Each focus day grows a bloom. Take a break whenever you want.')}</p>
-      <p>✿ {p.blooms || 0} · {t('Ngày khỏe', 'Wellness days')} {p.activeDays || 0}</p>
+      <p className="lan-inline-stat"><PixelIcon name="sparkles" size={14} /> {p.blooms || 0} · {t('Ngày khỏe', 'Wellness days')} {p.activeDays || 0}</p>
       {link(focus?.rest || task.health !== 'break' ? 'focus' : 'tasks', focus?.rest || task.health === 'break' ? t('Đến giờ nghỉ', 'Take a break') : t('Tập trung 25 phút', 'Focus for 25 minutes'))}
       {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
     </>;
@@ -574,20 +574,20 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           </p>
           <div className="lan-grid">
             {mapRooms.map((id) => (
-              <span key={id}>
-                {labels[id]} {id === 'market' ? 'Sori' : staff[id]} {id === room ? '◆' : ''}
+              <span key={id} className={id === room ? 'is-here' : undefined}>
+                {id === room && <PixelIcon name="compass" size={13} />} {labels[id]} {id === 'market' ? 'Sori' : staff[id]}
               </span>
             ))}
           </div>
           <p>{t('Qua cầu phía đông để đến chợ ven sông.', 'Cross the eastern bridge to reach the market.')}</p>
           {route('market')}{route('kitchen')}
           {chapters.slice(0, maxChapter + 1).map(([name], i) => (
-            <p key={name}>
-              {stage >= i * 10 && game.level >= 1 + i * 5 && (i < 5 || p.act2 || stage > 50) ? '◆' : '◇'} {name} · Lv {i * 5 + 1}
+            <p key={name} className="lan-inline-stat">
+              <PixelIcon name={stage >= i * 10 && game.level >= 1 + i * 5 && (i < 5 || p.act2 || stage > 50) ? 'star' : 'map'} size={13} /> {name} · Lv {i * 5 + 1}
             </p>
           ))}
           {stage >= 50 && !p.act2 && (
-            <p>◇ {t('Phần II · Gặp Auren ở thư viện (Lv 26)', 'Act II · Visit Auren at the library (Lv 26)')}</p>
+            <p className="lan-inline-stat"><PixelIcon name="sparkles" size={13} /> {t('Phần II · Gặp Auren ở thư viện (Lv 26)', 'Act II · Visit Auren at the library (Lv 26)')}</p>
           )}
         </>
       );
@@ -602,7 +602,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           <>
             <div className="lan-qhead">
               <b>{sq.steps[spotStep - 1].label}</b>
-              <span className="lan-qbadge is-side">✓ {spotStep}/3</span>
+              <span className="lan-qbadge is-side"><PixelIcon name="check" size={11} /> {spotStep}/3</span>
             </div>
             <p>{t('Đã ghi nhận manh mối! Hãy đi theo chỉ dẫn ánh sáng tới điểm tiếp theo.', 'Clue recorded! Follow the glowing trail to the next spot.')}</p>
             <button onClick={() => { track('sq:' + sqId); talk(''); }}>
@@ -652,7 +652,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           <>
             <div className="lan-qhead">
               <b>{rm.steps[spotStep - 1].label}</b>
-              <span className="lan-qbadge is-rumor">✓ {spotStep}/2</span>
+              <span className="lan-qbadge is-rumor"><PixelIcon name="check" size={11} /> {spotStep}/2</span>
             </div>
             <p>{t('Đã ghi nhận dấu vết! Hãy đi theo chỉ dẫn ánh sáng tới điểm tiếp theo.', 'Spot checked! Follow the glowing trail to the next spot.')}</p>
             <button onClick={() => { track('rumor'); talk(''); }}>
@@ -730,7 +730,9 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <p className="lan-qmeta">{sec.weaponLore}</p>
             <div className="lan-secret-cost">
               <span>{t('Chi phí rèn & mua:', 'Forge & acquire cost:')}</span>
-              <b>{sec.costCoins} ◉ · {sec.costWood} 🪵</b>
+              <b className="lan-inline-stat">
+                {sec.costCoins} <PixelIcon name="coin" size={13} /> · {sec.costWood} <PixelIcon name="wood" size={13} />
+              </b>
             </div>
           </div>
           <div className="lan-cond-list">
@@ -741,7 +743,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             {condRows.map((c) => (
               <div key={c.key} className={`lan-cond-row${c.ok ? ' is-ok' : ''}`}>
                 <div className="lan-cond-top">
-                  <span>{c.ok ? '✓' : '◇'} {c.label}</span>
+                  <span className="lan-inline-stat">
+                    <span className={`well-mark${c.ok ? ' is-done' : ''}`} aria-hidden="true">
+                      {c.ok && <PixelIcon name="check" size={11} />}
+                    </span>
+                    {c.label}
+                  </span>
                   <b>{Math.min(c.cur, c.target)}/{c.target}</b>
                 </div>
                 <div className="lan-cond-bar" aria-hidden="true">
@@ -774,8 +781,9 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 !canBuy,
               )}
               {!canBuy && !p.battle && (
-                <p className="lan-qmeta">
-                  {t(`Cần thêm tài nguyên (hiện có ${game.coins || 0} ◉ · ${p.wood || 0} 🪵).`, `More resources needed (you have ${game.coins || 0} ◉ · ${p.wood || 0} 🪵).`)}
+                <p className="lan-qmeta lan-inline-stat">
+                  {t('Cần thêm tài nguyên (hiện có ', 'More resources needed (you have ')}
+                  {game.coins || 0} <PixelIcon name="coin" size={12} /> · {p.wood || 0} <PixelIcon name="wood" size={12} />).
                 </p>
               )}
               <p className="lan-qmeta">
@@ -838,7 +846,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <section className="lan-qsec">
               <div className="lan-qsec-title">
                 <span>{t('Tin đồn hôm nay', 'Daily Rumor')}</span>
-                <span className="lan-qbadge is-rumor">{rumorStep >= 4 ? t('Xong ✓', 'Done ✓') : `${Math.min(3, rumorStep)}/3`}</span>
+                <span className="lan-qbadge is-rumor">{rumorStep >= 4 ? <><PixelIcon name="check" size={11} /> {t('Xong', 'Done')}</> : `${Math.min(3, rumorStep)}/3`}</span>
               </div>
               <div className={`lan-qcard is-rumor${rumorStep >= 4 ? ' is-done' : ''}`}>
                 <div className="lan-qhead">
@@ -856,7 +864,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     tracked === 'rumor' ? t('Đang theo dõi', 'Tracking') : t('Theo dõi', 'Track'),
                     () => { track('rumor'); talk(''); },
                   )}
-                  {rumorStep >= 4 && <span className="lan-qdone">✓ {t('Hoàn tất', 'Completed')}</span>}
+                  {rumorStep >= 4 && <span className="lan-qdone"><PixelIcon name="check" size={12} /> {t('Hoàn tất', 'Completed')}</span>}
                 </div>
               </div>
             </section>
@@ -867,9 +875,9 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               <span>{t('Nhiệm vụ phụ quanh làng', 'Village Side Quests')}</span>
               <span className="lan-qbadge is-side">{doneSideCount}/{sideIds.length}</span>
             </div>
-            <p className="lan-qmeta">
+            <p className="lan-qmeta lan-inline-stat">
               {doneSideCount >= 3
-                ? t('✓ Đã mở khóa danh hiệu Nhà thám hiểm làng!', '✓ Village Explorer trophy unlocked!')
+                ? <><PixelIcon name="trophy" size={13} /> {t('Đã mở khóa danh hiệu Nhà thám hiểm làng!', 'Village Explorer trophy unlocked!')}</>
                 : t(`Hoàn thành 3 nhiệm vụ để nhận cúp Nhà thám hiểm làng (${doneSideCount}/3).`, `Finish 3 quests to earn the Village Explorer trophy (${doneSideCount}/3).`)}
             </p>
             <div className="lan-qlist">
@@ -881,7 +889,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                   <div key={id} className={`lan-qcard is-side${done ? ' is-done' : ''}`}>
                     <div className="lan-qhead">
                       <b>{sq.title}</b>
-                      <small>{sq.giver} · {done ? '✓' : `${Math.min(4, st)}/4`}</small>
+                      <small className="lan-inline-stat">{sq.giver} · {done ? <PixelIcon name="check" size={11} /> : `${Math.min(4, st)}/4`}</small>
                     </div>
                     <div className="lan-qpips" aria-hidden="true">
                       {[0, 1, 2, 3].map((i) => <i key={i} data-state={done || i < st ? 'done' : i === st && st > 0 ? 'cur' : 'todo'} />)}
@@ -893,7 +901,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                         tracked === 'sq:' + id ? t('Đang theo dõi', 'Tracking') : t('Theo dõi', 'Track'),
                         () => { track('sq:' + id); talk(''); },
                       )}
-                      {done && <span className="lan-qdone">✓ {t('Đã xong', 'Done')}</span>}
+                      {done && <span className="lan-qdone"><PixelIcon name="check" size={12} /> {t('Đã xong', 'Done')}</span>}
                     </div>
                   </div>
                 );
@@ -906,8 +914,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'daily')
       return (
         <>
-          <p>
-            {t('Hôm nay', 'Today')} · {p.quests.length}/6 · {p.chest ? '✓' : t('Rương ở mốc 4', 'Chest at 4')}
+          <p className="lan-inline-stat">
+            {t('Hôm nay', 'Today')} · {p.quests.length}/6 · {p.chest ? <PixelIcon name="check" size={13} /> : t('Rương ở mốc 4', 'Chest at 4')}
           </p>
           {!p.quests.includes('check') && cmd(t('Điểm danh', 'Check in'), 'quest', 'check')}
           {game.rest &&
@@ -933,12 +941,16 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       ];
       return (
         <>
-          <p>
-            {t(
-              'WASD di chuyển · Shift chạy · E tương tác · J nhiệm vụ · Space đánh · Q né · 1 đánh · 2 đỡ · 3 tuyệt kỹ · 4 hồi máu.',
-              'WASD move · Shift run · E interact · J quests · Space attack · Q dodge · 1 attack · 2 guard · 3 skill · 4 heal.',
-            )}
-          </p>
+          <div className="lan-menu-keys" aria-label={t('Phím điều khiển', 'Controls')}>
+            <span><kbd>WASD</kbd> {t('Di chuyển', 'Move')}</span>
+            <span><kbd>Shift</kbd> {t('Chạy', 'Run')}</span>
+            <span><kbd>E</kbd> {t('Tương tác', 'Interact')}</span>
+            <span><kbd>J</kbd> {t('Nhiệm vụ', 'Quests')}</span>
+            <span><kbd>Esc</kbd> {t('Cài đặt', 'Menu')}</span>
+            <span><kbd>Space</kbd> {t('Đánh', 'Attack')}</span>
+            <span><kbd>Q</kbd> {t('Né', 'Dodge')}</span>
+            <span><kbd>1–4</kbd> {t('Kỹ năng', 'Skills')}</span>
+          </div>
           {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
           {button(t('Nhiệm vụ ngày', 'Daily quests'), () => talk('daily'))}
           {link('adventure', t('Nhật ký cốt truyện', 'Story journal'))}
@@ -956,11 +968,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 </div>
               ))}
             </div>
-            <p className="lan-secret-hint">
-              {t(
-                '✦ Mẹo khám phá: Hãy tự dạo bước đến mọi ngóc ngách! Một vài tia sáng li ti kín đáo trong làng, thư viện, chợ và đường hành trình đang cất giữ bí khí cổ xưa.',
-                '✦ Tip: Walk every corner on your own! Faint, quiet sparkles tucked inside the village, library, market, and trail hide ancient secret relics.',
-              )}
+            <p className="lan-secret-hint lan-inline-stat">
+              <PixelIcon name="sparkles" size={15} />
+              <span>{t(
+                'Mẹo khám phá: Hãy tự dạo bước đến mọi ngóc ngách! Một vài tia sáng li ti kín đáo trong làng, thư viện, chợ và đường hành trình đang cất giữ bí khí cổ xưa.',
+                'Tip: Walk every corner on your own! Faint, quiet sparkles tucked inside the village, library, market, and trail hide ancient secret relics.',
+              )}</span>
             </p>
           </section>
           {userId &&
@@ -994,7 +1007,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               io.current.visit(i);
               talk('');
             }}>
-              {(i === fieldRegion ? '◆ ' : i >= 5 ? '★ ' : '') + name + ' · Lv ' + (1 + i * 5)}
+              {i === fieldRegion ? <PixelIcon name="compass" size={13} /> : i >= 5 ? <PixelIcon name="star" size={13} /> : null}
+              {name + ' · Lv ' + (1 + i * 5)}
             </button>,
           )}
         </>
@@ -1005,7 +1019,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           <p>{t('Trang ký ức', 'Memory pages')} · {(p.memories || []).length}/{p.act2 || stage > 50 ? 8 : 5}</p>
           <TypeText text={notes[fieldRegion] || chapters[fieldRegion][2]} npc="memory" />
           {p.memories?.includes(fieldRegion)
-            ? <p>✓ {t('Đã lưu vào Biên niên sử', 'Saved to Chronicle')}</p>
+            ? <p className="lan-inline-stat"><PixelIcon name="check" size={14} /> {t('Đã lưu vào Biên niên sử', 'Saved to Chronicle')}</p>
             : cmd(
                 t('Ghi ký ức của mẹ · +2 gỗ · +10 EXP', 'Keep Mother’s note · +2 wood · +10 XP'),
                 'memory',
@@ -1054,7 +1068,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             if (!p.battle) act('fight', practice ? 'practice' : 'story');
             talk('');
           }}>
-            {practice && !p.battle ? t('Đấu tập miễn phí','Free practice') : p.battle ? t('Sẵn sàng', 'Ready') : t('Sẵn sàng · ⚡ 1', 'Ready · ⚡ 1')}
+            {practice && !p.battle ? t('Đấu tập miễn phí','Free practice') : p.battle ? t('Sẵn sàng', 'Ready') : <>{t('Sẵn sàng', 'Ready')} · <PixelIcon name="energy" size={13} /> 1</>}
           </button>
         </>
       );
@@ -1091,7 +1105,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           ) : (
             stage < 80 && (
               <>
-                {locked && <p>Lv {region * 5 + 1} · ⚡ 1</p>}
+                {locked && <p className="lan-inline-stat">Lv {region * 5 + 1} · <PixelIcon name="energy" size={13} /> 1</p>}
                 <button disabled={busy || locked} onClick={() => {
                   if (stage % 10 !== 3) return talk('briefing');
                   io.current.region = null;
@@ -1099,7 +1113,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                   act('fight', 'story');
                   talk('treasure');
                 }}>
-                  {stage % 10 === 3 ? t('Mở rương', 'Open chest') : t('Chiến đấu · ⚡ 1', 'Fight · ⚡ 1')}
+                  {stage % 10 === 3 ? t('Mở rương', 'Open chest') : <>{t('Chiến đấu', 'Fight')} · <PixelIcon name="energy" size={13} /> 1</>}
                 </button>
               </>
             )
@@ -1131,11 +1145,11 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       const act2Bonus = stage > 50 && stage % 10 === 8;
       return (
         <>
-          <p>
-            {t('Chiến thắng', 'Victory')} · +{game.delta} ◉ · +1 {t('gỗ', 'wood')}
+          <p className="lan-inline-stat">
+            <PixelIcon name="trophy" size={15} /> {t('Chiến thắng', 'Victory')} · +{game.delta} <PixelIcon name="coin" size={13} /> · +1 <PixelIcon name="wood" size={13} />
           </p>
-          {rescuedPet && <p className="vt-note">♥ {rescuedPet.name} — {rescuedPet.rescue}</p>}
-          {act2Bonus && <p className="vt-note">✦ {t('Đồng hành tiếp sức · +3 gỗ · +10 ◉', 'Companion rallied · +3 wood · +10 ◉')}</p>}
+          {rescuedPet && <p className="vt-note lan-inline-stat"><PixelIcon name="heart" size={13} /> {rescuedPet.name} — {rescuedPet.rescue}</p>}
+          {act2Bonus && <p className="vt-note lan-inline-stat"><PixelIcon name="sparkles" size={13} /> {t('Đồng hành tiếp sức · +3 gỗ · +10 xu', 'Companion rallied · +3 wood · +10 coins')}</p>}
           <p>{stage > 0 && stage % 10 === 0 ? chapters[stage / 10 - 1][7] : objective}</p>
           {(stage === 50 || stage === 80) && link('adventure', t('Đoạn kết', 'Ending'))}
         </>
@@ -1156,7 +1170,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       return errands[dialog.slice(4)] === 1 ? (
         cmd(t('Nhặt ', 'Take ') + t(find[1], find[2]), 'errand', dialog.slice(4) + ':find')
       ) : (
-        <p>✓ {dialog.slice(4)}</p>
+        <p className="lan-inline-stat"><PixelIcon name="check" size={14} /> {dialog.slice(4)}</p>
       );
     if (dialog === 'bed')
       return (
@@ -1324,8 +1338,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           )}
           {dialog === 'Bram' && (
             <>
-              <p>
-                {p.wood} 🪵 {t('gỗ', 'wood')}
+              <p className="lan-inline-stat">
+                <PixelIcon name="wood" size={14} /> {p.wood} {t('gỗ', 'wood')}
               </p>
               {[1, 2, 3, 4].map((i) => {
                 const owned = p.loot.includes(i);
@@ -1475,10 +1489,10 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         </div>
       )}
       <div className="lan-hud">
-        <strong>◆ {place}</strong>
-        <button onClick={() => open('journal')}>{arrived && 'E · '}{objective}</button>
+        <strong><PixelIcon name="compass" size={14} /> {place}</strong>
+        <button onClick={() => open('journal')}>{arrived && <kbd className="lan-mini-kbd">E</kbd>}{objective}</button>
         <b>
-          ⚡ {p.energy} · ◉ {game.coins}
+          <PixelIcon name="energy" size={14} /> {p.energy} <PixelIcon name="coin" size={14} /> {game.coins}
         </b>
       </div>
       <RewardNotice player={p}/>
@@ -1502,7 +1516,11 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </button>
               <div className="rpg-subrow">
                 <span className="rpg-job">{jobLabel}</span>
-                {compact && <span className="rpg-mini-res">CP {computedPower} · 🔥 {bestStreak}</span>}
+                {compact && (
+                  <span className="rpg-mini-res">
+                    <PixelIcon name="sword" size={11} /> {computedPower} <PixelIcon name="flame" size={11} /> {bestStreak}
+                  </span>
+                )}
               </div>
             </div>
             <button
@@ -1531,7 +1549,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               <span className="rpg-bar-val">{lv === 50 ? 'MAX' : `${expVal}%`}</span>
             </div>
             <div className="rpg-energy-row" aria-label={t(`Năng lượng ${energy}/5`, `Energy ${energy}/5`)}>
-              <span className="rpg-bar-lbl">⚡</span>
+              <span className="rpg-bar-lbl"><PixelIcon name="energy" size={14} /></span>
               <div className="rpg-pips">
                 {[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < energy} />)}
               </div>
@@ -1543,13 +1561,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <>
               <div className="rpg-power-row">
                 <span className="rpg-cp-chip" title={t('Lực chiến', 'Combat Power')}>
-                  ⚡ CP {computedPower}
+                  <PixelIcon name="sword" size={12} /> CP {computedPower}
                 </span>
                 <span
                   className="rpg-streak-chip"
                   title={t(`Chuỗi hiện tại: ${p.streak || 0} ngày · Cao nhất: ${bestStreak} ngày`, `Current streak: ${p.streak || 0}d · Best: ${bestStreak}d`)}
                 >
-                  🔥 {bestStreak}
+                  <PixelIcon name="flame" size={12} /> {bestStreak}
                 </span>
                 {activeWeapon && (
                   <span
@@ -1557,23 +1575,23 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     style={{ '--wp-accent': activeWeapon.accent }}
                     title={activeWeapon.weaponName + ' · ' + activeWeapon.statsLabel}
                   >
-                    {activeWeapon.glyph} {activeWeapon.weaponName}
+                    <PixelIcon name="sparkles" size={11} /> {activeWeapon.weaponName}
                   </span>
                 )}
               </div>
               <div className="rpg-stats">
-                <span title={t('Tấn công', 'Attack')}>⚔ {game.stats?.attack ?? 0}</span>
-                <span title={t('Phòng thủ', 'Defense')}>🛡 {game.stats?.defense ?? 0}</span>
-                <span title={t('Kỹ năng', 'Skill')}>✦ {game.stats?.skill ?? 0}</span>
-                <span title={t('Xu', 'Coins')} className="is-coin">◉ {game.coins ?? 0}</span>
-                <span title={t('Gỗ', 'Wood')} className="is-wood">🪵 {p.wood ?? 0}</span>
+                <span title={t('Tấn công', 'Attack')}><PixelIcon name="sword" size={12} />{game.stats?.attack ?? 0}</span>
+                <span title={t('Phòng thủ', 'Defense')}><PixelIcon name="shield" size={12} />{game.stats?.defense ?? 0}</span>
+                <span title={t('Kỹ năng', 'Skill')}><PixelIcon name="sparkles" size={12} />{game.stats?.skill ?? 0}</span>
+                <span title={t('Xu', 'Coins')} className="is-coin"><PixelIcon name="coin" size={12} />{game.coins ?? 0}</span>
+                <span title={t('Gỗ', 'Wood')} className="is-wood"><PixelIcon name="wood" size={12} />{p.wood ?? 0}</span>
               </div>
             </>
           )}
 
           <div className="rpg-wellness">
             <button className="rpg-well-btn" onClick={book} aria-label={t('Sổ sức khỏe', 'Wellness journal')}>
-              ♥ {count}/5
+              <PixelIcon name="heart" size={13} /> {count}/5
             </button>
             {!compact && (
               <button className="rpg-well-status" onClick={() => open(focus?.rest || focus?.end ? 'focus' : 'training')}>
@@ -1581,7 +1599,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                   ? t('Lyra · Giờ nghỉ', 'Lyra · Break')
                   : focus?.end
                     ? t('Đang tập trung', 'Focusing')
-                    : (p.quests.includes('plan') ? '✓ ' : '◇ ') + (game.rest ? t('Ngày nghỉ', 'Rest day') : t('Buổi tập', 'Workout'))}
+                    : <><PixelIcon name={p.quests.includes('plan') ? 'check' : 'compass'} size={11} /> {game.rest ? t('Ngày nghỉ', 'Rest day') : t('Buổi tập', 'Workout')}</>}
               </button>
             )}
           </div>
@@ -1597,6 +1615,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       <div className="lan-dock">
         <div
           className="lan-stick"
+          aria-label={t('Cần di chuyển', 'Move pad')}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             stick(e);
@@ -1607,6 +1626,10 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           onLostPointerCapture={reset}
           onPointerCancel={reset}
         >
+          <span className="lan-stick-n" aria-hidden="true" />
+          <span className="lan-stick-s" aria-hidden="true" />
+          <span className="lan-stick-w" aria-hidden="true" />
+          <span className="lan-stick-e" aria-hidden="true" />
           <i />
         </div>
         <div className="lan-keys">
@@ -1636,7 +1659,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </button>
             ))
           ) : (
-            <span>WASD · Shift</span>
+            <span className="lan-keycaps"><kbd>WASD</kbd> <kbd>Shift</kbd></span>
           )}
           {!fighting && (
             <button data-sfx="action" className="lan-action" disabled={!near} onClick={() => io.current.interact?.()}>
@@ -1674,7 +1697,9 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 io.current.wave = Date.now() + 3000;
               }}
             >
-              <span className="lan-ico" aria-hidden="true">✋</span>
+              <span className="lan-ico" aria-hidden="true">
+                <PixelIcon name="sparkles" size={18} />
+              </span>
             </button>
           )}
           <button
@@ -1715,7 +1740,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 <h3>{head}</h3>
               </div>
               <button className="lan-x" aria-label={t('Đóng', 'Close')} onClick={() => talk('')}>
-                ×
+                <PixelIcon name="cross" size={16} />
               </button>
             </header>
             {game.unavailable?.some(action => ({

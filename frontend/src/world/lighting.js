@@ -6,75 +6,124 @@ const SKIN_GLOW = ['#ffcf6e', '#6fffd2', '#82beff', '#d0a3ff', '#ffc44d'];
 
 const ROOM_LIGHTS = {
   village: [
-    [280, 56, 40, '#ffae40'],
-    [354, 56, 40, '#ffae40'],
-    [135, 118, 46, '#ffb84d'],
-    [102, 118, 34, '#ffb84d'],
-    [168, 118, 34, '#ffb84d'],
-    [463, 108, 36, '#ffb84d'],
-    [506, 108, 36, '#ffb84d'],
-    [68, 250, 42, '#ffab3d'],
-    [178, 250, 40, '#ffab3d'],
-    [258, 260, 36, '#ffc25e'],
-    [358, 260, 36, '#ffc25e'],
-    [516, 286, 48, '#ff9d38'],
+    [280, 56, 40, '#ffae40', 1],
+    [354, 56, 40, '#ffae40', 1],
+    [135, 118, 46, '#ffb84d', 1],
+    [102, 118, 34, '#ffb84d', 1],
+    [168, 118, 34, '#ffb84d', 1],
+    [463, 108, 36, '#ffb84d', 1],
+    [506, 108, 36, '#ffb84d', 1],
+    [68, 250, 42, '#ffab3d', 1],
+    [178, 250, 40, '#ffab3d', 1],
+    [258, 260, 36, '#ffc25e', 1],
+    [358, 260, 36, '#ffc25e', 1],
+    [516, 286, 48, '#ff9d38', 1],
   ],
   home: [
-    [240, 62, 66, '#ffe6a3'],
-    [168, 92, 38, '#ffbd54'],
-    [310, 92, 38, '#ffbd54'],
-    [426, 174, 42, '#ffbd54'],
-    [82, 224, 38, '#ffbd54'],
+    [240, 48, 74, '#ffe9a8', 0.2],
+    [24, 68, 46, '#ffe09c', 0.2],
+    [44, 94, 42, '#ffbd54', 1.2],
+    [184, 84, 38, '#ffbe58', 1.2],
+    [297, 74, 34, '#ffc862', 1.6],
+    [432, 178, 46, '#ffbd54', 1.2],
+    [84, 218, 44, '#ffbd54', 1.2],
   ],
   shop: [
-    [240, 62, 62, '#ffe09c'],
-    [132, 92, 42, '#ffbe58'],
-    [348, 92, 42, '#ffbe58'],
+    [240, 44, 72, '#ffe69e', 0.2],
+    [32, 62, 42, '#ffdf9a', 0.2],
+    [446, 62, 42, '#ffdf9a', 0.2],
+    [174, 46, 42, '#ffbd54', 1.1],
+    [306, 46, 42, '#ffbd54', 1.1],
+    [434, 114, 40, '#ffbe58', 1.2],
+    [416, 148, 52, '#b6d8ff', 0.6],
   ],
   care: [
-    [240, 62, 68, '#d4fff0'],
-    [140, 110, 44, '#7bf0c8'],
-    [340, 185, 44, '#ffcf6b'],
+    [240, 44, 76, '#ffebb3', 0.2],
+    [24, 68, 42, '#ffe6a3', 0.2],
+    [179, 82, 46, '#7bf0c8', 0.8],
+    [312, 74, 38, '#ffcf6b', 1.6],
+    [44, 96, 40, '#ffbd54', 1.2],
+    [78, 200, 42, '#ffcf6b', 1.1],
+    [404, 198, 40, '#8ef5cb', 0.7],
   ],
   food: [
-    [240, 82, 76, '#ff9944'],
-    [128, 128, 42, '#ffbb55'],
-    [348, 146, 40, '#ffbd58'],
+    [240, 78, 86, '#ff9940', 1.8],
+    [32, 64, 48, '#ffe09e', 0.2],
+    [446, 64, 48, '#ffe09e', 0.2],
+    [88, 72, 40, '#ffb84d', 0.9],
+    [366, 74, 38, '#ffc85e', 1.6],
   ],
   guild: [
-    [240, 74, 62, '#ffda88'],
-    [135, 110, 44, '#ffaa45'],
-    [345, 110, 44, '#ffaa45'],
+    [34, 62, 48, '#ffdf9c', 0.2],
+    [446, 62, 48, '#ffdf9c', 0.2],
+    [150, 36, 46, '#ffaa45', 1.1],
+    [332, 36, 46, '#ffaa45', 1.1],
+    [184, 78, 42, '#86f0c8', 0.7],
+    [432, 108, 38, '#ffbe58', 1.2],
   ],
   forge: [
-    [240, 86, 86, '#ff7d30'],
-    [138, 112, 44, '#ff9e3d'],
-    [342, 112, 42, '#ffaa45'],
+    [240, 74, 98, '#ff782b', 2.1],
+    [154, 40, 46, '#ff9e3d', 1.1],
+    [325, 40, 46, '#ff9e3d', 1.1],
+    [44, 96, 42, '#ffaa45', 1.2],
+    [414, 214, 48, '#62d9ff', 0.6],
   ],
   library: [
-    [240, 62, 82, '#b6d8ff'],
-    [162, 104, 34, '#ffcb66'],
-    [322, 104, 34, '#ffcb66'],
-    [104, 174, 44, '#ffcb66'],
-    [376, 174, 44, '#ffcb66'],
+    [240, 48, 88, '#9ed4ff', 0.2],
+    [153, 60, 36, '#ffcb66', 1.5],
+    [328, 60, 36, '#ffcb66', 1.5],
+    [100, 152, 48, '#ffcb66', 1.6],
+    [383, 152, 48, '#ffcb66', 1.6],
+    [314, 92, 42, '#99a8ff', 0.8],
   ],
   market: [
-    [106, 88, 42, '#ffcb6b'],
-    [240, 78, 52, '#ffd982'],
-    [372, 88, 42, '#ffcb6b'],
+    [53, 105, 36, '#ffcb6b', 1.0],
+    [158, 105, 36, '#ffcb6b', 1.0],
+    [187, 95, 40, '#ffd478', 1.0],
+    [292, 95, 40, '#ffd478', 1.0],
+    [319, 105, 36, '#ffcb6b', 1.0],
+    [424, 105, 36, '#ffcb6b', 1.0],
   ],
   garden: [
-    [240, 88, 86, '#d9b8ff'],
-    [84, 72, 46, '#7ce8ff'],
-    [398, 72, 46, '#e2a3ff'],
-    [44, 184, 44, '#7ce8ff'],
-    [442, 184, 44, '#e2a3ff'],
+    [240, 88, 86, '#d9b8ff', 0.6],
+    [84, 72, 46, '#7ce8ff', 0.6],
+    [398, 72, 46, '#e2a3ff', 0.6],
+    [44, 184, 44, '#7ce8ff', 0.6],
+    [442, 184, 44, '#e2a3ff', 0.6],
   ],
   field: [
-    [58, 78, 44, '#ffcf6e'],
-    [422, 78, 44, '#ffcf6e'],
-    [42, 220, 44, '#ffcf6e'],
-    [438, 220, 44, '#ffcf6e'],
+    [58, 78, 44, '#ffcf6e', 1],
+    [422, 78, 44, '#ffcf6e', 1],
+    [42, 220, 44, '#ffcf6e', 1],
+    [438, 220, 44, '#ffcf6e', 1],
+  ],
+};
+
+// Diagonal sunlit dustbeams emitted from arched windows inside each interior room.
+const WINDOW_BEAMS = {
+  home: [
+    { x: 212, y: 24, w: 54, dx: -52, dy: 162, color: '#ffe8a8', alpha: 0.085 },
+    { x: 16, y: 50, w: 18, dx: 76, dy: 112, color: '#ffd98a', alpha: 0.075 },
+  ],
+  shop: [
+    { x: 212, y: 24, w: 52, dx: -44, dy: 158, color: '#ffe39c', alpha: 0.08 },
+    { x: 18, y: 48, w: 18, dx: 72, dy: 108, color: '#ffd68a', alpha: 0.065 },
+  ],
+  care: [
+    { x: 212, y: 24, w: 54, dx: -38, dy: 164, color: '#fff0bf', alpha: 0.085 },
+    { x: 16, y: 50, w: 18, dx: 68, dy: 108, color: '#ffe29c', alpha: 0.06 },
+  ],
+  food: [
+    { x: 16, y: 44, w: 22, dx: 82, dy: 120, color: '#ffe1a0', alpha: 0.075 },
+    { x: 432, y: 44, w: 22, dx: -72, dy: 116, color: '#ffd18a', alpha: 0.055 },
+  ],
+  guild: [
+    { x: 18, y: 42, w: 22, dx: 80, dy: 126, color: '#ffe2a3', alpha: 0.07 },
+    { x: 434, y: 42, w: 22, dx: -78, dy: 126, color: '#ffd996', alpha: 0.065 },
+  ],
+  library: [
+    { x: 204, y: 22, w: 72, dx: -26, dy: 176, color: '#a8dcff', alpha: 0.095 },
+    { x: 218, y: 22, w: 40, dx: 24, dy: 164, color: '#d8c2ff', alpha: 0.06 },
   ],
 };
 
@@ -177,6 +226,28 @@ export function createLighting() {
       c.restore();
     }
 
+    // 1b. Diagonal sunlit dustbeams from arched windows in indoor rooms (pixel-stepped soft streaks)
+    const beams = !outdoor && WINDOW_BEAMS[room];
+    if (beams) {
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const pulse = reduced ? 1 : 0.88 + Math.sin(clock * 0.0012) * 0.12;
+      for (const beam of beams) {
+        const steps = 18;
+        for (let i = 0; i < steps; i++) {
+          const k = i / steps;
+          const bx = Math.round(beam.x + beam.dx * k);
+          const by = Math.round(beam.y + beam.dy * k);
+          const bw = Math.round(beam.w * (1 + k * 0.48));
+          const bh = Math.ceil(beam.dy / steps) + 1;
+          c.globalAlpha = beam.alpha * pulse * (1 - k * 0.82);
+          c.fillStyle = beam.color;
+          c.fillRect(bx, by, bw, bh);
+        }
+      }
+      c.restore();
+    }
+
     // 2. Ambient tint strength per room / biome
     let tint;
     let alpha;
@@ -212,8 +283,10 @@ export function createLighting() {
       lightCtx.globalAlpha = 1;
       lightCtx.globalCompositeOperation = 'destination-out';
 
-      for (const [lx, ly, r] of lamps) {
-        punchPool(lightCtx, lx, ly, r + flicker, 0.92);
+      for (let i = 0; i < lamps.length; i++) {
+        const [lx, ly, r, , fw = 1] = lamps[i];
+        const lFlick = reduced ? 0 : Math.sin(clock * 0.007 + i * 2.1) * 1.8 * fw + Math.cos(clock * 0.015 + i * 1.3) * 1.2 * fw;
+        punchPool(lightCtx, lx, ly, r + lFlick, 0.92);
       }
 
       // Player's carried lantern pool
@@ -227,9 +300,11 @@ export function createLighting() {
     // 3. Soft additive warm bloom over lamps & player lantern
     c.save();
     c.globalCompositeOperation = 'lighter';
-    const bloomStrength = outdoor ? 0.09 + night * 0.16 : 0.14;
-    for (const [lx, ly, r, color] of lamps) {
-      addWarmth(c, lx, ly, r * 0.78 + flicker * 0.6, color, bloomStrength);
+    const bloomStrength = outdoor ? 0.09 + night * 0.16 : 0.135;
+    for (let i = 0; i < lamps.length; i++) {
+      const [lx, ly, r, color, fw = 1] = lamps[i];
+      const lFlick = reduced ? 0 : Math.sin(clock * 0.008 + i * 1.7) * 1.6 * fw;
+      addWarmth(c, lx, ly, r * 0.78 + lFlick, color, bloomStrength * (1 + (reduced ? 0 : Math.sin(clock * 0.011 + i) * 0.08 * fw)));
     }
     const heroColor = SKIN_GLOW[player.skin || 0] || SKIN_GLOW[0];
     if (player.lantern >= 1 || !outdoor || night > 0.25) {

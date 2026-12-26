@@ -1,6 +1,7 @@
 /* ==========================================================================
    MEDICAL DISCLAIMER & AI TRANSPARENCY COMPONENTS
-   Uses medtech-theme.css tokens
+   Unified 16-bit oak, parchment & antique-brass pixel theme
+   (All MedicalDisclaimerModal.jsx classes preserved intact.)
    ========================================================================== */
 
 /* 1. Consent Gate Modal */
@@ -8,8 +9,7 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(4px);
+  background-color: rgba(12, 7, 5, 0.82);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -17,80 +17,132 @@
 }
 
 .med-consent-modal {
-  background-color: var(--med-bg-elevated, #ffffff);
-  border: 1px solid var(--med-border-light, #e2e8f0);
-  border-radius: var(--med-radius-lg, 14px);
-  box-shadow: var(--med-shadow-lg);
-  max-width: 500px;
+  max-width: 520px;
   width: 100%;
-  padding: 24px;
-  color: var(--med-navy, #0f172a);
-  font-family: var(--med-font-sans);
+  padding: 26px 24px 22px;
+  box-sizing: border-box;
+  border-radius: 0;
+  border: 3px solid #c99750;
+  color: #f7e9cd;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #3a281d 0%, #241812 58%, #19100c 100%);
+  background-size:
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 100%;
+  background-position:
+    top 7px left 7px, top 7px right 7px, bottom 7px left 7px, bottom 7px right 7px,
+    top 8px left 8px, top 8px right 6px, bottom 6px left 8px, bottom 6px right 6px,
+    0 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 138, 0.22),
+    inset 0 0 0 3px #140d09,
+    0 -3px 0 0 #120b07,
+    0 3px 0 0 #120b07,
+    -3px 0 0 0 #120b07,
+    3px 0 0 0 #120b07,
+    0 10px 0 0 #0a0604,
+    0 20px 42px rgba(0, 0, 0, 0.72);
 }
 
 .med-consent-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
 }
 
 .med-consent-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--med-radius-full, 9999px);
-  background-color: var(--med-warning-bg, #fffbeb);
-  border: 1px solid var(--med-warning-border, #fde68a);
-  color: var(--med-warning, #b45309);
+  width: 42px;
+  height: 42px;
+  border-radius: 0;
+  background-color: #3d2410;
+  border: 2px solid #f0b650;
+  color: #ffe08a;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow: inset 0 2px 0 rgba(255, 240, 196, 0.25), 0 2px 0 #120b07;
 }
 
 .med-consent-title {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--med-navy, #0f172a);
-  line-height: 1.3;
+  font: 800 1.08rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  color: #ffe08a;
+  text-shadow: 0 2px 0 #120b07;
 }
 
 .med-consent-body {
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--med-slate, #334155);
-  margin-bottom: 18px;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: #f0e1c4;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: #1a110b;
+  border: 2px solid #4e3624;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 .med-consent-body p {
   margin: 0 0 10px 0;
 }
 
+.med-consent-body p:last-child {
+  margin-bottom: 0;
+}
+
 .med-consent-checkbox-label {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 11px;
   padding: 12px 14px;
-  background-color: var(--med-warning-bg, #fffbeb);
-  border: 1px solid var(--med-warning-border, #fde68a);
-  border-radius: var(--med-radius-md, 10px);
+  background-color: #332211;
+  border: 2px solid #d99f45;
+  border-radius: 0;
   cursor: pointer;
   margin-bottom: 18px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--med-navy, #0f172a);
-  line-height: 1.45;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff3d2;
+  line-height: 1.48;
   user-select: none;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.35), 0 2px 0 #120b07;
+}
+
+.med-consent-checkbox-label:has(input:checked) {
+  background-color: #173329;
+  border-color: #5ce1b8;
+  color: #d9fff0;
 }
 
 .med-consent-checkbox-label input[type='checkbox'] {
-  margin-top: 3px;
-  width: 16px;
-  height: 16px;
-  accent-color: var(--med-primary, #0284c7);
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  accent-color: #f0b650;
   flex-shrink: 0;
   cursor: pointer;
+}
+
+.med-consent-checkbox-label input[type='checkbox']:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
 }
 
 .med-consent-actions {
@@ -100,25 +152,76 @@
 
 .med-consent-btn {
   width: 100%;
-  padding: 11px 18px;
-  border-radius: var(--med-radius-md, 10px);
-  border: none;
-  background-color: var(--med-primary, #0284c7);
-  color: #ffffff;
-  font-size: 0.95rem;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 0;
+  border: 2px solid #fff2bd;
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  color: #2c1708;
+  font: 800 0.94rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.65);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 224, 0.55),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
   cursor: pointer;
-  transition: var(--med-transition);
+  transition: transform 90ms steps(2), background 90ms steps(2);
 }
 
 .med-consent-btn:hover:not(:disabled) {
-  background-color: var(--med-primary-dark, #0369a1);
+  background: linear-gradient(180deg, #fff1b8 0%, #f7c463 62%, #da9234 100%);
+}
+
+.med-consent-btn:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 .med-consent-btn:disabled {
-  background-color: var(--med-border-strong, #cbd5e1);
-  color: var(--med-muted, #64748b);
+  background: #3d3126;
+  border-color: #6b5642;
+  color: #9e8a72;
+  text-shadow: none;
+  box-shadow: 0 -2px 0 #120b07, 0 2px 0 #120b07, -2px 0 0 #120b07, 2px 0 0 #120b07;
   cursor: not-allowed;
+}
+
+.med-consent-actions:has(.med-consent-cancel) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.med-consent-actions .med-consent-cancel {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #4b3425 0%, #312117 62%, #21150e 100%);
+  color: #fff2d1;
+  font: 700 0.9rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 2px 0 #120b07;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.6),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
+  cursor: pointer;
+}
+
+.med-consent-actions .med-consent-cancel:hover {
+  border-color: #ffe08a;
+  background: linear-gradient(180deg, #634430 0%, #422c1f 62%, #2d1d14 100%);
+}
+
+.med-consent-actions:has(.med-consent-cancel) .med-consent-btn {
+  flex: 1 1 160px;
 }
 
 /* 2. Persistent Disclaimer Banner */
@@ -127,31 +230,32 @@
   align-items: flex-start;
   gap: 10px;
   padding: 10px 14px;
-  background-color: var(--med-warning-bg, #fffbeb);
-  border: 1px solid var(--med-warning-border, #fde68a);
-  border-radius: var(--med-radius-md, 10px);
-  color: var(--med-warning, #b45309);
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  background-color: #fdf3d7;
+  border: 2px solid #c99750;
+  border-radius: 0;
+  color: #5c3a14;
+  font-size: 0.82rem;
+  line-height: 1.48;
   margin-bottom: 12px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #120b07;
 }
 
 .med-disclaimer-banner.is-sticky {
   position: sticky;
   top: 0;
   z-index: 20;
-  box-shadow: var(--med-shadow-xs);
 }
 
 .med-disclaimer-banner-icon {
   flex-shrink: 0;
   margin-top: 1px;
-  color: var(--med-warning, #b45309);
+  color: #9c5b19;
 }
 
 .med-disclaimer-banner-text {
   margin: 0;
-  color: #92400e;
+  color: #4f2f0e;
+  font-weight: 600;
 }
 
 /* 3. AI Transparency & Logic Separation Badges */
@@ -159,34 +263,37 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--med-radius-sm, 6px);
-  background-color: var(--med-info-bg, #f0f9ff);
-  border: 1px solid var(--med-info-border, #bae6fd);
-  color: var(--med-info, #0369a1);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.3;
+  padding: 4px 8px;
+  border-radius: 0;
+  background-color: #1c2f42;
+  border: 2px solid #6fa3c9;
+  color: #d8f0ff;
+  font: 700 0.72rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   margin-top: 6px;
+  box-shadow: 0 2px 0 #120b07;
 }
 
 .deterministic-source-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
-  border-radius: var(--med-radius-sm, 6px);
-  background-color: var(--med-success-bg, #f0fdf4);
-  border: 1px solid var(--med-success-border, #bbf7d0);
-  color: var(--med-success, #15803d);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.3;
+  padding: 4px 8px;
+  border-radius: 0;
+  background-color: #163329;
+  border: 2px solid #5ce1b8;
+  color: #c8ffea;
+  font: 700 0.72rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.med-consent-modal :focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
   .med-consent-modal {
-    padding: 18px;
+    padding: 18px 16px;
   }
   .med-disclaimer-banner {
     font-size: 0.78rem;
@@ -194,17 +301,14 @@
   }
 }
 
-.med-consent-actions:has(.med-consent-cancel) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+@media (prefers-reduced-motion: reduce) {
+  .med-consent-btn,
+  .med-consent-cancel {
+    transition: none;
+  }
 }
-.med-consent-actions .med-consent-cancel {
-  color: #16445b;
-  background: #f1f7fb;
-  border: 1px solid #88afc1;
-  border-radius: 8px;
-  padding: 10px 16px;
-  cursor: pointer;
+
+.vt-still .med-consent-btn,
+.vt-still .med-consent-cancel {
+  transition: none;
 }
-.med-consent-actions:has(.med-consent-cancel) .med-consent-btn { flex: 1 1 160px; }

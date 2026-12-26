@@ -12,6 +12,7 @@ import {
   drawWolfCub,
   homeDecorOverlay,
   villageEvolution,
+  drawInteriorFrame,
 } from './paint';
 import { sample, encounter } from './encounter';
 import { makeTrail } from './guide';
@@ -683,10 +684,10 @@ export default function start(parent, io) {
     const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
 
     if (room === 'home' && p.decor) {
-      homeDecorOverlay(c, p.decor, clock);
+      homeDecorOverlay(c, p.decor, reduced ? 0 : clock);
     }
     if (room === 'village') {
-      villageEvolution(c, p, clock, true);
+      villageEvolution(c, p, reduced ? 0 : clock, true);
       if (p.stage >= 50 || p.activeDays >= 30) {
         const festival = (p.choices || []).slice(0, 5).filter((ch) => ch === 'light').length >= 3;
         for (let i = 0; i < 20; i++) {
@@ -740,7 +741,7 @@ export default function start(parent, io) {
         drawables.push({
           y: tv + 12,
           draw: () => {
-            actor(c, tu - 16, tv + 12, '#41b49d', 'down', 0, false, 0.7, 'Lyra', clock);
+            actor(c, tu - 16, tv + 12, '#41b49d', 'down', 0, false, 0.7, 'Lyra', reduced ? 0 : clock);
             rect(c, tu - 23, tv + 1, 15, 6, '#855333');
             rect(c, tu - 22, tv, 6, 5, '#ffedc5');
             rect(c, tu - 15, tv, 6, 5, '#ffedc5');
@@ -812,7 +813,7 @@ export default function start(parent, io) {
 
       for (const o of targets) {
         const npc = o.type === 'npc';
-        const driftX = npc ? o.x + Math.sin(clock / 2800 + o.y) * (room === 'village' ? 14 : 8) : o.x;
+        const driftX = npc && !reduced ? o.x + Math.sin(clock / 2800 + o.y) * (room === 'village' ? 14 : 8) : o.x;
         const d = Math.hypot(x - driftX, y - o.y);
         if (d < best && d < (npc ? 59 : 33)) {
           closest = o.name;
@@ -837,6 +838,7 @@ export default function start(parent, io) {
         }
 
         if (npc) {
+          const npcStep = reduced ? 0 : Math.sin(clock / 320 + o.y) > 0.45 ? 1 : Math.sin(clock / 320 + o.y) < -0.45 ? -1 : 0;
           drawables.push({
             y: o.y,
             draw: () =>
@@ -846,11 +848,11 @@ export default function start(parent, io) {
                 o.y,
                 colors[o.name] || '#5584d1',
                 'down',
-                Math.sin(clock / 280) > 0 ? 1 : 0,
+                npcStep,
                 false,
                 actorScale,
                 o.name,
-                clock,
+                reduced ? 0 : clock,
               ),
           });
         } else if (o.name === 'guardian') {
@@ -1014,11 +1016,11 @@ export default function start(parent, io) {
             pos.y,
             '#45aeaf',
             distance < 2 ? 'down' : pFacing,
-            distance < 2 ? 0 : Math.sin(clock * 0.022),
+            distance < 2 ? 0 : reduced ? 0 : Math.sin(clock * 0.022),
             false,
             actorScale,
             '',
-            clock,
+            reduced ? 0 : clock,
           );
           tag(c, pos.x, pos.y - 20 - 38 * actorScale, (peer.wave ? '✋ ' : '') + peer.alias, false, logicW);
         },
@@ -1066,11 +1068,11 @@ export default function start(parent, io) {
             y,
             ['#244471', '#229370', '#497db3', '#773cb5', '#b94530'][p.skin || 0],
             dir,
-            moving ? Math.round(Math.sin(clock * 0.024)) : 0,
+            moving && !reduced ? Math.round(Math.sin(clock * 0.024)) : 0,
             true,
             actorScale,
             '',
-            clock,
+            reduced ? 0 : clock,
           );
         }
         const weaponAura = !io.equipped && p.weapon ? WEAPON_AURAS[p.weapon] : '';
@@ -1117,6 +1119,10 @@ export default function start(parent, io) {
       arena: !!arena,
       reduced,
     });
+
+    if (isIndoorRoom(room)) {
+      drawInteriorFrame(c, logicW, logicH);
+    }
 
     if (fade > 0) {
       c.globalAlpha = fade / 250;

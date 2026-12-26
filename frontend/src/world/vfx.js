@@ -239,6 +239,87 @@ export function createVfx() {
     return [(Math.random() * 2 - 1) * amp, (Math.random() * 2 - 1) * amp];
   }
 
+  function drawFlame(c, x, y, w, h, t, reduced, seed = 0, hot = false) {
+    const f = reduced ? 0 : Math.sin(t * 14 + seed) * 2 + Math.cos(t * 23 + seed * 1.7) * 1.5;
+    const cols = Math.max(3, Math.floor(w / 3));
+    for (let i = 0; i < cols; i++) {
+      const k = 1 - Math.abs((i - (cols - 1) / 2) / ((cols + 1) / 2));
+      const ch = Math.max(2, Math.round(h * (0.45 + 0.55 * k) + (reduced ? 0 : Math.sin(t * 17 + i * 1.9 + seed) * (hot ? 3 : 2))));
+      const fx = Math.round(x - w / 2 + i * 3);
+      c.globalAlpha = 0.72;
+      c.fillStyle = hot ? '#ff591a' : '#e85a1c';
+      c.fillRect(fx, Math.round(y - ch), 3, ch);
+      c.globalAlpha = 0.85;
+      c.fillStyle = '#ffbf3b';
+      c.fillRect(fx, Math.round(y - Math.max(2, ch * 0.62)), 3, Math.max(2, Math.round(ch * 0.62)));
+      if (k > 0.35) {
+        c.globalAlpha = 0.92;
+        c.fillStyle = '#fff9c4';
+        c.fillRect(fx, Math.round(y - Math.max(2, ch * 0.32)), 2, Math.max(1, Math.round(ch * 0.32)));
+      }
+    }
+    if (!reduced) {
+      c.globalAlpha = 0.55;
+      c.fillStyle = '#fff5b3';
+      c.fillRect(Math.round(x - 1 + f * 0.4), Math.round(y - h - 2), 2, 2);
+    }
+  }
+
+  function drawCandle(c, x, y, t, reduced, seed = 0) {
+    const sway = reduced ? 0 : Math.round(Math.sin(t * 11 + seed) * 1);
+    const h = reduced ? 4 : 4 + (Math.sin(t * 18 + seed * 2) > 0.25 ? 1 : 0);
+    c.globalAlpha = 0.25;
+    c.fillStyle = '#ffd26b';
+    c.fillRect(Math.round(x - 4), Math.round(y - h - 2), 8, h + 5);
+    c.globalAlpha = 0.92;
+    c.fillStyle = '#ff9d2e';
+    c.fillRect(Math.round(x - 1 + sway * 0.5), Math.round(y - h), 3, h);
+    c.fillStyle = '#fffbe0';
+    c.fillRect(Math.round(x + sway * 0.5), Math.round(y - h + 1), 1, Math.max(2, h - 1));
+  }
+
+  function drawSteam(c, x, y, t, reduced, count = 5, tint = '#f7f3eb') {
+    for (let i = 0; i < count; i++) {
+      const phase = reduced ? i / count : (t * 0.48 + i / count) % 1;
+      const sx = Math.round(x + Math.sin(phase * 6 + i * 1.4 + t * 1.6) * (3 + phase * 4));
+      const sy = Math.round(y - phase * 24);
+      const sz = phase > 0.55 ? 4 : phase > 0.25 ? 3 : 2;
+      c.globalAlpha = (1 - phase) * 0.48;
+      c.fillStyle = tint;
+      c.fillRect(sx - Math.floor(sz / 2), sy, sz, Math.max(2, sz - 1));
+    }
+  }
+
+  function drawGlint(c, x, y, t, reduced, seed = 0, color = '#e8fcff', size = 2) {
+    const pulse = reduced ? 0.65 : (Math.sin(t * 3.8 + seed) + 1) / 2;
+    if (pulse < 0.28) return;
+    c.globalAlpha = 0.35 + pulse * 0.62;
+    c.fillStyle = color;
+    const gx = Math.round(x);
+    const gy = Math.round(y);
+    c.fillRect(gx, gy, size, size);
+    if (pulse > 0.65) {
+      c.fillRect(gx - 2, gy, 1, 1);
+      c.fillRect(gx + size + 1, gy, 1, 1);
+      c.fillRect(gx, gy - 2, 1, 1);
+      c.fillRect(gx, gy + size + 1, 1, 1);
+    }
+    if (pulse > 0.85) {
+      c.fillStyle = '#ffffff';
+      c.fillRect(gx, gy, 1, 1);
+    }
+  }
+
+  function drawDustMotes(c, x, y, rw, rh, t, reduced, color = '#fff2be', count = 9) {
+    for (let i = 0; i < count; i++) {
+      const mx = Math.round(x + ((i * 31 + Math.sin(t * 0.9 + i * 1.7) * 14) % rw));
+      const my = Math.round(y + ((i * 23 + t * (4 + (i % 3) * 2)) % rh));
+      c.globalAlpha = (reduced ? 0.32 : 0.2 + 0.34 * ((Math.sin(t * 2.2 + i) + 1) / 2));
+      c.fillStyle = color;
+      c.fillRect(mx, my, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1);
+    }
+  }
+
   function drawWorldAmbient(c, w, h, room, region, clock, night, reduced) {
     const t = reduced ? 0 : clock * 0.001;
     // Village animated creek shimmer, waterfall foam, and Hana chimney smoke
@@ -268,6 +349,134 @@ export function createVfx() {
         c.arc(525 + Math.sin(t + i) * 4 + phase * 10, 198 - phase * 38, r, 0, Math.PI * 2);
         c.fill();
       }
+      c.restore();
+    } else if (room === 'market') {
+      // Animated river shimmer, pier ripples, swaying lantern glows & pollen motes
+      c.save();
+      for (let i = 0; i < 18; i++) {
+        const band = i % 2 === 0 ? 12 + (i % 4) * 7 : 265 + (i % 3) * 8;
+        const sx = (i * 53 + t * (10 + (i % 3) * 5)) % w;
+        c.globalAlpha = 0.42 + (reduced ? 0 : Math.sin(t * 2.6 + i) * 0.22);
+        c.fillStyle = i % 3 === 0 ? '#e3ffff' : '#8ef2ec';
+        c.fillRect(Math.round(sx), band, i % 2 ? 7 : 4, 2);
+      }
+      // Shoreline foam ripples beneath embankment
+      for (let i = 0; i < 9; i++) {
+        const rx = 44 + i * 48 + Math.round(Math.sin(t * 1.8 + i) * 3);
+        const ry = 259 + (reduced ? 0 : Math.round(Math.cos(t * 2.2 + i) * 1));
+        c.globalAlpha = 0.48;
+        c.fillStyle = '#d4fff5';
+        c.fillRect(rx, ry, 10, 2);
+      }
+      // Warm pulsing paper lantern cores under the 3 canopies
+      for (const [lx, ly] of [
+        [53, 105],
+        [158, 105],
+        [187, 95],
+        [292, 95],
+        [319, 105],
+        [424, 105],
+      ]) {
+        drawGlint(c, lx, ly, t, reduced, lx * 0.1, '#fff5b8', 2);
+      }
+      drawDustMotes(c, 42, 60, 396, 170, t, reduced, '#fff4b3', 10);
+      c.restore();
+    } else if (room === 'food') {
+      // Hearth fire, rising embers, simmering soup steam, table candle & window dustbeams
+      c.save();
+      drawFlame(c, 240, 84, 34, 14, t, reduced, 1.1, false);
+      for (let i = 0; i < 6; i++) {
+        const phase = reduced ? i / 6 : (t * 0.9 + i / 6) % 1;
+        const ex = Math.round(226 + (i * 11) % 28 + Math.sin(t * 3.5 + i) * 3);
+        const ey = Math.round(78 - phase * 22);
+        c.globalAlpha = (1 - phase) * 0.82;
+        c.fillStyle = i % 2 ? '#ffe16e' : '#ff7b33';
+        c.fillRect(ex, ey, 2, 2);
+      }
+      drawSteam(c, 88, 69, t, reduced, 6, '#fff6e8');
+      drawCandle(c, 366, 72, t, reduced, 2.3);
+      drawDustMotes(c, 28, 46, 86, 108, t, reduced, '#ffe9a8', 7);
+      c.restore();
+    } else if (room === 'forge') {
+      // Roaring forge hearth, lively ember sparks, lantern pulses, quench tub steam & gold glint
+      c.save();
+      drawFlame(c, 240, 84, 48, 20, t, reduced, 0.4, true);
+      for (let i = 0; i < 12; i++) {
+        const phase = reduced ? i / 12 : (t * 1.15 + i / 12) % 1;
+        const ex = Math.round(218 + (i * 13) % 44 + Math.sin(t * 4 + i * 1.5) * 5);
+        const ey = Math.round(74 - phase * 30);
+        c.globalAlpha = (1 - phase) * 0.9;
+        c.fillStyle = i % 3 === 0 ? '#fff5a3' : i % 2 ? '#ffae33' : '#ff5522';
+        c.fillRect(ex, ey, 2, 2);
+      }
+      drawCandle(c, 154, 40, t, reduced, 1.2);
+      drawCandle(c, 325, 40, t, reduced, 3.8);
+      drawCandle(c, 44, 96, t, reduced, 5.1);
+      drawSteam(c, 414, 210, t, reduced, 5, '#c4f2ff');
+      drawGlint(c, 414, 214, t, reduced, 4.2, '#b0f4ff', 2);
+      drawGlint(c, 408, 94, t, reduced, 2.7, '#fff2b0', 2);
+      drawGlint(c, 424, 102, t, reduced, 6.1, '#fff5c4', 2);
+      c.restore();
+    } else if (room === 'shop') {
+      // Magic crystal glints, potion shelf sparkles & sunlit window motes
+      c.save();
+      drawGlint(c, 398, 134, t, reduced, 0.5, '#ffb8a8', 2);
+      drawGlint(c, 434, 134, t, reduced, 1.9, '#99e2ff', 2);
+      drawGlint(c, 398, 160, t, reduced, 3.3, '#8affff', 2);
+      drawGlint(c, 434, 160, t, reduced, 4.7, '#e8b3ff', 2);
+      drawDustMotes(c, 384, 118, 62, 54, t, reduced, '#c8f0ff', 7);
+      drawGlint(c, 86, 56, t, reduced, 2.2, '#99ffd6', 1);
+      drawGlint(c, 378, 60, t, reduced, 5.4, '#88d4ff', 1);
+      drawCandle(c, 174, 46, t, reduced, 0.7);
+      drawCandle(c, 306, 46, t, reduced, 2.9);
+      drawCandle(c, 434, 112, t, reduced, 4.1);
+      drawDustMotes(c, 176, 40, 120, 130, t, reduced, '#ffe9a8', 8);
+      c.restore();
+    } else if (room === 'library') {
+      // Candle flickers, crystal orb arcane glints, astrolabe shimmer & stained-glass dust motes
+      c.save();
+      drawCandle(c, 153, 56, t, reduced, 0.3);
+      drawCandle(c, 328, 56, t, reduced, 2.1);
+      drawCandle(c, 100, 148, t, reduced, 4.4);
+      drawCandle(c, 383, 148, t, reduced, 5.8);
+      drawGlint(c, 314, 90, t, reduced, 1.1, '#a8e2ff', 2);
+      drawGlint(c, 319, 86, t, reduced, 3.5, '#e0b8ff', 1);
+      drawGlint(c, 182, 82, t, reduced, 2.4, '#ffeb9c', 2);
+      drawDustMotes(c, 294, 62, 42, 46, t, reduced, '#c4d8ff', 6);
+      drawDustMotes(c, 178, 36, 128, 150, t, reduced, '#ccecff', 10);
+      c.restore();
+    } else if (room === 'home') {
+      // Cozy candle flicker, lantern pulses & warm window dust motes
+      c.save();
+      drawCandle(c, 297, 72, t, reduced, 1.5);
+      drawGlint(c, 44, 94, t, reduced, 0.4, '#ffea9c', 2);
+      drawGlint(c, 184, 84, t, reduced, 2.8, '#ffea9c', 2);
+      drawGlint(c, 84, 218, t, reduced, 3.9, '#ffea9c', 2);
+      drawGlint(c, 432, 178, t, reduced, 5.1, '#ffea9c', 2);
+      drawDustMotes(c, 168, 38, 124, 140, t, reduced, '#ffefba', 9);
+      c.restore();
+    } else if (room === 'care') {
+      // Desk candle flicker, herbal healing mint sparks & warm sunlit dust motes
+      c.save();
+      drawCandle(c, 312, 72, t, reduced, 0.9);
+      drawGlint(c, 179, 82, t, reduced, 1.7, '#99ffd6', 2);
+      drawGlint(c, 404, 198, t, reduced, 3.4, '#99ffd6', 2);
+      drawDustMotes(c, 168, 60, 26, 36, t, reduced, '#9cffd8', 4);
+      drawDustMotes(c, 392, 172, 26, 36, t, reduced, '#a8ffe0', 4);
+      drawGlint(c, 44, 96, t, reduced, 2.5, '#ffe89c', 2);
+      drawGlint(c, 78, 200, t, reduced, 4.8, '#ffe89c', 2);
+      drawDustMotes(c, 182, 38, 118, 142, t, reduced, '#fff3bf', 8);
+      c.restore();
+    } else if (room === 'guild') {
+      // Subtle steel armor glints, warm lantern flickers & side window dust motes
+      c.save();
+      drawCandle(c, 150, 36, t, reduced, 0.8);
+      drawCandle(c, 332, 36, t, reduced, 2.4);
+      drawGlint(c, 184, 78, t, reduced, 1.5, '#a8ffdf', 2);
+      drawCandle(c, 432, 108, t, reduced, 3.9);
+      drawGlint(c, 134, 64, t, reduced, 0.6, '#e8f4ff', 2);
+      drawGlint(c, 338, 64, t, reduced, 4.3, '#e8f4ff', 2);
+      drawDustMotes(c, 28, 48, 86, 112, t, reduced, '#ffe9b3', 6);
       c.restore();
     }
 

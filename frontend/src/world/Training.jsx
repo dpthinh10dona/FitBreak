@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../useLanguage';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
+import { PixelIcon } from './PixelIcons';
 
 const motions = {
   'walking': 'walk', 'đi bộ': 'walk',
@@ -125,10 +126,10 @@ export default function Training({ exercises, complete, pending, close, guest, n
     step(index+1);
   }
   return <section className="well-training">
-    <header>◆ Kael · {guest ? t('Buổi tập mẫu','Demo session') : t('Sân tập','Training yard')} · {Math.min(index+1,exercises.length)}/{exercises.length}</header>
+    <header className="well-train-head"><PixelIcon name="sword" size={16} /> Kael · {guest ? t('Buổi tập mẫu','Demo session') : t('Sân tập','Training yard')} · {Math.min(index+1,exercises.length)}/{exercises.length}</header>
     <Coach moving={running && !!left && !rest} motion={motion}/>
     {!item ? <>
-      <h3>{t('Kết thúc buổi tập','Session ended')} · {done}/{exercises.length} ✓</h3>
+      <h3 className="well-train-done">{t('Kết thúc buổi tập','Session ended')} · {done}/{exercises.length} <PixelIcon name="check" size={16} /></h3>
       <p>{t('Bài bỏ qua vẫn còn trong lịch.','Skipped exercises stay on your plan.')}</p>
     </> : <>
       <h3>{rest ? t('Nghỉ giữa hai bài','Rest between exercises') : name}</h3>

@@ -1,9 +1,9 @@
 .vt {
   --gold: #ffdb8c;
   --line: #ffffff26;
-  background: #091e22;
-  color: #f2f5ed;
-  border-radius: 20px;
+  background: #1a110c;
+  color: #f7ead0;
+  border-radius: 0;
   overflow: hidden;
   box-shadow: 0 15px 35px #05192229;
   font: 500 15px/1.55 system-ui;
@@ -56,7 +56,7 @@
   margin-right: 7px;
 }
 .vt button {
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid #d3e6ce42;
   background: #1d393c;
   color: #f3f4eb;
@@ -66,6 +66,10 @@
   font: 600 14px/1.4 system-ui;
   margin: 3px;
   transition: background 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 .vt nav button {
   background: none;
@@ -307,7 +311,7 @@
   background: linear-gradient(140deg, #143439, #0b2429);
   padding: 24px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 0;
   min-width: 0;
 }
 .vt-row {
@@ -666,8 +670,46 @@
   color: #f7ead0;
   border: 3px solid #c99750;
   box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.16),
     0 0 0 3px #120b07,
     0 8px 0 #0b0604;
+}
+.vt-inline-stat {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vt-stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+.vt-stat-strip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 2px solid #755635;
+  background: #17100c;
+  color: #fff2d1;
+  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+.vt-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #7a5c39;
+  background: #160f0b;
+  color: #82f0be;
+}
+.vt-mark.is-done {
+  border-color: #7de8b2;
+  background: #1d4232;
 }
 .vt header,
 .vt .vt-controls {
@@ -681,9 +723,18 @@
   gap: 6px;
 }
 .vt article {
-  background: linear-gradient(180deg, #2d1f16 0%, #1f150f 100%);
+  background-color: #211610;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(180deg, #2d1f16 0%, #1f150f 100%);
+  background-size: 3px 3px, 3px 3px, 3px 3px, 3px 3px, 100% 100%;
+  background-position: left 4px top 4px, right 4px top 4px, left 4px bottom 4px, right 4px bottom 4px, 0 0;
+  background-repeat: no-repeat;
   border: 2px solid #755635;
-  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.08), 0 4px 0 #0d0704;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.1), 0 4px 0 #0d0704;
 }
 .vt-row {
   border-top-color: rgba(184, 138, 78, 0.28);
@@ -749,6 +800,22 @@
 .vt progress::-webkit-progress-bar {
   background: #241913;
   border-color: #120b07;
+  border-radius: 0;
+}
+.vt progress::-webkit-progress-value {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(18, 11, 7, 0.45) 10px, rgba(18, 11, 7, 0.45) 12px),
+    #ffcd6e;
+}
+.vt-bars div:first-child progress::-webkit-progress-value {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(18, 11, 7, 0.45) 10px, rgba(18, 11, 7, 0.45) 12px),
+    #6be3af;
+}
+.vt-bars div:last-child progress::-webkit-progress-value {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(18, 11, 7, 0.45) 10px, rgba(18, 11, 7, 0.45) 12px),
+    #ff8169;
 }
 
 /* Act II zones, notes, trial cards & parallax atmosphere */
@@ -933,7 +1000,8 @@
   position: absolute;
   width: 150px;
   height: 150px;
-  border-radius: 50%;
+  border-radius: 0;
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
   background: radial-gradient(circle, rgba(255, 152, 68, 0.42) 0%, rgba(196, 68, 42, 0.16) 50%, transparent 72%);
   z-index: -1;
   animation: vtBossAura 3s ease-in-out infinite;
@@ -962,12 +1030,13 @@
 
 .vt-guild-boss-ring {
   position: absolute;
-  width: 148px;
-  height: 148px;
-  border-radius: 50%;
-  border: 2px dashed rgba(255, 216, 128, 0.38);
+  width: 146px;
+  height: 146px;
+  border-radius: 0;
+  clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%);
+  border: 2px dashed rgba(255, 216, 128, 0.4);
   z-index: -1;
-  animation: vtBossRing 18s linear infinite;
+  animation: vtBossRing 18s steps(16, end) infinite;
 }
 
 .vt-guild-boss-stage .vt-raid {
@@ -991,9 +1060,10 @@
   bottom: 14px;
   width: 136px;
   height: 16px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.2) 70%, transparent 100%);
-  border-bottom: 2px solid rgba(201, 151, 80, 0.35);
+  border-radius: 0;
+  clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.32) 100%);
+  border-bottom: 2px solid rgba(201, 151, 80, 0.45);
   z-index: -1;
 }
 
@@ -1147,9 +1217,11 @@
 
 .vt-hp-fill {
   height: 100%;
-  background: linear-gradient(180deg, #ff996c 0%, #d9462f 52%, #962218 100%);
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 14px, rgba(18, 11, 7, 0.42) 14px, rgba(18, 11, 7, 0.42) 16px),
+    linear-gradient(180deg, #ff996c 0%, #d9462f 52%, #962218 100%);
   box-shadow: inset 0 2px 0 rgba(255, 224, 184, 0.45);
-  transition: width 360ms ease;
+  transition: width 360ms steps(12, end);
 }
 
 .vt-hp-fill.is-rage {
@@ -1322,9 +1394,11 @@
 
 .vt-spirit-fill {
   height: 100%;
-  background: linear-gradient(90deg, #c96f1d 0%, #f5a638 52%, #ffe482 100%);
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 12px, rgba(18, 11, 7, 0.4) 12px, rgba(18, 11, 7, 0.4) 14px),
+    linear-gradient(90deg, #c96f1d 0%, #f5a638 52%, #ffe482 100%);
   box-shadow: 0 0 14px rgba(255, 206, 94, 0.48), inset 0 2px 0 rgba(255, 250, 218, 0.45);
-  transition: width 320ms ease;
+  transition: width 320ms steps(10, end);
 }
 
 .vt-spirit-tick {

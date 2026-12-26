@@ -58,7 +58,7 @@
 .lan-close {
   font: 600 15px system-ui;
   border: 1px solid #657981;
-  border-radius: 5px;
+  border-radius: 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -104,7 +104,7 @@
   box-shadow:
     0 0 0 5px #141725,
     0 20px 44px #09112399;
-  border-radius: 6px;
+  border-radius: 0;
   max-height: 96%;
   overflow: auto;
 }
@@ -198,23 +198,45 @@ body:has(.lan-panel) {
     padding: 6px;
   }
   .lan-stick {
-    width: 88px;
-    height: 88px;
+    position: relative;
+    width: 92px;
+    height: 92px;
     display: grid;
     place-items: center;
-    border: 2px solid #617989;
-    border-radius: 50%;
-    background: #091929;
+    border: 3px solid #c99750;
+    border-radius: 0;
+    clip-path: polygon(
+      24% 0, 76% 0, 100% 24%, 100% 76%,
+      76% 100%, 24% 100%, 0 76%, 0 24%
+    );
+    background: #1a110c;
     touch-action: none;
+    box-shadow: inset 0 0 0 3px #120b07, inset 0 0 0 5px #4f3826, 0 4px 0 #0b0604;
   }
   .lan-stick i {
-    width: 39px;
-    height: 39px;
-    border-radius: 50%;
-    border: 2px solid #eee2b6;
-    background: #dfa65b;
+    width: 34px;
+    height: 34px;
+    border-radius: 0;
+    clip-path: polygon(
+      22% 0, 78% 0, 100% 22%, 100% 78%,
+      78% 100%, 22% 100%, 0 78%, 0 22%
+    );
+    border: 2px solid #fff2bd;
+    background: linear-gradient(180deg, #ffe89a 0%, #cf872c 100%);
+    box-shadow: inset 0 -3px 0 #8f521c;
     transform: translate(var(--x, 0), var(--y, 0));
   }
+  .lan-stick span {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #a87d47;
+    pointer-events: none;
+  }
+  .lan-stick-n { top: 8px; left: 50%; transform: translateX(-50%); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .lan-stick-s { bottom: 8px; left: 50%; transform: translateX(-50%); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .lan-stick-w { left: 8px; top: 50%; transform: translateY(-50%); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+  .lan-stick-e { right: 8px; top: 50%; transform: translateY(-50%); clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .lan-dock {
     padding: 7px 10px;
     touch-action: none;
@@ -259,7 +281,7 @@ body:has(.lan-panel) {
 .lan-close {
   min-height: 46px;
   border: 2px solid #627c82;
-  border-radius: 7px;
+  border-radius: 0;
   background: linear-gradient(180deg, #294c59, #183342);
   color: var(--lan-light);
   box-shadow: 0 3px 0 var(--lan-edge), inset 0 1px #ffffff30;
@@ -292,7 +314,7 @@ body:has(.lan-panel) {
   place-items: center;
   padding: 2px 5px;
   border: 1px solid currentColor;
-  border-radius: 4px;
+  border-radius: 0;
   background: #071c2b38;
   font: 700 11px/1 system-ui;
   letter-spacing: .01em;
@@ -346,7 +368,7 @@ body:has(.lan-panel) {
   background: linear-gradient(180deg, #bb6650, #89423f);
 }
 .lan-dialog {
-  border-radius: 9px;
+  border-radius: 0;
   border-color: #f1c56e;
   background: linear-gradient(150deg, #23445a, #10283c 52%, #0b1c2c);
 }
@@ -480,7 +502,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 0;
   width: max-content;
   max-width: 94%;
-  border-radius: 10px;
+  border-radius: 0;
   background: #091e30ed;
   box-shadow: 0 2px 0 #04142180;
 }
@@ -501,12 +523,12 @@ body:has(.lan) { overflow: hidden; }
   padding-inline: 14px;
 }
 .lan-dock :is(button, .lan-stick) { pointer-events: auto; }
-.lan-keys > span { background: #081d2ddd; padding: 6px; border-radius: 5px; }
+.lan-keys > span { background: #081d2ddd; padding: 6px; border-radius: 0; }
 .lan-error {
   max-width: min(440px, 96%);
   right: 2%;
   top: 12%;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 10px;
 }
 @media (max-width: 1200px) {
@@ -541,7 +563,7 @@ body:has(.lan) { overflow: hidden; }
   padding: 3px 9px;
   white-space: normal;
   border: 1px solid #e3ae57;
-  border-radius: 4px;
+  border-radius: 0;
   box-shadow: 0 2px 0 #081421b5;
   font: 700 clamp(13px, 1.15vw, 19px)/1.35 system-ui;
   color: #fff3cf;
@@ -556,9 +578,10 @@ body:has(.lan) { overflow: hidden; }
   width: 100%;
   height: min(32vh, 240px);
   object-fit: contain;
-  background: #fff;
-  border: 3px solid #d29a52;
-  border-radius: 8px;
+  background: #140d09;
+  border: 3px solid #c99750;
+  border-radius: 0;
+  box-shadow: 0 3px 0 #120b07;
   margin-bottom: 10px;
 }
 .lan-dialog a { color: #91e9db; }
@@ -586,7 +609,7 @@ body:has(.lan) { overflow: hidden; }
   padding: 9px 16px;
   align-items: center;
   border: 1px solid #d0a55f;
-  border-radius: 10px;
+  border-radius: 0;
   background: #081c2df2;
   box-shadow: 0 3px #10152688;
   pointer-events: none;
@@ -599,7 +622,7 @@ body:has(.lan) { overflow: hidden; }
   border: none;
   width: 100%;
   height: 9px;
-  border-radius: 3px;
+  border-radius: 0;
   margin-top: 4px;
   overflow: hidden;
   appearance: none;
@@ -675,7 +698,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-guide header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; clear: both; }
 .lan-guide header strong { white-space: nowrap; color: #90efd1; font-size: 14px; }
 .lan-progress { display: flex; gap: 5px; margin: 12px 0 22px; }
-.lan-progress i { flex: 1; height: 6px; border-radius: 2px; background: #395365; }
+.lan-progress i { flex: 1; height: 6px; border-radius: 0; background: #395365; }
 .lan-progress i[data-active=true] { background: #70dfbc; }
 .lan-guide h4 { font-size: 21px; margin: 0; color: #ffe3a7; }
 .lan .lan-guide p { font-size: 15px; line-height: 1.55; color: #cde4ed; }
@@ -860,7 +883,16 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-hud {
   border-radius: 0;
   border: 2px solid var(--lan-brass);
-  background: linear-gradient(180deg, #3a281d 0%, #241812 65%, #19100c 100%);
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(180deg, #3a281d 0%, #241812 65%, #19100c 100%);
+  background-size: 3px 3px, 3px 3px, 3px 3px, 3px 3px, 100% 100%;
+  background-position: left 3px top 3px, right 3px top 3px, left 3px bottom 3px, right 3px bottom 3px, 0 0;
+  background-repeat: no-repeat;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.2),
     inset 0 -3px 0 rgba(12, 7, 5, 0.52),
@@ -872,19 +904,41 @@ body:has(.lan) { overflow: hidden; }
     0 8px 16px rgba(0, 0, 0, 0.48);
 }
 .lan-hud strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: #ffe08a;
   font: 800 16px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #120b07;
   padding: 6px 14px 2px;
 }
+.lan-hud b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px 6px;
+}
 .lan .lan-hud button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #f7ead0;
   font: 600 15px/1.3 system-ui, sans-serif;
   text-shadow: 0 1px 0 #120b07;
   padding: 3px 14px 7px;
   border-radius: 0;
   transition: color 100ms ease;
+}
+.lan-mini-kbd {
+  min-width: 18px !important;
+  min-height: 18px !important;
+  padding: 1px 4px !important;
+  border-radius: 0 !important;
+  border: 1.5px solid #c99750 !important;
+  background: #140d09 !important;
+  color: #ffe08a !important;
+  font: 800 10px/1 ui-monospace, Consolas, monospace !important;
 }
 .lan .lan-hud button:hover:not(:disabled) {
   color: #ffe699;
@@ -917,15 +971,18 @@ body:has(.lan) { overflow: hidden; }
   text-shadow: 0 1px 0 rgba(255, 248, 214, 0.6);
 }
 
-/* Interact (E) button & WASD hint badge */
+/* Interact (E) button & crisp pixel WASD/Shift keycaps */
 .lan .lan-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border-radius: 0;
   border: 2px solid #7d5d38;
-  background: rgba(24, 16, 11, 0.9);
+  background: rgba(24, 16, 11, 0.92);
   color: #e6d1ab;
-  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  letter-spacing: 0.08em;
-  padding: 9px 11px;
+  font: 700 12px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.06em;
+  padding: 6px 8px;
   text-shadow: 0 1px 0 #0d0704;
   box-shadow:
     inset 0 -2px 0 rgba(0, 0, 0, 0.45),
@@ -934,6 +991,78 @@ body:has(.lan) { overflow: hidden; }
     -2px 0 0 0 #120b07,
     2px 0 0 0 #120b07,
     0 4px 0 0 #0c0704;
+}
+.lan .lan-keycaps kbd {
+  border-radius: 0;
+  border: 2px solid #9c7442;
+  background: #140d09;
+  color: #ffe08a;
+  font: 800 11px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  padding: 3px 6px;
+  box-shadow: inset 0 -2px 0 #080403;
+}
+.lan-menu-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 9px 10px;
+  border: 2px solid #6b4f31;
+  background: rgba(18, 12, 8, 0.62);
+}
+.lan-menu-keys span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #e8d8bc !important;
+}
+.lan-menu-keys kbd {
+  border-radius: 0;
+  border: 2px solid #a87d47;
+  background: #140d09;
+  color: #ffe08a;
+  font: 800 10.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  padding: 3px 5px;
+  min-width: 34px;
+  box-shadow: inset 0 -2px 0 #080403;
+}
+.lan-inline-stat {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lan-fruit-basket {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.lan-fruit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 2px solid #8c693d;
+  background: #18100c;
+  color: #ffefc4;
+  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  box-shadow: inset 0 -2px 0 #0c0704;
+}
+.lan-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+.lan-grid span.is-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: #ffe08a;
+  background: #38271b;
+  color: #ffe89a;
 }
 .lan .lan-action {
   min-height: 46px;
@@ -1012,7 +1141,16 @@ body:has(.lan) { overflow: hidden; }
   padding: 0 18px 20px;
   border-radius: 0;
   border: 3px solid #c99750;
-  background: linear-gradient(180deg, #332319 0%, #231711 58%, #18100c 100%);
+  background-color: #231711;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(180deg, #332319 0%, #231711 58%, #18100c 100%);
+  background-size: 4px 4px, 4px 4px, 4px 4px, 4px 4px, 100% 100%;
+  background-position: left 6px bottom 6px, right 6px bottom 6px, left 6px top 6px, right 6px top 6px, 0 0;
+  background-repeat: no-repeat;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.22),
     inset 0 0 0 3px #140d09,
@@ -1125,12 +1263,15 @@ body:has(.lan) { overflow: hidden; }
   margin-bottom: 4px;
 }
 .lan .lan-dialog button:not(.lan-x)::before {
-  content: '◆';
-  color: #ffcf5c;
-  font-size: 10px;
-  margin-right: 0;
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #ffcf5c;
+  border: 1px solid #120b07;
+  transform: rotate(45deg);
+  margin-right: 2px;
   flex: none;
-  text-shadow: 0 1px 0 #120b07;
 }
 .lan .lan-dialog button:not(.lan-x):hover:not(:disabled) {
   border-color: #ffe07d;
@@ -1173,7 +1314,7 @@ body:has(.lan) { overflow: hidden; }
     0 3px 0 0 #0d0704;
 }
 .lan .lan-dialog button:not(.lan-x):disabled::before {
-  color: #6b5c49;
+  background: #6b5c49;
 }
 .lan .lan-dialog button.lan-switch {
   border: 2px dashed #7a5c39;
@@ -1240,7 +1381,16 @@ body:has(.lan) { overflow: hidden; }
 .lan-vitals {
   border-radius: 0;
   border: 2px solid #c99750;
-  background: linear-gradient(180deg, #332319 0%, #1d140f 100%);
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(#ffe08a, #ffe08a),
+    linear-gradient(180deg, #332319 0%, #1d140f 100%);
+  background-size: 3px 3px, 3px 3px, 3px 3px, 3px 3px, 100% 100%;
+  background-position: left 3px top 3px, right 3px top 3px, left 3px bottom 3px, right 3px bottom 3px, 0 0;
+  background-repeat: no-repeat;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.2),
     0 -2px 0 0 #120b07,
@@ -1251,12 +1401,17 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-vitals progress {
   border-radius: 0;
-  height: 11px;
+  height: 12px;
   border: 2px solid #120b07;
   background: #261b15;
 }
 .lan-vitals progress::-webkit-progress-bar {
   background: #261b15;
+}
+.lan-vitals progress::-webkit-progress-value {
+  background:
+    repeating-linear-gradient(90deg, transparent 0, transparent 12px, rgba(18, 11, 7, 0.45) 12px, rgba(18, 11, 7, 0.45) 14px),
+    var(--health);
 }
 .lan .lan-keys .lan-combat {
   border-radius: 0;
@@ -1325,12 +1480,14 @@ body:has(.lan) { overflow: hidden; }
     0 4px 0 0 #0d0704;
 }
 .lan-stick {
-  border-color: #b88a4e;
-  background: rgba(24, 16, 11, 0.85);
+  border-color: #c99750;
+  border-radius: 0;
+  background: #1a110c;
   box-shadow: inset 0 0 0 4px #3d2b1f, 0 4px 0 #120b07;
 }
 .lan-stick i {
   border-color: #fff2bd;
+  border-radius: 0;
   background: linear-gradient(180deg, #ffe394, #cf872c);
 }
 
@@ -1453,7 +1610,9 @@ body:has(.lan) { overflow: hidden; }
   white-space: nowrap;
 }
 .lan-qbadge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 6px;
   border: 1.5px solid #8c693d;
   background: #17100c;
@@ -1514,6 +1673,9 @@ body:has(.lan) { overflow: hidden; }
   font-size: 13px !important;
 }
 .lan-qdone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: #82f0be;
   font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
@@ -1685,10 +1847,18 @@ body:has(.lan) { overflow: hidden; }
   color: #8df0c4 !important;
 }
 .lan-cond-bar {
-  height: 6px;
-  border: 1px solid #120b07;
+  position: relative;
+  height: 8px;
+  border: 1.5px solid #120b07;
   background: #241913;
   overflow: hidden;
+}
+.lan-cond-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0, transparent 10px, rgba(18, 11, 7, 0.5) 10px, rgba(18, 11, 7, 0.5) 12px);
 }
 .lan-cond-bar i {
   display: block;

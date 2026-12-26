@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../useLanguage';
 import { drawAct2Boss } from '../world/paint';
 import { audio } from '../world/audio';
+import { PixelIcon } from '../world/PixelIcons';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import {
@@ -427,15 +428,15 @@ export default function Adventure({
         <>
           {' '}
           <header>
-            <strong>✧ VITALIA</strong>
+            <strong className="vt-inline-stat"><PixelIcon name="lantern" size={18} /> VITALIA</strong>
             <span>
               {name}{p.job && ' · ' + jobName(p.job)} {title(p.title)} · Lv {lv}
             </span>
             <span>
               <progress aria-label="XP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} {t('EXP', 'XP')}
             </span>
-            <span>
-              ⚡ {p.energy}/5 ◉ {game.coins}
+            <span className="vt-inline-stat">
+              <PixelIcon name="energy" size={14} /> {p.energy}/5 <PixelIcon name="coin" size={14} /> {game.coins}
             </span>
             <button
               onClick={() => {
@@ -460,7 +461,7 @@ export default function Adventure({
       <div role="status" className="vt-notice" key={game.revision}>
         {message}
         {delta !== 0 && (delta > 0 ? ' +' : ' ')}
-        {delta !== 0 && delta + ' ◉'}
+        {delta !== 0 && <>{delta} <PixelIcon name="coin" size={13} /></>}
       </div>
       {userId && tab === 0 && (
         <button
@@ -570,15 +571,10 @@ export default function Adventure({
               </>
             ) : (
               <div className="vt-caption">
-                <small>
+                <small className="vt-inline-stat">
                   {end && page === null
                     ? act2End ? t('HỒI KẾT PHẦN II', 'ACT II FINALE') : t('HỒI KẾT', 'EPILOGUE')
-                    : t('CHƯƠNG', 'CHAPTER') +
-                      ' 0' +
-                      (i + 1) +
-                      '  ✦  ' +
-                      (page !== null ? '10' : step) +
-                      '/10'}
+                    : <>{t('CHƯƠNG', 'CHAPTER')} 0{i + 1} <PixelIcon name="sparkles" size={12} /> {page !== null ? '10' : step}/10</>}
                 </small>
                 <h2>{end && page === null ? epilogue.title : c[0]}</h2>
                 {story ? (
@@ -711,7 +707,7 @@ export default function Adventure({
                         · {areas[1]}
                       </button>
                     ) : (
-                      button(next + (step === 3 ? '' : '  ⚡ 1'), 'fight', 'story', false, true)
+                      button(<>{next}{step === 3 ? '' : <> <PixelIcon name="energy" size={13} /> 1</>}</>, 'fight', 'story', false, true)
                     )}
                   </>
                 )}
@@ -721,8 +717,8 @@ export default function Adventure({
           {log && log.length > 0 && (
             <div className="vt-row">
               {log.map(([n, move, hit, taken]) => (
-                <span key={n}>
-                  #{n} {moves[move]} · ⚔ {hit} · −{taken} HP
+                <span key={n} className="vt-inline-stat">
+                  #{n} {moves[move]} · <PixelIcon name="sword" size={12} /> {hit} · −{taken} HP
                 </span>
               ))}
             </div>
@@ -736,8 +732,8 @@ export default function Adventure({
                 className={i === n ? 'chosen' : ''}
               >
                 <World index={n} />
-                <span>
-                  {p.stage >= (n + 1) * 10 ? '✓ ' : n > current ? '◇ ' : '✦ '}
+                <span className="vt-inline-stat">
+                  <PixelIcon name={p.stage >= (n + 1) * 10 ? 'check' : n > current ? 'map' : 'sparkles'} size={12} />
                   {name}
                 </span>
                 <progress max={10} value={Math.min(10, Math.max(0, p.stage - n * 10))} />
@@ -745,7 +741,7 @@ export default function Adventure({
             ))}
             {p.stage >= 50 && !p.act2 && (
               <button disabled>
-                <span>◇ {t('Phần II · Lv 26', 'Act II · Lv 26')}</span>
+                <span className="vt-inline-stat"><PixelIcon name="sparkles" size={12} /> {t('Phần II · Lv 26', 'Act II · Lv 26')}</span>
               </button>
             )}
           </div>
@@ -783,7 +779,7 @@ export default function Adventure({
                   disabled={busy || done.includes(key)}
                   onClick={() => (link ? (link === 'guild' ? go(4) : navigate(link)) : act('quest', key))}
                 >
-                  {done.includes(key) ? '✓' : link ? t('Đi tới', 'Open') : t('Xác nhận', 'Confirm')}
+                  {done.includes(key) ? <PixelIcon name="check" size={13} /> : link ? t('Đi tới', 'Open') : t('Xác nhận', 'Confirm')}
                 </button>
               </div>
             ))}
@@ -810,12 +806,12 @@ export default function Adventure({
                 .map((d, n) => (p.days.includes(n) ? '✓' : d))
                 .join('  ')}
             </p>
-            {button(t('Rương tuần', 'Weekly chest') + ' · 50 ◉', 'weekly', '', p.days.length < 4 || p.weekly)}
+            {button(<>{t('Rương tuần', 'Weekly chest')} · 50 <PixelIcon name="coin" size={12} /></>, 'weekly', '', p.days.length < 4 || p.weekly)}
             <p>
               {t('Mùa', 'Season')} {p.season} · {p.seasonDays}/12
             </p>
             {button(
-              t('Danh hiệu mùa', 'Season title') + ' · 100 ◉',
+              <>{t('Danh hiệu mùa', 'Season title')} · 100 <PixelIcon name="coin" size={12} /></>,
               'season',
               '',
               p.seasonDays < 12 || p.seasonClaim,
@@ -827,22 +823,22 @@ export default function Adventure({
         <div className="vt-grid">
           <article>
             <div className="vt-keeper-head">
-              <h3>
-                {name}{p.job && ' · ' + jobName(p.job)} · ✧ {p.prestige}
+              <h3 className="vt-inline-stat">
+                {name}{p.job && ' · ' + jobName(p.job)} · <PixelIcon name="star" size={15} /> {p.prestige}
               </h3>
               <div className="vt-keeper-badges">
                 <span className="vt-cp-badge" title={t('Sức mạnh chiến đấu (CP)', 'Combat Power (CP)')}>
-                  ⚔ CP {myPower}
+                  <PixelIcon name="sword" size={13} /> CP {myPower}
                 </span>
                 <span className="vt-streak-badge" title={t('Chuỗi ngày kế hoạch tốt nhất', 'Best daily plan streak')}>
-                  🔥 {p.bestStreak || 0}
+                  <PixelIcon name="flame" size={13} /> {p.bestStreak || 0}
                 </span>
                 {equippedWeapon && (
                   <span
                     className="vt-equipped-weapon-pill"
                     style={{ '--weapon-accent': equippedWeapon.accent }}
                   >
-                    {equippedWeapon.glyph} {equippedWeapon.weaponName}
+                    <PixelIcon name="sparkles" size={12} /> {equippedWeapon.weaponName}
                   </span>
                 )}
               </div>
@@ -853,9 +849,12 @@ export default function Adventure({
                 <button onClick={() => navigate('shop')}>{t('Đổi trang phục', 'Change outfit')}</button>
               )}
             </div>
-            <p>
-              ♥ {stats.hp} HP ⚔ {stats.attack} 🛡 {stats.defense} ✦ {stats.skill}
-            </p>
+            <div className="vt-stat-strip">
+              <span><PixelIcon name="heart" size={14} /> {stats.hp} HP</span>
+              <span><PixelIcon name="sword" size={14} /> {stats.attack} ATK</span>
+              <span><PixelIcon name="shield" size={14} /> {stats.defense} DEF</span>
+              <span><PixelIcon name="sparkles" size={14} /> {stats.skill} SKL</span>
+            </div>
             <p>
               {t(
                 'Chọn nghề ở cấp 5, mở kỹ năng ở cấp 8. Chỉ đổi trang bị và nghề ngoài trận.',
@@ -877,7 +876,7 @@ export default function Adventure({
               ),
             )}
             <h3>{t('Chuyên môn', 'Specialty')} · Lv 20</h3>
-            {button('+6 ⚔', 'path', 'power', lv < 20 || b, p.path === 'power')}
+            {button(<><span>+6</span> <PixelIcon name="sword" size={13} /></>, 'path', 'power', lv < 20 || b, p.path === 'power')}
             {button('+20 HP', 'path', 'ward', lv < 20 || b, p.path === 'ward')}
             <h3>{t('Thành tựu', 'Achievements')}</h3>
             {Object.entries({
@@ -892,8 +891,11 @@ export default function Adventure({
               explorer: t('Nhà thám hiểm làng', 'Village explorer'),
               secret_keeper: t('Người giữ bí khí', 'Secret weapon keeper'),
             }).map(([k, name]) => (
-              <p key={k}>
-                {p.trophies.includes(k) ? '✓' : '◇'} {name}
+              <p key={k} className="vt-inline-stat">
+                <span className={`vt-mark${p.trophies.includes(k) ? ' is-done' : ''}`} aria-hidden="true">
+                  {p.trophies.includes(k) && <PixelIcon name="check" size={11} />}
+                </span>
+                {name}
               </p>
             ))}
             {p.titles.map((k) => button(title(k), 'title', k, b, p.title === k))}
@@ -919,7 +921,7 @@ export default function Adventure({
                   </div>
                 ) : (
                   button(
-                    (80 - 5 * g.village.market) * n + ' ◉',
+                    <>{(80 - 5 * g.village.market) * n} <PixelIcon name="coin" size={12} /></>,
                     'buy',
                     n,
                     game.coins < (80 - 5 * g.village.market) * n,
@@ -928,12 +930,7 @@ export default function Adventure({
               </div>
             ))}
             {button(
-              t('Rèn', 'Forge') +
-                ' +' +
-                p.rank +
-                '/10 · Lv 15 · ' +
-                (50 + p.rank * 10 - g.village.forge * 5) +
-                ' ◉',
+              <>{t('Rèn', 'Forge')} +{p.rank}/10 · Lv 15 · {50 + p.rank * 10 - g.village.forge * 5} <PixelIcon name="coin" size={12} /></>,
               'upgrade',
               '',
               lv < 15 || p.rank >= 10 || b || game.coins < 50 + p.rank * 10 - g.village.forge * 5,
@@ -946,7 +943,7 @@ export default function Adventure({
                 <h3>{t('Kho Bí Khí', 'Secret Weapons')}</h3>
               </div>
               <span className="vt-guild-pill vt-guild-pill-gold">
-                ✦ {(p.weapons || []).length}/{secretList.length} {t('đã sở hữu', 'owned')}
+                <PixelIcon name="sparkles" size={13} /> {(p.weapons || []).length}/{secretList.length} {t('đã sở hữu', 'owned')}
               </span>
             </div>
             <div className="vt-armory-grid">
@@ -987,7 +984,7 @@ export default function Adventure({
                   >
                     <div className="vt-weapon-top">
                       <div className="vt-weapon-emblem" aria-hidden="true">
-                        {discovered ? item.glyph : '?'}
+                        {discovered ? <PixelIcon name="sword" size={20} /> : '?'}
                       </div>
                       <span className={'vt-weapon-state is-' + statusKey}>{statusLabel}</span>
                     </div>
@@ -1008,8 +1005,11 @@ export default function Adventure({
                         <ul className="vt-weapon-conds">
                           {condResults.map((c) => (
                             <li key={c.key} className={c.met ? 'is-met' : ''}>
-                              <span>
-                                {c.met ? '✓' : '◇'} {c.label}
+                              <span className="vt-inline-stat">
+                                <span className={`vt-mark${c.met ? ' is-done' : ''}`} aria-hidden="true">
+                                  {c.met && <PixelIcon name="check" size={10} />}
+                                </span>
+                                {c.label}
                               </span>
                               <span>
                                 {Math.min(c.cur, c.target)}/{c.target}
@@ -1018,8 +1018,8 @@ export default function Adventure({
                           ))}
                         </ul>
                         {!owned && (
-                          <div className="vt-weapon-cost">
-                            {item.costCoins} ◉ · {item.costWood} 🪵
+                          <div className="vt-weapon-cost vt-inline-stat">
+                            {item.costCoins} <PixelIcon name="coin" size={12} /> · {item.costWood} <PixelIcon name="wood" size={12} />
                           </div>
                         )}
                         {owned
@@ -1090,7 +1090,7 @@ export default function Adventure({
             )}
           </p>
           {button(
-            p.trip ? t('Đón về', 'Collect') + ' · 20 ◉ + 4 🪵' : t('Đi thám hiểm', 'Send exploring'),
+            p.trip ? <>{t('Đón về', 'Collect')} · 20 <PixelIcon name="coin" size={12} /> + 4 <PixelIcon name="wood" size={12} /></> : t('Đi thám hiểm', 'Send exploring'),
             'trip',
             '',
             b || (!p.pet && !p.trip) || p.trip === game.day,
@@ -1208,14 +1208,14 @@ export default function Adventure({
             <article className={'vt-guild-hero' + (bossDefeated ? ' is-cleared' : '')}>
               <div className="vt-guild-hero-head">
                 <span className="vt-guild-pill">
-                  ⚔ {t('Tuần từ', 'Week of')} {g.week}
+                  <PixelIcon name="sword" size={13} /> {t('Tuần từ', 'Week of')} {g.week}
                 </span>
                 <span className="vt-guild-pill vt-guild-pill-gold">
-                  ♛ {t('Đã thắng', 'Wins')}: {g.victories}
+                  <PixelIcon name="trophy" size={13} /> {t('Đã thắng', 'Wins')}: {g.victories}
                 </span>
                 {done.includes('guild') && (
                   <span className="vt-guild-pill vt-guild-pill-ok">
-                    ✓ {t('Đã tiếp sức hôm nay', 'Supported today')}
+                    <PixelIcon name="check" size={13} /> {t('Đã tiếp sức hôm nay', 'Supported today')}
                   </span>
                 )}
               </div>
@@ -1253,7 +1253,7 @@ export default function Adventure({
                                     (isMine && isActive ? ' is-mine' : '')
                                   }
                                 >
-                                  {isMine && isActive ? '★ ' : ''}
+                                  {isMine && isActive && <PixelIcon name="star" size={11} />}
                                   {classes[clsIdx]}
                                 </span>
                               );
@@ -1265,8 +1265,8 @@ export default function Adventure({
                   </div>
 
                   {playerMatchesBonus && !bossDefeated && (
-                    <p className="vt-guild-match-note">
-                      ★ {t(
+                    <p className="vt-guild-match-note vt-inline-stat">
+                      <PixelIcon name="star" size={13} /> {t(
                         `Nghề ${jobName(p.job)} đang được cộng thêm điểm trong pha này!`,
                         `Your ${jobName(p.job)} class earns bonus points in this phase!`,
                       )}
@@ -1278,9 +1278,9 @@ export default function Adventure({
               {/* 4-Milestone Segmented HP Track */}
               <div className="vt-raid-hp-panel">
                 <div className="vt-raid-hp-meta">
-                  <span className="vt-raid-hp-label">
+                    <span className="vt-raid-hp-label vt-inline-stat">
                     {bossDefeated
-                      ? t('✓ Đã đẩy lùi Bóng Tối tuần này!', '✓ Weekly Shadow repelled!')
+                      ? <><PixelIcon name="check" size={13} /> {t('Đã đẩy lùi Bóng Tối tuần này!', 'Weekly Shadow repelled!')}</>
                       : hpMax
                         ? `${hpNow} / ${hpMax} HP (${Math.ceil(hpPct)}%)`
                         : t(
@@ -1337,7 +1337,7 @@ export default function Adventure({
                   disabled={busy || done.includes('guild') || bossDefeated}
                   onClick={() => act('raid', '')}
                 >
-                  ⚔ {done.includes('guild')
+                  <PixelIcon name="sword" size={15} /> {done.includes('guild')
                     ? t('Đã tiếp sức hôm nay', 'Supported today')
                     : t('Tiếp sức cho hội', 'Support the guild')}
                 </button>
@@ -1346,12 +1346,12 @@ export default function Adventure({
                   disabled={busy || !rewardReady}
                   onClick={() => act('claim', '')}
                 >
-                  ✦ {readyMilestones.length > 0
+                  <PixelIcon name="chest" size={15} /> {readyMilestones.length > 0
                     ? `${t('Nhận rương mốc', 'Claim chests')} (${readyMilestones.length})`
                     : t('Nhận rương mốc', 'Claim chests')}
                 </button>
                 <button className="vt-cta-invite" onClick={() => navigate('team')}>
-                  ☍ {t('Mời đồng đội', 'Invite teammates')}
+                  <PixelIcon name="users" size={15} /> {t('Mời đồng đội', 'Invite teammates')}
                 </button>
               </div>
               <p className="vt-guild-subrule">
@@ -1388,14 +1388,14 @@ export default function Adventure({
 
                 <div className="vt-spirit-bonuses">
                   <div className="vt-bonus-chip">
-                    <span className="vt-bonus-icon">⚔</span>
+                    <span className="vt-bonus-icon"><PixelIcon name="sword" size={18} /></span>
                     <div>
                       <strong>+{spiritAtk} ATK</strong>
                       <small>{t('Mỗi 10 tinh thần', 'Per 10 spirit')}</small>
                     </div>
                   </div>
                   <div className="vt-bonus-chip">
-                    <span className="vt-bonus-icon">🛡</span>
+                    <span className="vt-bonus-icon"><PixelIcon name="shield" size={18} /></span>
                     <div>
                       <strong>+{spiritDef} DEF</strong>
                       <small>{t('Mỗi 25 tinh thần', 'Per 25 spirit')}</small>
@@ -1411,7 +1411,7 @@ export default function Adventure({
                 </p>
 
                 <button className="chosen vt-spirit-cta" onClick={() => go(5)}>
-                  ✦ {t('Tham gia sự kiện tuần', 'Join weekly event')}
+                  <PixelIcon name="sparkles" size={14} /> {t('Tham gia sự kiện tuần', 'Join weekly event')}
                 </button>
               </article>
 
@@ -1480,10 +1480,10 @@ export default function Adventure({
                 </div>
                 <div className="vt-power-summary">
                   <span className="vt-cp-badge">
-                    ⚔ {t('CP của bạn', 'Your CP')}: {typeof rankings?.myPower === 'number' ? rankings.myPower : myPower}
+                    <PixelIcon name="sword" size={13} /> {t('CP của bạn', 'Your CP')}: {typeof rankings?.myPower === 'number' ? rankings.myPower : myPower}
                   </span>
                   <span className="vt-guild-pill vt-guild-pill-gold">
-                    ♛ {t('Sức mạnh Hội', 'Guild CP')}: {boardGuildPower}
+                    <PixelIcon name="trophy" size={13} /> {t('Sức mạnh Hội', 'Guild CP')}: {boardGuildPower}
                   </span>
                   <button
                     type="button"
@@ -1492,7 +1492,7 @@ export default function Adventure({
                     onClick={() => setRankTick((n) => n + 1)}
                     aria-label={t('Làm mới bảng xếp hạng', 'Refresh rankings')}
                   >
-                    ↻
+                    <PixelIcon name="refresh" size={15} />
                   </button>
                 </div>
               </div>
@@ -1546,13 +1546,13 @@ export default function Adventure({
                           </div>
                           <div className="vt-power-meta">
                             <span className="vt-power-meta-chip">
-                              👥 {row.members || 0} {t('thành viên', 'members')}
+                              <PixelIcon name="users" size={12} /> {row.members || 0} {t('thành viên', 'members')}
                             </span>
                             <span className="vt-power-meta-chip">
-                              ♛ {row.victories || 0} {t('thắng', 'wins')}
+                              <PixelIcon name="trophy" size={12} /> {row.victories || 0} {t('thắng', 'wins')}
                             </span>
                             <span className="vt-power-meta-chip">
-                              ⌂ Lv {row.villageLevel || 0}
+                              <PixelIcon name="house" size={12} /> Lv {row.villageLevel || 0}
                             </span>
                           </div>
                         </div>
@@ -1602,7 +1602,7 @@ export default function Adventure({
                             {row.job && (
                               <span className="vt-power-meta-chip">{jobName(row.job) || row.job}</span>
                             )}
-                            <span className="vt-power-meta-chip">🔥 {row.bestStreak || 0}</span>
+                            <span className="vt-power-meta-chip"><PixelIcon name="flame" size={11} /> {row.bestStreak || 0}</span>
                           </div>
                         </div>
                         <div className="vt-power-score">
@@ -1656,7 +1656,7 @@ export default function Adventure({
                             {row.job && (
                               <span className="vt-power-meta-chip">{jobName(row.job) || row.job}</span>
                             )}
-                            <span className="vt-power-meta-chip">🔥 {row.bestStreak || 0}</span>
+                            <span className="vt-power-meta-chip"><PixelIcon name="flame" size={11} /> {row.bestStreak || 0}</span>
                           </div>
                         </div>
                         <div className="vt-power-score">
@@ -1692,10 +1692,10 @@ export default function Adventure({
                   <h3>{t('Làng Ánh Đèn', 'Lantern Village')}</h3>
                 </div>
                 <div className="vt-village-wallet">
-                  <span className="vt-wood-badge">🪵 {p.wood} {t('gỗ', 'wood')}</span>
+                  <span className="vt-wood-badge"><PixelIcon name="wood" size={15} /> {p.wood} {t('gỗ', 'wood')}</span>
                   <span className={'vt-guild-pill' + (p.donated ? ' vt-guild-pill-ok' : '')}>
                     {p.donated
-                      ? t('✓ Đã góp hôm nay', '✓ Donated today')
+                      ? <><PixelIcon name="check" size={13} /> {t('Đã góp hôm nay', 'Donated today')}</>
                       : t('Còn 1 lượt góp/ngày', '1 donation ready')}
                   </span>
                 </div>
@@ -1736,10 +1736,10 @@ export default function Adventure({
                         onClick={() => act('build', key)}
                       >
                         {isMax
-                          ? t('✓ Hoàn thành', '✓ Maxed')
+                          ? <><PixelIcon name="check" size={13} /> {t('Hoàn thành', 'Maxed')}</>
                           : p.donated
                             ? t('Chờ ngày mai', 'Come back tomorrow')
-                            : t('Góp 3 🪵', 'Donate 3 🪵')}
+                            : <>{t('Góp 3', 'Donate 3')} <PixelIcon name="wood" size={13} /></>}
                       </button>
                     </div>
                   );

@@ -1,43 +1,565 @@
+/* 16-bit oak & antique-brass pixel AuthGate and AccountSecurity */
 .gate {
-  min-height:100dvh; padding:74px 16px 36px; display:grid; place-items:center;
-  background:linear-gradient(#08192744,#0616269e),url('/vitalia/village.png') center/cover fixed #102536;
+  position: relative;
+  min-height: 100dvh;
+  padding: 78px 16px 40px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #140d09;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
 }
-.gate-card,.account-guard {
-  box-sizing:border-box; width:min(100%,430px); padding:clamp(18px,4vw,32px);
-  background:linear-gradient(155deg,#193d50,#0b1f30 75%); color:#fff4d9;
-  border:2px solid #e6b965; border-radius:14px; box-shadow:0 0 0 5px #081827,0 16px 45px #04132080;
+
+.gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #140d09;
 }
-.gate-brand {font:bold 21px monospace; letter-spacing:.17em; color:#ffcf71;text-align:center}
-.gate-card h1,.account-guard h3 {margin:10px 0 20px;color:#fff4d9;text-align:center;font-size:1.4rem}
-.gate-card fieldset,.account-guard { display:grid;gap:12px;min-width:0 }
-.gate-card fieldset { margin:0;border:0;padding:0 }
-.gate-card label,.account-guard label {display:grid;gap:5px;color:#fff2ce;font-weight:600;font-size:.97rem}
-.gate-card input,.account-guard input,.gate-card select {
-  display:block;box-sizing:border-box;width:100%;min-width:0;border-radius:7px;
-  color:white;background:#081b2a;border:1px solid #62909e;font-size:16px;padding:12px;
+
+.gate-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: saturate(0.95) brightness(0.72) contrast(1.06);
+  transform: scale(1.02);
 }
-.gate-card :focus-visible,.account-guard :focus-visible {outline:3px solid #7aecd5;outline-offset:2px}
-.gate-card button,.account-guard button {
-  font:inherit;font-weight:600;color:#a6eadb;display:flex;align-items:center;justify-content:center;gap:9px;
-  min-height:34px;border:none;background:transparent;padding:4px;cursor:pointer;
+
+.gate-twilight {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(16, 12, 26, 0.78) 0%, rgba(22, 16, 20, 0.42) 48%, rgba(18, 11, 7, 0.86) 100%),
+    radial-gradient(ellipse at 50% 42%, rgba(255, 194, 88, 0.14) 0%, rgba(12, 8, 12, 0.45) 70%);
 }
-.gate-card button:hover,.account-guard button:hover {text-decoration:underline}
-.gate-card button:disabled,.account-guard button:disabled {opacity:.6;cursor:wait}
-.gate-card .gate-primary,.gate-card .gate-google,.account-guard button {
-  padding:11px;border-radius:8px;background:#234759;color:#fff4d9;
-  border:1px solid #739da4;box-shadow:0 3px #041522;
+
+/* Pure CSS stepped pixel starfield */
+.gate-stars {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background-image:
+    radial-gradient(2px 2px at 8% 18%, #fff6d1 99%, transparent 100%),
+    radial-gradient(2px 2px at 18% 36%, #ffe08a 99%, transparent 100%),
+    radial-gradient(3px 3px at 26% 14%, #fff8dc 99%, transparent 100%),
+    radial-gradient(2px 2px at 39% 28%, #d8f4ff 99%, transparent 100%),
+    radial-gradient(2px 2px at 54% 12%, #fff6d1 99%, transparent 100%),
+    radial-gradient(3px 3px at 67% 22%, #ffe08a 99%, transparent 100%),
+    radial-gradient(2px 2px at 78% 15%, #fff8dc 99%, transparent 100%),
+    radial-gradient(2px 2px at 88% 34%, #d8f4ff 99%, transparent 100%),
+    radial-gradient(2px 2px at 93% 12%, #fff6d1 99%, transparent 100%),
+    radial-gradient(2px 2px at 14% 58%, #ffe08a 99%, transparent 100%),
+    radial-gradient(2px 2px at 82% 52%, #ffe08a 99%, transparent 100%);
+  opacity: 0.78;
+  animation: gateStarTwinkle 4.2s steps(2, end) infinite;
 }
-.gate-card .gate-google {background:#fff;color:#192734}
-.gate-card .gate-primary {background:linear-gradient(#ffdf94,#f5b958);border-color:#ffecb6;color:#17283b;box-shadow:0 4px #955529}
-.gate-pass {position:relative}
-.gate-pass input {padding-right:48px}
-.gate-pass button {position:absolute;right:4px;top:3px;width:40px;height:calc(100% - 6px)}
-.gate-card small,.account-guard small,.gate-divider {color:#bdced9;font-size:.88rem;line-height:1.45}
-.gate-divider,.gate-links {display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:.9rem}
-.gate-divider::before,.gate-divider::after {content:'';height:1px;flex:1;background:#476576}
-.gate-card p,.account-guard p {margin:0;color:#ffe5a9;font-size:1rem}
-.account-guard {width:100%;margin:18px 0;box-shadow:none}
-.account-guard h3 {margin:0}
-.account-guard code {background:#071b29;color:#96efdf;padding:8px;overflow-wrap:anywhere;user-select:all}
-.account-guard form {display:grid;gap:10px}
-@media(max-width:480px){.gate-card{max-width:calc(100vw - 32px)}.gate-links{flex-wrap:wrap}}
+
+@keyframes gateStarTwinkle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.48; }
+}
+
+/* Drifting golden lantern motes */
+.gate-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.gate-motes span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 0;
+  background: #ffe08a;
+  box-shadow: 0 0 0 1px rgba(255, 224, 138, 0.35), 0 0 6px rgba(255, 190, 74, 0.75);
+  animation: gateMoteDrift 11s linear infinite;
+}
+
+.gate-motes span:nth-child(1) { left: 12%; top: 72%; animation-duration: 12s; animation-delay: -1s; }
+.gate-motes span:nth-child(2) { left: 24%; top: 82%; width: 5px; height: 5px; background: #fff6cc; animation-duration: 14s; animation-delay: -5s; }
+.gate-motes span:nth-child(3) { left: 38%; top: 68%; animation-duration: 10s; animation-delay: -3s; }
+.gate-motes span:nth-child(4) { left: 51%; top: 86%; animation-duration: 15s; animation-delay: -7s; }
+.gate-motes span:nth-child(5) { left: 64%; top: 74%; width: 5px; height: 5px; background: #ffbe4f; animation-duration: 13s; animation-delay: -2s; }
+.gate-motes span:nth-child(6) { left: 76%; top: 80%; animation-duration: 11s; animation-delay: -6s; }
+.gate-motes span:nth-child(7) { left: 87%; top: 70%; animation-duration: 13.5s; animation-delay: -4s; }
+.gate-motes span:nth-child(8) { left: 93%; top: 84%; width: 3px; height: 3px; background: #6effb5; box-shadow: 0 0 5px rgba(110, 255, 181, 0.7); animation-duration: 16s; animation-delay: -8s; }
+
+@keyframes gateMoteDrift {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  14% { opacity: 0.92; }
+  50% { transform: translate3d(10px, -90px, 0); opacity: 0.75; }
+  85% { opacity: 0.55; }
+  100% { transform: translate3d(-8px, -185px, 0); opacity: 0; }
+}
+
+/* Stepped oak & antique-brass card with 4 pixel corner rivets */
+.gate-card,
+.account-guard {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(100%, 442px);
+  padding: clamp(22px, 4vw, 32px) clamp(18px, 4vw, 30px);
+  border-radius: 0;
+  border: 3px solid #c99750;
+  color: #fff6dc;
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #3c2a1e 0%, #271a13 56%, #1a110c 100%);
+  background-size:
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 100%;
+  background-position:
+    top 7px left 7px, top 7px right 7px, bottom 7px left 7px, bottom 7px right 7px,
+    top 8px left 8px, top 8px right 6px, bottom 6px left 8px, bottom 6px right 6px,
+    0 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 138, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 4, 0.72),
+    inset 0 0 0 3px #140d09,
+    0 -3px 0 0 #120b07,
+    0 3px 0 0 #120b07,
+    -3px 0 0 0 #120b07,
+    3px 0 0 0 #120b07,
+    0 10px 0 0 #0a0604,
+    0 20px 38px rgba(0, 0, 0, 0.72);
+}
+
+.gate-banner {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.gate-crest {
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 #120b07);
+}
+
+.gate-brand {
+  font: 900 26px/1.05 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: #ffe08a;
+  text-shadow: 0 3px 0 #120b07, 2px 0 0 #6e3d17;
+  text-align: center;
+}
+
+.gate-subtitle {
+  font: 700 12px/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9bf94;
+  text-shadow: 0 2px 0 #120b07;
+}
+
+.gate-card h1,
+.account-guard h3 {
+  margin: 0 0 18px;
+  color: #fff6dc;
+  text-align: center;
+  font: 800 1.2rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 #120b07;
+}
+
+.gate-loading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 18px 0 8px;
+}
+
+.gate-loading-bar {
+  display: block;
+  width: 148px;
+  height: 10px;
+  border: 2px solid #c99750;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #ffe08a 0 10px,
+      #8f521c 10px 12px
+    );
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #120b07;
+  animation: gatePulse 1.1s steps(2, end) infinite;
+}
+
+@keyframes gatePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.gate-card fieldset,
+.account-guard {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gate-card fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.gate-card label,
+.account-guard label {
+  display: grid;
+  gap: 6px;
+  color: #f4e2bc;
+  font: 700 0.88rem/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  text-shadow: 0 1px 0 #120b07;
+}
+
+/* Recessed pixel inputs */
+.gate-card input,
+.account-guard input,
+.gate-card select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border-radius: 0;
+  color: #fff6dc;
+  background: #140d09;
+  border: 2px solid #755638;
+  font: 600 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  padding: 11px 12px;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.65),
+    inset 2px 0 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 rgba(255, 224, 138, 0.08);
+}
+
+.gate-card input::placeholder,
+.account-guard input::placeholder {
+  color: #8f7a5e;
+}
+
+.gate-card input:focus,
+.account-guard input:focus,
+.gate-card select:focus {
+  border-color: #ffe08a;
+  background: #1b120c;
+  outline: none;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 2px rgba(255, 224, 138, 0.25);
+}
+
+.gate-card :focus-visible,
+.account-guard :focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 2px;
+}
+
+.gate-card button,
+.account-guard button {
+  font: 700 0.9rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  color: #ffe08a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-shadow: 0 1px 0 #120b07;
+  transition: transform 90ms steps(2), background-color 90ms steps(2), border-color 90ms steps(2), color 90ms steps(2);
+}
+
+.gate-card button:hover:not(:disabled),
+.account-guard button:hover:not(:disabled) {
+  color: #fff8d9;
+}
+
+.gate-card button:disabled,
+.account-guard button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* Beveled pixel buttons */
+.gate-card .gate-primary,
+.gate-card .gate-google,
+.gate-card .gate-secondary,
+.account-guard button {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #4b3425 0%, #312117 62%, #21150e 100%);
+  color: #fff2d1;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.62),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
+}
+
+.gate-card .gate-google {
+  background: linear-gradient(180deg, #fff8e8 0%, #ead6b0 100%);
+  border-color: #d4b279;
+  color: #2c1708;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #b38c52,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
+}
+
+.gate-card .gate-google:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff 0%, #f5e5c4 100%);
+  color: #1c0f06;
+  border-color: #ffe08a;
+}
+
+.gate-card .gate-primary {
+  margin-top: 2px;
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  border-color: #fff2bd;
+  color: #2c1708;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.7);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 224, 0.58),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0b0604;
+}
+
+.gate-card .gate-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff1b8 0%, #f7c463 62%, #da9234 100%);
+  color: #1f0e04;
+}
+
+.gate-card .gate-primary:active:not(:disabled),
+.gate-card .gate-google:active:not(:disabled),
+.gate-card .gate-secondary:active:not(:disabled),
+.account-guard button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(18, 11, 7, 0.25),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 2px 0 0 #0b0604;
+}
+
+.gate-card .gate-ghost {
+  color: #f0d7a8;
+  border: 2px solid transparent;
+  text-decoration: none;
+}
+
+.gate-card .gate-ghost:hover:not(:disabled) {
+  color: #ffe8a3;
+  border-color: rgba(201, 151, 80, 0.5);
+  background: rgba(255, 224, 138, 0.08);
+}
+
+.gate-pass {
+  position: relative;
+  display: block;
+}
+
+.gate-pass input {
+  padding-right: 48px;
+}
+
+.gate-pass button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 38px;
+  height: calc(100% - 8px);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  color: #d9bd8c;
+}
+
+.gate-pass button:hover:not(:disabled) {
+  border-color: #c99750;
+  background: rgba(255, 224, 138, 0.12);
+  color: #fff2c8;
+}
+
+.gate-card small,
+.account-guard small,
+.gate-divider {
+  color: #c9b491;
+  font: 500 0.82rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.gate-divider,
+.gate-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 0.85rem;
+}
+
+.gate-divider {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #c99750;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.gate-divider::before,
+.gate-divider::after {
+  content: '';
+  height: 2px;
+  flex: 1;
+  background: #5a3e28;
+  box-shadow: 0 1px 0 #120b07;
+}
+
+.gate-links button {
+  padding: 4px 6px;
+  min-height: 32px;
+  font-size: 0.82rem;
+  color: #7eeac4;
+}
+
+.gate-links button:hover:not(:disabled) {
+  color: #b5ffe4;
+  text-decoration: underline;
+}
+
+.gate-card p,
+.account-guard p {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 0;
+  border: 2px solid #c99750;
+  background: #1a110b;
+  color: #ffe5a9;
+  font: 600 0.88rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.gate-card p.is-ok {
+  border-color: #5ce1b8;
+  background: #10241e;
+  color: #b5ffe4;
+}
+
+.gate-card p.is-warn {
+  border-color: #e09a48;
+  background: #2b190d;
+  color: #ffe4ad;
+}
+
+.gate-card p .px-icon {
+  margin-top: 2px;
+}
+
+.account-guard {
+  width: 100%;
+  margin: 18px 0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 138, 0.18),
+    inset 0 0 0 3px #140d09,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 6px 0 0 #0a0604;
+}
+
+.account-guard h3 {
+  margin: 0;
+}
+
+.account-guard code {
+  border-radius: 0;
+  background: #140d09;
+  border: 2px solid #5a3e28;
+  color: #7eeac4;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.account-guard form {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .gate {
+    padding: 68px 12px 28px;
+  }
+  .gate-card {
+    max-width: calc(100vw - 24px);
+  }
+  .gate-links {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-stars,
+  .gate-motes span,
+  .gate-loading-bar {
+    animation: none;
+  }
+  .gate-card button,
+  .account-guard button {
+    transition: none;
+  }
+}
+
+.vt-still .gate-stars,
+.vt-still .gate-motes span,
+.vt-still .gate-loading-bar {
+  animation: none;
+}
+
+.vt-still .gate-card button,
+.vt-still .account-guard button {
+  transition: none;
+}

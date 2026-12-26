@@ -1,26 +1,39 @@
+/* Unified 16-bit oak, parchment & antique-brass pixel chrome across Vitalia shell */
 .v-shell,
 .v-preview {
-  background: radial-gradient(ellipse at top, #214552, #0b1929 75%);
+  background:
+    radial-gradient(ellipse at top, #3b2a1e 0%, #1d140e 52%, #110b08 100%);
   min-height: 100vh;
-  --honey: #ffdc89;
-  --rim: #556775;
-  --ink: #102438;
-  --ivory: #fff6d9;
+  --honey: #ffe08a;
+  --rim: #c99750;
+  --ink: #120b07;
+  --ivory: #fff6dc;
 }
+
+.px-icon {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  flex: none;
+  filter: drop-shadow(0 1px 0 rgba(16, 10, 8, 0.72));
+}
+
 .v-bar,
 .v-care,
 .v-boss,
 .v-link,
 .v-guide {
-  font: 500 15px/1.5 system-ui;
+  font: 600 15px/1.5 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   color: var(--ivory);
   box-sizing: border-box;
 }
+
 .v-bar {
-  background: #102236;
-  border-bottom: 3px solid #455b66;
-  box-shadow: 0 4px #091523;
+  background: linear-gradient(180deg, #332218 0%, #22160f 68%, #180f0a 100%);
+  border-bottom: 3px solid #c99750;
+  box-shadow: 0 3px 0 #120b07, 0 6px 14px rgba(0, 0, 0, 0.45);
 }
+
 .v-top,
 .v-bar nav,
 .v-wallet,
@@ -31,6 +44,7 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+
 .v-top,
 .v-bar nav {
   max-width: 1360px;
@@ -38,141 +52,297 @@
   padding: 10px 24px;
   justify-content: space-between;
 }
+
 .v-bar nav {
   justify-content: center;
-  border-top: 1px solid #ffffff20;
+  border-top: 2px solid #5a3e28;
   padding: 6px;
 }
-.v-bar button,
+
+/* Pixel buttons across shell */
+.v-bar button:not(.lang-switch-btn):not(.v-logo),
 .v-link button,
-.v-guide button,
 .v-care button,
+.v-guide button,
 .v-shell .main-content > button {
-  font: 600 14px/1.3 system-ui;
-  color: var(--ivory);
+  font: 700 14px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  color: #fff2d1;
+  text-shadow: 0 2px 0 #120b07;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 9px 13px;
-  border: 1px solid #536878;
-  background: #1c3547;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #4b3425 0%, #312117 62%, #21150e 100%);
   box-shadow:
-    inset 0 -3px #08182777,
-    0 3px #081827;
-  border-radius: 3px;
+    inset 0 2px 0 rgba(255, 232, 176, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.58),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0d0704;
+  transition: transform 90ms steps(2), border-color 90ms steps(2), background 90ms steps(2), box-shadow 90ms steps(2);
 }
-.v-bar button:hover,
+
+.v-bar button:not(.lang-switch-btn):not(.v-logo):hover,
 .v-link button:hover,
 .v-care button:hover,
-.v-guide button:hover,
-.v-shell button:focus-visible {
-  outline: 2px solid #ffe49a;
-  outline-offset: 2px;
+.v-guide button:hover {
+  outline: none;
+  border-color: #ffe08a;
+  background: linear-gradient(180deg, #634430 0%, #422c1f 62%, #2d1d14 100%);
+  color: #fffaf0;
 }
+
+.v-bar button:not(.lang-switch-btn):not(.v-logo):active,
+.v-link button:active,
+.v-care button:active,
+.v-guide button:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(12, 7, 5, 0.35),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 2px 0 0 #0d0704;
+}
+
+.v-shell button:focus-visible,
+.v-guide button:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 3px;
+}
+
 .v-bar .v-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--honey);
-  font: 900 23px/1.05 monospace;
-  letter-spacing: 0.12em;
+  font: 900 22px/1.05 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.14em;
   background: none;
   border: 0;
+  border-radius: 0;
   box-shadow: none;
   text-align: left;
-  padding: 2px;
+  padding: 2px 4px;
+  cursor: pointer;
+  text-shadow: 0 2px 0 #120b07;
 }
+
 .v-logo small {
   display: block;
-  font: 600 12px system-ui;
-  letter-spacing: 0;
-  color: #f2f5eb;
+  font: 700 11px/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  color: #e6d2ad;
+  text-transform: uppercase;
 }
+
+/* Oak & brass wallet strip */
 .v-wallet {
-  background: #091a2b;
-  border: 1px solid #40596a;
-  padding: 9px 18px;
-  color: var(--honey);
-  gap: 18px;
+  height: 44px;
+  padding: 0 14px;
+  gap: 14px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: linear-gradient(180deg, #3a281d 0%, #241812 62%, #19100c 100%);
+  color: #ffe28a;
+  font: 700 14px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 2px 0 #120b07;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.58),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704,
+    0 7px 14px rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
 }
+
+.v-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .v-wallet em {
-  color: #76f7b0;
-  font-weight: bold;
+  color: #6effb5;
+  font-style: normal;
+  font-weight: 800;
 }
+
 .v-wallet b {
   max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: white;
+  color: #fff6dc;
 }
+
+/* Toolbar & LanguageSelect */
 .v-tools {
-  gap: 6px;
+  gap: 8px;
+  align-items: center;
 }
-.v-tools button {
-  padding: 6px 9px;
-}
-.v-tools svg {
-  width: 18px;
-}
+
 .v-bar .lang-switch-group {
-  background: none;
-  padding: 0;
-  border: 0;
+  height: 44px;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  background: #1c120d;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.5),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 5px 0 0 #0d0704,
+    0 7px 12px rgba(0, 0, 0, 0.45);
 }
+
+.v-bar .lang-switch-btn {
+  min-width: 36px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #cbb086;
+  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 #0f0805;
+  box-shadow: none;
+  transform: none;
+}
+
+.v-bar .lang-switch-btn:hover:not(.active) {
+  color: #fff0c2;
+  background: rgba(255, 214, 125, 0.14);
+  border-color: rgba(224, 174, 92, 0.5);
+}
+
 .v-bar .lang-switch-btn.active,
 .v-bar button[aria-current],
-.v-guide button {
-  background: #ffdc89;
-  color: #352310;
-  border-color: #ffefb8;
+.v-guide button:last-child {
+  color: #2c1708;
+  border-color: #fff2bd;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.65);
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
   box-shadow:
-    inset 0 -4px #c68c32,
-    0 3px #060c14;
+    inset 0 2px 0 rgba(255, 250, 224, 0.52),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0d0704;
 }
+
+.v-bar .lang-switch-btn.active {
+  box-shadow: inset 0 -2px 0 #8f521c;
+}
+
+.v-tools > button {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.v-tools > button[aria-pressed='true'] {
+  border-color: #72d6ad;
+  background: linear-gradient(180deg, #2b5e4d 0%, #1d4236 62%, #132c24 100%);
+}
+
+.v-tools > button[aria-pressed='true']:hover {
+  border-color: #a8ffe0;
+  background: linear-gradient(180deg, #36735f 0%, #255244 62%, #18362d 100%);
+}
+
+/* Main content */
 .v-shell .main-content {
   padding: 24px 22px;
   box-sizing: border-box;
   color: #f9f1d8;
 }
+
+/* Oak & brass panels with corner rivets */
 .v-care,
 .v-link,
 .v-guide {
-  background: #11283a;
-  border: 3px solid #536777;
+  border-radius: 0;
+  border: 2px solid #c99750;
+  color: #f7e9cd;
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #36251a 0%, #221711 100%);
+  background-size:
+    4px 4px, 4px 4px, 4px 4px, 4px 4px,
+    4px 4px, 4px 4px, 4px 4px, 4px 4px,
+    100% 100%;
+  background-position:
+    top 6px left 6px, top 6px right 6px, bottom 6px left 6px, bottom 6px right 6px,
+    top 7px left 7px, top 7px right 5px, bottom 5px left 7px, bottom 5px right 5px,
+    0 0;
+  background-repeat: no-repeat;
   box-shadow:
-    0 4px #081220,
-    inset 0 0 0 3px #0b1929;
+    inset 0 2px 0 rgba(255, 232, 176, 0.16),
+    inset 0 0 0 3px #140d09,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 8px 0 0 #0b0604;
 }
+
 .v-guide h2,
 .v-care h2,
 .v-boss h2 {
-  font:
-    800 26px/1.2 Consolas,
-    monospace;
-  color: #fff3d2;
-  margin: 10px 0;
-  text-shadow: 0 3px #06131e;
+  font: 800 22px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a;
+  margin: 0;
+  text-shadow: 0 3px 0 #120b07;
 }
+
 .quest-origin {
-  font: 700 12px system-ui;
+  font: 700 12px ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   color: #ffd67d;
   letter-spacing: 0.08em;
 }
+
 .v-guide p,
 .v-boss p {
-  font: 500 15px/1.55 system-ui;
-  color: #d9e9e9;
-  margin: 6px 0 12px;
+  font: 500 14.5px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #eddcc0;
+  margin: 0;
 }
-.v-care button {
-  justify-content: space-between;
-}
+
 .v-link {
   margin-bottom: 20px;
   justify-content: space-between;
-  padding: 13px 19px;
+  padding: 14px 18px;
 }
+
 .v-care {
   max-width: 650px;
   margin: 25px auto;
@@ -180,38 +350,166 @@
   gap: 14px;
   padding: 28px;
 }
+
+.v-care-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.v-care button {
+  justify-content: space-between;
+  padding: 11px 16px;
+}
+
+.v-care-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Adventurer's Guidebook modal */
 .v-guide {
   margin: auto;
-  max-width: min(90vw, 480px);
-  padding: 25px;
+  max-width: min(92vw, 500px);
+  padding: 24px;
+  display: grid;
+  gap: 12px;
 }
+
+.v-guide:not([open]) {
+  display: none;
+}
+
 .v-guide::backdrop {
-  background: #06111ec4;
+  background: rgba(12, 7, 5, 0.78);
 }
+
+.v-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.v-guide-crest {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 2px solid #c99750;
+  background: #1a110b;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45), 0 2px 0 #120b07;
+}
+
+.v-guide-entry {
+  padding: 10px 12px;
+  border: 2px solid #4e3624;
+  background: #1a110b;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.v-key {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 2px;
+  border-radius: 0;
+  border: 2px solid #c99750;
+  background: #2f2117;
+  color: #ffe08a;
+  font: 800 12px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.v-inline-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin: 0 2px;
+}
+
+.v-guide button {
+  margin-top: 4px;
+  width: 100%;
+  min-height: 44px;
+  font-weight: 800;
+}
+
 .v-shell .telehealth-widget:has(.telehealth-launcher-btn) {
   position: static;
   align-self: flex-end;
   margin: 0 24px 20px;
 }
+
 .v-shell .main-content > :is(.taskboard-page-wrapper, .clinical-diet-container, .join-team-wrapper),
 .v-shell .main-content > div:not(.v-layout, .v-link, .vt) {
   background: #f7faf9;
   color: #142633;
   padding: 16px;
   box-sizing: border-box;
-  border: 3px solid #597989;
+  border: 3px solid #c99750;
+  border-radius: 0;
+  box-shadow: 0 0 0 2px #120b07, 0 6px 0 #0b0604;
 }
+
 .v-shell .vt {
-  box-shadow: 0 0 0 2px #52717d;
+  box-shadow: 0 0 0 2px #b88a4e, 0 8px 0 #0d0704;
 }
+
 .v-shell .main-content > label {
-  color: white;
+  color: #fff6dc;
 }
+
 .v-shell .vt .quest-origin {
   display: block;
   letter-spacing: 0;
-  color: #a8d3cc;
+  color: #ffe08a;
 }
+
+.v-shell .main-content .patient-header-container {
+  position: static;
+}
+
+/* Fullscreen in-world village bar */
+.v-shell:has(.lan) .v-bar {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) 10px auto;
+  z-index: 4;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.v-shell .v-top {
+  max-width: none;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+
+.v-shell .v-top .v-logo {
+  display: none;
+}
+
+.v-shell .v-tools {
+  pointer-events: auto;
+  flex-wrap: nowrap;
+}
+
+.v-shell .v-wallet {
+  order: 0;
+  width: auto;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
 @media (max-width: 1050px) {
   .v-top {
     gap: 9px;
@@ -222,10 +520,51 @@
     width: 100%;
     justify-content: center;
     gap: 11px;
-    padding: 7px;
+    padding: 0 10px;
     font-size: 13px;
   }
 }
+
+@media (max-width: 800px), (max-height: 520px) {
+  .v-shell .v-top {
+    gap: 4px;
+  }
+  .v-shell .v-wallet {
+    height: 36px;
+    padding: 0 9px;
+    font-size: 13px;
+    gap: 7px;
+  }
+  .v-shell .v-wallet b,
+  .v-shell .v-wallet span[aria-live] {
+    display: none;
+  }
+  .v-shell .v-tools {
+    gap: 5px;
+  }
+  .v-shell .v-bar .lang-switch-group {
+    height: 36px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .v-shell .v-bar .lang-switch-btn {
+    min-width: 32px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  .v-shell .v-tools > button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    min-width: 32px;
+    padding: 0;
+  }
+  .v-shell .v-tools .px-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 @media (max-width: 650px) {
   .v-shell .main-content {
     padding: 14px 8px;
@@ -233,19 +572,8 @@
   .v-top .v-logo {
     font-size: 17px;
   }
-  .v-logo svg {
+  .v-logo .px-icon {
     display: none;
-  }
-  .v-tools {
-    gap: 3px;
-  }
-  .v-tools button {
-    padding: 6px;
-    min-height: 34px;
-  }
-  .v-wallet em {
-    color: #76f7b0;
-    font-weight: bold;
   }
   .v-wallet b {
     max-width: 72px;
@@ -254,344 +582,34 @@
     gap: 6px;
   }
   .v-bar nav button {
-    padding: 6px;
+    padding: 6px 8px;
     font-size: 12px;
   }
   .v-guide {
-    padding: 15px;
+    padding: 16px;
   }
 }
 
-.v-shell .main-content .patient-header-container {
-  position: static;
+@media (max-width: 420px) {
+  .v-shell .v-bar .lang-switch-btn.active {
+    display: inline-flex;
+  }
 }
 
-.v-bar {
-  border-bottom-color: #a77b4d;
-  background: linear-gradient(180deg, #19374b, #0d2436);
-}
-.v-bar button,
-.v-link button,
-.v-care button,
-.v-guide button {
-  border: 2px solid #607b82;
-  border-radius: 7px;
-  color: #fff1ce;
-  background: linear-gradient(180deg, #2b505e, #193645);
-  box-shadow: 0 3px 0 #071723, inset 0 1px #ffffff2c;
-  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
-}
-.v-bar button:hover,
-.v-link button:hover,
-.v-care button:hover,
-.v-guide button:hover {
-  border-color: #e5c585;
-  background: linear-gradient(180deg, #3b6871, #27505f);
-}
-.v-bar button:active,
-.v-link button:active,
-.v-care button:active,
-.v-guide button:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #071723;
-}
-.v-tools > button {
-  width: 44px;
-  height: 44px;
-  padding: 8px;
-}
-.v-bar .lang-switch-btn.active,
-.v-guide button:last-child {
-  color: #352414;
-  border-color: #fff0ba;
-  background: linear-gradient(180deg, #ffe4a4, #e9ad56);
-  box-shadow: 0 3px 0 #8d5527, inset 0 1px #fff8d9;
-}
 @media (prefers-reduced-motion: reduce) {
   .v-bar button,
   .v-link button,
   .v-care button,
-  .v-guide button {
+  .v-guide button,
+  .v-shell .v-bar .lang-switch-btn {
     transition: none;
   }
 }
 
-.v-shell:has(.lan) .v-bar {
-  position: fixed;
-  inset: max(10px, env(safe-area-inset-top)) 10px auto;
-  z-index: 4;
-  pointer-events: none;
-  background: none;
-  border: 0;
-  box-shadow: none;
-}
-.v-shell .v-top { max-width: none; padding: 0; flex-wrap: nowrap; }
-.v-shell .v-top .v-logo { display: none; }
-.v-shell .v-tools { pointer-events: auto; flex-wrap: nowrap; }
-.v-shell .v-wallet {
-  order: 0;
-  width: auto;
-  flex-wrap: nowrap;
-  gap: 10px;
-  background: #091e30ed;
-  border-radius: 10px;
-  padding: 10px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-@media (max-width: 800px), (max-height: 520px) {
-  .v-shell .v-top { gap: 4px; }
-  .v-shell .v-wallet { font-size: 12px; gap: 6px; padding: 8px; }
-  .v-shell .v-wallet b, .v-shell .v-wallet span[aria-live] { display: none; }
-  .v-shell .v-tools { gap: 3px; }
-  .v-shell .v-tools button { min-width: 32px; padding: 5px; min-height: 36px; font-size: 12px; }
-}
-@media (max-width: 420px) {
-  .v-shell .v-tools .lang-switch-btn.active { display: none; }
-}
-
-/* Pixel-crafted oak & brass toolbar controls to match the village map */
-.px-icon {
-  display: block;
-  image-rendering: pixelated;
-  flex: none;
-  filter: drop-shadow(0 1px 0 rgba(16, 10, 8, 0.7));
-}
-.v-shell .v-tools {
-  gap: 8px;
-  align-items: center;
-}
-.v-shell .v-bar .lang-switch-group {
-  height: 44px;
-  padding: 3px;
-  gap: 3px;
-  border-radius: 0;
-  border: 2px solid #a87b43;
-  background: #1c120d;
-  box-shadow:
-    inset 0 2px 0 rgba(0, 0, 0, 0.45),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 5px 0 0 #0d0704,
-    0 7px 12px rgba(0, 0, 0, 0.45);
-}
-.v-shell .v-bar .lang-switch-btn {
-  min-width: 36px;
-  height: 100%;
-  min-height: 0;
-  padding: 0 8px;
-  border-radius: 0;
-  border: 2px solid transparent;
-  background: transparent;
-  color: #bfa57c;
-  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  letter-spacing: 0.06em;
-  text-shadow: 0 1px 0 #0f0805;
-  box-shadow: none;
-  transform: none;
-  transition: color 100ms ease, background 100ms ease, border-color 100ms ease;
-}
-.v-shell .v-bar .lang-switch-btn:hover:not(.active) {
-  color: #fff0c2;
-  background: rgba(255, 214, 125, 0.12);
-  border-color: rgba(224, 174, 92, 0.45);
-  outline: none;
-  box-shadow: none;
-}
-.v-shell .v-bar .lang-switch-btn.active {
-  color: #2c1708;
-  border-color: #fff2bd;
-  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.65);
-  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
-  box-shadow: inset 0 -2px 0 #8f521c;
-}
-.v-shell .v-bar .lang-switch-btn:active {
-  transform: translateY(1px);
-}
-.v-shell .v-tools > button {
-  width: 44px;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 0;
-  border: 2px solid #b88a4e;
-  background: linear-gradient(180deg, #4e3525 0%, #332218 60%, #22160f 100%);
-  color: #fff0c8;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.24),
-    inset 0 -3px 0 rgba(12, 7, 5, 0.58),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 5px 0 0 #0d0704,
-    0 7px 12px rgba(0, 0, 0, 0.45);
-  transition: transform 100ms ease, border-color 100ms ease, background 100ms ease, box-shadow 100ms ease;
-}
-.v-shell .v-tools > button[aria-pressed='true'] {
-  border-color: #72d6ad;
-  background: linear-gradient(180deg, #2b5e4d 0%, #1d4236 60%, #132c24 100%);
-}
-.v-shell .v-tools > button:hover {
-  outline: none;
-  border-color: #ffe07d;
-  background: linear-gradient(180deg, #664530 0%, #442d1f 60%, #2e1d13 100%);
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 240, 196, 0.34),
-    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 6px 0 0 #0d0704,
-    0 8px 16px rgba(0, 0, 0, 0.5);
-}
-.v-shell .v-tools > button[aria-pressed='true']:hover {
-  border-color: #a8ffe0;
-  background: linear-gradient(180deg, #36735f 0%, #255244 60%, #18362d 100%);
-}
-.v-shell .v-tools > button:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 0 rgba(12, 7, 5, 0.35),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 2px 0 0 #0d0704;
-}
-.v-shell .v-tools > button:focus-visible,
-.v-shell .v-bar .lang-switch-btn:focus-visible {
-  outline: 2px solid #ffe98f;
-  outline-offset: 4px;
-}
-@media (max-width: 800px), (max-height: 520px) {
-  .v-shell .v-tools { gap: 5px; }
-  .v-shell .v-bar .lang-switch-group { height: 36px; padding: 2px; gap: 2px; }
-  .v-shell .v-bar .lang-switch-btn { min-width: 32px; padding: 0 5px; font-size: 12px; }
-  .v-shell .v-tools > button { width: 36px; height: 36px; min-height: 36px; }
-  .v-shell .v-tools .px-icon { width: 18px; height: 18px; }
-}
-@media (max-width: 420px) {
-  .v-shell .v-bar .lang-switch-btn.active { display: inline-flex; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .v-shell .v-tools > button,
-  .v-shell .v-bar .lang-switch-btn { transition: none; }
-}
-
-/* Unified oak, parchment & antique-brass RPG chrome across Vitalia shell */
-.v-shell {
-  background: radial-gradient(ellipse at top, #36271d, #16100c 78%);
-}
-.v-shell .v-wallet {
-  height: 44px;
-  padding: 0 14px;
-  gap: 12px;
-  border-radius: 0;
-  border: 2px solid #b88a4e;
-  background: linear-gradient(180deg, #3a281d 0%, #241812 62%, #19100c 100%);
-  color: #ffe28a;
-  font: 700 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
-  text-shadow: 0 2px 0 #120b07;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.22),
-    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 5px 0 0 #0d0704,
-    0 7px 14px rgba(0, 0, 0, 0.45);
-}
-.v-shell .v-wallet b {
-  color: #fff6dc;
-}
-.v-shell .v-wallet em {
-  color: #7ef2b6;
-}
-.v-bar button:not(.lang-switch-btn):not(.v-logo),
-.v-link button,
-.v-care button,
-.v-guide button,
-.v-shell .main-content > button {
-  border-radius: 0;
-  border: 2px solid #b88a4e;
-  background: linear-gradient(180deg, #4b3425 0%, #312117 60%, #21150e 100%);
-  color: #fff2d1;
-  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
-  text-shadow: 0 2px 0 #140c08;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.22),
-    inset 0 -3px 0 rgba(12, 7, 5, 0.55),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 4px 0 0 #0d0704;
-}
-.v-bar button:not(.lang-switch-btn):not(.v-logo):hover,
-.v-link button:hover,
-.v-care button:hover,
-.v-guide button:hover {
-  outline: none;
-  border-color: #ffe07d;
-  background: linear-gradient(180deg, #634430 0%, #422c1f 60%, #2d1d14 100%);
-  color: #fffaf0;
-}
-.v-bar button[aria-current],
-.v-guide button:last-child {
-  color: #2c1708;
-  border-color: #fff2bd;
-  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.6);
-  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 250, 224, 0.5),
-    inset 0 -3px 0 #8f521c,
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 4px 0 0 #0d0704;
-}
-.v-care,
-.v-link,
-.v-guide {
-  border-radius: 0;
-  border: 2px solid #c7954f;
-  background: linear-gradient(180deg, #332319 0%, #221711 100%);
-  color: #f7e9cd;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.16),
-    inset 0 0 0 3px #140d09,
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 8px 0 0 #0b0604;
-}
-.v-guide h2,
-.v-care h2,
-.v-boss h2 {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  color: #ffdf8c;
-  text-shadow: 0 3px 0 #120b07;
-}
-.v-guide p,
-.v-boss p {
-  color: #eddcc0;
-}
-.v-shell .vt {
-  box-shadow: 0 0 0 2px #b88a4e, 0 8px 0 #0d0704;
-}
-@media (max-width: 800px), (max-height: 520px) {
-  .v-shell .v-wallet {
-    height: 36px;
-    padding: 0 9px;
-    font-size: 13px;
-    gap: 7px;
-  }
+.vt-still .v-bar button,
+.vt-still .v-link button,
+.vt-still .v-care button,
+.vt-still .v-guide button,
+.vt-still .v-bar .lang-switch-btn {
+  transition: none;
 }

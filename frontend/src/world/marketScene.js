@@ -1,60 +1,376 @@
-import { rect } from './paint';
+import { rect, glow } from './paint';
 
+// Riverside Market — lush 16-bit scene harmonizing with village.png.
+// Walkable area stays aligned to places.js: x 42..440, y 146..236; west exit pier x 0..64, y 162..206.
 export function drawMarket(c) {
-  const box = (x,y,w,h,color) => rect(c,x,y,w,h,color);
+  const b = (x, y, w, h, color) => rect(c, x, y, w, h, color);
+  const ink = '#18101c';
+  const brass = '#d9a44c';
+  const brassHi = '#ffea9c';
   let seed = 71;
-  const rand = n => (seed = seed * 16807 % 2147483647) % n;
-  box(0,0,480,300,'#236f85');
-  for (let i=0;i<440;i++) box(rand(480),rand(300),4+rand(19),2,['#338f99','#71c6b3','#265f77'][i%3]);
-  box(35,45,415,215,'#544031');
-  box(35,43,415,208,'#72943d');
-  box(35,145,415,92,'#c48951');
-  for(let y=145;y<234;y+=9)
-    for(let x=36+(y%2)*9;x<434;x+=19)
-      box(x,y,18,8,['#efbe75','#e4ac64','#f4cb86'][rand(3)]);
-  for(let x=0;x<63;x+=8) {
-    box(x,165,7,42,'#673c2c');
-    box(x,167,7,35,'#d79149');
-    box(x,168,2,32,'#ffc778');
+  const rand = (n) => (seed = (seed * 16807) % 2147483647) % n;
+
+  // 1. Layered turquoise river matching village.png creek
+  b(0, 0, 480, 300, '#1c6375');
+  for (let y = 0; y < 300; y += 6) {
+    b(0, y, 480, 3, y % 12 === 0 ? '#237a8c' : '#1f6e80');
   }
-  for(const y of [48,247]) for(let x=45;x<450;x+=32) {
-    box(x-8,y,32,5,'#63352b');
-    box(x-8,y,32,2,'#eda658');
-    box(x,y-4,6,14,'#814931');
-    box(x,y-5,6,3,'#ffd383');
+  // Soft diagonal river current bands
+  for (let i = 0; i < 420; i++) {
+    const rx = rand(480);
+    const ry = rand(300);
+    const rw = 5 + rand(18);
+    b(rx, ry, rw, 2, ['#3196a3', '#52b8bd', '#1a5266', '#8be0d4'][i % 4]);
+    if (i % 9 === 0) b(rx + 1, ry, Math.min(4, rw), 1, '#c8fff2');
   }
-  for(const x of [50,162,310,430]) {
-    box(x-5,53,11,88,'#57302a');
-    for(let i=0;i<55;i++) {
-      const u=x+rand(42)-21,v=28+rand(58);
-      box(u-13,v,26,15,'#194e39');
-      box(u-11,v-5,22,14,v<57?'#70ae37':'#37863d');
-      box(u-5,v-5,9,3,'#afd747');
+  // Lily pads & tiny pink lotus blossoms in calm river corners
+  const lotuses = [
+    [20, 26],
+    [130, 18],
+    [352, 22],
+    [460, 36],
+    [18, 258],
+    [122, 274],
+    [248, 280],
+    [362, 274],
+    [458, 256],
+  ];
+  for (const [lx, ly] of lotuses) {
+    b(lx - 6, ly - 3, 12, 7, '#144a3a');
+    b(lx - 5, ly - 2, 10, 5, '#3b8c4c');
+    b(lx - 3, ly - 2, 5, 2, '#78c456');
+    b(lx + 2, ly, 3, 2, '#1c6375'); // pad notch
+    if (rand(2) === 0) {
+      b(lx - 2, ly - 4, 5, 3, '#ff98b8');
+      b(lx - 1, ly - 5, 3, 4, '#ffd4e0');
+      b(lx, ly - 3, 2, 2, '#ffe87c');
     }
   }
-  for(const [x,y,color] of [[106,75,'#237a79'],[372,75,'#775394'],[240,64,'#c34431']]) {
-    box(x-54,y+8,108,74,'#58322c');
-    box(x-50,y+10,100,66,'#a66034');
-    box(x-45,y+15,90,35,'#472a2c');
-    for(let i=0;i<10;i++) {
-      const u=x-60+i*12;
-      box(u,y,12,31,'#552731');
-      box(u,y,12,24,i%2?color:'#ffe3a2');
-      box(u+1,y+24,10,4,i%2?color:'#ffe3a2');
-      box(u,y+3,12,3,'#ffffff44');
+
+  // Water contact shadow & shoreline foam around the island embankment
+  b(29, 245, 424, 24, '#0f364499');
+  b(31, 41, 420, 218, '#66d6d244');
+  for (let x = 32; x < 448; x += 10) {
+    b(x + rand(3), 259 + rand(3), 6 + rand(4), 2, '#c8fff2aa');
+    b(x + rand(3), 38 + rand(2), 5 + rand(3), 1, '#b8fff077');
+  }
+
+  // 2. Terraced stone-and-earth embankment wall
+  b(32, 42, 420, 218, ink);
+  b(34, 44, 416, 214, '#593624');
+  // Retaining stone blocks along south face
+  for (let x = 35; x < 446; x += 16) {
+    b(x, 245, 14, 12, '#3d2824');
+    b(x + 1, 246, 12, 9, ['#786d64', '#8c8075', '#695f58'][rand(3)]);
+    b(x + 1, 246, 11, 2, '#b8aa98');
+    if (rand(4) === 0) b(x + 2, 246, 5, 4, '#4e9141'); // moss tuft
+  }
+
+  // 3. Vibrant meadow grass matching village.png palette
+  b(34, 42, 416, 204, '#2d7a36');
+  for (let i = 0; i < 650; i++) {
+    const gx = 36 + rand(410);
+    const gy = 44 + rand(198);
+    if (gy > 142 && gy < 238) continue;
+    b(gx, gy, 3 + rand(6), 2 + rand(2), ['#418f3d', '#5eb040', '#256633', '#8fd149'][rand(4)]);
+  }
+  // Tiny scattered meadow daisies & pink wildflowers
+  for (let i = 0; i < 36; i++) {
+    const fx = 42 + rand(396);
+    const fy = rand(2) === 0 ? 50 + rand(88) : 239 + rand(6);
+    b(fx, fy, 3, 2, '#215931');
+    b(fx, fy - 1, 2, 2, i % 3 === 0 ? '#ff9eb8' : i % 3 === 1 ? '#fff7d4' : '#ffe066');
+  }
+
+  // 4. Detailed warm sandstone cobblestone plaza (y = 143..239)
+  b(34, 141, 416, 100, '#3e291e');
+  b(34, 142, 416, 98, '#7a4f31');
+  // Curbstone border edging north & south sides
+  for (let x = 35; x < 448; x += 14) {
+    b(x, 142, 13, 4, '#a67b51');
+    b(x, 142, 12, 1, '#e8bf84');
+    b(x, 236, 13, 5, '#8c613b');
+    b(x, 236, 12, 1, '#d9ab72');
+  }
+  // Individual bevelled cobblestones in staggered rows
+  for (let row = 0; row < 11; row++) {
+    const y = 146 + row * 8;
+    const offset = (row % 2) * 8;
+    for (let x = 35 - offset; x < 448; x += 15 + (rand(3) === 0 ? 2 : 0)) {
+      const cw = Math.min(14, 449 - x);
+      const sx = Math.max(35, x);
+      if (cw <= 2 || sx >= 448) continue;
+      const tone = ['#cf9358', '#dea666', '#c2844c', '#e6b77a'][rand(4)];
+      b(sx, y, cw, 7, '#5c3a23');
+      b(sx + 1, y + 1, Math.max(1, cw - 2), 5, tone);
+      b(sx + 1, y + 1, Math.max(1, cw - 3), 1, '#f7d69e');
+      if (rand(5) === 0) b(sx + 2, y + 3, 2, 1, '#9c663b');
     }
-    for(let i=0;i<3;i++) {
-      const u=x-48+i*33;
-      box(u,y+48,31,20,'#663820');
-      for(let j=0;j<9;j++){
-        const a=u+3+j%3*9,b=y+51-Math.floor(j/3)*6;
-        box(a,b,8,7,'#77382a');
-        box(a,b,7,6,['#e84136','#ffd12e','#f98a23'][(i+x)%3]);
-        box(a+1,b,3,2,'#fff49c');
-        box(a+4,b-2,3,2,'#79b741');
+  }
+
+  // 5. West timber exit pier & plank bridge (x = 0..64, y = 160..210)
+  b(0, 206, 66, 8, '#103b4a99');
+  b(0, 159, 66, 51, ink);
+  for (let x = 0; x < 64; x += 8) {
+    b(x, 161, 7, 47, '#4f2c1e');
+    b(x + 1, 162, 6, 44, x % 16 === 0 ? '#a86738' : '#b87542');
+    b(x + 1, 163, 2, 42, '#e8b36d');
+    b(x + 2, 166, 2, 2, '#5c3520');
+    b(x + 2, 202, 2, 2, '#5c3520');
+  }
+  // Pier rope handrails flanking exit bridge
+  for (const ry of [158, 206]) {
+    b(0, ry, 66, 5, ink);
+    b(0, ry + 1, 66, 3, '#c78c4e');
+    b(0, ry + 1, 66, 1, '#ffe09c');
+    for (let x = 6; x <= 60; x += 18) {
+      b(x - 1, ry - 5, 8, 12, ink);
+      b(x, ry - 4, 6, 10, '#7a4528');
+      b(x, ry - 4, 6, 2, brassHi);
+      b(x + 1, ry - 2, 2, 7, '#a86c42');
+    }
+  }
+
+  // 6. North & south timber pier railings along the waterfront
+  for (const ry of [43, 240]) {
+    for (let x = 44; x < 444; x += 30) {
+      // Cross-rails with wood highlight
+      b(x - 4, ry + 1, 30, 5, ink);
+      b(x - 4, ry + 2, 30, 3, '#8c5130');
+      b(x - 4, ry + 2, 30, 1, '#e8ad66');
+      // Subtle sagging hemp rope accent
+      b(x + 4, ry + 6, 14, 1, '#d9b578');
+      // Timber post with brass cap
+      b(x - 2, ry - 5, 8, 15, ink);
+      b(x - 1, ry - 4, 6, 13, '#6e3e26');
+      b(x, ry - 3, 2, 11, '#b57445');
+      b(x - 1, ry - 5, 6, 2, brass);
+      b(x, ry - 5, 3, 1, brassHi);
+    }
+  }
+
+  // 7. Layered trees matching village.png (plus west cherry-blossom accent!)
+  const drawTree = (tx, ty, blossom = false) => {
+    const pal = blossom
+      ? ['#5c2842', '#9e4469', '#e37ca0', '#ffb8d1', '#ffe8f2']
+      : ['#113630', '#18543f', '#34873e', '#76bd42', '#c8e858'];
+    // Soft ground shadow
+    b(tx - 18, ty + 2, 36, 7, '#1b472877');
+    // Trunk
+    b(tx - 6, ty - 34, 13, 40, ink);
+    b(tx - 4, ty - 32, 9, 36, '#593326');
+    b(tx - 3, ty - 31, 4, 34, '#9c633b');
+    b(tx - 1, ty - 1, 10, 4, '#47281e');
+    // Multi-tier leaf clusters from shadow to sunlit tips
+    const puffs = [
+      [-16, -34, 16],
+      [15, -33, 15],
+      [0, -40, 20],
+      [-8, -50, 15],
+      [9, -49, 14],
+      [0, -56, 12],
+    ];
+    for (const [dx, dy, rad] of puffs) {
+      for (let k = 0; k < 24; k++) {
+        const px = tx + dx + rand(rad * 2) - rad;
+        const py = ty + dy + rand(Math.round(rad * 1.2)) - Math.round(rad * 0.6);
+        const shade = Math.min(4, Math.max(0, Math.floor(2 - (py - (ty + dy)) / 6 + (dx < 0 ? 0.4 : -0.3) + (rand(3) === 0 ? 1 : 0))));
+        b(px - 4, py - 2, 9, 5, pal[Math.max(0, shade - 1)]);
+        b(px - 3, py - 3, 7, 4, pal[shade]);
+        b(px - 2, py - 3, 3, 1, pal[Math.min(4, shade + 1)]);
       }
-      box(u,y+55,31,5,'#e7a655');
-      box(u,y+62,31,4,'#cc8540');
     }
+  };
+  drawTree(48, 126, true); // Cherry blossom accent echoing village.png
+  drawTree(166, 124, false);
+  drawTree(314, 124, false);
+  drawTree(432, 126, false);
+
+  // Decorative wooden barrels & coiled rope near the pier
+  const drawBarrel = (bx, by) => {
+    b(bx - 1, by - 1, 16, 19, ink);
+    b(bx, by, 14, 17, '#7d4425');
+    b(bx + 2, by, 4, 16, '#b87240');
+    b(bx, by + 3, 14, 2, '#404859');
+    b(bx, by + 12, 14, 2, '#404859');
+    b(bx + 1, by - 2, 12, 4, '#b87846');
+    b(bx + 2, by - 1, 10, 2, '#5e331c');
+  };
+  drawBarrel(42, 134);
+  drawBarrel(428, 148);
+  // Coiled rope beside dock
+  b(72, 144, 11, 7, '#633c1e');
+  b(73, 145, 9, 5, '#c9985a');
+  b(75, 146, 5, 3, '#edd093');
+
+  // 8. Three Detailed Market Stalls with scalloped canopies, signboards, woven baskets & lanterns
+  const drawBasket = (ux, uy, fruitPal) => {
+    // Ground contact shadow
+    b(ux, uy + 18, 30, 3, '#3b211499');
+    // Wicker body
+    b(ux - 1, uy + 4, 30, 15, ink);
+    b(ux, uy + 5, 28, 13, '#804c27');
+    for (let wy = 0; wy < 3; wy++) {
+      for (let wx = 0; wx < 5; wx++) {
+        b(ux + 2 + wx * 5, uy + 7 + wy * 3, 4, 2, (wx + wy) % 2 ? '#c48341' : '#a86b32');
+      }
+    }
+    // Rolled woven rim
+    b(ux - 1, uy + 3, 30, 4, ink);
+    b(ux, uy + 4, 28, 2, '#e8b36b');
+    // Mound of shaded pixel fruit
+    for (let j = 0; j < 8; j++) {
+      const fx = ux + 2 + (j % 4) * 6 + (j >= 4 ? 2 : 0);
+      const fy = uy + (j >= 4 ? -3 : 0);
+      const col = fruitPal[j % fruitPal.length];
+      b(fx, fy, 7, 6, ink);
+      b(fx + 1, fy + 1, 5, 4, col);
+      b(fx + 1, fy + 1, 2, 2, '#fff5b8');
+      b(fx + 3, fy - 1, 2, 2, '#4ea33e');
+    }
+  };
+
+  const drawSignboard = (sx, sy, tint) => {
+    // Hanging chains
+    b(sx - 10, sy - 4, 2, 5, '#404859');
+    b(sx + 8, sy - 4, 2, 5, '#404859');
+    // Framed wooden plaque with brass rivets
+    b(sx - 17, sy, 34, 13, ink);
+    b(sx - 16, sy + 1, 32, 11, '#5e3520');
+    b(sx - 15, sy + 2, 30, 9, '#a86d3c');
+    b(sx - 14, sy + 2, 28, 2, '#e0ac67');
+    // Corner brass pins
+    for (const [rx, ry] of [
+      [sx - 14, sy + 3],
+      [sx + 12, sy + 3],
+      [sx - 14, sy + 9],
+      [sx + 12, sy + 9],
+    ]) {
+      b(rx, ry, 2, 2, brassHi);
+    }
+    // Crisp emblem icon on plaque
+    b(sx - 4, sy + 4, 8, 5, ink);
+    b(sx - 3, sy + 5, 6, 3, tint);
+    b(sx - 2, sy + 5, 2, 1, '#fff9d6');
+  };
+
+  const drawLantern = (lx, ly) => {
+    b(lx, ly - 5, 2, 5, '#3b2416');
+    b(lx - 4, ly, 10, 12, ink);
+    b(lx - 3, ly - 1, 8, 2, '#5c311b');
+    b(lx - 3, ly + 11, 8, 2, '#5c311b');
+    b(lx - 3, ly + 1, 8, 10, '#cf5224');
+    b(lx - 2, ly + 2, 6, 8, '#ff9c38');
+    b(lx - 1, ly + 3, 4, 6, '#ffe896');
+    b(lx, ly + 4, 2, 4, '#ffffff');
+    // Rib lines
+    b(lx - 3, ly + 4, 8, 1, '#993a1b88');
+    b(lx - 3, ly + 7, 8, 1, '#993a1b88');
+    // Tassel
+    b(lx, ly + 13, 2, 4, '#d9382c');
+    glow(c, lx + 1, ly + 6, 18, '#ffbc54');
+  };
+
+  const stalls = [
+    {
+      x: 106,
+      y: 72,
+      stripe: '#237d7a',
+      stripeDark: '#165254',
+      emblem: '#79f5d0',
+      baskets: [
+        ['#e84538', '#f5842c', '#ffd138'],
+        ['#7ed148', '#4fa342', '#b8eb52'],
+        ['#f58a2c', '#ffc938', '#e64d36'],
+      ],
+    },
+    {
+      x: 240,
+      y: 62,
+      stripe: '#bd3f30',
+      stripeDark: '#7d2420',
+      emblem: '#ffd454',
+      baskets: [
+        ['#f2463a', '#ff8066', '#ffd13b'],
+        ['#ffd438', '#ffaa28', '#8ad645'],
+        ['#a45ed9', '#7541ab', '#e688f0'],
+      ],
+    },
+    {
+      x: 372,
+      y: 72,
+      stripe: '#6f4e94',
+      stripeDark: '#482e66',
+      emblem: '#dfa8ff',
+      baskets: [
+        ['#ff9c38', '#ffd142', '#f24c3a'],
+        ['#a45ed9', '#5cc4e8', '#e87cc0'],
+        ['#62c954', '#a8e858', '#ffd942'],
+      ],
+    },
+  ];
+
+  for (const s of stalls) {
+    const { x, y, stripe, stripeDark, emblem, baskets } = s;
+    // Contact shadow behind & under stall
+    b(x - 58, y + 66, 116, 16, '#2e1a1288');
+    // Timber support frame & recessed shelf interior
+    b(x - 55, y + 6, 110, 72, ink);
+    b(x - 53, y + 8, 106, 68, '#5c3322');
+    b(x - 47, y + 12, 94, 34, '#2d1a1f');
+    // Back shelf with tiny ceramic jars
+    b(x - 45, y + 32, 90, 3, '#7a482b');
+    for (let j = 0; j < 5; j++) {
+      const jx = x - 38 + j * 18;
+      b(jx, y + 25, 7, 7, ['#c97b42', '#529c8a', '#d9a44c', '#a64d52', '#7082b5'][j]);
+      b(jx + 1, y + 26, 2, 4, '#fff2c4');
+    }
+    // Sturdy vertical oak posts
+    for (const px of [x - 53, x + 46]) {
+      b(px, y + 8, 7, 68, '#7a4326');
+      b(px + 1, y + 8, 2, 66, '#b87645');
+    }
+    // Wooden counter front
+    b(x - 52, y + 46, 104, 29, '#6e3d24');
+    b(x - 51, y + 47, 102, 4, '#e0a25c');
+    b(x - 51, y + 51, 102, 2, '#995c34');
+    for (let i = -46; i <= 40; i += 14) {
+      b(x + i, y + 54, 1, 19, '#3d2015');
+    }
+    // Brass corner rivets on counter
+    b(x - 49, y + 49, 2, 2, brassHi);
+    b(x + 47, y + 49, 2, 2, brassHi);
+
+    // Woven fruit baskets perched on counter
+    for (let i = 0; i < 3; i++) {
+      drawBasket(x - 46 + i * 32, y + 48, baskets[i]);
+    }
+
+    // Scalloped striped fabric canopy
+    b(x - 62, y - 3, 124, 34, ink);
+    for (let i = 0; i < 10; i++) {
+      const u = x - 60 + i * 12;
+      const col = i % 2 ? stripe : '#ffe5ad';
+      const shd = i % 2 ? stripeDark : '#d9aa6a';
+      b(u, y - 1, 12, 24, col);
+      b(u, y + 2, 12, 3, '#ffffff55');
+      b(u, y + 19, 12, 4, shd);
+      // Rounded scalloped bottom tab
+      b(u + 1, y + 23, 10, 4, col);
+      b(u + 3, y + 27, 6, 3, col);
+      b(u + 4, y + 29, 4, 1, brassHi); // gold trim pip
+    }
+    // Roof ridge beam & brass finials
+    b(x - 63, y - 5, 126, 4, ink);
+    b(x - 62, y - 4, 124, 2, '#b87640');
+    b(x - 65, y - 6, 5, 6, brass);
+    b(x + 60, y - 6, 5, 6, brass);
+
+    // Hanging stall signboard centered above awning
+    drawSignboard(x, y - 11, emblem);
+
+    // Twin warm hanging paper lanterns under canopy eaves
+    drawLantern(x - 53, y + 27);
+    drawLantern(x + 52, y + 27);
   }
 }
