@@ -52,5 +52,6 @@ def market(p, action, value):
     correct = answer == status
     if correct:
         basket[fruit] += 1
+        p["fruitSorted"] = p.get("fruitSorted", 0) + 1
     stall["used"].append(stall.pop("card"))
     stall["feedback"] = dict(card=card, fruit=fruit, status=status, correct=correct)

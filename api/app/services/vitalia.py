@@ -91,7 +91,8 @@ def refresh(s):
     p.setdefault("choices", [])
     # Older saves may have explicit nulls as well as absent village fields.
     for key, default in (("lantern", 0), ("decor", 0), ("errands", {}),
-                         ("friends", {}), ("memories", [])):
+                         ("friends", {}), ("memories", []), ("bonds", {}),
+                         ("act2", False), ("fruitSorted", 0)):
         if p.get(key) is None:
             p[key] = default
     for key, default in (("activeDays", 0), ("blooms", 0), ("recipes", []), ("planDays", []),
@@ -140,7 +141,9 @@ def begin(p, mode, attributes):
         return
     stage = p["stage"] + 1
     if mode == "story":
-        require(stage <= 50 and level(p) >= (stage - 1) // 10 * 5 + 1)
+        require(stage <= 80 and level(p) >= (stage - 1) // 10 * 5 + 1)
+        if stage > 50:
+            p["act2"] = True
         if stage % 10 == 4:
             p["loot"] = sorted(set(p["loot"] + [min(4, 1 + stage // 10)]))
             p["stage"] = stage
@@ -250,6 +253,13 @@ def turn(p, move):
         heal += a["hp"] // 10
     if region == 4 and b["enemy"] <= b["maximum"] // 2:
         hit += a["skill"] // 2
+    if region == 5 and guard and b["cooldown"] > 0:
+        b["cooldown"] -= 1
+    if region == 6 and move == "skill":
+        hit += a["skill"] // 3
+    if region == 7 and b["enemy"] <= b["maximum"] // 2 and guard:
+        heal += a["hp"] // 8
+        hit += a["attack"] // 2
     b["enemy"] = max(0, b["enemy"] - hit)
     incoming = max(1, 11 + b["stage"] - a["defense"]) * (3 if heavy else 1)
     if region == 4 and b["enemy"] <= b["maximum"] // 2:
@@ -318,11 +328,35 @@ def play(s, action, value=""):
             p["friends"][npc] = 1
             award(p, 15)
             p["wood"] += 1
+    elif action == "bond":
+        npc, _, tier_str = value.partition(":")
+        require(npc in ("Auren", "Hana", "Bram", "Lyra", "Kael", "Milo", "Sori") and tier_str in ("2", "3"))
+        tier = int(tier_str)
+        cur = p["bonds"].get(npc, 0)
+        if tier == 2:
+            require(cur == 0)
+            if npc == "Sori":
+                require(p.get("fruitSorted", 0) >= 3)
+            else:
+                require(p["friends"].get(npc) == 1)
+            require(p["stage"] >= 20 or p["activeDays"] >= 7)
+            p["bonds"][npc] = 2
+            award(p, 20)
+            p["wood"] += 2
+        else:
+            require(cur == 2 and (p["stage"] >= 40 or p["activeDays"] >= 14))
+            p["bonds"][npc] = 3
+            award(p, 30)
+            delta = 20
+    elif action == "act2":
+        require(p["stage"] >= 50 and level(p) >= 26 and not p.get("act2") and not p["battle"])
+        p["act2"] = True
+        award(p, 25)
     elif action == "decorate":
         require(value in ("0", "1", "2"))
         p["decor"] = int(value)
     elif action == "memory":
-        require(value in ("0", "1", "2", "3", "4"))
+        require(value in ("0", "1", "2", "3", "4", "5", "6", "7"))
         i = int(value)
         require(i not in p["memories"] and p["stage"] >= i * 10 and level(p) >= 1 + i * 5)
         p["memories"].append(i)
@@ -375,7 +409,7 @@ def play(s, action, value=""):
         p["titles"].append(p["season"])
         delta = 100
     elif action == "choice":
-        require(value in ("light", "listen") and len(p["choices"]) < 5)
+        require(value in ("light", "listen") and len(p["choices"]) < 8)
         require(p["stage"] == len(p["choices"]) * 10 + 4)
         p["choices"].append(value)
         if value == "light":
@@ -451,8 +485,8 @@ def play(s, action, value=""):
         delta = -(50 + 10 * p["rank"] - village["forge"] * 5)
         p["rank"] += 1
     elif action == "prestige":
-        require(level(p) == 50 and p["stage"] == 50 and not p["battle"])
-        p.update(stage=0, xp=0, prestige=p["prestige"] + 1, job="", path="", choices=[])
+        require(level(p) == 50 and p["stage"] >= 50 and not p["battle"])
+        p.update(stage=0, xp=0, prestige=p["prestige"] + 1, job="", path="", choices=[], act2=False)
     elif action == "raid":
         raid(s, day)
     elif action == "claim":
@@ -482,8 +516,9 @@ def play(s, action, value=""):
         if not p["trip"]:
             p["pet"] = "ember"
     for name, condition in (("first", p["wins"]), ("steady", p["weekly"]),
-                            ("collector", len(p["pets"]) == 5), ("hero", p["stage"] == 50),
-                            ("legend", p["legendary"]), ("builder", p["donated"])):
+                            ("collector", len(p["pets"]) == 5), ("hero", p["stage"] >= 50),
+                            ("legend", p["legendary"]), ("builder", p["donated"]),
+                            ("dawn", p["stage"] >= 80), ("chronicler", len(p["memories"]) >= 5)):
         if condition and name not in p["trophies"]:
             p["trophies"].append(name)
     return dict(player=p, guild=g, level=level(p), stats=stats(p, village), day=s["day"],

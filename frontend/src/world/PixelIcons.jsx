@@ -260,7 +260,172 @@ const icons = {
       <rect x="7" y="12" width="2" height="1" fill="#fff2ba" />
     </>
   ),
+
+  lantern: (
+    <>
+      <rect x="6" y="1" width="4" height="2" fill={INK} />
+      <rect x="4" y="3" width="8" height="2" fill={INK} />
+      <rect x="3" y="5" width="10" height="7" fill={INK} />
+      <rect x="4" y="12" width="8" height="2" fill={INK} />
+      <rect x="5" y="3" width="6" height="1" fill="#d99a45" />
+      <rect x="4" y="5" width="8" height="7" fill="#c95b26" />
+      <rect x="5" y="6" width="6" height="5" fill="#ffdf7d" />
+      <rect x="6" y="7" width="4" height="3" fill="#fff8d6" />
+      <rect x="5" y="12" width="6" height="1" fill="#8f5127" />
+    </>
+  ),
+
+  wood: (
+    <>
+      <rect x="2" y="5" width="12" height="6" fill={INK} />
+      <rect x="3" y="6" width="10" height="4" fill="#9c5a2c" />
+      <rect x="3" y="6" width="10" height="1" fill="#c98042" />
+      <rect x="11" y="6" width="2" height="4" fill="#f0d29c" />
+      <rect x="12" y="7" width="1" height="2" fill="#8f5127" />
+    </>
+  ),
+
+  coin: (
+    <>
+      <rect x="5" y="2" width="6" height="12" fill={INK} />
+      <rect x="3" y="4" width="10" height="8" fill={INK} />
+      <rect x="4" y="4" width="8" height="8" fill="#e6a637" />
+      <rect x="5" y="3" width="6" height="10" fill="#ffd966" />
+      <rect x="6" y="4" width="3" height="2" fill="#fff6cc" />
+      <rect x="7" y="6" width="2" height="4" fill="#b87420" />
+    </>
+  ),
+
+  energy: (
+    <>
+      <rect x="7" y="1" width="5" height="5" fill={INK} />
+      <rect x="4" y="5" width="9" height="4" fill={INK} />
+      <rect x="4" y="8" width="5" height="7" fill={INK} />
+      <rect x="8" y="2" width="3" height="4" fill="#ffe66d" />
+      <rect x="5" y="6" width="7" height="2" fill="#ffd038" />
+      <rect x="5" y="8" width="3" height="5" fill="#fff6b8" />
+    </>
+  ),
+
+  sword: (
+    <>
+      <rect x="11" y="2" width="3" height="3" fill={INK} />
+      <rect x="9" y="4" width="4" height="4" fill={INK} />
+      <rect x="6" y="7" width="5" height="4" fill={INK} />
+      <rect x="3" y="10" width="4" height="4" fill={INK} />
+      <rect x="10" y="3" width="3" height="3" fill="#e8f7ff" />
+      <rect x="8" y="5" width="3" height="3" fill="#9ccbe0" />
+      <rect x="6" y="8" width="3" height="2" fill="#f0c46c" />
+      <rect x="4" y="11" width="2" height="2" fill="#8f5127" />
+    </>
+  ),
+
+  shield: (
+    <>
+      <rect x="3" y="2" width="10" height="8" fill={INK} />
+      <rect x="4" y="10" width="8" height="3" fill={INK} />
+      <rect x="6" y="13" width="4" height="2" fill={INK} />
+      <rect x="4" y="3" width="8" height="6" fill="#5295c4" />
+      <rect x="5" y="9" width="6" height="3" fill="#3a729c" />
+      <rect x="7" y="4" width="2" height="8" fill="#ffe082" />
+      <rect x="5" y="6" width="6" height="2" fill="#ffe082" />
+    </>
+  ),
+
+  chest: (
+    <>
+      <rect x="2" y="4" width="12" height="10" fill={INK} />
+      <rect x="3" y="5" width="10" height="3" fill="#c97d38" />
+      <rect x="3" y="8" width="10" height="5" fill="#944d23" />
+      <rect x="3" y="8" width="10" height="1" fill="#e6b05c" />
+      <rect x="7" y="7" width="2" height="3" fill="#ffdf6b" />
+    </>
+  ),
+
+  star: (
+    <>
+      <rect x="7" y="1" width="2" height="14" fill="#ffe680" />
+      <rect x="2" y="7" width="12" height="2" fill="#ffe680" />
+      <rect x="5" y="5" width="6" height="6" fill="#fff7cc" />
+      <rect x="6" y="6" width="4" height="4" fill="#ffbe3b" />
+    </>
+  ),
+
+  book: (
+    <>
+      <rect x="3" y="2" width="10" height="12" fill={INK} />
+      <rect x="4" y="3" width="8" height="10" fill="#774c9c" />
+      <rect x="4" y="3" width="2" height="10" fill="#4f2f6b" />
+      <rect x="6" y="5" width="4" height="1" fill="#ffe49e" />
+      <rect x="6" y="7" width="4" height="1" fill="#ffe49e" />
+    </>
+  ),
+
+  flame: (
+    <>
+      <rect x="6" y="1" width="4" height="3" fill="#ff6f2e" />
+      <rect x="4" y="4" width="8" height="6" fill="#e84526" />
+      <rect x="3" y="8" width="10" height="5" fill="#d4351c" />
+      <rect x="6" y="6" width="4" height="6" fill="#ffcf4d" />
+      <rect x="7" y="9" width="2" height="3" fill="#fff8c2" />
+    </>
+  ),
 };
+
+const PORTRAIT_THEMES = {
+  Auren:   { bg: '#2e2245', cloak: '#7760ae', hair: '#ded5c6', accent: '#ffcf6b', beard: true },
+  Lyra:    { bg: '#163838', cloak: '#41b49d', hair: '#54352e', accent: '#a8ffe0' },
+  Bram:    { bg: '#3b211a', cloak: '#a94732', hair: '#3b2822', accent: '#c9d4e0', beard: true },
+  Hana:    { bg: '#452626', cloak: '#eb796a', hair: '#4a2a24', accent: '#fff2d6' },
+  Milo:    { bg: '#1d2f4d', cloak: '#5584d1', hair: '#5c3c28', accent: '#ffcf5c' },
+  Kael:    { bg: '#1f3632', cloak: '#4e726a', hair: '#2c1f21', accent: '#c4463d' },
+  Minh:    { bg: '#3d2e18', cloak: '#e6a84a', hair: '#3a221d', accent: '#fff2b8' },
+  Mother:  { bg: '#3f2230', cloak: '#d46b7d', hair: '#3d252b', accent: '#ffdf88' },
+  Sori:    { bg: '#183838', cloak: '#3e9c8c', hair: '#2c1f24', accent: '#f0cf80' },
+  Visitor: { bg: '#26303d', cloak: '#6d8299', hair: '#4d3a2f', accent: '#ffe1a3' },
+  memory:  { bg: '#3a2a1c', cloak: '#c98e40', hair: '#fff2d6', accent: '#ffe082', scroll: true },
+};
+
+export function Portrait({ id, size = 40 }) {
+  const theme = PORTRAIT_THEMES[id];
+  if (!theme) return null;
+  if (theme.scroll) {
+    return (
+      <span className="lan-portrait" style={{ width: size, height: size, background: theme.bg }} aria-hidden="true">
+        <PixelIcon name="scroll" size={Math.round(size * 0.72)} />
+      </span>
+    );
+  }
+  return (
+    <span className="lan-portrait" style={{ width: size, height: size, background: theme.bg }} aria-hidden="true">
+      <svg viewBox="0 0 16 16" width={size} height={size} shapeRendering="crispEdges">
+        {/* Shoulders / cloak */}
+        <rect x="2" y="11" width="12" height="5" fill={INK} />
+        <rect x="3" y="12" width="10" height="4" fill={theme.cloak} />
+        <rect x="6" y="12" width="4" height="2" fill={theme.accent} />
+        {/* Head */}
+        <rect x="4" y="3" width="8" height="9" fill={INK} />
+        <rect x="5" y="4" width="6" height="7" fill="#ffd09b" />
+        {/* Hair / hat */}
+        <rect x="3" y="2" width="10" height="3" fill={theme.hair} />
+        <rect x="4" y="4" width="1" height="4" fill={theme.hair} />
+        <rect x="11" y="4" width="1" height="4" fill={theme.hair} />
+        {/* Eyes */}
+        <rect x="6" y="7" width="1" height="2" fill={INK} />
+        <rect x="9" y="7" width="1" height="2" fill={INK} />
+        {/* Beard or blush */}
+        {theme.beard ? (
+          <rect x="5" y="9" width="6" height="2" fill={theme.hair} />
+        ) : (
+          <>
+            <rect x="5" y="9" width="1" height="1" fill="#f29b88" />
+            <rect x="10" y="9" width="1" height="1" fill="#f29b88" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
 
 export function PixelIcon({ name, size = 20, className = '' }) {
   return (

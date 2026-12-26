@@ -17,6 +17,7 @@ import {
 import { useLanguage } from '../useLanguage';
 import { displayName } from '../world/identity';
 import { PixelIcon } from '../world/PixelIcons';
+import { audio } from '../world/audio';
 
 import LanguageSelect from './LanguageSelect';
 import LogOut from './logOut';
@@ -86,35 +87,12 @@ function Guide({ close }) {
 export function GameBar({ go, user, game, guide, setGuide }) {
   const { t } = useLanguage();
   const places = locations(t);
-  const [sound, setSound] = useState(() => localStorage.getItem('villageSound') === '1');
-  const audio = useRef(null);
-  useEffect(
-    () => () => {
-      audio.current?.close();
-    },
-    [],
-  );
-  function chime() {
-    if (!window.AudioContext) return;
-    const ctx = (audio.current ??= new AudioContext());
-    ctx.resume().catch(() => {});
-    [523, 784].forEach((hz, i) => {
-      const osc = ctx.createOscillator(),
-        gain = ctx.createGain(),
-        at = ctx.currentTime + i * 0.065;
-      osc.frequency.value = hz;
-      osc.type = 'triangle';
-      gain.gain.setValueAtTime(0.035, at);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(at);
-      osc.stop(at + 0.23);
-    });
-  }
+  const [sound, setSound] = useState(() => audio.getState().masterOn);
+  useEffect(() => audio.subscribe((s) => setSound(s.masterOn)), []);
   useEffect(() => {
     if (!sound) return;
     const play = (e) => {
-      if (e.target.closest('.v-shell button:not(:disabled)')) chime();
+      if (e.target.closest('.v-shell button:not(:disabled)')) audio.playSfx('uiClick');
     };
     document.addEventListener('click', play);
     return () => document.removeEventListener('click', play);
@@ -149,9 +127,7 @@ export function GameBar({ go, user, game, guide, setGuide }) {
               aria-label={t('Âm thanh', 'Sound')}
               title={t('Âm thanh', 'Sound')}
               onClick={() => {
-                setSound(!sound);
-                localStorage.setItem('villageSound', sound ? '0' : '1');
-                if (!sound) chime();
+                setSound(audio.toggleMaster());
               }}
             >
               <PixelIcon name={sound ? 'sound' : 'mute'} size={22} />

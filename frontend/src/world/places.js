@@ -44,6 +44,10 @@ export function names(t, playerName) {
     books: t('Nhật ký', 'Journal'),
     cat: t('Thú cưng', 'Pets'),
     board: t('Nhiệm vụ', 'Quests'),
+    Minh: t('Bé Minh', 'Minh'),
+    Mother: t('Mẹ', 'Mother'),
+    Sori: 'Sori',
+    Visitor: t('Khách phương xa', 'Traveler'),
   };
 }
 export function points(room, p) {
@@ -52,19 +56,27 @@ export function points(room, p) {
   if (room === 'village') {
     items.push({name:'tree',x:396,y:174});
     if (p.activeDays >= 14) items.push({name:'garden', type:'door',x:538,y:190});
+    if ((p.choices || []).includes('light')) items.push({ name: 'Visitor', type: 'npc', x: 198, y: 174 });
   }
-  if (room === 'garden') items.push({name:'gardenBook', x:240, y:124});
+  if (room === 'garden') {
+    items.push({name:'gardenBook', x:240, y:124});
+    if ((p.stage || 0) >= 50) items.push({ name: 'Mother', type: 'npc', x: 300, y: 162 });
+  }
   if (room === 'market') return [
     { name: 'exit', type: 'door', x: 52, y: 184 },
     { name: 'produce', x: 240, y: 148 },
+    { name: 'Sori', type: 'npc', x: 340, y: 158 },
   ];
   if (room === 'village') items.push({ name: 'market', type: 'door', x: 615, y: 181 });
-  if (room === 'home')
+  if (room === 'home') {
     items.push(
       { name: 'bed', x: 120, y: 213 },
       { name: 'closet', x: 374, y: 212 },
       { name: 'cat', x: 236, y: 145 },
     );
+    if ((p.stage || 0) >= 10) items.push({ name: 'Minh', type: 'npc', x: 196, y: 170 });
+    if ((p.stage || 0) >= 50) items.push({ name: 'Mother', type: 'npc', x: 284, y: 170 });
+  }
   if (staff[room])
     items.push(
       { name: staff[room], type: 'npc', x: 240, y: 115 },

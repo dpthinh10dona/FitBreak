@@ -61,14 +61,16 @@ export function guide(game, room, tracked, t, chapter, playerName) {
   if (l === 1) return destination('shop', 'Milo', t('Nhận kiếm từ Milo', 'Take the sword from Milo'));
   if (l === 3) return destination('field', 'crystal', t('Nhặt tinh thể', 'Collect the crystal'));
   if (l === 4) return destination('village', 'Auren', t('Đưa tinh thể cho Auren', 'Give Auren the crystal'));
-  const region = Math.min(4, Math.floor(stage / 10));
+  const region = Math.min(7, Math.floor(stage / 10));
   if (l === 5) {
     title = chapter;
     step = stage % 10 + 1;
     total = 10;
-    if (stage >= 50 && !p.battle) {
-      step = 10;
-      return destination('library', 'books', t('Đọc đoạn kết', 'Read the ending'));
+    if ((stage === 50 && !p.act2) || stage >= 80) {
+      if (!p.battle) {
+        step = 10;
+        return destination('library', 'books', t('Đọc đoạn kết', 'Read the ending'));
+      }
     }
   }
   if (p.battle) return destination('field', 'guardian', t('Tiếp tục trận đấu', 'Resume battle'));

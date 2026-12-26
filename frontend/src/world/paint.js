@@ -324,14 +324,65 @@ export function interior(c, room, decor = 0) {
 }
 export function wilderness(c, n) {
   const rand = random(538 + n);
-  const [grass, road, shade, leaf, light] = [
+  const palettes = [
     ['#669745', '#cf9d60', '#123e36', '#31733b', '#97bb42'],
     ['#388486', '#96b896', '#173f4e', '#25877d', '#87d2af'],
     ['#dea257', '#f3cf8a', '#703f37', '#ad6541', '#ffdc91'],
     ['#aacadb', '#e0ecdf', '#27456b', '#43719b', '#ecfcfc'],
     ['#6e3844', '#aa6650', '#341f38', '#95302f', '#fc9837'],
-  ][n];
+    ['#392954', '#7a638f', '#1c1230', '#63418c', '#d49cff'],
+    ['#1d3b52', '#526878', '#0d1e2e', '#2c5875', '#8ad6e6'],
+    ['#182040', '#485278', '#0c1026', '#2e4170', '#8ef5d8'],
+  ];
+  const [grass, road, shade, leaf, light] = palettes[n] || palettes[0];
   rect(c, 0, 0, 480, 300, grass);
+  if (n === 6) {
+    // Mist Harbor: dark lantern pier stretching over misty sea
+    for (let y = 0; y < 300; y += 6) {
+      rect(c, 0, y, 480, 6, y < 120 ? '#12263a' : '#18374d');
+      for (let i = 0; i < 6; i++) {
+        rect(c, Math.floor(rand() * 440), y + 1, 24 + Math.floor(rand() * 34), 2, '#5fb5c933');
+      }
+    }
+    rect(c, 84, 96, 312, 180, '#2e1f1c');
+    for (let y = 98; y < 274; y += 10) {
+      rect(c, 88, y, 304, 8, y % 20 ? '#6e4735' : '#5e3c2d');
+      rect(c, 88, y, 304, 2, '#9c6e50');
+    }
+    for (const x of [92, 376]) {
+      for (const y of [100, 178, 252]) {
+        rect(c, x, y - 14, 12, 22, '#2a1a18');
+        rect(c, x + 2, y - 10, 8, 8, '#ffd470');
+        glow(c, x + 6, y - 6, 34, '#ffbd54');
+      }
+    }
+    return;
+  }
+  if (n === 7) {
+    // Starrest Ridge: starlit peak with soft green aurora bands
+    rect(c, 0, 0, 480, 100, '#0a0f26');
+    for (let i = 0; i < 90; i++) {
+      rect(c, rand() * 480, rand() * 92, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i % 3 ? '#d8e8ff' : '#ffe89e');
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = 30 + i * 56;
+      glow(c, x, 58 + Math.sin(i) * 14, 48, i % 2 ? '#59ffc6' : '#85a8ff');
+    }
+    rect(c, 0, 92, 480, 208, '#1b2645');
+    for (let i = 0; i < 320; i++) {
+      const x = rand() * 480;
+      const y = 94 + rand() * 204;
+      const center = Math.hypot(x - 240, y - 178) < 110;
+      rect(c, x, y, 9, 5, center ? '#3a4c78' : '#26345c');
+      if (i % 11 === 0) rect(c, x, y, 3, 2, '#9cecff');
+    }
+    for (const x of [96, 384]) {
+      rect(c, x - 3, 86, 7, 26, '#23283d');
+      rect(c, x - 4, 80, 9, 9, '#ffdf88');
+      glow(c, x, 84, 34, '#8ff5e8');
+    }
+    return;
+  }
   for (let i = 0; i < 6000; i++) {
     const x = Math.floor(rand() * 480),
       y = Math.floor(rand() * 300);
@@ -386,7 +437,7 @@ export function wilderness(c, n) {
     glow(c, x + 8, 50, 24);
   }
 }
-export function actor(c, x, y, color, dir, step, hero = false, scale = 1) {
+export function actor(c, x, y, color, dir, step, hero = false, scale = 1, role = '', clock = 0) {
   c.save();
   c.translate(Math.round(x), Math.round(y));
   if (dir === 'left') c.scale(-1, 1);
@@ -395,9 +446,14 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1) {
   const r = (u, v, w, h, tint) =>
     rect(c, px(u), px(v), Math.max(1, px(u + w) - px(u)), Math.max(1, px(v + h) - px(v)), tint);
   const side = dir === 'right' || dir === 'left';
-  r(-11, -3, 23, 5, '#26172760');
+  // Soft grounded contact shadow
+  c.fillStyle = 'rgba(18,10,20,0.42)';
+  c.beginPath();
+  c.ellipse(0, px(-1), px(12), px(4), 0, 0, Math.PI * 2);
+  c.fill();
+  const breathe = !step && Math.sin(clock * 0.004 + x * 0.1) > 0.35 ? -1 : 0;
   for (let i = -1; i <= 1; i += 2) r(i * 5 - 3, -8, 6, 8 - (i * step > 0 ? 3 : 0), ink);
-  c.translate(0, step ? -1 : 0);
+  c.translate(0, step ? -1 : breathe);
   r(-10, -20, 21, 14, ink);
   r(-8, -18, 17, 10, color);
   r(-8, -11, 17, 2, gold);
@@ -430,11 +486,47 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1) {
     r(-8, -36, 16, 2, '#ffefbf77');
     r(5, -32, 3, 3, gold);
   }
-  if (color === '#7760ae' && dir === 'down') {
+  // Bespoke per-NPC silhouette accents & props
+  if ((role === 'Auren' || color === '#7760ae') && dir === 'down') {
     r(-7, -20, 14, 5, '#eacbab');
     r(-4, -15, 8, 4, '#fbebbf');
     r(-9, -25, 3, 6, '#ded5c6');
     r(7, -25, 3, 6, '#ded5c6');
+    // Book held at side
+    r(9, -16, 6, 8, '#3b2436');
+    r(10, -15, 4, 6, '#f4dfb0');
+  } else if (role === 'Lyra') {
+    r(-9, -19, 18, 3, '#79f0cb');
+    r(8, -14, 5, 5, '#3b826d');
+    r(10, -13, 1, 3, '#fff9de');
+    r(9, -12, 3, 1, '#fff9de');
+  } else if (role === 'Bram') {
+    r(-7, -18, 14, 9, '#5e3528');
+    r(9, -24, 3, 13, '#6e402a');
+    r(7, -27, 7, 5, '#99a8bd');
+  } else if (role === 'Hana') {
+    r(-10, -37, 20, 4, '#fff4dc');
+    r(-6, -16, 12, 7, '#fff2d6');
+    r(9, -22, 3, 12, '#c9884a');
+  } else if (role === 'Milo') {
+    r(-13, -32, 26, 3, '#f2b84b');
+    r(9, -15, 6, 5, '#ffcf5c');
+  } else if (role === 'Kael') {
+    r(-10, -21, 20, 4, '#a63838');
+    r(-11, -18, 4, 5, '#9ab2c4');
+    r(8, -18, 4, 5, '#9ab2c4');
+  } else if (role === 'Minh') {
+    r(-8, -33, 16, 4, '#ffca6b');
+    r(9, -12, 4, 3, '#ffe49e');
+  } else if (role === 'Mother') {
+    r(-10, -35, 20, 4, '#e6b27c');
+    r(-6, -18, 12, 8, '#f0a69e');
+    r(9, -18, 5, 7, '#ffcf6b');
+    glow(c, px(11), px(-15), px(12), '#ffcb5e');
+  } else if (role === 'Sori') {
+    r(-13, -34, 26, 3, '#d9b56a');
+    r(-8, -37, 16, 3, '#eed18a');
+    r(9, -16, 5, 5, '#f46d3d');
   }
   if (hero) {
     r(-16, -32, 32, 4, ink);
@@ -447,6 +539,101 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1) {
     r(7, -32, 3, 3, '#de4735');
   }
   c.restore();
+}
+
+export function drawAct2Boss(c, u, v, region, size, clock = 0) {
+  c.save();
+  c.translate(Math.round(u), Math.round(v - size * 0.52));
+  const bob = Math.sin(clock * 0.004) * 3;
+  c.translate(0, Math.round(bob));
+  if (region === 5) {
+    // Moonlit Stag
+    glow(c, 0, -4, size * 0.55, '#c99cff');
+    rect(c, -16, -10, 32, 20, '#2a1d42');
+    rect(c, -14, -8, 28, 16, '#8763c2');
+    rect(c, -22, -20, 14, 14, '#cbb2ff');
+    rect(c, -26, -32, 4, 14, '#ffe9a3');
+    rect(c, -14, -34, 4, 16, '#ffe9a3');
+    rect(c, -18, -16, 3, 3, '#ffffff');
+    for (const lx of [-12, -4, 6, 12]) rect(c, lx, 8, 4, 14, '#4e3678');
+  } else if (region === 6) {
+    // Lantern Whale
+    glow(c, 0, 0, size * 0.62, '#62d9f0');
+    rect(c, -26, -12, 52, 24, '#123047');
+    rect(c, -24, -10, 48, 20, '#276d8f');
+    rect(c, -18, 2, 36, 6, '#96dce8');
+    rect(c, 22, -16, 10, 14, '#276d8f');
+    rect(c, -18, -18, 6, 8, '#ffcf5c');
+    rect(c, -2, -20, 6, 9, '#ffe28a');
+    rect(c, 12, -18, 6, 8, '#ffcf5c');
+    rect(c, -20, -2, 3, 3, '#fff7cc');
+  } else {
+    // Echo of Stillness
+    glow(c, 0, -4, size * 0.6, '#7af5d8');
+    rect(c, -18, -26, 36, 48, '#10162c');
+    rect(c, -14, -22, 28, 38, '#28335e');
+    rect(c, -10, -14, 20, 14, '#0c1021');
+    rect(c, -6, -10, 4, 4, '#9effea');
+    rect(c, 2, -10, 4, 4, '#9effea');
+    rect(c, -4, 6, 8, 12, '#ffe082');
+    glow(c, 0, 12, 16, '#ffcb5c');
+  }
+  c.restore();
+}
+
+export function homeDecorOverlay(c, decor = 0, clock = 0) {
+  if (decor === 1) {
+    // Garden vines & warm blossoms along the walls
+    const pts = [[110, 68], [160, 56], [320, 56], [372, 68], [120, 232], [360, 232]];
+    for (const [x, y] of pts) {
+      rect(c, x - 5, y - 3, 10, 6, '#2e6f40');
+      rect(c, x - 3, y - 5, 6, 10, '#4ea946');
+      rect(c, x - 2, y - 2, 4, 4, '#ff98b6');
+      rect(c, x - 1, y - 1, 2, 2, '#fff1b8');
+    }
+  } else if (decor === 2) {
+    // Festival lantern garlands
+    for (let i = 0; i < 6; i++) {
+      const x = 112 + i * 51;
+      const y = 44 + Math.round(Math.sin(i * 0.9) * 8) + Math.round(Math.sin(clock * 0.003 + i) * 1.5);
+      rect(c, x - 4, y - 5, 8, 10, '#bd4824');
+      rect(c, x - 2, y - 3, 4, 6, '#ffeb9e');
+      glow(c, x, y, 22, '#ffbc54');
+    }
+  }
+}
+
+export function villageEvolution(c, p, clock = 0) {
+  const choices = p.choices || [];
+  const lightCount = choices.filter((v) => v === 'light').length;
+  const listenCount = choices.filter((v) => v === 'listen').length;
+
+  // 'light' choices hang warm lantern festoons around the plaza
+  const festoons = [
+    [205, 148], [248, 142], [295, 140], [345, 142], [435, 148], [468, 152],
+  ];
+  for (let i = 0; i < Math.min(festoons.length, lightCount * 2); i++) {
+    const [u, v] = festoons[i];
+    const sway = Math.round(Math.sin(clock * 0.002 + i) * 1.2);
+    rect(c, u + sway - 3, v - 4, 7, 8, '#a64222');
+    rect(c, u + sway - 2, v - 3, 5, 6, '#ffea9c');
+    glow(c, u + sway, v, 20, '#ffbd4d');
+  }
+
+  // 'listen' choices bring night flowers & a peaceful wolf cub by the Life Tree
+  if (listenCount >= 1) {
+    const wx = 368, wy = 186;
+    rect(c, wx - 7, wy - 4, 14, 7, '#2d3a45');
+    rect(c, wx - 6, wy - 3, 12, 5, '#7c8f99');
+    rect(c, wx - 8, wy - 6, 6, 5, '#9ab0ba');
+    rect(c, wx - 7, wy - 5, 1, 2, '#1c242b');
+    for (let i = 0; i < Math.min(8, listenCount * 2); i++) {
+      const fx = 344 + i * 16;
+      const fy = 192 + (i % 2) * 8;
+      rect(c, fx - 1, fy - 1, 3, 3, i % 2 ? '#8effc8' : '#ffe59c');
+      glow(c, fx, fy, 7, '#75f5bc');
+    }
+  }
 }
 
 

@@ -1383,3 +1383,44 @@ body:has(.lan) { overflow: hidden; }
   }
   .lan .lan-keys > span { display: none; }
 }
+
+/* RPG portraits & gentle typewriter dialog */
+.lan-head-id {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.lan-portrait {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border: 2px solid #e6c278;
+  box-shadow: inset 0 0 0 2px #140d09, 0 2px 0 #0d0704;
+  image-rendering: pixelated;
+}
+.lan-portrait svg {
+  display: block;
+}
+.lan-type {
+  cursor: pointer;
+  min-height: 2.6em;
+}
+.lan-type.done {
+  cursor: default;
+}
+.lan-caret {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: #ffe08a;
+  animation: lan-blink 0.8s steps(2, start) infinite;
+}
+@keyframes lan-blink {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lan-caret { animation: none; display: none; }
+}

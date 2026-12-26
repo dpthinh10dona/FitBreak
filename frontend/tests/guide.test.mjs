@@ -18,6 +18,9 @@ test('One instruction at a time across the lantern story', () => {
   assert.equal(current('village', {lantern:5, energy:0, wood:1}).target, 'food');
   assert.equal(current('field', {lantern:5, energy:0, battle:{}}).target, 'guardian');
   assert.equal(current('library', {lantern:5, stage:50}).target, 'books');
+  assert.equal(current('village', {lantern:5, stage:50, act2:true}).daily, true);
+  assert.equal(guide({...game, level:26, player:{...game.player, lantern:5, stage:50, act2:true}}, 'village', undefined, vi, 'Tử Đằng').target, 'field');
+  assert.equal(current('library', {lantern:5, stage:80, act2:true}).target, 'books');
 });
 test('Errands give one pickup, then one hand-in and skip finished jobs', () => {
   for (const [room,npc] of Object.entries(staff)) {

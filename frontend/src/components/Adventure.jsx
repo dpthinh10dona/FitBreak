@@ -2,7 +2,16 @@ import { Hero, Pet } from './Sprites';
 import { useEquippedAvatar } from '../useEquippedAvatar';
 import { useState } from 'react';
 import { useLanguage } from '../useLanguage';
-import { chronicle } from '../vitaliaStory';
+import {
+  chronicle,
+  motherNotes,
+  petStories,
+  tripPostcards,
+  trialLore,
+  guildBossLore,
+  epilogueData,
+  familyDialog,
+} from '../vitaliaStory';
 import '../style/vitalia.css';
 
 const pets = ['ember', 'moss', 'lumi', 'astra', 'clover'];
@@ -43,16 +52,22 @@ export default function Adventure({
   const b = p.battle;
   const name = playerName || t('Bạn', 'You');
   const chapters = chronicle(t, playerName);
-  const current = Math.min(4, Math.floor(p.stage / 10));
+  const notes = motherNotes(t, playerName);
+  const pLore = petStories(t, playerName);
+  const postcards = tripPostcards(t, playerName);
+  const tLore = trialLore(t);
+  const bossLore = guildBossLore(t);
+  const maxChapter = p.act2 || p.stage > 50 ? 7 : 4;
+  const current = Math.min(maxChapter, Math.floor(p.stage / 10));
   const i = page ?? current;
   const c = chapters[i];
   const step = p.stage % 10;
-  const end = p.stage === 50;
-  const choice = step === 4 && p.choices.length === current;
-  const light = p.choices.filter((v) => v === 'light').length >= 3;
-  const ending = light
-    ? t('Đêm hội nghìn đèn', 'Festival of lights')
-    : t('Khu vườn biết ngủ', 'The sleeping garden');
+  const act1End = p.stage === 50 && !p.act2;
+  const act2End = p.stage >= 80;
+  const end = act1End || act2End;
+  const choice = step === 4 && p.choices.length === current && !end;
+  const epilogue = epilogueData(t, playerName, p);
+  const fam = familyDialog(t, playerName, p.stage, p.choices || [], p.prestige || 0);
   const done = p.quests;
   const act = (action, value = '') => run(action, String(value), game.revision);
   const button = (label, action, value = '', locked = false, selected = false) => (
@@ -173,7 +188,7 @@ export default function Adventure({
       )}
       {tab === 0 && (
         <>
-          <div className={'vt-scene ' + (b ? 'duel' : '')}>
+          <div className={'vt-scene ' + (b ? 'duel' : '')} data-zone={scene}>
             <World index={scene} />
             <div className="vt-motes" />
             <div
@@ -264,7 +279,7 @@ export default function Adventure({
               <div className="vt-caption">
                 <small>
                   {end && page === null
-                    ? t('HỒI KẾT', 'EPILOGUE')
+                    ? act2End ? t('HỒI KẾT PHẦN II', 'ACT II FINALE') : t('HỒI KẾT', 'EPILOGUE')
                     : t('CHƯƠNG', 'CHAPTER') +
                       ' 0' +
                       (i + 1) +
@@ -272,7 +287,7 @@ export default function Adventure({
                       (page !== null ? '10' : step) +
                       '/10'}
                 </small>
-                <h2>{end && page === null ? ending : c[0]}</h2>
+                <h2>{end && page === null ? epilogue.title : c[0]}</h2>
                 {story ? (
                   page !== null ? (
                     <>
@@ -282,29 +297,22 @@ export default function Adventure({
                       <p>
                         {c[4]} {c[p.choices[i] === 'light' ? 5 : 6]}
                       </p>
+                      {p.memories?.includes(i) && notes[i] && <p className="vt-note">{notes[i]}</p>}
                       <p>{c[7]}</p>
                       <button onClick={() => read(null)}>{t('Trở về', 'Back')}</button>
                     </>
                   ) : (
                     <>
-                      <p>{c[7]}</p>
-                      <p>
-                        {light
-                          ? t(
-                              `${name} bẻ khóa lò. Mỗi nhà góp một đèn, đủ sáng đến bình minh. Lần đầu tiên, mẹ ngồi xuống ăn cùng cả nhà khi cơm còn nóng.`,
-                              `${name} break${playerName ? "s" : ""} the lock. Each house lends a lamp until dawn. For once Mother joins the family while the rice is still warm.`,
-                            )
-                          : t(
-                              `${name} gieo hạt. Rễ cây ôm lấy lò, hoa chỉ nở ban ngày. Tối ấy mẹ dạy ${name} nhận ra từng chòm sao trên bầu trời đã lâu không còn tối.`,
-                              `${name} plant${playerName ? "s" : ""} the seed. Roots cradle the furnace and flowers bloom by day. That night Mother teaches ${name} the stars in a sky that has finally gone dark.`,
-                            )}
-                      </p>
-                      <p>
-                        {t(
-                          '“Ngày mai ai giữ đèn hả mẹ?” — “Mai mình cùng giữ.”',
-                          '“Who will keep the light tomorrow?” — “We will, together.”',
-                        )}
-                      </p>
+                      <p>{chapters[act2End ? 7 : 4][7]}</p>
+                      <p>{epilogue.body}</p>
+                      <p>{epilogue.closing}</p>
+                      {act1End && button(
+                        t('Mở Phần II · Thánh Địa Tử Đằng (Lv 26)', 'Start Act II · Wisteria Moonrise (Lv 26)'),
+                        'act2',
+                        '',
+                        lv < 26,
+                        true,
+                      )}
                       {button(t('Tái sinh · Lv 50', 'Prestige · Lv 50'), 'prestige', '', lv < 50)}
                       <p>
                         {t(
@@ -316,10 +324,13 @@ export default function Adventure({
                   )
                 ) : (
                   <>
+                    {fam.prestigeNote && step === 0 && i === 0 && <p className="vt-note">{fam.prestigeNote.Auren}</p>}
+                    {fam.prestigeNote && i === 4 && step >= 8 && <p className="vt-note">{fam.prestigeNote.dragon}</p>}
                     <p>
                       {step === 0 && i > 0 && chapters[i - 1][7] + ' '}
                       {step === 0 &&
                         i > 0 &&
+                        i <= 4 &&
                         (p.choices[i - 1] === 'light'
                           ? t(
                               [
@@ -356,21 +367,16 @@ export default function Adventure({
                       {c[step < 2 ? 2 : step < 4 ? 3 : choice ? 4 : p.choices[i] === 'light' ? 5 : 6]}
                     </p>
                     {step >= 7 && (
-                      <p>
-                        {step === 7
-                          ? t(
-                              'Một tiếng kêu nhỏ vọng ra sau lớp gai.',
-                              'A small call sounds behind the thorns.',
-                            )
-                          : t(
-                              'Bạn đồng hành đã an toàn. Phá lời nguyền để linh thú được tự do.',
-                              'Your companion is safe. Break the curse to free the warden.',
-                            )}
+                      <p className="vt-note">
+                        {pLore[pets[(i + 1) % 5]]?.rescue || t(
+                          'Bạn đồng hành đã an toàn. Phá lời nguyền để linh thú được tự do.',
+                          'Your companion is safe. Break the curse to free the warden.',
+                        )}
                       </p>
                     )}
                     {choice ? (
                       <>
-                        {button(t('Thắp đèn · +3 gỗ', 'Light the lamp · +3 wood'), 'choice', 'light')}
+                        {button(t('Giơ đèn · +3 gỗ', 'Raise the lamp · +3 wood'), 'choice', 'light')}
                         {button(t('Lắng nghe · +20 EXP', 'Listen · +20 EXP'), 'choice', 'listen')}
                       </>
                     ) : lv < i * 5 + 1 || !p.energy ? (
@@ -531,7 +537,9 @@ export default function Adventure({
               first: t('Thắng trận đầu', 'First win'),
               steady: t('Rương tuần', 'Weekly chest'),
               collector: t('Đủ năm bạn', 'Five friends'),
-              hero: t('Phá đảo', 'Story complete'),
+              hero: t('Phá đảo Phần I', 'Act I complete'),
+              dawn: t('Bình minh cả thung lũng (Phần II)', 'Valley dawn (Act II)'),
+              chronicler: t('Lưu giữ 5 ký ức mẹ', 'Keeper of 5 memories'),
               legend: t('Huyền thoại', 'Legend'),
               builder: t('Xây làng', 'Builder'),
             }).map(([k, name]) => (
@@ -604,11 +612,15 @@ export default function Adventure({
                 onClick={() => act('pet', name)}
               >
                 <Pet name={name} />
-                <b>{name.toUpperCase()}</b>
+                <b>{pLore[name]?.name || name.toUpperCase()}</b>
                 <p>{petBonus[n]}</p>
+                {p.pets.includes(name) && pLore[name]?.note && <small>{pLore[name].note}</small>}
               </button>
             ))}
           </div>
+          {result === 'trip' && !p.trip && (
+            <p className="vt-note">{postcards[(p.wins || 0) % postcards.length]}</p>
+          )}
           <p>
             {t(
               'Giải cứu ở màn 8 mỗi chương. Đi thám hiểm sẽ tạm ngừng hiệu ứng đến khi đón về từ ngày mai.',
@@ -630,6 +642,7 @@ export default function Adventure({
               {chapters[g.boss][1]} · {t('Tuần từ', 'Week of')} {g.week}
             </h3>
             <h4>{t('Bóng Tối Trì Trệ', 'Shadow of Stillness')}</h4>
+            <p className="vt-note">{bossLore[g.boss]}</p>
             <p>{t('Cả hội cùng góp sức. Hoàn thành kế hoạch hoặc ngày nghỉ gây 32 sát thương. Tập trung và nghỉ vận động mỗi việc góp 12. Chỉ cộng một lần mỗi ngày.',
               'A completed plan or scheduled rest deals 32 damage. Focus and movement breaks contribute 12 each. Each counts once per day.')}</p>
             <progress max={100} value={g.spirit||0}/>
@@ -698,20 +711,22 @@ export default function Adventure({
           <p>{t('Sức mạnh hội trong sự kiện tuần', 'Weekly event guild bonus')} · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>
           <h3>{t('Ngoại truyện · 1 năng lượng', 'Side stories · 1 energy')}</h3>
           {[
-            [t('Sự kiện tuần', 'Weekly event'), 'event', p.event],
-            [t('Hang động ngày · Lv 10', 'Daily dungeon · Lv 10'), 'dungeon', p.dungeon || lv < 10],
-            [t('Thử thách huyền thoại · Lv 30', 'Legendary quest · Lv 30'), 'legend', p.legendary || lv < 30],
-          ].map(([label, key, locked]) => (
-            <button
-              key={key}
-              disabled={busy || !!b || !p.energy || locked}
-              onClick={() => {
-                act('fight', key);
-                go(0);
-              }}
-            >
-              {label}
-            </button>
+            [tLore.event.title, 'event', p.event, tLore.event.desc],
+            [tLore.dungeon.title, 'dungeon', p.dungeon || lv < 10, tLore.dungeon.desc],
+            [tLore.legend.title, 'legend', p.legendary || lv < 30, tLore.legend.desc],
+          ].map(([label, key, locked, desc]) => (
+            <div key={key} className="vt-trial-card">
+              <p>{desc}</p>
+              <button
+                disabled={busy || !!b || !p.energy || locked}
+                onClick={() => {
+                  act('fight', key);
+                  go(0);
+                }}
+              >
+                {label}
+              </button>
+            </div>
           ))}
           <p>
             {t(

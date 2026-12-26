@@ -4,46 +4,53 @@ import { API_BASE_URL } from '../config';
 import { Hero } from '../components/Sprites';
 import { useLanguage } from '../useLanguage';
 import { useEquippedAvatar } from '../useEquippedAvatar';
-import { chronicle } from '../vitaliaStory';
+import { chronicle, motherNotes, npcBonds, familyDialog, epilogueData } from '../vitaliaStory';
 import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
 import { WellnessBook, RewardNotice } from './Wellness';
-import { PixelIcon } from './PixelIcons';
+import { PixelIcon, Portrait } from './PixelIcons';
+import { audio } from './audio';
 import FruitMarket from './FruitMarket';
 import './world.css';
 
 const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
 const actions = { Space: 1, KeyQ: 2, Digit1: 1, Digit2: 3, Digit3: 4, Digit4: 5 };
+
+function TypeText({ text, npc }) {
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [shown, setShown] = useState(reduced ? text.length : 0);
+  useEffect(() => {
+    if (reduced) {
+      setShown(text.length);
+      return;
+    }
+    setShown(0);
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 2;
+      setShown(i);
+      if (npc && i % 6 === 0) audio.playSfx('voice', { npc });
+      if (i >= text.length) clearInterval(timer);
+    }, 18);
+    return () => clearInterval(timer);
+  }, [text, npc, reduced]);
+  const done = shown >= text.length;
+  return (
+    <p
+      className={done ? 'lan-type done' : 'lan-type'}
+      onClick={() => !done && setShown(text.length)}
+      title={done ? undefined : '...'}
+    >
+      {text.slice(0, shown)}
+      {!done && <i className="lan-caret" aria-hidden="true" />}
+    </p>
+  );
+}
+
 function connect(io, el) {
   let disposed = false,
-    stop,
-    ctx;
-  const sound = (freq, length = 0.35, vol = 0.032) => {
-    if (!ctx || localStorage.villageSound !== '1') return;
-    const osc = ctx.createOscillator(),
-      gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.value = freq;
-    gain.gain.value = vol;
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + length);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + length);
-  };
-  io.sound = sound;
-  let beat = 0;
-  const music = setInterval(() => {
-    if (!io.ready || io.paused || document.hidden) return;
-    const base = io.room === 'field' ? 147 : io.room === 'home' ? 220 : 196;
-    const tune = [1, 1.5, 2, 1.25, 1.5, 2.5, 2, 1.5];
-    sound(base * tune[beat++ % 8], 1.2, 0.014);
-  }, 680);
-  const unlock = () => {
-    if (window.AudioContext && localStorage.villageSound === '1') {
-      ctx ??= new AudioContext();
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    }
-  };
+    stop;
+  const unlock = () => audio.unlock();
   const clear = () => {
     io.keys.clear();
     io.axis = null;
@@ -111,8 +118,6 @@ function connect(io, el) {
   return () => {
     disposed = true;
     stop?.();
-    clearInterval(music);
-    ctx?.close();
     window.removeEventListener('keydown', down);
     window.removeEventListener('keyup', up);
     window.removeEventListener('click', unlock);
@@ -162,14 +167,18 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const [combat, setCombat] = useState(null);
   const [ready, setReady] = useState(false);
   const [fieldRegion, setRegion] = useState(0);
-  const [music, setMusic] = useState(() => localStorage.villageSound === '1');
+  const [audioState, setAudioState] = useState(() => audio.getState());
+  useEffect(() => audio.subscribe(setAudioState), []);
   const name = playerName || t('Bạn', 'You');
   const labels = names(t, playerName),
-    chapters = chronicle(t, playerName);
+    chapters = chronicle(t, playerName),
+    notes = motherNotes(t, playerName),
+    bondLore = npcBonds(t, playerName);
   const p = game?.player,
     stage = p?.stage || 0,
-    region = Math.min(4, Math.floor(stage / 10)),
+    region = Math.min(7, Math.floor(stage / 10)),
     chapter = chapters[region];
+  const fam = familyDialog(t, playerName, stage, p?.choices || [], p?.prestige || 0);
   const [tracked, track] = useState('health');
   const [compact, collapse] = useState(false);
   const practice = dialog === 'spar';
@@ -177,6 +186,15 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const act = (a, v = '') => {
     if (busy) return;
     if (a === 'errand' && v.endsWith(':accept')) track(v.split(':')[0]);
+    if (a === 'choice') audio.playSfx(v === 'light' ? 'choiceLight' : 'choiceListen');
+    else if (a === 'chest') audio.playSfx('chest');
+    else if (a === 'memory') audio.playSfx('pageTurn');
+    else if (a === 'cook' || a === 'craft') audio.playSfx('cook');
+    else if (a === 'act2' || a === 'bond') audio.playSfx('unlock');
+    else if (a === 'errand' && v.endsWith(':return')) audio.playSfx('questDone');
+    else if (a === 'errand' && v.endsWith(':find')) audio.playSfx('pickup');
+    else if (a === 'lantern' && (v === 'crystal' || v === 'sword')) audio.playSfx('pickup');
+    else if (a === 'lantern' && v === 'return') audio.playSfx('questDone');
     run(a, String(v), game?.revision);
   };
   function open(name) {
@@ -495,11 +513,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 : t('Chia sẻ vị trí game với đội', 'Show game position to team'),
               () => share(!online),
             )}
-          {preview &&
-            button(music ? '♫ Off' : '♫ On', () => {
-              localStorage.villageSound = music ? '0' : '1';
-              setMusic(!music);
-            })}
+          {button(t('Nhạc nền: ', 'Music: ') + (audioState.bgmOn ? t('Bật', 'On') : t('Tắt', 'Off')), () => audio.setBgm(!audioState.bgmOn))}
+          {button(t('Hiệu ứng & môi trường: ', 'SFX & ambient: ') + (audioState.sfxOn ? t('Bật', 'On') : t('Tắt', 'Off')), () => audio.setSfx(!audioState.sfxOn))}
+          {button(
+            t('Âm lượng: ', 'Volume: ') +
+              (audioState.volume < 0.45 ? t('Nhỏ', 'Low') : audioState.volume < 0.85 ? t('Vừa', 'Medium') : t('Lớn', 'High')),
+            () => audio.cycleVolume(),
+          )}
           {p.battle && cmd(t('Rút lui', 'Retreat'), 'retreat', '')}
         </>
       );
@@ -507,11 +527,11 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       return (
         <>
           {chapters.map(([name], i) =>
-            <button key={name} disabled={i === fieldRegion || stage < i * 10 || game.level < i * 5 + 1 || !!p.battle} onClick={() => {
+            <button key={name} disabled={i === fieldRegion || stage < i * 10 || game.level < i * 5 + 1 || !!p.battle || (i >= 5 && !p.act2 && stage <= 50)} onClick={() => {
               io.current.visit(i);
               talk('');
             }}>
-              {name + ' · Lv ' + (1 + i * 5)}
+              {(i >= 5 ? '★ ' : '') + name + ' · Lv ' + (1 + i * 5)}
             </button>,
           )}
         </>
@@ -519,11 +539,11 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'memory')
       return (
         <>
-          <p>{chapters[fieldRegion][2]}</p>
+          <TypeText text={notes[fieldRegion] || chapters[fieldRegion][2]} npc="memory" />
           {p.memories?.includes(fieldRegion)
-            ? '✓'
+            ? <p>✓ {t('Đã lưu vào Biên niên sử', 'Saved to Chronicle')}</p>
             : cmd(
-                t('Ghi ký ức · +2 gỗ', 'Keep memory · +2 wood'),
+                t('Ghi ký ức của mẹ · +2 gỗ · +10 EXP', 'Keep Mother’s note · +2 wood · +10 XP'),
                 'memory',
                 fieldRegion,
                 game.level < fieldRegion * 5 + 1,
@@ -582,13 +602,15 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           <p>
             {p.battle
               ? chapters[p.battle.region][1]
-              : stage === 50
-                ? chapters[4][7]
-                : needsChoice
-                  ? chapter[4]
-                  : stage % 10 >= 5
-                    ? chapter[3]
-                    : chapter[2]}
+              : stage >= 80
+                ? epilogueData(t, playerName, p).title
+                : stage === 50 && !p.act2
+                  ? chapters[4][7]
+                  : needsChoice
+                    ? chapter[4]
+                    : stage % 10 >= 5
+                      ? chapter[3]
+                      : chapter[2]}
           </p>
           {p.battle ? (
             button(t('Xem phím & vào trận', 'Controls & battle'), () => talk('briefing'), busy)
@@ -597,8 +619,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               {cmd(t('Giơ đèn', 'Raise the lamp'), 'choice', 'light')}
               {cmd(t('Lắng nghe', 'Listen'), 'choice', 'listen')}
             </>
+          ) : stage === 50 && !p.act2 ? (
+            <>
+              {link('adventure', t('Đọc hồi kết Phần I', 'Read Act I epilogue'))}
+              {cmd(t('Mở Phần II · Thánh Địa Tử Đằng (Lv 26)', 'Start Act II · Wisteria Moonrise (Lv 26)'), 'act2', '', game.level < 26)}
+            </>
           ) : (
-            stage < 50 && (
+            stage < 80 && (
               <>
                 {locked && <p>Lv {region * 5 + 1} · ⚡ 1</p>}
                 <button disabled={busy || locked} onClick={() => {
@@ -637,7 +664,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             {t('Chiến thắng', 'Victory')} · +{game.delta} ◉ · +1 {t('gỗ', 'wood')}
           </p>
           <p>{stage > 0 && stage % 10 === 0 ? chapters[stage / 10 - 1][7] : objective}</p>
-          {stage === 50 && link('adventure', t('Đoạn kết', 'Ending'))}
+          {(stage === 50 || stage === 80) && link('adventure', t('Đoạn kết', 'Ending'))}
         </>
       );
     if (dialog === 'loss')
@@ -695,13 +722,56 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
         </>
       );
-    if (who)
+    if (dialog === 'Minh' || dialog === 'Mother' || dialog === 'Visitor' || dialog === 'Sori') {
+      const soriBond = p.bonds?.Sori || 0;
+      const canBond2 = dialog === 'Sori' && soriBond === 0 && (p.fruitSorted || 0) >= 3 && (stage >= 20 || (p.activeDays || 0) >= 7);
+      const canBond3 = dialog === 'Sori' && soriBond === 2 && (stage >= 40 || (p.activeDays || 0) >= 14);
+      const text =
+        dialog === 'Sori' && soriBond >= 2
+          ? bondLore.Sori[soriBond]
+          : fam[dialog];
       return (
         <>
-          <p>{dialog === 'Kael' ? t(name + ' ơi, mình cùng chuẩn bị cho chuyến đi nhé!', name + ', let’s get ready for the journey!') : dialog === 'Lyra' && room !== 'care'
-            ? t('Hôm nay bạn muốn lên lịch tập hay trao đổi với trợ lý sức khỏe?', 'Would you like to plan workouts or talk to the health assistant?')
-            : p.friends?.[dialog] ? conversations[dialog] + ' ♥' : words[dialog]}</p>
+          <TypeText text={text} npc={dialog} />
+          {dialog === 'Sori' && (
+            <>
+              <p>
+                {t('Trái cây đã phân loại đúng', 'Fresh fruit sorted')}: {p.fruitSorted || 0}
+              </p>
+              {canBond2 && cmd(t('Tâm sự cùng Sori · Hồi 2 (+20 EXP · +2 gỗ)', 'Hear Sori’s story · Act 2 (+20 XP · +2 wood)'), 'bond', 'Sori:2')}
+              {canBond3 && cmd(t('Kết thân sâu sắc · Hồi 3 (+30 EXP · +20 ◉)', 'Deepen bond · Act 3 (+30 XP · +20 ◉)'), 'bond', 'Sori:3')}
+              {button(labels.produce, () => talk('produce'))}
+              {route('kitchen')}
+            </>
+          )}
+          {dialog === 'Mother' && stage >= 50 && !p.act2 && (
+            cmd(t('Bắt đầu Phần II · Thánh Địa Tử Đằng (Lv 26)', 'Begin Act II · Wisteria Moonrise (Lv 26)'), 'act2', '', game.level < 26)
+          )}
+        </>
+      );
+    }
+    if (who) {
+      const bondTier = p.bonds?.[dialog] || 0;
+      const isFriend = !!p.friends?.[dialog];
+      const canBond2 = isFriend && bondTier === 0 && (stage >= 20 || (p.activeDays || 0) >= 7);
+      const canBond3 = bondTier === 2 && (stage >= 40 || (p.activeDays || 0) >= 14);
+      const primaryLine =
+        dialog === 'Auren' && fam.prestigeNote && l === 5 && bondTier === 0
+          ? fam.prestigeNote.Auren
+          : bondTier >= 2 && bondLore[dialog]?.[bondTier]
+            ? bondLore[dialog][bondTier]
+            : isFriend
+              ? conversations[dialog] + ' ♥'
+              : words[dialog];
+      return (
+        <>
+          <TypeText text={primaryLine} npc={dialog} />
           {dialog === 'Lyra' && !p.quests.includes('check') && button(t('Điểm danh · +10 EXP và bình hồi phục', 'Check in · +10 XP and a tonic'), () => talk('checkin'))}
+          {canBond2 && bondLore[dialog] && cmd(t('Tâm sự chuyện xưa · Hồi 2 (+20 EXP · +2 gỗ)', 'Hear past story · Act 2 (+20 XP · +2 wood)'), 'bond', dialog + ':2')}
+          {canBond3 && bondLore[dialog] && cmd(t('Lời hứa đồng hành · Hồi 3 (+30 EXP · +20 ◉)', 'Shared promise · Act 3 (+30 XP · +20 ◉)'), 'bond', dialog + ':3')}
+          {dialog === 'Auren' && stage >= 50 && !p.act2 && (
+            cmd(t('Mở Phần II · Thánh Địa Tử Đằng (Lv 26)', 'Unlock Act II · Wisteria Moonrise (Lv 26)'), 'act2', '', game.level < 26)
+          )}
           {dialog === 'Kael' && <>
             <p>{game.rest ? t('Hôm nay không có bài tập bắt buộc. Bạn có thể nghỉ hoặc lập lịch cùng Lyra.', 'No workout due today. Rest or plan with Lyra.')
               : t('Tập theo lịch của bạn. Bạn có thể tạm dừng hoặc bỏ qua bất kỳ bài nào.', 'Follow your plan. Pause or skip any exercise.')}</p>
@@ -815,6 +885,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
 
         </>
       );
+    }
   }
   const stick = (e) => {
     const r = e.currentTarget.getBoundingClientRect(),
@@ -961,24 +1032,23 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <button onClick={() => {
               io.current.wave = Date.now() + 3000;
             }}>✋</button>}
-          {preview && (
-            <button
-              aria-label="Sound"
-              onClick={() => {
-                localStorage.villageSound = music ? '0' : '1';
-                setMusic(!music);
-              }}
-            >
-              <PixelIcon name={music ? 'sound' : 'mute'} size={20} />
-            </button>
-          )}
+          <button
+            aria-label={t('Âm thanh', 'Sound')}
+            aria-pressed={audioState.masterOn}
+            onClick={() => audio.toggleMaster()}
+          >
+            <PixelIcon name={audioState.masterOn ? 'sound' : 'mute'} size={20} />
+          </button>
         </div>
       </div>
       {dialog && (
         <div className="lan-shade">
           <div role="dialog" aria-label={head} className="lan-dialog">
             <header className="lan-dialog-head">
-              <h3>{head}</h3>
+              <div className="lan-head-id">
+                <Portrait id={dialog} size={40} />
+                <h3>{head}</h3>
+              </div>
               <button className="lan-x" aria-label={t('Đóng', 'Close')} onClick={() => talk('')}>
                 ×
               </button>
