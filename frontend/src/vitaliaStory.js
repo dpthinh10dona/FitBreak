@@ -620,3 +620,450 @@ export function epilogueData(t, playerName, p) {
     ),
   };
 }
+
+export function sideQuestCatalog(t, playerName, stage = 0) {
+  const name = playerName || t('cháu', 'you');
+  return {
+    spring_stones: {
+      id: 'spring_stones',
+      title: t('Ba viên đá mạch nguồn', 'Three Spring Stones'),
+      giver: 'Auren',
+      reward: t('+35 XP · +25 ◉ · +3 🪵', '+35 XP · +25 ◉ · +3 🪵'),
+      intro: t(
+        '“Mạch nước quanh làng đang đổi nhịp. Cháu tìm giúp ta ba viên đá khắc dấu suối cổ nằm rải rác trong làng nhé.”',
+        '“The village spring is shifting its rhythm. Could you gather three carved spring stones scattered across the village?”',
+      ),
+      steps: [
+        {
+          room: 'village', x: 364, y: 188,
+          label: t('Đá rêu bên giếng', 'Mossy Well Stone'),
+          text: t(
+            'Dưới chân bậc đá gần Cây Sinh Mệnh, một viên cuội xanh còn ẩm lạnh khẽ ngân lên khi chạm ánh đèn.',
+            'Beneath the steps by the Life Tree, a cool green pebble hums faintly as lantern light touches it.',
+          ),
+        },
+        {
+          room: 'village', x: 560, y: 174,
+          label: t('Đá nhịp cầu đông', 'East Bridge Stone'),
+          text: t(
+            'Sát thành cầu hướng ra chợ ven sông, viên đá thứ hai mang vết khắc hình giọt nước hướng ngược dòng.',
+            'Beside the bridge toward the riverside market, the second stone bears a droplet carved upstream.',
+          ),
+        },
+        {
+          room: 'village', x: 320, y: 132,
+          label: t('Đá cổng bắc', 'North Gate Stone'),
+          text: t(
+            'Gần lối ra cổng bắc, viên đá cuối cùng ấm như vừa phơi nắng sáng. Ba viên ghép lại thành vòng mạch nguồn hoàn chỉnh.',
+            'Near the north gate, the final stone feels warm as morning sun. All three fit into a quiet ring.',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Tốt lắm! Đặt chúng quanh rễ Cây Sinh Mệnh là nước sẽ chảy đều suốt mùa khô.”',
+        '“Splendid! Set beside the Life Tree roots, they will keep the spring steady through the dry season.”',
+      ),
+      done: t('Ba viên đá mạch nguồn đã sáng dịu bên gốc cây.', 'Three spring stones glow softly by the roots.'),
+    },
+    firefly_jar: {
+      id: 'firefly_jar',
+      title: t('Lọ đom đóm đêm hè', 'Jar of Summer Fireflies'),
+      giver: stage < 10 ? 'Auren' : 'Minh',
+      reward: t('+30 XP · +20 ◉ · +2 🪵', '+30 XP · +20 ◉ · +2 🪵'),
+      intro: stage < 10
+        ? t(
+            '“Bé Minh muốn giữ một lọ đom đóm đặt cạnh cửa sổ cho đỡ sợ bóng tối. Cháu gom ba cụm sáng nhỏ quanh quảng trường nhé.”',
+            '“Little Minh wants a jar of fireflies by the window to keep the dark gentle. Gather three clusters around the square.”',
+          )
+        : t(
+            `“${name} ơi, em muốn làm một chiếc đèn đom đóm bé xíu đặt trên bàn! Tìm giúp em ba đốm sáng ngoài làng nhé!”`,
+            '“I want to make a tiny firefly jar for our windowsill! Could you find three glowing clusters in the village?”',
+          ),
+      steps: [
+        {
+          room: 'village', x: 396, y: 188,
+          label: t('Cụm sáng dưới tán cây', 'Tree-Shade Glow'),
+          text: t(
+            'Dưới tán Cây Sinh Mệnh, vài con đom đóm vàng chậm rãi đáp vào miệng lọ thủy tinh mà không hề hoảng sợ.',
+            'Beneath the Life Tree, golden fireflies drift calmly into the glass jar without fear.',
+          ),
+        },
+        {
+          room: 'village', x: 462, y: 162,
+          label: t('Cụm sáng bờ rào đông', 'East Fence Glow'),
+          text: t(
+            'Dọc hàng rào gỗ phía đông, ánh xanh lục nhấp nháy như những nốt nhạc bé xíu trôi giữa cỏ đêm.',
+            'Along the eastern fence, tiny green sparks blink like musical notes resting in the grass.',
+          ),
+        },
+        {
+          room: 'village', x: 168, y: 168,
+          label: t('Cụm sáng lối tây', 'West Path Glow'),
+          text: t(
+            'Gần mái nhà phía tây, cụm đom đóm cuối cùng hòa vào lọ tạo thành quầng sáng ấm áp vừa đủ.',
+            'By the western cottages, the last cluster completes a soft, steady lantern glow.',
+          ),
+        },
+      ],
+      turnIn: stage < 10
+        ? t('“Minh sẽ mừng lắm đây. Ánh sáng nhỏ nhưng đủ ru cả đêm yên lành.”', '“Minh will be delighted. A small glow is plenty for a peaceful night.”')
+        : t('“Oa, đẹp quá! Tối nay em mở hé nắp lọ để chúng bay về vườn khi trời sáng nhé!”', '“Whoa, so pretty! I’ll crack the lid open at dawn so they fly back to the garden!”'),
+      done: t('Lọ đom đóm đang tỏa sáng êm dịu bên bệ cửa.', 'The firefly jar shimmers gently by the sill.'),
+    },
+    drought_soup: {
+      id: 'drought_soup',
+      title: t('Nồi súp ngày hạn', 'Dry-Season Soup'),
+      giver: 'Hana',
+      reward: t('+35 XP · +25 ◉ · +1 ⚡', '+35 XP · +25 ◉ · +1 ⚡'),
+      intro: t(
+        '“Trời khô lâu làm ai cũng mỏi. Cháu ghé đầu làng và chợ ven sông lấy giúp cô ba nguyên liệu thơm cho nồi súp ấm nhé.”',
+        '“This dry spell wears everyone down. Bring me three fragrant ingredients from the village and riverside market.”',
+      ),
+      steps: [
+        {
+          room: 'village', x: 536, y: 178,
+          label: t('Bó sả bờ đông', 'Lemongrass Stalks'),
+          text: t(
+            'Cạnh lối ra cầu đông mọc một khóm sả thơm dịu. Cắt vài nhánh tươi vẫn còn đọng sương sáng.',
+            'Near the east bridge grows a fragrant clump of lemongrass, still fresh with morning dew.',
+          ),
+        },
+        {
+          room: 'market', x: 295, y: 198,
+          label: t('Củ gừng quầy gia vị', 'Ginger Root'),
+          text: t(
+            'Trên tấm khăn vải ở chợ ven sông có những củ gừng vàng ươm, cay nhẹ giúp ấm bụng cả buổi chiều.',
+            'On a woven cloth at the market sit bright ginger roots, gently warming for cool evenings.',
+          ),
+        },
+        {
+          room: 'market', x: 155, y: 196,
+          label: t('Nấm rơm sớm mai', 'Morning Mushrooms'),
+          text: t(
+            'Gần bậc đá bến sông, người bán hàng để dành sẵn giỏ nấm ngọt thơm cho nồi súp của cô Hana.',
+            'By the riverside steps, a vendor kept a sweet basket of morning mushrooms aside for Hana.',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Thơm nức mũi luôn! Cô múc sẵn cho cháu một bát nóng hổi để tiếp thêm năng lượng nhé.”',
+        '“Smells heavenly! Here is a steaming bowl to restore your energy right away.”',
+      ),
+      done: t('Nồi súp ngày hạn đã tỏa hương khắp xóm bếp.', 'The dry-season soup warms the whole kitchen lane.'),
+    },
+    star_shards: {
+      id: 'star_shards',
+      title: t('Mảnh sao rơi ngoài cổng', 'Fallen Star Shards'),
+      giver: 'Bram',
+      reward: t('+40 XP · +30 ◉ · +4 🪵', '+40 XP · +30 ◉ · +4 🪵'),
+      intro: t(
+        '“Đêm qua có vệt sao băng xẹt ngang cổng bắc. Cháu nhặt giúp ta ba mảnh kim loại sáng nhé, thép sẽ dẻo lắm đây.”',
+        '“A shooting star crossed the north gate last night. Gather three glowing shards for my forge.”',
+      ),
+      steps: [
+        {
+          room: 'village', x: 294, y: 128,
+          label: t('Mảnh sao trước cổng', 'Gatefront Shard'),
+          text: t(
+            'Sát nền đá cổng bắc, một mảnh thép xanh nhỏ xíu phản chiếu ánh đèn như giọt ngân hà.',
+            'Against the north gate stone rests a sliver of blue ore gleaming like a drop of starlight.',
+          ),
+        },
+        {
+          room: 'field', x: 148, y: 224,
+          label: t('Mảnh sao bờ trái', 'West Trail Shard'),
+          text: t(
+            'Ẩn giữa đám cỏ rìa trái con đường hành trình, mảnh thứ hai vẫn ngân khẽ như chuông gió.',
+            'Hidden along the left edge of the trail, the second shard hums softly like a wind chime.',
+          ),
+        },
+        {
+          room: 'field', x: 332, y: 224,
+          label: t('Mảnh sao bờ phải', 'East Trail Shard'),
+          text: t(
+            'Gần gốc cây phía phải, mảnh sao cuối cùng ánh lên sắc vàng hổ phách — đủ để Bram thử lửa.',
+            'Beside a root on the right, the final shard glows amber — plenty for Bram’s anvil.',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Đẹp hơn cả quặng núi! Ta chia lại cháu ít gỗ sồi tốt và xu công nhé.”',
+        '“Finer than mountain ore! Take these oak logs and coins for the climb.”',
+      ),
+      done: t('Ba mảnh sao đã nguội yên bên đe rèn của Bram.', 'Three star shards rest beside Bram’s anvil.'),
+    },
+    village_patrol: {
+      id: 'village_patrol',
+      title: t('Vòng tuần tra an lành', 'Peaceful Village Patrol'),
+      giver: 'Kael',
+      reward: t('+35 XP · +25 ◉ · +2 🪵', '+35 XP · +25 ◉ · +2 🪵'),
+      intro: t(
+        '“Hội quán cần kiểm tra ba chốt gác quanh làng trước khi tối. Đi một vòng thong thả cho đội yên tâm nhé.”',
+        '“The guild checks three quiet posts around the village before dusk. Take a calm lap for the team.”',
+      ),
+      steps: [
+        {
+          room: 'village', x: 135, y: 162,
+          label: t('Chốt đèn phía tây', 'West Lantern Post'),
+          text: t(
+            'Chốt phía tây ngay ngắn, gió thổi nhẹ qua hàng rào. Một dải ruy băng xanh buộc sẵn báo hiệu bình yên.',
+            'The west post stands tidy in the breeze. A blue ribbon flutters cleanly to signal all clear.',
+          ),
+        },
+        {
+          room: 'village', x: 320, y: 124,
+          label: t('Chốt cổng bắc', 'North Gate Post'),
+          text: t(
+            'Cánh cổng bắc vững chãi, dấu chân người đi rừng nối về ngay ngắn. Chốt này hoàn toàn an toàn.',
+            'The north gate holds steady with neat tracks leading home. Everything here is calm.',
+          ),
+        },
+        {
+          room: 'village', x: 546, y: 176,
+          label: t('Chốt cầu phía đông', 'East Bridge Post'),
+          text: t(
+            'Ánh đèn trên cầu đông phản chiếu xuống dòng nước êm. Vòng tuần tra hôm nay khép lại thật nhẹ nhàng.',
+            'Bridge lamps shimmer over calm water. Today’s patrol closes on a peaceful note.',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Cả ba chốt đều ổn! Cảm ơn cháu đã giữ nhịp an toàn cho cả mái nhà làng mình.”',
+        '“All three posts clear! Thank you for keeping a steady watch over our homes.”',
+      ),
+      done: t('Báo cáo tuần tra đã được ghim gọn trên bảng Hội quán.', 'Patrol log pinned neatly on the guild board.'),
+    },
+    calming_herbs: {
+      id: 'calming_herbs',
+      title: t('Ba lá thảo mộc dịu lòng', 'Three Calming Herbs'),
+      giver: 'Lyra',
+      reward: t('+35 XP · +20 ◉ · Bình hồi phục', '+35 XP · +20 ◉ · Tonic'),
+      intro: t(
+        '“Trạm chăm sóc sắp hết trà thảo mộc ấm. Cháu tìm giúp ta ba nhánh lá tươi bên bếp và quanh làng nhé.”',
+        '“The clinic is low on warm herbal tea. Gather three fresh sprigs from the kitchen and village.”',
+      ),
+      steps: [
+        {
+          room: 'food', x: 180, y: 220,
+          label: t('Lá bạc hà bên bếp', 'Kitchen Mint Sprig'),
+          text: t(
+            'Trong chậu đất nhỏ cạnh nhà bếp, nhánh bạc hà xanh mướt tỏa hương the mát rất dễ chịu.',
+            'In a small clay pot inside the kitchen, crisp mint leaves offer a gentle cool scent.',
+          ),
+        },
+        {
+          room: 'village', x: 485, y: 158,
+          label: t('Cúc la mã bờ đông', 'East Chamomile'),
+          text: t(
+            'Dưới nắng dịu phía đông làng, khóm cúc trắng vàng đung đưa như lời nhắc thở chậm lại một nhịp.',
+            'Under soft eastern light, chamomile blossoms sway like a quiet reminder to breathe slow.',
+          ),
+        },
+        {
+          room: 'village', x: 410, y: 182,
+          label: t('Lá tía tô vườn giữa', 'Central Perilla Leaf'),
+          text: t(
+            'Gần gốc Cây Sinh Mệnh có nhánh lá tím tươi, đủ vị cho ấm trà an thần tối nay của Lyra.',
+            'Near the Life Tree grows a fresh purple sprig, rounding out Lyra’s evening tea.',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Tuyệt vời! Ta pha riêng cho cháu một bình hồi phục mới — mang theo khi ra cổng bắc nhé.”',
+        '“Wonderful! I brewed a fresh tonic for you — carry it safely beyond the north gate.”',
+      ),
+      done: t('Hương trà thảo mộc dịu nhẹ tỏa ra từ bàn của Lyra.', 'Soft herbal tea drifts from Lyra’s desk.'),
+    },
+    milo_riddles: {
+      id: 'milo_riddles',
+      title: t('Ba câu đố của Milo', 'Milo’s Three Riddles'),
+      giver: 'Milo',
+      reward: t('+30 XP · +45 ◉', '+30 XP · +45 ◉'),
+      intro: t(
+        '“Cháu giỏi tìm đồ thế này, thử giải ba mẩu đố vui ta giấu ở tiệm, thư viện và chợ ven sông nhé! Thắng là có thưởng lớn!”',
+        '“Sharp eyes! Solve three cheerful riddles I tucked inside my shop, the library, and the market!”',
+      ),
+      steps: [
+        {
+          room: 'shop', x: 205, y: 220,
+          label: t('Mảnh đố #1 · Tiệm Milo', 'Riddle #1 · Shop'),
+          text: t(
+            '“Thứ gì càng chia cho người khác thì càng sáng thêm?” — Một mảnh giấy vàng kẹp ngay dưới quầy gỗ ghi: “Ngọn đèn!”',
+            '“What grows brighter the more you share it?” — A golden slip beneath the counter reads: “A lantern!”',
+          ),
+        },
+        {
+          room: 'library', x: 205, y: 220,
+          label: t('Mảnh đố #2 · Thư viện', 'Riddle #2 · Library'),
+          text: t(
+            '“Có trăm trang mà không có bước chân, vẫn dẫn ta đi khắp thung lũng?” — Trang dấu sách trả lời: “Cuốn nhật ký!”',
+            '“Has a hundred pages yet no feet, and still carries you across the valley?” — “A journal!”',
+          ),
+        },
+        {
+          room: 'market', x: 380, y: 200,
+          label: t('Mảnh đố #3 · Chợ ven sông', 'Riddle #3 · Market'),
+          text: t(
+            '“Bẻ đôi vẫn ngọt, chia nhau vẫn ấm?” — Dòng chữ cuối cạnh sạp quả: “Một trái cam chín sáng sớm!”',
+            '“Sweeter when split, warmer when shared?” — Scrawled by the fruit stall: “A sunrise orange!”',
+          ),
+        },
+      ],
+      turnIn: t(
+        '“Haha chuẩn không cần chỉnh! Cầm lấy túi xu thưởng này nhé, khách ruột số một!”',
+        '“Spot on every time! Here’s your reward purse, favorite customer!”',
+      ),
+      done: t('Milo treo cả ba tờ đố lên tường như chiến lợi phẩm.', 'Milo pinned all three riddles behind the counter.'),
+    },
+  };
+}
+
+export function dailyRumorCatalog(t) {
+  const reward = t('+25 XP · +15 ◉ · +2 🪵', '+25 XP · +15 ◉ · +2 🪵');
+  return {
+    relight_lamps: {
+      id: 'relight_lamps',
+      title: t('Thắp lại đèn ngã tư', 'Relight the Crossroads'),
+      giver: 'Auren',
+      reward,
+      intro: t(
+        'Gió đêm qua làm tắt hai cột đèn dọc lối chính. Kiểm tra cả hai rồi báo lại bác Auren nhé.',
+        'Last night’s wind dimmed two lamps along the main path. Relight both and let Auren know.',
+      ),
+      steps: [
+        {
+          room: 'village', x: 200, y: 168,
+          label: t('Cột đèn phía tây', 'West Lamp Post'),
+          text: t('Chạm ngọn lửa ấm vào bấc đèn. Ánh vàng bừng lên xua tan sương sớm.', 'A touch of warmth wakes the wick. Golden light pushes back the mist.'),
+        },
+        {
+          room: 'village', x: 430, y: 168,
+          label: t('Cột đèn phía đông', 'East Lamp Post'),
+          text: t('Cột đèn thứ hai đã sáng rõ, soi thẳng xuống quảng trường giữa làng.', 'The second lamp glows bright, warming the village square.'),
+        },
+      ],
+      turnIn: t('“Con đường sáng lại rồi! Cháu nhận chút quà cảm ơn của làng nhé.”', '“The path shines once more! Take a small thank-you from the village.”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+    stray_kitten: {
+      id: 'stray_kitten',
+      title: t('Dấu chân mèo con', 'Kitten Pawprints'),
+      giver: 'Hana',
+      reward,
+      intro: t(
+        'Người làng thấy chú mèo nhỏ lẩn quanh sân trước rồi chạy về hướng nhà bạn. Lần dấu giúp cô Hana nhé.',
+        'Villagers spotted a tiny kitten darting across the square toward your house. Follow its trail for Hana.',
+      ),
+      steps: [
+        {
+          room: 'village', x: 270, y: 205,
+          label: t('Dấu chân trên đất', 'Tiny Pawprints'),
+          text: t('Vài dấu chân nhỏ xíu còn mới tinh hướng thẳng về bậc cửa nhà.', 'Fresh little pawprints curve straight toward your doorstep.'),
+        },
+        {
+          room: 'home', x: 240, y: 220,
+          label: t('Góc ấm trong nhà', 'Warm Corner Inside'),
+          text: t('Một mẩu bánh mì rắc vụn nằm cạnh thảm — chú mèo vẫn an toàn và no bụng!', 'A sprinkle of crumbs sits by the rug — the kitten is safe and well fed!'),
+        },
+      ],
+      turnIn: t('“May quá, nghe cháu báo yên là cô thở phào rồi. Cầm quà nhé!”', '“What a relief! Thank you for checking in on the little wanderer.”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+    river_basket: {
+      id: 'river_basket',
+      title: t('Giỏ quả trôi bến', 'Drifting Fruit Basket'),
+      giver: 'Hana',
+      reward,
+      intro: t(
+        'Có một giỏ quả tươi tuột dây ngoài chợ ven sông. Nhặt về rồi mang qua nhà bếp cho cô Hana nhé.',
+        'A basket of sunrise fruit slipped loose at the market. Bring it to Hana’s kitchen.',
+      ),
+      steps: [
+        {
+          room: 'market', x: 190, y: 200,
+          label: t('Giỏ mây bên bến', 'Woven Basket'),
+          text: t('Giỏ mây mắc gọn vào cọc gỗ ven bờ, táo cam bên trong vẫn nguyên vẹn.', 'The basket caught neatly on a timber post, fruit still bright and intact.'),
+        },
+        {
+          room: 'food', x: 240, y: 215,
+          label: t('Kệ để đồ nhà bếp', 'Kitchen Counter'),
+          text: t('Đặt giỏ quả ngay ngắn cạnh thớt gỗ. Không gian thơm mùi cam chín.', 'You set the basket beside the board, filling the room with sweet citrus.'),
+        },
+      ],
+      turnIn: t('“Cảm ơn cháu giữ kỹ thế này! Cô gửi ít gỗ nhóm bếp và xu công nhé.”', '“Thank you for keeping them fresh! Here’s some firewood and coins.”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+    gate_check: {
+      id: 'gate_check',
+      title: t('Kiểm tra chốt cổng bắc', 'North Gate Check'),
+      giver: 'Kael',
+      reward,
+      intro: t(
+        'Sáng nay nghe tiếng gió rít ở cổng bắc. Ghé xem bản lề cổng rồi ghi sổ tại Hội quán cho Kael nhé.',
+        'Strong gusts rattled the north gate this morning. Check the latch and report to Kael at the guild.',
+      ),
+      steps: [
+        {
+          room: 'village', x: 320, y: 130,
+          label: t('Chốt gỗ cổng bắc', 'Gate Latch'),
+          text: t('Bản lề hơi lỏng một chút; gài lại thanh gỗ ngang là chắc nịch ngay.', 'The timber bar slipped slightly; resetting it leaves the gate rock solid.'),
+        },
+        {
+          room: 'guild', x: 240, y: 215,
+          label: t('Sổ trực Hội quán', 'Guild Ledger'),
+          text: t('Ghi một dòng ngắn vào sổ trực: “Cổng bắc đã gia cố an toàn.”', 'You note in the ledger: “North gate latched and steady.”'),
+        },
+      ],
+      turnIn: t('“Nhanh nhẹn lắm! Cả đội đều yên tâm hơn khi có cháu để mắt.”', '“Quick work! The whole squad rests easier with you on lookout.”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+    clinic_flowers: {
+      id: 'clinic_flowers',
+      title: t('Hoa sớm trước trạm', 'Morning Clinic Flowers'),
+      giver: 'Lyra',
+      reward,
+      intro: t(
+        'Ngoài bờ rào đông nở thêm khóm hoa dịu mắt. Hái một bó nhỏ đem cắm trong Trạm chăm sóc nhé.',
+        'Fresh blooms opened along the east fence. Pick a small bundle for the clinic.',
+      ),
+      steps: [
+        {
+          room: 'village', x: 480, y: 160,
+          label: t('Khóm hoa sương sớm', 'Dewy Flower Patch'),
+          text: t('Những cánh hoa màu xanh ngọc còn đọng giọt sương tròn xoe.', 'Soft teal petals still cradle tiny beads of morning dew.'),
+        },
+        {
+          room: 'care', x: 240, y: 215,
+          label: t('Bình gốm Trạm chăm sóc', 'Clinic Vase'),
+          text: t('Cắm hoa vào bình gốm trắng — căn phòng sáng bừng và dịu mắt hơn hẳn.', 'Set in the ceramic vase, the blooms brighten the whole quiet clinic.'),
+        },
+      ],
+      turnIn: t('“Đẹp quá, ai ghé khám cũng thấy nhẹ lòng hơn đấy. Cảm ơn cháu nhé!”', '“Lovely — everyone who visits will feel a little calmer today!”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+    dry_firewood: {
+      id: 'dry_firewood',
+      title: t('Gom củi khô lò rèn', 'Forge Firewood'),
+      giver: 'Bram',
+      reward,
+      intro: t(
+        'Chú Bram cần ít củi khô giữ than hồng buổi chiều. Gom ở đầu đường đông rồi mang về Lò rèn nhé.',
+        'Bram needs dry kindling to keep the forge warm. Gather a bundle east and drop it inside.',
+      ),
+      steps: [
+        {
+          room: 'village', x: 520, y: 180,
+          label: t('Đống củi khô bờ đông', 'Dry Woodpile'),
+          text: t('Chọn những thanh gỗ thông khô ráo và buộc gọn bằng dây gai.', 'You pick out dry cedar sticks and bind them neatly with twine.'),
+        },
+        {
+          room: 'forge', x: 240, y: 215,
+          label: t('Góc chất củi lò rèn', 'Forge Hearth Corner'),
+          text: t('Xếp củi gọn cạnh bếp than, tránh xa tia lửa đang bay.', 'Stacked neatly beside the hearth, safely clear of stray sparks.'),
+        },
+      ],
+      turnIn: t('“Củi khô bén lửa tốt lắm! Ta gửi lại cháu chút xu và gỗ tốt.”', '“Burns clean and bright! Here’s a share of coins and timber.”'),
+      done: t('Tin đồn hôm nay đã hoàn thành.', 'Today’s rumor is complete.'),
+    },
+  };
+}

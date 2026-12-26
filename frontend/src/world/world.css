@@ -1438,3 +1438,137 @@ body:has(.lan) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .lan-caret { animation: none; display: none; }
 }
+
+/* Side quest & daily rumor journal cards, pips, and NPC quest sections */
+.lan-qsec {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px solid #594129;
+}
+.lan-qsec:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.lan-qsec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #ffe08a;
+  font: 800 13.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lan-qlist,
+.lan-npc-quests {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lan-npc-quests {
+  margin: 10px 0 12px;
+  padding-top: 10px;
+  border-top: 2px dashed #694d30;
+}
+.lan-qcard {
+  padding: 9px 11px;
+  border: 2px solid #6b4f31;
+  background: linear-gradient(180deg, rgba(44, 30, 21, 0.95) 0%, rgba(26, 18, 13, 0.95) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 176, 0.14), 0 3px 0 #0d0704;
+}
+.lan-qcard.is-rumor {
+  border-color: #c9923d;
+}
+.lan-qcard.is-side {
+  border-color: #4f9aa8;
+}
+.lan-qcard.is-done {
+  opacity: 0.78;
+  border-color: #4d7a64;
+}
+.lan-qhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.lan-qhead b {
+  color: #ffefc4;
+  font-size: 14.5px;
+}
+.lan-qhead small {
+  color: #c9b595;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lan-qbadge {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1.5px solid #8c693d;
+  background: #17100c;
+  color: #ffe08a;
+  font: 800 11px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  white-space: nowrap;
+}
+.lan-qbadge.is-rumor {
+  border-color: #f0b84f;
+  color: #ffd97d;
+}
+.lan-qbadge.is-side {
+  border-color: #6cf0ff;
+  color: #9bf5ff;
+}
+.lan-qpips {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.lan-qpips i {
+  flex: 1;
+  height: 7px;
+  border: 1.5px solid #120b07;
+  background: #221711;
+}
+.lan-qpips i[data-state="done"] {
+  background: linear-gradient(180deg, #9efad1, #3eb886);
+}
+.lan-qpips i[data-state="cur"] {
+  background: linear-gradient(180deg, #ffe999, #e69d2e);
+}
+.lan-qcard.is-side .lan-qpips i[data-state="done"] {
+  background: linear-gradient(180deg, #99f6ff, #3ab2c9);
+}
+.lan-dialog .lan-qmeta {
+  margin: 0 0 8px !important;
+  font-size: 13.5px !important;
+  line-height: 1.45 !important;
+  color: #dcc9a8 !important;
+}
+.lan-qfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lan-qfoot small {
+  color: #e8cfa0;
+  font-size: 12px;
+}
+.lan .lan-dialog .lan-qfoot button:not(.lan-x) {
+  width: auto !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 5px 12px !important;
+  font-size: 13px !important;
+}
+.lan-qdone {
+  color: #82f0be;
+  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.lan-failed p {
+  color: #ffd9cc !important;
+}

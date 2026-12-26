@@ -98,20 +98,166 @@ export default function start(parent, io) {
   const renderLighting = createLighting();
   const vfx = createVfx();
 
-  const imageUrl = (name, query) =>
-    '/vitalia/' +
-    (name === 'village' ? 'village' : name === 'interiors' ? 'interiors-atlas' : 'pixel-' + name) +
-    '.png?' + query;
+  const MAX_RETRIES = 3;
+  const RETRY_DELAYS = [700, 1600, 3200];
+  let destroyed = false;
+  const assets = new Map();
+
+  const assetUrl = (key, query = '') => {
+    const q = query ? '?' + query : '';
+    if (key.startsWith('room:')) return '/vitalia/rooms/' + key.slice(5) + '.webp' + q;
+    if (key === 'village') return '/vitalia/village.png' + q;
+    if (key === 'arenas') return '/vitalia/arenas.png' + q;
+    if (key === 'interiors') return '/vitalia/interiors-atlas.png' + q;
+    return '/vitalia/pixel-' + key + '.png' + q;
+  };
+
+  function hasAsset(key) {
+    const entry = assets.get(key);
+    return Boolean(entry && entry.status === 'ready' && entry.img?.naturalWidth);
+  }
+
+  function getAsset(key) {
+    return hasAsset(key) ? assets.get(key).img : null;
+  }
+
+  function onAssetReady(key) {
+    if (destroyed || !scene?.sys?.isActive() || !bg) return;
+    if (key === 'guardians') {
+      monsters.clear();
+      return;
+    }
+    if (key === 'friends') return;
+    if (key === 'village' && room === 'village') setup();
+    else if (key === 'arenas' && (room === 'field' || room === 'garden')) setup();
+    else if (key === 'room:' + room) setup();
+    else if (key === 'interiors' && INTERIOR_CELLS[room] && !hasAsset('room:' + room)) setup();
+  }
+
+  function loadAsset(key, onFailFallback) {
+    let entry = assets.get(key);
+    if (!entry) {
+      entry = { img: null, status: 'idle', attempts: 0, timer: null, onFail: null };
+      assets.set(key, entry);
+    }
+    if (onFailFallback) entry.onFail = onFailFallback;
+    if (entry.status === 'ready' || entry.status === 'loading') return;
+    entry.status = 'loading';
+    if (entry.timer) {
+      clearTimeout(entry.timer);
+      entry.timer = null;
+    }
+    const attempt = entry.attempts;
+    const img = new Image();
+    img.decoding = 'async';
+    entry.img = img;
+
+    const handleError = () => {
+      if (destroyed || entry.img !== img) return;
+      entry.attempts = attempt + 1;
+      if (entry.attempts < MAX_RETRIES) {
+        entry.status = 'idle';
+        const delay = RETRY_DELAYS[Math.min(entry.attempts - 1, RETRY_DELAYS.length - 1)];
+        entry.timer = setTimeout(() => {
+          entry.timer = null;
+          if (!destroyed) loadAsset(key);
+        }, delay);
+      } else {
+        entry.status = 'failed';
+        if (entry.onFail) entry.onFail();
+      }
+    };
+
+    img.onload = async () => {
+      if (destroyed || entry.img !== img) return;
+      try {
+        if (typeof img.decode === 'function') await img.decode();
+      } catch {
+        // Keep loaded image if naturalWidth is valid even if decode() rejects.
+      }
+      if (destroyed || entry.img !== img) return;
+      if (!img.naturalWidth) {
+        handleError();
+        return;
+      }
+      entry.status = 'ready';
+      onAssetReady(key);
+    };
+    img.onerror = handleError;
+    img.src = assetUrl(key, attempt > 0 ? `v=4&r=${attempt}&t=${Date.now()}` : 'v=4');
+  }
+
+  function requestRoomAssets(roomName, curRegion) {
+    if (roomName === 'village') {
+      loadAsset('village');
+    } else if (roomName === 'field') {
+      loadAsset('arenas');
+      if (curRegion < 5) loadAsset('guardians');
+    } else if (roomName === 'garden') {
+      loadAsset('arenas');
+    } else if (INTERIOR_CELLS[roomName]) {
+      loadAsset('room:' + roomName, () => loadAsset('interiors'));
+    }
+    loadAsset('friends');
+  }
+
+  io.retryAssets = () => {
+    if (destroyed) return;
+    for (const [key, entry] of assets.entries()) {
+      if (entry.status === 'failed' || entry.status === 'idle') {
+        entry.attempts = 0;
+        if (entry.timer) {
+          clearTimeout(entry.timer);
+          entry.timer = null;
+        }
+        entry.status = 'idle';
+        loadAsset(key);
+      }
+    }
+    requestRoomAssets(room, region);
+  };
 
   const players = new Map();
-  const arenas = new Image();
-  arenas.onload = () => {
-    if (bg && (room === 'field' || room === 'garden')) setup();
-  };
-  arenas.src = '/vitalia/arenas.png';
+
+  function drawVillageFallback(c) {
+    c.save();
+    c.scale(SCALE, SCALE);
+    // Warm sunlit grass base matching village.png layout
+    rect(c, 0, 0, 640, 360, '#447644');
+    for (let y = 0; y < 360; y += 24) {
+      for (let x = 0; x < 640; x += 24) {
+        if ((x + y) % 48 === 0) rect(c, x, y, 24, 24, '#4c824a');
+      }
+    }
+    // East creek ribbon
+    rect(c, 566, 0, 74, 360, '#2a6f82');
+    rect(c, 574, 0, 58, 360, '#3a8fa3');
+    // Warm cobblestone & dirt crossroads
+    rect(c, 80, 148, 490, 58, '#b88b5a');
+    rect(c, 286, 98, 68, 250, '#b88b5a');
+    rect(c, 84, 282, 430, 34, '#b88b5a');
+    rect(c, 196, 152, 248, 52, '#c99c68');
+    // Soft building silhouettes while village.png streams in
+    for (const [bx, by, bw, bh, roof] of [
+      [84, 62, 102, 72, '#7d4433'],
+      [442, 62, 102, 72, '#3d6e62'],
+      [52, 214, 68, 82, '#693a2f'],
+      [100, 212, 72, 78, '#465d8a'],
+      [268, 216, 86, 86, '#5c4178'],
+      [456, 206, 90, 82, '#7d5932'],
+    ]) {
+      rect(c, bx, by, bw, bh, '#4a3122');
+      rect(c, bx + 4, by + 4, bw - 8, Math.round(bh * 0.52), roof);
+      rect(c, bx + 8, by + Math.round(bh * 0.56), bw - 16, Math.round(bh * 0.38), '#7a5238');
+    }
+    // Bridge placeholder
+    rect(c, 540, 166, 82, 28, '#8a5a36');
+    c.restore();
+  }
 
   function drawArenaAtlas(c, idx, targetW, targetH) {
-    if (!arenas.naturalWidth || idx > 5) return false;
+    const arenas = getAsset('arenas');
+    if (!arenas || idx > 5) return false;
     const w = arenas.naturalWidth / 2;
     const h = arenas.naturalHeight / 3;
     c.drawImage(
@@ -136,17 +282,26 @@ export default function start(parent, io) {
     c.restore();
   }
 
-  function drawInteriorAtlas(c, roomName) {
-    if (!scene?.textures?.exists('interiors')) return false;
+  function drawInteriorImage(c, roomName) {
+    const roomImg = getAsset('room:' + roomName);
+    if (roomImg) {
+      c.save();
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(roomImg, 0, 0, bg.width, bg.height);
+      c.restore();
+      return true;
+    }
     const cell = INTERIOR_CELLS[roomName];
-    if (!cell) return false;
-    const img = scene.textures.get('interiors').getSourceImage();
-    if (!img?.naturalWidth) return false;
-    const cw = img.naturalWidth / 4;
-    const ch = img.naturalHeight / 2;
+    const atlas = getAsset('interiors');
+    if (!cell || !atlas) return false;
+    const cw = atlas.naturalWidth / 4;
+    const ch = atlas.naturalHeight / 2;
     const pad = 4;
+    c.save();
+    c.imageSmoothingEnabled = false;
     c.drawImage(
-      img,
+      atlas,
       cell[0] * cw + pad,
       cell[1] * ch + pad,
       cw - pad * 2,
@@ -156,6 +311,7 @@ export default function start(parent, io) {
       bg.width,
       bg.height,
     );
+    c.restore();
     return true;
   }
 
@@ -193,18 +349,24 @@ export default function start(parent, io) {
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastMove = 0;
-  const asset = (k) => scene.textures.get(k).getSourceImage();
   let facing = 1;
+
+  const isIndoorRoom = (name) => Boolean(INTERIOR_CELLS[name]);
 
   function size() {
     if (!bg || !parent.clientHeight || !parent.clientWidth) return;
     const { clientWidth: w, clientHeight: h } = parent;
-    const scale = Math.max(w / logicW, h / logicH);
+    const indoor = isIndoorRoom(room);
+    const scale = indoor ? Math.min(w / logicW, h / logicH) : Math.max(w / logicW, h / logicH);
     viewW = w / scale;
     viewH = h / scale;
     scene.scale.resize(Math.round(viewW * SCALE), Math.round(viewH * SCALE));
-    scene.cameras.main.setZoom(SCALE);
-    scene.cameras.main.setBounds(0, 0, logicW, logicH);
+    const cam = scene.cameras.main;
+    cam.setZoom(SCALE);
+    cam.setBackgroundColor(indoor ? '#120b07' : '#10182a');
+    const bx = Math.min(0, (logicW - viewW) / 2);
+    const by = Math.min(0, (logicH - viewH) / 2);
+    cam.setBounds(bx, by, Math.max(logicW, viewW), Math.max(logicH, viewH));
   }
 
   function syncMood(night = 0) {
@@ -233,7 +395,15 @@ export default function start(parent, io) {
     const c = bg.getContext('2d');
     c.imageSmoothingEnabled = false;
     if (room === 'village') {
-      c.drawImage(asset('village'), 0, 0, bg.width, bg.height);
+      const villageImg = getAsset('village');
+      if (villageImg) {
+        c.save();
+        c.imageSmoothingEnabled = false;
+        c.drawImage(villageImg, 0, 0, bg.width, bg.height);
+        c.restore();
+      } else {
+        drawVillageFallback(c);
+      }
       c.save();
       c.scale(SCALE, SCALE);
       wellnessScene(c, room, p, true);
@@ -257,12 +427,13 @@ export default function start(parent, io) {
         wellnessScene(c, 'gardenOverlay', p, true);
         c.restore();
       }
-    } else if (!drawInteriorAtlas(c, room)) {
+    } else if (!drawInteriorImage(c, room)) {
       c.save();
       c.scale(SCALE, SCALE);
       interior(c, room, p.decor);
       c.restore();
     }
+    requestRoomAssets(room, region);
 
     display?.destroy();
     if (canvas) scene.textures.remove('frame');
@@ -538,8 +709,14 @@ export default function start(parent, io) {
     vfx.drawWorldAmbient(c, logicW, logicH, room, region, clock, night, reduced);
 
     const cam = scene.cameras.main;
-    const left = Math.min(Math.max(0, logicW - viewW), Math.max(0, x - viewW / 2));
-    const top = Math.min(Math.max(0, logicH - viewH), Math.max(0, y - viewH * 0.58));
+    const left =
+      viewW >= logicW
+        ? (logicW - viewW) / 2
+        : Math.min(Math.max(0, logicW - viewW), Math.max(0, x - viewW / 2));
+    const top =
+      viewH >= logicH
+        ? (logicH - viewH) / 2
+        : Math.min(Math.max(0, logicH - viewH), Math.max(0, y - viewH * 0.58));
     cam.centerOn(left + viewW / 2, top + viewH / 2);
 
     const drawables = [];
@@ -610,7 +787,7 @@ export default function start(parent, io) {
       const targets = points(room, p);
       const goal = targets.find((o) => o.name === io.target);
       if (goal && near !== goal.name) {
-        const key = [room, goal.name].join();
+        const key = [room, goal.name, goal.x, goal.y].join();
         if (key !== trailKey) {
           trailKey = key;
           trail = makeTrail(room, goal, p);
@@ -678,6 +855,49 @@ export default function start(parent, io) {
               monster(c, u, o.y + 10, region, 72, false, clock);
             },
           });
+        } else if (o.name.startsWith('sq_')) {
+          drawables.push({
+            y: o.y,
+            draw: () => {
+              const bob = reduced ? 0 : Math.sin(clock * 0.0055 + o.x * 0.05) * 2.5;
+              const cy = o.y + bob;
+              glow(c, o.x, cy, 16, '#4be8ff');
+              for (let j = -6; j <= 6; j++) {
+                const w = 13 - 2 * Math.abs(j);
+                rect(c, o.x - Math.floor(w / 2), cy + j, w, 1, Math.abs(j) >= 5 ? '#1b6f91' : '#6cf0ff');
+              }
+              for (let j = -3; j <= 3; j++) {
+                const w = 7 - 2 * Math.abs(j);
+                rect(c, o.x - Math.floor(w / 2), cy + j, w, 1, '#e8fcff');
+              }
+              if (!reduced) {
+                const spark = (Math.floor(clock / 180) + o.x) % 4;
+                const sx = [o.x - 8, o.x + 7, o.x - 6, o.x + 8][spark];
+                const sy = [cy - 6, cy - 4, cy + 6, cy + 4][spark];
+                rect(c, sx, sy, 2, 2, '#ffffff');
+              }
+            },
+          });
+        } else if (o.name.startsWith('rm_')) {
+          drawables.push({
+            y: o.y,
+            draw: () => {
+              const bob = reduced ? 0 : Math.sin(clock * 0.0045 + o.y * 0.05) * 2;
+              const cy = o.y + bob;
+              glow(c, o.x, cy, 17, '#ffaa33');
+              for (let j = -6; j <= 6; j++) {
+                const w = 13 - 2 * Math.abs(j);
+                rect(c, o.x - Math.floor(w / 2), cy + j, w, 1, Math.abs(j) >= 5 ? '#9c5218' : '#ffca58');
+              }
+              rect(c, o.x - 2, cy - 3, 5, 7, '#fff2b0');
+              rect(c, o.x - 1, cy - 1, 3, 3, '#ffffff');
+              if (!reduced) {
+                const rise = (clock * 0.018 + o.x) % 10;
+                rect(c, o.x - 5, cy - 3 - rise, 2, 2, '#ffe082');
+                rect(c, o.x + 4, cy - 1 - ((rise + 5) % 10), 2, 2, '#ffca58');
+              }
+            },
+          });
         } else {
           drawables.push({
             y: o.y,
@@ -697,7 +917,15 @@ export default function start(parent, io) {
         }
 
         const find = jobs[o.name.slice(4)];
-        const label = names[o.name] || (find ? t(find[1], find[2]) : o.name);
+        const label =
+          names[o.name] ||
+          (find
+            ? t(find[1], find[2])
+            : o.name.startsWith('sq_')
+              ? t('Dấu vết', 'Clue')
+              : o.name.startsWith('rm_')
+                ? t('Tin đồn', 'Rumor')
+                : o.name);
         const above = o.y < 170 || npc;
         if (driftX < left || driftX > left + viewW || o.y < top || o.y > top + viewH) continue;
         const fixed = room === 'village' ? villageLabels[o.name] : undefined;
@@ -766,7 +994,8 @@ export default function start(parent, io) {
     }
 
     // Pet companion
-    if (petIdx >= 0 || room === 'home') {
+    const friendsImg = getAsset('friends');
+    if (friendsImg && (petIdx >= 0 || room === 'home')) {
       const i = Math.max(petIdx, 0);
       if (moving) lastMove = clock;
       const sleeping = !arena && clock - lastMove > 8000;
@@ -780,7 +1009,7 @@ export default function start(parent, io) {
           c.ellipse(petX, petY - 1, 10 * petScale, 3.5 * petScale, 0, 0, Math.PI * 2);
           c.fill();
           c.drawImage(
-            asset('friends'),
+            friendsImg,
             [0, 402, 803][i % 3],
             i < 3 ? 125 : 660,
             418,
@@ -891,6 +1120,19 @@ export default function start(parent, io) {
       c.restore();
       return;
     }
+    const guardiansImg = getAsset('guardians');
+    if (!guardiansImg) {
+      loadAsset('guardians');
+      const pulse = reduced ? 0 : Math.sin(tClock * 0.006) * 3;
+      const r = Math.max(12, Math.round(w * 0.28 + pulse));
+      c.save();
+      glow(c, u, v - w * 0.42, r * 1.4, flash ? '#ffffff' : '#ffcf6e');
+      rect(c, u - Math.round(r * 0.6), v - Math.round(r * 1.2), Math.round(r * 1.2), Math.round(r * 1.1), '#2a1d3a');
+      rect(c, u - Math.round(r * 0.4), v - Math.round(r * 0.9), Math.round(r * 0.25), Math.round(r * 0.2), '#ffe699');
+      rect(c, u + Math.round(r * 0.15), v - Math.round(r * 0.9), Math.round(r * 0.25), Math.round(r * 0.2), '#ffe699');
+      c.restore();
+      return;
+    }
     const key = i * 100 + w;
     if (!monsters.has(key)) {
       const sprite = document.createElement('canvas');
@@ -898,7 +1140,7 @@ export default function start(parent, io) {
       const ctx = sprite.getContext('2d');
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(
-        asset('guardians'),
+        guardiansImg,
         (i % 3) * 512,
         Math.floor(i / 3) * 512,
         512,
@@ -932,42 +1174,9 @@ export default function start(parent, io) {
     input: { keyboard: false, mouse: false, touch: false },
     fps: { target: 60 },
     scene: {
-      preload() {
-        for (const name of ['village', 'friends', 'guardians', 'interiors'])
-          this.load.image(name, imageUrl(name, 'v=3'));
-      },
       create() {
         scene = this;
-        const files = ['village', 'friends', 'guardians'];
-        const missing = files.filter((name) => !this.textures.exists(name));
-        if (!missing.length) {
-          setup();
-          return;
-        }
-        Promise.all(
-          missing.map(
-            (name) =>
-              new Promise((resolve, reject) => {
-                const picture = new Image();
-                picture.onload = async () => {
-                  try {
-                    await picture.decode();
-                    this.textures.addImage(name, picture);
-                    resolve();
-                  } catch (error) {
-                    reject(error);
-                  }
-                };
-                picture.onerror = () => reject(new Error('Missing image: ' + name));
-                picture.src = imageUrl(name, 'retry=' + Date.now());
-              }),
-          ),
-        )
-          .then(() => {
-            if (!scene?.sys?.isActive()) return;
-            setup();
-          })
-          .catch(() => scene && io.talk('failed'));
+        setup();
       },
       update: paint,
     },
@@ -979,9 +1188,17 @@ export default function start(parent, io) {
   observer.observe(parent);
 
   return () => {
+    destroyed = true;
+    for (const entry of assets.values()) {
+      if (entry.timer) clearTimeout(entry.timer);
+      if (entry.img) {
+        entry.img.onload = null;
+        entry.img.onerror = null;
+      }
+    }
+    assets.clear();
     observer.disconnect();
     labels.remove();
-    arenas.onload = null;
     scene = null;
     game.destroy(true);
     io.ready = false;

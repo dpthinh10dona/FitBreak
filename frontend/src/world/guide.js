@@ -1,4 +1,29 @@
-import { jobs, staff, names, village, walkable } from './places.js';
+import { jobs, staff, names, village, walkable, SIDE_QUESTS, DAILY_RUMORS } from './places.js';
+
+const SIDE_QUEST_TITLES = {
+  spring_stones: ['Ba viên đá mạch nguồn', 'Three Spring Stones'],
+  firefly_jar: ['Lọ đom đóm đêm hè', 'Jar of Summer Fireflies'],
+  drought_soup: ['Nồi súp ngày hạn', 'Dry-Season Soup'],
+  star_shards: ['Mảnh sao rơi ngoài cổng', 'Fallen Star Shards'],
+  village_patrol: ['Vòng tuần tra an lành', 'Peaceful Village Patrol'],
+  calming_herbs: ['Ba lá thảo mộc dịu lòng', 'Three Calming Herbs'],
+  milo_riddles: ['Ba câu đố của Milo', 'Milo’s Three Riddles'],
+};
+
+const RUMOR_TITLES = {
+  relight_lamps: ['Thắp lại đèn ngã tư', 'Relight the Crossroads'],
+  stray_kitten: ['Dấu chân mèo con', 'Kitten Pawprints'],
+  river_basket: ['Giỏ quả trôi bến', 'Drifting Fruit Basket'],
+  gate_check: ['Kiểm tra chốt cổng bắc', 'North Gate Check'],
+  clinic_flowers: ['Hoa sớm trước trạm', 'Morning Clinic Flowers'],
+  dry_firewood: ['Gom củi khô lò rèn', 'Forge Firewood'],
+};
+
+export function npcHomeRoom(npc) {
+  if (npc === 'Minh' || npc === 'Mother') return 'home';
+  if (npc === 'Sori') return 'market';
+  return Object.keys(staff).find(key => staff[key] === npc) || 'village';
+}
 
 export function activeJobs(player) {
   return Object.keys(jobs).filter(n => [1, 2].includes(player.errands?.[n]));
@@ -19,6 +44,37 @@ export function guide(game, room, tracked, t, chapter, playerName) {
       : place === 'field' ? t('Qua cổng phía bắc', 'Enter the north gate')
       : t('Vào ', 'Enter ') + labels[place];
     return { title, step, total, target, text, npc, action };
+  }
+  if (typeof tracked === 'string' && tracked.startsWith('sq:')) {
+    const id = tracked.slice(3);
+    const meta = SIDE_QUESTS[id];
+    const sqTitle = SIDE_QUEST_TITLES[id];
+    const sqStep = p.sideQuests?.[id] || 0;
+    if (meta && sqTitle && sqStep >= 1 && sqStep <= 4) {
+      title = t(sqTitle[0], sqTitle[1]);
+      step = sqStep;
+      total = 4;
+      if (sqStep <= 3) {
+        const [stepRoom] = meta.steps[sqStep - 1];
+        return { ...destination(stepRoom, 'sq_' + id, t('Tìm manh mối ', 'Inspect clue ') + sqStep + '/3'), side: id };
+      }
+      const giver = meta.altGiver && stage >= 10 ? meta.altGiver : meta.giver;
+      return { ...destination(npcHomeRoom(giver), giver, t('Trả nhiệm vụ cho ', 'Turn in to ') + giver), side: id, npc: giver };
+    }
+  }
+  if (tracked === 'rumor' && p.rumor?.id && p.rumor.step >= 1 && p.rumor.step <= 3) {
+    const meta = DAILY_RUMORS[p.rumor.id];
+    const rmTitle = RUMOR_TITLES[p.rumor.id];
+    if (meta && rmTitle) {
+      title = t('Tin đồn · ', 'Rumor · ') + t(rmTitle[0], rmTitle[1]);
+      step = p.rumor.step;
+      total = 3;
+      if (step <= 2) {
+        const [stepRoom] = meta.steps[step - 1];
+        return { ...destination(stepRoom, 'rm_' + p.rumor.id, t('Kiểm tra dấu vết ', 'Check spot ') + step + '/2'), rumor: p.rumor.id };
+      }
+      return { ...destination(npcHomeRoom(meta.giver), meta.giver, t('Báo lại cho ', 'Report to ') + meta.giver), rumor: p.rumor.id, npc: meta.giver };
+    }
   }
   if (tracked === 'market' || tracked === 'kitchen') {
     title = labels[tracked];

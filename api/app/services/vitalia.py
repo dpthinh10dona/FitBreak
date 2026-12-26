@@ -7,6 +7,18 @@ from .vitalia_market import market, ANSWERS
 JOBS = ("warrior", "guardian", "healer", "mage", "ranger")
 PETS = ("ember", "moss", "lumi", "astra", "clover")
 BUILDINGS = ("hall", "forge", "tree", "market", "monument")
+RUMORS = ("relight_lamps", "stray_kitten", "river_basket", "gate_check", "clinic_flowers", "dry_firewood")
+SIDE_STEPS = ("accept", "1", "2", "3", "return")
+RUMOR_STEPS = ("accept", "1", "2", "return")
+SIDE_QUESTS = {
+    "spring_stones": (35, 25, 3, 0, False),
+    "firefly_jar": (30, 20, 2, 0, False),
+    "drought_soup": (35, 25, 0, 1, False),
+    "star_shards": (40, 30, 4, 0, False),
+    "village_patrol": (35, 25, 2, 0, False),
+    "calming_herbs": (35, 20, 0, 0, True),
+    "milo_riddles": (30, 45, 0, 0, False),
+}
 XP = {"plan": 50, "break": 10, "meal": 20, "focus": 10, "check": 10, "guild": 10}
 
 
@@ -91,10 +103,10 @@ def refresh(s):
     # Older saves may have explicit nulls as well as absent village/progression fields.
     for key, default in (("lantern", 0), ("decor", 0), ("errands", {}),
                          ("friends", {}), ("memories", []), ("bonds", {}),
-                         ("act2", False), ("fruitSorted", 0), ("choices", []),
-                         ("activeDays", 0), ("blooms", 0), ("recipes", []),
-                         ("planDays", []), ("grew", False), ("sent", []),
-                         ("gardenLight", False),
+                         ("sideQuests", {}), ("act2", False), ("fruitSorted", 0),
+                         ("choices", []), ("activeDays", 0), ("blooms", 0),
+                         ("recipes", []), ("planDays", []), ("grew", False),
+                         ("sent", []), ("gardenLight", False),
                          ("basket", dict(apple=0, banana=0, orange=0))):
         if p.get(key) is None:
             p[key] = default
@@ -104,6 +116,8 @@ def refresh(s):
         p.update(week=week, planDays=[], days=[], weekly=False, claimed=[], event=False)
     if p.get("day") != s["day"] or "stall" not in p:
         p["stall"] = dict(used=[], limit=len(ANSWERS))
+    if p.get("day") != s["day"] or p.get("rumor") is None or not isinstance(p.get("rumor"), dict):
+        p["rumor"] = {"id": RUMORS[day.toordinal() % len(RUMORS)], "step": 0}
     if p.get("day") != s["day"]:
         if p.get("day"):
             history = p.setdefault("journey", [])
@@ -349,6 +363,29 @@ def play(s, action, value=""):
             p["friends"][npc] = 1
             award(p, 15)
             p["wood"] += 1
+    elif action == "side":
+        qid, sep, step = value.partition(":")
+        require(sep == ":" and qid in SIDE_QUESTS and step in SIDE_STEPS)
+        cur = p["sideQuests"].get(qid, 0)
+        require(cur < len(SIDE_STEPS) and step == SIDE_STEPS[cur])
+        p["sideQuests"][qid] = cur + 1
+        if cur == len(SIDE_STEPS) - 1:
+            xp, delta, wood, energy, tonic = SIDE_QUESTS[qid]
+            award(p, xp)
+            if wood:
+                p["wood"] += wood
+            if energy:
+                p["energy"] = min(5, p["energy"] + energy)
+            if tonic:
+                p["tonic"] = True
+    elif action == "rumor":
+        cur = p["rumor"]["step"]
+        require(value in RUMOR_STEPS and cur < len(RUMOR_STEPS) and value == RUMOR_STEPS[cur])
+        p["rumor"]["step"] = cur + 1
+        if cur == len(RUMOR_STEPS) - 1:
+            award(p, 25)
+            p["wood"] += 2
+            delta = 15
     elif action == "bond":
         npc, _, tier_str = value.partition(":")
         require(npc in ("Auren", "Hana", "Bram", "Lyra", "Kael", "Milo", "Sori") and tier_str in ("2", "3"))
@@ -544,7 +581,8 @@ def play(s, action, value=""):
     for name, condition in (("first", p["wins"]), ("steady", p["weekly"]),
                             ("collector", len(p["pets"]) == 5), ("hero", p["stage"] >= 50),
                             ("legend", p["legendary"]), ("builder", p["donated"]),
-                            ("dawn", p["stage"] >= 80), ("chronicler", len(p["memories"]) >= 5)):
+                            ("dawn", p["stage"] >= 80), ("chronicler", len(p["memories"]) >= 5),
+                            ("explorer", sum(1 for v in p["sideQuests"].values() if v >= 5) >= 3)):
         if condition and name not in p["trophies"]:
             p["trophies"].append(name)
     return dict(player=p, guild=g, level=level(p), stats=stats(p, village), day=s["day"],

@@ -383,16 +383,19 @@ const PORTRAIT_THEMES = {
   Mother:  { bg: '#3f2230', cloak: '#d46b7d', hair: '#3d252b', accent: '#ffdf88' },
   Sori:    { bg: '#183838', cloak: '#3e9c8c', hair: '#2c1f24', accent: '#f0cf80' },
   Visitor: { bg: '#26303d', cloak: '#6d8299', hair: '#4d3a2f', accent: '#ffe1a3' },
+  hero:    { bg: '#2c1f16', cloak: '#c96f32', hair: '#4d3121', accent: '#ffe082' },
   memory:  { bg: '#3a2a1c', cloak: '#c98e40', hair: '#fff2d6', accent: '#ffe082', scroll: true },
+  rumor:   { bg: '#382716', cloak: '#c98e40', hair: '#fff2d6', accent: '#ffcf5c', icon: 'lantern' },
+  side:    { bg: '#16303d', cloak: '#3e8f9e', hair: '#e8fbff', accent: '#6cf0ff', icon: 'star' },
 };
 
 export function Portrait({ id, size = 40 }) {
   const theme = PORTRAIT_THEMES[id];
   if (!theme) return null;
-  if (theme.scroll) {
+  if (theme.scroll || theme.icon) {
     return (
       <span className="lan-portrait" style={{ width: size, height: size, background: theme.bg }} aria-hidden="true">
-        <PixelIcon name="scroll" size={Math.round(size * 0.72)} />
+        <PixelIcon name={theme.icon || 'scroll'} size={Math.round(size * 0.72)} />
       </span>
     );
   }

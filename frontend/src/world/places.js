@@ -17,6 +17,109 @@ export const jobs = {
   Kael: ['library', 'Bản đồ cũ', 'Old chart'],
   Milo: ['guild', 'Túi tiền', 'Purse'],
 };
+export const SIDE_QUESTS = {
+  spring_stones: {
+    giver: 'Auren',
+    steps: [
+      ['village', 364, 188],
+      ['village', 560, 174],
+      ['village', 320, 132],
+    ],
+  },
+  firefly_jar: {
+    giver: 'Auren',
+    altGiver: 'Minh',
+    steps: [
+      ['village', 396, 188],
+      ['village', 462, 162],
+      ['village', 168, 168],
+    ],
+  },
+  drought_soup: {
+    giver: 'Hana',
+    steps: [
+      ['village', 536, 178],
+      ['market', 295, 198],
+      ['market', 155, 196],
+    ],
+  },
+  star_shards: {
+    giver: 'Bram',
+    steps: [
+      ['village', 294, 128],
+      ['field', 148, 224],
+      ['field', 332, 224],
+    ],
+  },
+  village_patrol: {
+    giver: 'Kael',
+    steps: [
+      ['village', 135, 162],
+      ['village', 320, 124],
+      ['village', 546, 176],
+    ],
+  },
+  calming_herbs: {
+    giver: 'Lyra',
+    steps: [
+      ['food', 180, 220],
+      ['village', 485, 158],
+      ['village', 410, 182],
+    ],
+  },
+  milo_riddles: {
+    giver: 'Milo',
+    steps: [
+      ['shop', 205, 220],
+      ['library', 205, 220],
+      ['market', 380, 200],
+    ],
+  },
+};
+export const DAILY_RUMORS = {
+  relight_lamps: {
+    giver: 'Auren',
+    steps: [
+      ['village', 200, 168],
+      ['village', 430, 168],
+    ],
+  },
+  stray_kitten: {
+    giver: 'Hana',
+    steps: [
+      ['village', 270, 205],
+      ['home', 240, 220],
+    ],
+  },
+  river_basket: {
+    giver: 'Hana',
+    steps: [
+      ['market', 190, 200],
+      ['food', 240, 215],
+    ],
+  },
+  gate_check: {
+    giver: 'Kael',
+    steps: [
+      ['village', 320, 130],
+      ['guild', 240, 215],
+    ],
+  },
+  clinic_flowers: {
+    giver: 'Lyra',
+    steps: [
+      ['village', 480, 160],
+      ['care', 240, 215],
+    ],
+  },
+  dry_firewood: {
+    giver: 'Bram',
+    steps: [
+      ['village', 520, 180],
+      ['forge', 240, 215],
+    ],
+  },
+};
 export function names(t, playerName) {
   return {
     tree: t('Cây Sinh Mệnh', 'Life Tree'),
@@ -50,6 +153,26 @@ export function names(t, playerName) {
     Visitor: t('Khách phương xa', 'Traveler'),
   };
 }
+function addHotspots(items, room, p) {
+  const side = p?.sideQuests;
+  if (side) {
+    for (const [id, meta] of Object.entries(SIDE_QUESTS)) {
+      const step = side[id];
+      if (step === 1 || step === 2 || step === 3) {
+        const [r, x, y] = meta.steps[step - 1];
+        if (r === room) items.push({ name: 'sq_' + id, x, y });
+      }
+    }
+  }
+  const rumor = p?.rumor;
+  if (rumor && (rumor.step === 1 || rumor.step === 2)) {
+    const meta = DAILY_RUMORS[rumor.id];
+    if (meta) {
+      const [r, x, y] = meta.steps[rumor.step - 1];
+      if (r === room) items.push({ name: 'rm_' + rumor.id, x, y });
+    }
+  }
+}
 export function points(room, p) {
   const items =
     room === 'village' ? village.map((v) => ({ ...v })) : [{ name: 'exit', x: 240, y: 278, type: 'door' }];
@@ -62,11 +185,15 @@ export function points(room, p) {
     items.push({name:'gardenBook', x:240, y:124});
     if ((p.stage || 0) >= 50) items.push({ name: 'Mother', type: 'npc', x: 300, y: 162 });
   }
-  if (room === 'market') return [
-    { name: 'exit', type: 'door', x: 52, y: 184 },
-    { name: 'produce', x: 240, y: 148 },
-    { name: 'Sori', type: 'npc', x: 340, y: 158 },
-  ];
+  if (room === 'market') {
+    const marketItems = [
+      { name: 'exit', type: 'door', x: 52, y: 184 },
+      { name: 'produce', x: 240, y: 148 },
+      { name: 'Sori', type: 'npc', x: 340, y: 158 },
+    ];
+    addHotspots(marketItems, room, p);
+    return marketItems;
+  }
   if (room === 'village') items.push({ name: 'market', type: 'door', x: 615, y: 181 });
   if (room === 'home') {
     items.push(
@@ -94,6 +221,7 @@ export function points(room, p) {
   for (const [npc, [place]] of Object.entries(jobs))
     if (place === room && p.errands?.[npc] === 1)
       items.push({ name: 'find' + npc, x: room === 'field' ? 112 : 329, y: 235 });
+  addHotspots(items, room, p);
   return items;
 }
 const INTERIOR_BLOCKERS = {

@@ -65,6 +65,133 @@ function Act2BossCanvas({ region, quiet }) {
   );
 }
 
+function BossAuraSprite({ boss, quiet }) {
+  return (
+    <div className={'vt-guild-boss-stage boss-' + boss}>
+      <div className="vt-guild-boss-aura" aria-hidden="true" />
+      <div className="vt-guild-boss-ring" aria-hidden="true" />
+      {boss >= 5 ? (
+        <Act2BossCanvas region={boss} quiet={quiet} />
+      ) : (
+        <div className={'vt-raid sprite-' + boss} aria-hidden="true" />
+      )}
+      <div className="vt-guild-pedestal" aria-hidden="true" />
+    </div>
+  );
+}
+
+function ChestIcon({ state }) {
+  const lidColor = state === 'claimed' ? '#5c6b58' : state === 'ready' ? '#ffe07d' : '#a87d47';
+  const bodyColor = state === 'claimed' ? '#3d473b' : state === 'ready' ? '#d98a2b' : '#5e4028';
+  const latchColor = state === 'claimed' ? '#8ce0a3' : state === 'ready' ? '#fff7d1' : '#c99750';
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" className="vt-pixel-svg" aria-hidden="true">
+      <rect x="2" y="5" width="12" height="9" fill="#120b07" />
+      {state === 'claimed' ? (
+        <>
+          <rect x="3" y="2" width="10" height="4" fill="#120b07" />
+          <rect x="4" y="3" width="8" height="2" fill={lidColor} />
+          <rect x="3" y="6" width="10" height="7" fill={bodyColor} />
+          <rect x="3" y="6" width="10" height="2" fill="#241812" />
+          <rect x="7" y="8" width="2" height="2" fill={latchColor} />
+        </>
+      ) : (
+        <>
+          <rect x="2" y="3" width="12" height="4" fill="#120b07" />
+          <rect x="3" y="4" width="10" height="3" fill={lidColor} />
+          <rect x="3" y="7" width="10" height="6" fill={bodyColor} />
+          <rect x="3" y="7" width="10" height="1" fill="#120b07" />
+          <rect x="4" y="4" width="1" height="9" fill="#2a1a10" opacity="0.4" />
+          <rect x="11" y="4" width="1" height="9" fill="#2a1a10" opacity="0.4" />
+          <rect x="7" y="6" width="2" height="3" fill={latchColor} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function LanternIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="28" height="28" className="vt-pixel-svg" aria-hidden="true">
+      <rect x="6" y="1" width="4" height="2" fill="#c99750" />
+      <rect x="5" y="3" width="6" height="1" fill="#ffe07d" />
+      <rect x="4" y="4" width="8" height="8" fill="#120b07" />
+      <rect x="5" y="5" width="6" height="6" fill="#e6922c" />
+      <rect x="6" y="6" width="4" height="4" fill="#ffdf7a" />
+      <rect x="7" y="7" width="2" height="2" fill="#fff9db" />
+      <rect x="4" y="12" width="8" height="2" fill="#8f6331" />
+      <rect x="5" y="14" width="6" height="1" fill="#c99750" />
+    </svg>
+  );
+}
+
+function VillageGlyph({ id }) {
+  return (
+    <svg viewBox="0 0 24 24" width="32" height="32" className="vt-pixel-svg" aria-hidden="true">
+      {id === 'hall' && (
+        <>
+          <rect x="4" y="9" width="16" height="12" fill="#4a3121" />
+          <rect x="2" y="7" width="20" height="3" fill="#c99750" />
+          <rect x="5" y="4" width="14" height="3" fill="#a87439" />
+          <rect x="9" y="2" width="6" height="2" fill="#ffe07d" />
+          <rect x="10" y="13" width="4" height="8" fill="#1d110a" />
+          <rect x="6" y="12" width="3" height="3" fill="#ffcf6b" />
+          <rect x="15" y="12" width="3" height="3" fill="#ffcf6b" />
+          <rect x="11" y="6" width="2" height="3" fill="#fff3b8" />
+        </>
+      )}
+      {id === 'forge' && (
+        <>
+          <rect x="5" y="16" width="14" height="4" fill="#403734" />
+          <rect x="7" y="12" width="10" height="4" fill="#5e524e" />
+          <rect x="3" y="9" width="18" height="3" fill="#8d827e" />
+          <rect x="14" y="8" width="6" height="1" fill="#d4ccc8" />
+          <rect x="10" y="4" width="4" height="4" fill="#ff9f43" />
+          <rect x="11" y="3" width="2" height="3" fill="#ffe680" />
+          <rect x="6" y="6" width="2" height="2" fill="#ff6b35" />
+          <rect x="16" y="5" width="2" height="2" fill="#ffbe55" />
+        </>
+      )}
+      {id === 'tree' && (
+        <>
+          <rect x="10" y="14" width="4" height="7" fill="#6b442a" />
+          <rect x="8" y="19" width="8" height="2" fill="#4e301c" />
+          <rect x="5" y="8" width="14" height="6" fill="#2d7a53" />
+          <rect x="7" y="4" width="10" height="6" fill="#46a871" />
+          <rect x="9" y="2" width="6" height="3" fill="#7ce09e" />
+          <rect x="7" y="10" width="2" height="2" fill="#ffe680" />
+          <rect x="15" y="9" width="2" height="2" fill="#ffe680" />
+          <rect x="11" y="6" width="2" height="2" fill="#fff7c4" />
+        </>
+      )}
+      {id === 'market' && (
+        <>
+          <rect x="4" y="10" width="16" height="11" fill="#4e3322" />
+          <rect x="3" y="6" width="18" height="4" fill="#b84a39" />
+          <rect x="6" y="6" width="3" height="4" fill="#ffe7bd" />
+          <rect x="12" y="6" width="3" height="4" fill="#ffe7bd" />
+          <rect x="18" y="6" width="2" height="4" fill="#ffe7bd" />
+          <rect x="6" y="13" width="12" height="4" fill="#8f6234" />
+          <rect x="9" y="14" width="2" height="2" fill="#ffd966" />
+          <rect x="13" y="14" width="2" height="2" fill="#7ce09e" />
+          <rect x="5" y="18" width="14" height="3" fill="#2a1a10" />
+        </>
+      )}
+      {id === 'monument' && (
+        <>
+          <rect x="5" y="19" width="14" height="2" fill="#6b5b4f" />
+          <rect x="7" y="16" width="10" height="3" fill="#8d7c6c" />
+          <rect x="9" y="7" width="6" height="9" fill="#c9b498" />
+          <rect x="10" y="4" width="4" height="3" fill="#e6d3b5" />
+          <rect x="11" y="2" width="2" height="2" fill="#ffe47a" />
+          <rect x="11" y="9" width="2" height="5" fill="#ffd15c" />
+          <rect x="10" y="10" width="4" height="2" fill="#fff6bf" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function Adventure({
   game,
   run,
@@ -688,6 +815,7 @@ export default function Adventure({
               chronicler: t('Lưu giữ 5 ký ức mẹ', 'Keeper of 5 memories'),
               legend: t('Huyền thoại', 'Legend'),
               builder: t('Xây làng', 'Builder'),
+              explorer: t('Nhà thám hiểm làng', 'Village explorer'),
             }).map(([k, name]) => (
               <p key={k}>
                 {p.trophies.includes(k) ? '✓' : '◇'} {name}
@@ -781,77 +909,397 @@ export default function Adventure({
           )}
         </article>
       )}
-      {tab === 4 && (
-        <div className="vt-grid">
-          <article>
-            <h3>
-              {chapters[g.boss][1]} · {t('Tuần từ', 'Week of')} {g.week}
-            </h3>
-            <h4>{t('Bóng Tối Trì Trệ', 'Shadow of Stillness')}</h4>
-            <p className="vt-note">{bossLore[g.boss]}</p>
-            <p>{t('Cả hội cùng góp sức. Hoàn thành kế hoạch hoặc ngày nghỉ gây 32 sát thương. Tập trung và nghỉ vận động mỗi việc góp 12. Chỉ cộng một lần mỗi ngày.',
-              'A completed plan or scheduled rest deals 32 damage. Focus and movement breaks contribute 12 each. Each counts once per day.')}</p>
-            <progress max={100} value={g.spirit||0}/>
-            <p>{t('Tinh thần đồng đội', 'Team spirit')} · {g.spirit||0}/100 · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>
-            <button onClick={()=>go(5)}>{t('Tham gia sự kiện tuần','Join weekly event')}</button>
-            <div className={'vt-raid sprite-' + g.boss} />
-            <progress max={g.maximum || 1} value={g.maximum ? g.hp : 1} />
-            <p>
-              {g.maximum
-                ? g.hp + ' / ' + g.maximum + ' HP'
-                : t(
-                    'Độ khó theo số người hoạt động khi mở trận',
-                    'Scales to active members at first strike',
-                  )}{' '}
-              · {t('Đã thắng', 'Wins')} {g.victories}
-            </p>
-            <p>
-              {t(
-                'Mỗi người một lượt mỗi ngày. Tấn công, tạo khiên và hồi phục đều làm suy yếu lời nguyền. Nghề được tăng điểm',
-                'One turn per day. Damage, shields and healing all weaken the curse. Bonus classes',
-              )}{' '}
-              ·{' '}
-              {(!g.maximum || g.hp * 3 > g.maximum * 2 ? [0, 4] : g.hp * 3 > g.maximum ? [3] : [1, 2])
-                .map((n) => classes[n])
-                .join(' / ')}
-            </p>
-            {button(t('Tiếp sức', 'Support'), 'raid', '', done.includes('guild') || (g.maximum > 0 && !g.hp))}
-            {button(t('Nhận mốc', 'Claim milestones') + ' 75/50/25/0%', 'claim', '', !rewardReady)}
-            <button onClick={() => navigate('team')}>{t('Mời bạn', 'Invite friends')}</button>
-            {Object.entries(g.board).map(([alias, row]) => (
-              <p key={alias}>
-                {alias === p.alias ? t('Bạn', 'You') : '#' + alias} ·{' '}
-                {Object.entries(row)
-                  .map(([k, v]) => jobName(k) + ' +' + v)
-                  .join(' · ')}
-              </p>
-            ))}
-          </article>
-          <article>
-            <h3>
-              {t('Làng Ánh Đèn', 'Lantern Village')} · {p.wood} 🪵
-            </h3>
-            <p>
-              {t(
-                'Góp 3 gỗ mỗi ngày một lần. Thắng trận nhận 1 gỗ, hỗ trợ hội nhận 2 gỗ.',
-                'Donate 3 wood once daily. Win for 1 wood, support for 2.',
-              )}
-            </p>
-            {Object.entries({
-              hall: t('Hội quán · +5 điểm', 'Hall · +5 points'),
-              forge: t('Lò rèn · giảm 5 xu', 'Forge · 5 off'),
-              tree: t('Cây Mẹ · +5 HP', 'Mother Tree · +5 HP'),
-              market: t('Tiệm Milo · giảm 5 xu mỗi bậc', 'Milo’s shop · 5 off per tier'),
-              monument: t('Tượng đài · +2 xu mỗi mốc', 'Monument · +2 per milestone'),
-            }).map(([k, name]) => (
-              <div className="vt-row" key={k}>
-                {name}
-                {button('+ ' + g.village[k] + '/5', 'build', k, p.donated || p.wood < 3 || g.village[k] >= 5)}
+      {tab === 4 && (() => {
+        const hpMax = g.maximum || 0;
+        const hpNow = hpMax ? g.hp : 0;
+        const hpPct = hpMax ? Math.max(0, Math.min(100, (hpNow / hpMax) * 100)) : 100;
+        const bossDefeated = hpMax > 0 && hpNow <= 0;
+        const activePhase = !hpMax || hpNow * 3 > hpMax * 2 ? 1 : hpNow * 3 > hpMax ? 2 : 3;
+        const phases = [
+          { id: 1, label: t('Pha 1', 'Phase 1'), range: '100–67%', bonus: [0, 4] },
+          { id: 2, label: t('Pha 2', 'Phase 2'), range: '66–34%', bonus: [3] },
+          { id: 3, label: t('Pha 3', 'Phase 3'), range: '33–0%', bonus: [1, 2] },
+        ];
+        const currentBonus = phases[activePhase - 1].bonus;
+        const playerJobIdx = jobs.indexOf(p.job);
+        const playerMatchesBonus = playerJobIdx >= 0 && currentBonus.includes(playerJobIdx);
+        const milestones = [75, 50, 25, 0];
+        const spirit = Math.max(0, Math.min(100, g.spirit || 0));
+        const spiritAtk = Math.floor(spirit / 10);
+        const spiritDef = Math.floor(spirit / 25);
+        const hasJoined = Boolean((g.board || {})[p.alias]);
+        const boardEntries = Object.entries(g.board || {})
+          .map(([alias, row]) => {
+            const parts = Object.entries(row || {});
+            const total = parts.reduce((sum, [, v]) => sum + (Number(v) || 0), 0);
+            return { alias, parts, total };
+          })
+          .sort((a, b) => b.total - a.total);
+        const maxBoardTotal = Math.max(1, boardEntries[0]?.total || 1);
+        const villageDefs = [
+          {
+            key: 'hall',
+            name: t('Hội quán', 'Guild Hall'),
+            perk: t('+5 điểm mỗi lượt hội', '+5 pts per raid turn'),
+          },
+          {
+            key: 'forge',
+            name: t('Lò rèn', 'Forge'),
+            perk: t('Giảm 5 xu phí rèn', '−5 coins forge cost'),
+          },
+          {
+            key: 'tree',
+            name: t('Cây Mẹ', 'Mother Tree'),
+            perk: t('+5 HP tối đa', '+5 max HP'),
+          },
+          {
+            key: 'market',
+            name: t('Tiệm Milo', 'Milo’s Shop'),
+            perk: t('Giảm 5 xu mỗi bậc', '−5 coins per tier'),
+          },
+          {
+            key: 'monument',
+            name: t('Tượng đài', 'Monument'),
+            perk: t('+2 xu mỗi mốc hội', '+2 coins per milestone'),
+          },
+        ];
+        const readyMilestones = milestones.filter(
+          (m) => hasJoined && hpMax > 0 && hpNow * 100 <= hpMax * m && !p.claimed.includes(m),
+        );
+        return (
+          <div className="vt-guild-shell">
+            {/* Hero Weekly Raid Boss Banner */}
+            <article className={'vt-guild-hero' + (bossDefeated ? ' is-cleared' : '')}>
+              <div className="vt-guild-hero-head">
+                <span className="vt-guild-pill">
+                  ⚔ {t('Tuần từ', 'Week of')} {g.week}
+                </span>
+                <span className="vt-guild-pill vt-guild-pill-gold">
+                  ♛ {t('Đã thắng', 'Wins')}: {g.victories}
+                </span>
+                {done.includes('guild') && (
+                  <span className="vt-guild-pill vt-guild-pill-ok">
+                    ✓ {t('Đã tiếp sức hôm nay', 'Supported today')}
+                  </span>
+                )}
               </div>
-            ))}
-          </article>
-        </div>
-      )}
+
+              <div className="vt-guild-hero-grid">
+                <BossAuraSprite boss={g.boss} quiet={quiet} />
+
+                <div className="vt-guild-hero-info">
+                  <div className="vt-guild-title-block">
+                    <small>{t('BÓNG TỐI TRÌ TRỆ · ĐẠI CHIẾN TUẦN', 'SHADOW OF STILLNESS · WEEKLY RAID')}</small>
+                    <h3>{chapters[g.boss][1]}</h3>
+                  </div>
+
+                  <p className="vt-note vt-guild-lore">{bossLore[g.boss]}</p>
+
+                  {/* Phase 1 / 2 / 3 Indicator & Bonus Class Badges */}
+                  <div className="vt-guild-phases" role="group" aria-label={t('Giai đoạn boss', 'Boss phases')}>
+                    {phases.map((ph) => {
+                      const isActive = !bossDefeated && activePhase === ph.id;
+                      return (
+                        <div key={ph.id} className={'vt-phase-chip' + (isActive ? ' is-active' : '')}>
+                          <div className="vt-phase-head">
+                            <strong>{ph.label}</strong>
+                            <span>{ph.range}</span>
+                          </div>
+                          <div className="vt-phase-classes">
+                            {ph.bonus.map((clsIdx) => {
+                              const isMine = clsIdx === playerJobIdx;
+                              return (
+                                <span
+                                  key={clsIdx}
+                                  className={
+                                    'vt-class-badge' +
+                                    (isActive ? ' is-bonus' : '') +
+                                    (isMine && isActive ? ' is-mine' : '')
+                                  }
+                                >
+                                  {isMine && isActive ? '★ ' : ''}
+                                  {classes[clsIdx]}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {playerMatchesBonus && !bossDefeated && (
+                    <p className="vt-guild-match-note">
+                      ★ {t(
+                        `Nghề ${jobName(p.job)} đang được cộng thêm điểm trong pha này!`,
+                        `Your ${jobName(p.job)} class earns bonus points in this phase!`,
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* 4-Milestone Segmented HP Track */}
+              <div className="vt-raid-hp-panel">
+                <div className="vt-raid-hp-meta">
+                  <span className="vt-raid-hp-label">
+                    {bossDefeated
+                      ? t('✓ Đã đẩy lùi Bóng Tối tuần này!', '✓ Weekly Shadow repelled!')
+                      : hpMax
+                        ? `${hpNow} / ${hpMax} HP (${Math.ceil(hpPct)}%)`
+                        : t(
+                            'Độ khó theo số người hoạt động khi mở trận',
+                            'Scales to active members at first strike',
+                          )}
+                  </span>
+                  <span className="vt-raid-hp-hint">
+                    {t('Kế hoạch/nghỉ: 32 ST · Tập trung/giải lao: 12 ST', 'Plan/rest: 32 DMG · Focus/break: 12 DMG')}
+                  </span>
+                </div>
+
+                <div className="vt-hp-track-wrap">
+                  <div className="vt-hp-track">
+                    <div
+                      className={'vt-hp-fill' + (activePhase === 3 ? ' is-rage' : '')}
+                      style={{ width: `${bossDefeated ? 0 : hpPct}%` }}
+                    />
+                    <span className="vt-hp-divider" style={{ left: '25%' }} aria-hidden="true" />
+                    <span className="vt-hp-divider" style={{ left: '50%' }} aria-hidden="true" />
+                    <span className="vt-hp-divider" style={{ left: '75%' }} aria-hidden="true" />
+                  </div>
+                  {milestones.map((m) => {
+                    const reached = hpMax > 0 && hpNow * 100 <= hpMax * m;
+                    const claimed = p.claimed.includes(m);
+                    const state = claimed ? 'claimed' : hasJoined && reached ? 'ready' : 'locked';
+                    return (
+                      <div
+                        key={m}
+                        className={'vt-hp-milestone is-' + state}
+                        style={{ left: `${m}%` }}
+                        title={`${m}% · ${
+                          claimed
+                            ? t('Đã nhận', 'Claimed')
+                            : state === 'ready'
+                              ? t('Sẵn sàng nhận!', 'Ready to claim!')
+                              : t('Chưa mở khóa', 'Locked')
+                        }`}
+                      >
+                        <div className="vt-hp-chest">
+                          <ChestIcon state={state} />
+                        </div>
+                        <span className="vt-hp-pct">{m}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Hero CTAs */}
+              <div className="vt-guild-ctas">
+                <button
+                  className="chosen vt-cta-primary"
+                  disabled={busy || done.includes('guild') || bossDefeated}
+                  onClick={() => act('raid', '')}
+                >
+                  ⚔ {done.includes('guild')
+                    ? t('Đã tiếp sức hôm nay', 'Supported today')
+                    : t('Tiếp sức cho hội', 'Support the guild')}
+                </button>
+                <button
+                  className={readyMilestones.length > 0 ? 'vt-cta-claim is-glow' : 'vt-cta-claim'}
+                  disabled={busy || !rewardReady}
+                  onClick={() => act('claim', '')}
+                >
+                  ✦ {readyMilestones.length > 0
+                    ? `${t('Nhận rương mốc', 'Claim chests')} (${readyMilestones.length})`
+                    : t('Nhận rương mốc', 'Claim chests')}
+                </button>
+                <button className="vt-cta-invite" onClick={() => navigate('team')}>
+                  ☍ {t('Mời đồng đội', 'Invite teammates')}
+                </button>
+              </div>
+              <p className="vt-guild-subrule">
+                {t(
+                  'Mỗi người góp một lượt mỗi ngày. Tấn công, tạo khiên và hồi phục đều làm suy yếu lời nguyền.',
+                  'One turn per member each day. Damage, shields and healing all weaken the curse.',
+                )}
+              </p>
+            </article>
+
+            {/* Middle Row: Team Spirit Lantern Gauge + Ranked Leaderboard */}
+            <div className="vt-guild-mid-grid">
+              <article className="vt-spirit-card">
+                <div className="vt-spirit-head">
+                  <div className="vt-spirit-icon">
+                    <LanternIcon />
+                  </div>
+                  <div>
+                    <small>{t('ĐÈN TINH THẦN ĐỒNG ĐỘI', 'TEAM SPIRIT LANTERN')}</small>
+                    <h3>{t('Sức mạnh cộng hưởng', 'Shared Resolve')}</h3>
+                  </div>
+                  <div className="vt-spirit-score">
+                    <strong>{spirit}</strong>
+                    <span>/100</span>
+                  </div>
+                </div>
+
+                <div className="vt-spirit-meter" role="progressbar" aria-valuenow={spirit} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="vt-spirit-fill" style={{ width: `${spirit}%` }} />
+                  <span className="vt-spirit-tick" style={{ left: '25%' }} aria-hidden="true" />
+                  <span className="vt-spirit-tick" style={{ left: '50%' }} aria-hidden="true" />
+                  <span className="vt-spirit-tick" style={{ left: '75%' }} aria-hidden="true" />
+                </div>
+
+                <div className="vt-spirit-bonuses">
+                  <div className="vt-bonus-chip">
+                    <span className="vt-bonus-icon">⚔</span>
+                    <div>
+                      <strong>+{spiritAtk} ATK</strong>
+                      <small>{t('Mỗi 10 tinh thần', 'Per 10 spirit')}</small>
+                    </div>
+                  </div>
+                  <div className="vt-bonus-chip">
+                    <span className="vt-bonus-icon">🛡</span>
+                    <div>
+                      <strong>+{spiritDef} DEF</strong>
+                      <small>{t('Mỗi 25 tinh thần', 'Per 25 spirit')}</small>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="vt-spirit-desc">
+                  {t(
+                    'Chỉ số cộng thêm này áp dụng trực tiếp khi bạn bước vào Sự kiện tuần tại mục Thử thách.',
+                    'These live bonuses apply directly inside the Weekly Event in the Trials tab.',
+                  )}
+                </p>
+
+                <button className="chosen vt-spirit-cta" onClick={() => go(5)}>
+                  ✦ {t('Tham gia sự kiện tuần', 'Join weekly event')}
+                </button>
+              </article>
+
+              <article className="vt-board-card">
+                <div className="vt-board-head">
+                  <div>
+                    <small>{t('BẢNG XẾP HẠNG ẨN DANH', 'ANONYMOUS LEADERBOARD')}</small>
+                    <h3>{t('Chiến công tuần này', 'Weekly Contributions')}</h3>
+                  </div>
+                  <span className="vt-guild-pill">
+                    {boardEntries.length} {t('đồng đội', 'allies')}
+                  </span>
+                </div>
+
+                {boardEntries.length === 0 ? (
+                  <p className="vt-board-empty">
+                    {t(
+                      'Chưa có lượt đóng góp nào trong tuần. Hãy tiếp sức để thắp sáng ngọn đèn đầu tiên!',
+                      'No contributions yet this week. Support the guild to light the first lantern!',
+                    )}
+                  </p>
+                ) : (
+                  <ol className="vt-board-list">
+                    {boardEntries.map(({ alias, parts, total }, idx) => {
+                      const rank = idx + 1;
+                      const isSelf = alias === p.alias;
+                      const fillPct = Math.max(6, (total / maxBoardTotal) * 100);
+                      const rankClass = rank <= 3 ? ' rank-' + rank : '';
+                      return (
+                        <li key={alias} className={'vt-board-row' + rankClass + (isSelf ? ' is-self' : '')}>
+                          <div className="vt-board-fill" style={{ width: `${fillPct}%` }} aria-hidden="true" />
+                          <span className={'vt-rank-badge' + rankClass}>
+                            {rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `#${rank}`}
+                          </span>
+                          <div className="vt-board-body">
+                            <div className="vt-board-name">
+                              <strong>{isSelf ? t('Bạn', 'You') : '#' + alias}</strong>
+                              {isSelf && <span className="vt-self-tag">#{alias}</span>}
+                            </div>
+                            <div className="vt-board-classes">
+                              {parts.map(([k, v]) => (
+                                <span key={k} className="vt-mini-class-pill">
+                                  {jobName(k) || k} +{v}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                          <span className="vt-board-total">+{total}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+                <p className="vt-board-privacy">
+                  {t('Chỉ hiển thị bí danh ẩn danh và điểm trò chơi.', 'Shows anonymous aliases and game points only.')}
+                </p>
+              </article>
+            </div>
+
+            {/* 5-Card Lantern Village Upgrades Grid */}
+            <article className="vt-village-panel">
+              <div className="vt-village-head">
+                <div>
+                  <small>{t('KIẾN THIẾT HỘI QUÁN', 'VILLAGE UPGRADES')}</small>
+                  <h3>{t('Làng Ánh Đèn', 'Lantern Village')}</h3>
+                </div>
+                <div className="vt-village-wallet">
+                  <span className="vt-wood-badge">🪵 {p.wood} {t('gỗ', 'wood')}</span>
+                  <span className={'vt-guild-pill' + (p.donated ? ' vt-guild-pill-ok' : '')}>
+                    {p.donated
+                      ? t('✓ Đã góp hôm nay', '✓ Donated today')
+                      : t('Còn 1 lượt góp/ngày', '1 donation ready')}
+                  </span>
+                </div>
+              </div>
+
+              <p className="vt-village-rule">
+                {t(
+                  'Góp 3 gỗ mỗi ngày một lần. Thắng trận nhận 1 gỗ, tiếp sức hội nhận 2 gỗ.',
+                  'Donate 3 wood once daily. Win for 1 wood, support for 2.',
+                )}
+              </p>
+
+              <div className="vt-village-grid">
+                {villageDefs.map(({ key, name, perk }) => {
+                  const level = g.village[key] || 0;
+                  const isMax = level >= 5;
+                  const cantDonate = busy || p.donated || p.wood < 3 || isMax;
+                  return (
+                    <div key={key} className={'vt-village-card' + (isMax ? ' is-max' : '')}>
+                      <div className="vt-village-card-top">
+                        <div className="vt-village-emblem">
+                          <VillageGlyph id={key} />
+                        </div>
+                        <span className="vt-village-lvl">
+                          {isMax ? 'MAX' : `Lv ${level}/5`}
+                        </span>
+                      </div>
+                      <h4>{name}</h4>
+                      <p className="vt-village-perk">{perk}</p>
+                      <div className="vt-level-pips" aria-label={`${level}/5`}>
+                        {[1, 2, 3, 4, 5].map((pip) => (
+                          <span key={pip} className={pip <= level ? 'is-lit' : ''} />
+                        ))}
+                      </div>
+                      <button
+                        className={!cantDonate ? 'chosen' : ''}
+                        disabled={cantDonate}
+                        onClick={() => act('build', key)}
+                      >
+                        {isMax
+                          ? t('✓ Hoàn thành', '✓ Maxed')
+                          : p.donated
+                            ? t('Chờ ngày mai', 'Come back tomorrow')
+                            : t('Góp 3 🪵', 'Donate 3 🪵')}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          </div>
+        );
+      })()}
       {tab === 5 && (
         <article>
           <p>{t('Sức mạnh hội trong sự kiện tuần', 'Weekly event guild bonus')} · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>

@@ -1,14 +1,376 @@
-.well-hud {
-  position:absolute; z-index:4; top:74px; left:14px;
-  display:grid; grid-template-columns:1fr auto; gap:2px;
-  background:#092334ed; border:1px solid #668997; border-radius:9px;
-  padding:3px; box-shadow:0 3px #06141e;
+/* Top-left oak & brass RPG Character Stats Dashboard */
+.rpg-hud {
+  position: absolute;
+  z-index: 4;
+  top: max(68px, calc(env(safe-area-inset-top) + 58px));
+  left: 12px;
+  width: 258px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px 8px;
+  border: 2px solid #c99750;
+  background: linear-gradient(180deg, rgba(56, 38, 27, 0.96) 0%, rgba(30, 20, 14, 0.96) 100%);
+  color: #fff2d6;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 5, 0.58),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 6px 0 0 #0b0604,
+    0 10px 22px rgba(0, 0, 0, 0.52);
+  pointer-events: auto;
 }
-.lan .well-hud button {
-  min-height:32px; padding:4px 8px; border:0; color:#96f1cb;
-  background:#193a49; box-shadow:none; font-size:14px;
+.rpg-hud.is-compact {
+  width: 214px;
+  gap: 5px;
+  padding: 6px 7px;
 }
-.lan .well-hud button:last-child:nth-child(3) { grid-column:1/-1; font-size:13px; color:#ffe2a1; }
+.rpg-hud-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lan .rpg-hud button {
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lan .rpg-hud button:hover:not(:disabled) {
+  background: none;
+  border-color: transparent;
+  color: #ffe89a;
+  box-shadow: none;
+}
+.lan .rpg-hud .rpg-avatar-btn {
+  position: relative;
+  flex: none;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #e6c278;
+  background: #1a110c;
+  box-shadow: inset 0 0 0 2px #120b07, 0 2px 0 #0b0604;
+  transition: transform 100ms ease, border-color 100ms ease;
+}
+.rpg-hud.is-compact .rpg-avatar-btn {
+  width: 38px;
+  height: 38px;
+}
+.lan .rpg-hud .rpg-avatar-btn:hover {
+  border-color: #fff2bd;
+  transform: translateY(-1px);
+}
+.rpg-avatar-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rpg-avatar-frame .lan-portrait {
+  border: 0;
+  box-shadow: none;
+  width: 100% !important;
+  height: 100% !important;
+}
+.rpg-avatar-frame .lan-portrait svg {
+  width: 100%;
+  height: 100%;
+}
+.rpg-avatar-frame .vt-portrait {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  transform: scale(1.05);
+}
+.rpg-lv {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  padding: 1px 4px;
+  border: 1.5px solid #fff2bd;
+  background: linear-gradient(180deg, #ffd970 0%, #c98324 100%);
+  color: #241305;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  box-shadow: 0 2px 0 #120b07;
+}
+.rpg-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lan .rpg-hud .rpg-name-btn {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+.rpg-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ffefc4;
+  text-shadow: 0 2px 0 #120b07;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rpg-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #cbb48d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rpg-subrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+}
+.rpg-job {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid #8c693d;
+  background: #1c130d;
+  color: #8df0c4;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.rpg-mini-res {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ffe07d;
+  white-space: nowrap;
+}
+.lan .rpg-hud .rpg-toggle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  border: 1.5px solid #8c693d;
+  background: #221710;
+  color: #ffe29a;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+.lan .rpg-hud .rpg-toggle:hover {
+  border-color: #ffe07d;
+  background: #362519;
+  color: #fff6cf;
+}
+.rpg-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rpg-bar-row,
+.rpg-energy-row {
+  display: grid;
+  grid-template-columns: 22px 1fr 48px;
+  align-items: center;
+  gap: 6px;
+}
+.rpg-hud.is-compact .rpg-bar-row,
+.rpg-hud.is-compact .rpg-energy-row {
+  grid-template-columns: 20px 1fr 40px;
+  gap: 4px;
+}
+.rpg-bar-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  color: #e6cf9f;
+  text-align: center;
+  text-shadow: 0 1px 0 #120b07;
+}
+.rpg-bar-val {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ead8b8;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rpg-bar {
+  height: 9px;
+  border: 1.5px solid #120b07;
+  background: #140d09;
+  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  position: relative;
+}
+.rpg-hud.is-compact .rpg-bar {
+  height: 7px;
+}
+.rpg-bar i {
+  display: block;
+  height: 100%;
+  transition: width 220ms ease;
+}
+.rpg-bar.is-hp i {
+  background: linear-gradient(180deg, #ff998a 0%, #e04a3f 55%, #a82824 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 230, 0.45);
+}
+.rpg-bar.is-xp i {
+  background: linear-gradient(180deg, #a8ffd6 0%, #44c992 55%, #238760 100%);
+  box-shadow: inset 0 1px 0 rgba(230, 255, 245, 0.45);
+}
+.rpg-pips {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+.rpg-pips i {
+  height: 8px;
+  border: 1.5px solid #120b07;
+  background: #1b130e;
+}
+.rpg-pips i[data-on="true"] {
+  background: linear-gradient(180deg, #fff5b8 0%, #ffcb47 55%, #d68d1e 100%);
+  box-shadow: 0 0 6px rgba(255, 212, 82, 0.55), inset 0 1px 0 rgba(255, 255, 240, 0.7);
+}
+.rpg-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(184, 138, 78, 0.28);
+}
+.rpg-stats span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 2px;
+  border: 1px solid #594129;
+  background: rgba(18, 12, 8, 0.65);
+  color: #f4e4c5;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rpg-stats .is-coin {
+  color: #ffe07d;
+  border-color: #8c693d;
+}
+.rpg-stats .is-wood {
+  color: #e6b882;
+}
+.rpg-wellness {
+  display: flex;
+  gap: 4px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(184, 138, 78, 0.28);
+}
+.lan .rpg-hud .rpg-well-btn,
+.lan .rpg-hud .rpg-well-status {
+  justify-content: center;
+  text-align: center;
+  min-height: 26px;
+  padding: 3px 6px;
+  border: 1.5px solid #6b4f31;
+  background: #1f1610;
+  font-size: 11px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #0d0704;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lan .rpg-hud .rpg-well-btn {
+  flex: none;
+  color: #82f0be;
+}
+.rpg-hud.is-compact .rpg-well-btn {
+  flex: 1;
+}
+.lan .rpg-hud .rpg-well-status {
+  flex: 1;
+  color: #ffe396;
+}
+.lan .rpg-hud .rpg-well-btn:hover,
+.lan .rpg-hud .rpg-well-status:hover {
+  border-color: #ffe07d;
+  background: #33241a;
+  color: #fff6cf;
+}
+@media (max-width: 1200px) and (min-width: 801px) {
+  .v-shell .rpg-hud {
+    top: 112px;
+    left: 10px;
+  }
+  .rpg-hud:not(.is-compact) {
+    width: 232px;
+    padding: 7px 8px;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .rpg-hud {
+    top: auto;
+    bottom: 108px;
+    left: 8px;
+    width: min(244px, calc(100vw - 74px));
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  .rpg-hud.is-compact {
+    width: min(192px, calc(100vw - 74px));
+  }
+  .rpg-stats {
+    gap: 2px;
+  }
+  .rpg-stats span {
+    font-size: 9.5px;
+    padding: 2px 1px;
+  }
+}
+@media (max-height: 540px) {
+  .rpg-hud,
+  .v-shell .rpg-hud {
+    bottom: auto;
+    top: 94px;
+    left: 6px;
+    width: 190px;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  .rpg-hud .rpg-stats,
+  .rpg-hud .rpg-well-status {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rpg-bar i,
+  .lan .rpg-hud .rpg-avatar-btn {
+    transition: none;
+  }
+}
 .well-book nav { display:flex; gap:4px; clear:both; }
 .lan .well-book nav button:not(.lan-x) {
   margin:0; padding:7px; font-size:14px; width:auto; flex:1; justify-content:center; text-align:center;
@@ -50,14 +412,6 @@
 @keyframes coach-cheer { to { transform:rotate(165deg); } }
 @keyframes coach-swing { from {transform:rotate(-30deg)} to {transform:rotate(30deg)} }
 @keyframes coach-step { to {transform:translateY(-4px)} }
-@media (max-width:900px) {
-  .lan .well-hud { top:auto; bottom:125px; left:9px; }
-  .lan .well-hud button { font-size:12px; padding:4px 6px; }
-}
-@media (max-height:540px) {
-  .lan .well-hud { bottom:auto; top:64px; left:6px; }
-  .lan .well-hud button:nth-child(3) { display:none; }
-}
 
 .v-meal select { display:block; margin-top:5px; border:1px solid #7baca8; background:#133449; color:#ffdf98; padding:9px; border-radius:5px; }
 .well-reward {
@@ -85,39 +439,7 @@
 @keyframes coach-knees { 0%,15%{transform:scale(1)} 90%,100%{transform:scale(1.28,.62)} }
 @keyframes coach-raise { to{transform:rotate(85deg)} }
 
-/* Unified oak & brass pixel styling for wellness HUD, journal & rewards */
-.well-hud {
-  border-radius: 0;
-  border: 2px solid #b88a4e;
-  background: linear-gradient(180deg, #3a281d 0%, #241812 100%);
-  padding: 4px;
-  gap: 4px;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 232, 176, 0.2),
-    0 -2px 0 0 #120b07,
-    0 2px 0 0 #120b07,
-    -2px 0 0 0 #120b07,
-    2px 0 0 0 #120b07,
-    0 5px 0 0 #0d0704,
-    0 7px 14px rgba(0, 0, 0, 0.45);
-}
-.lan .well-hud button {
-  border-radius: 0;
-  border: 2px solid #6b4f31;
-  background: #1f1610;
-  color: #82f0be;
-  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  text-shadow: 0 1px 0 #0d0704;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
-}
-.lan .well-hud button:hover:not(:disabled) {
-  border-color: #ffe07d;
-  background: #33241a;
-  color: #b8ffe0;
-}
-.lan .well-hud button:last-child:nth-child(3) {
-  color: #ffe396;
-}
+/* Unified oak & brass pixel styling for wellness journal & rewards */
 .well-book nav {
   gap: 6px;
   margin-bottom: 12px;

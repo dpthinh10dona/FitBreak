@@ -4,7 +4,16 @@ import { API_BASE_URL } from '../config';
 import { Hero } from '../components/Sprites';
 import { useLanguage } from '../useLanguage';
 import { useEquippedAvatar } from '../useEquippedAvatar';
-import { chronicle, motherNotes, npcBonds, familyDialog, epilogueData, petStories } from '../vitaliaStory';
+import {
+  chronicle,
+  motherNotes,
+  npcBonds,
+  familyDialog,
+  epilogueData,
+  petStories,
+  sideQuestCatalog,
+  dailyRumorCatalog,
+} from '../vitaliaStory';
 import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
 import { WellnessBook, RewardNotice } from './Wellness';
@@ -207,9 +216,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const [ready, setReady] = useState(false);
   const [fieldRegion, setRegion] = useState(0);
   const [audioState, setAudioState] = useState(() => audio.getState());
+  const [spotStep, setSpotStep] = useState(0);
+  const questSnapRef = useRef({ sideState: {}, rumorId: '', rumorStep: 0 });
   useEffect(() => audio.subscribe(setAudioState), []);
   useEffect(() => {
     setBondView('');
+    if (dialog.startsWith('sq_')) {
+      setSpotStep(questSnapRef.current.sideState[dialog.slice(3)] || 0);
+    } else if (dialog.startsWith('rm_')) {
+      const id = dialog.slice(3);
+      setSpotStep(questSnapRef.current.rumorId === id ? questSnapRef.current.rumorStep : 0);
+    } else {
+      setSpotStep(0);
+    }
     if (dialog) dialogRef.current?.querySelector('.lan-x')?.focus();
   }, [dialog]);
   const name = playerName || t('Bạn', 'You');
@@ -223,22 +242,42 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     maxChapter = p?.act2 || stage > 50 ? 7 : 4,
     region = Math.min(maxChapter, Math.floor(stage / 10)),
     chapter = chapters[region];
+  const sideCatalog = sideQuestCatalog(t, playerName, stage);
+  const rumorCatalog = dailyRumorCatalog(t);
+  const sideState = p?.sideQuests || {};
+  const sideIds = Object.keys(sideCatalog);
+  const activeSideIds = sideIds.filter((id) => sideState[id] >= 1 && sideState[id] <= 4);
+  const doneSideCount = sideIds.filter((id) => (sideState[id] || 0) >= 5).length;
+  const rumorState = p?.rumor || null;
+  const rumorMeta = rumorState?.id ? rumorCatalog[rumorState.id] : null;
+  const rumorStep = rumorState?.step || 0;
   const fam = familyDialog(t, playerName, stage, p?.choices || [], p?.prestige || 0, !!p?.act2, room);
   const [tracked, track] = useState('health');
-  const [compact, collapse] = useState(false);
+  const [compact, collapse] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 800 : false));
   const practice = dialog === 'spar';
   const task = p && guide(game, room, tracked, t, chapter[0], playerName);
   const act = (a, v = '') => {
     if (busy) return;
     if (a === 'errand' && v.endsWith(':accept')) track(v.split(':')[0]);
+    if (a === 'side') {
+      const [qid, st] = String(v).split(':');
+      if (st === 'return') track('health');
+      else if (qid) track('sq:' + qid);
+    }
+    if (a === 'rumor') {
+      if (v === 'return') track('health');
+      else track('rumor');
+    }
     if (!game?.unavailable?.includes(a)) {
       if (a === 'choice') audio.playSfx(v === 'light' ? 'choiceLight' : 'choiceListen');
       else if (a === 'chest') audio.playSfx('chest');
       else if (a === 'memory') audio.playSfx('pageTurn');
       else if (a === 'cook' || a === 'craft') audio.playSfx('cook');
       else if (a === 'act2' || a === 'bond') audio.playSfx('unlock');
-      else if (a === 'errand' && v.endsWith(':return')) audio.playSfx('questDone');
+      else if ((a === 'errand' || a === 'side') && v.endsWith(':return')) audio.playSfx('questDone');
+      else if (a === 'rumor' && v === 'return') audio.playSfx('questDone');
       else if (a === 'errand' && v.endsWith(':find')) audio.playSfx('pickup');
+      else if (a === 'side' || a === 'rumor') audio.playSfx('pickup');
       else if (a === 'lantern' && (v === 'crystal' || v === 'sword')) audio.playSfx('pickup');
       else if (a === 'lantern' && v === 'return') audio.playSfx('questDone');
     }
@@ -275,6 +314,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     error,
   };
   useLayoutEffect(() => {
+    questSnapRef.current = { sideState, rumorId: rumorState?.id || '', rumorStep };
     Object.assign(io.current, bindings, { hero: hero.current });
     if (io.current.paused) {
       io.current.keys.clear();
@@ -288,7 +328,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     const stop = connect(io.current, mount.current);
     const timeout = setTimeout(() => {
       if (!io.current.ready) io.current.talk('failed');
-    }, 30000);
+    }, 60000);
     return () => {
       clearTimeout(timeout);
       stop();
@@ -314,7 +354,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const l = p.lantern ?? 0;
   const objective = task.text;
   const arrived = bindings.arrived;
-  const options = ['story', ...activeJobs(p)];
+  const options = ['story', ...activeJobs(p), ...activeSideIds.map((id) => 'sq:' + id)];
+  if (rumorMeta && rumorStep >= 1 && rumorStep <= 3) options.push('rumor');
   if (p.activeDays >= 14) options.push('garden');
   if (['check','plan','meal','focus','break'].some(key => !p.quests.includes(key))) options.unshift('health');
   const count = ['plan','break','meal','check','focus'].filter(key => p.quests.includes(key)).length;
@@ -353,7 +394,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     </button>
   );
   const link = (id, label) => button(label || labels[id], () => open(id));
-  const customSfxActions = ['choice', 'chest', 'memory', 'cook', 'craft', 'act2', 'bond', 'errand', 'lantern'];
+  const customSfxActions = ['choice', 'chest', 'memory', 'cook', 'craft', 'act2', 'bond', 'errand', 'lantern', 'side', 'rumor'];
   const cmd = (label, a, v, locked = false) => {
     if (game.unavailable?.includes(a)) {
       return button(label + t(' · Chờ đồng bộ', ' · Awaiting sync'), () => run(), true);
@@ -373,6 +414,46 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const find = jobs[dialog.slice(4)];
   const errands = p.errands || {};
   const needsChoice = stage % 10 === 4 && p.choices.length === region;
+  function npcSideSection(npcName) {
+    const mine = sideIds.map((id) => sideCatalog[id]).filter((sq) => sq.giver === npcName && (sideState[sq.id] || 0) < 5);
+    const hasRumor = rumorMeta && rumorMeta.giver === npcName && rumorStep < 4;
+    if (!mine.length && !hasRumor) return null;
+    return (
+      <div className="lan-npc-quests">
+        {hasRumor && (
+          <div className="lan-qcard is-rumor">
+            <div className="lan-qhead">
+              <b>{t('Tin đồn', 'Rumor')} · {rumorMeta.title}</b>
+              <span className="lan-qbadge is-rumor">{rumorStep}/3</span>
+            </div>
+            <p className="lan-qmeta">
+              {rumorStep === 0 ? rumorMeta.intro : rumorStep === 3 ? rumorMeta.turnIn : rumorMeta.reward}
+            </p>
+            {rumorStep === 0 && cmd(t('Nhận tin đồn · ', 'Accept rumor · ') + rumorMeta.reward, 'rumor', 'accept')}
+            {(rumorStep === 1 || rumorStep === 2) && button(t('Dẫn đường tin đồn', 'Track rumor'), () => { track('rumor'); talk(''); })}
+            {rumorStep === 3 && cmd(t('Báo cáo & nhận thưởng · ', 'Report & claim · ') + rumorMeta.reward, 'rumor', 'return')}
+          </div>
+        )}
+        {mine.map((sq) => {
+          const st = sideState[sq.id] || 0;
+          return (
+            <div key={sq.id} className="lan-qcard is-side">
+              <div className="lan-qhead">
+                <b>{sq.title}</b>
+                <span className="lan-qbadge is-side">{st}/4</span>
+              </div>
+              <p className="lan-qmeta">
+                {st === 0 ? sq.intro : st === 4 ? sq.turnIn : sq.reward}
+              </p>
+              {st === 0 && cmd(t('Nhận nhiệm vụ phụ · ', 'Accept side quest · ') + sq.reward, 'side', sq.id + ':accept')}
+              {st >= 1 && st <= 3 && button(t('Theo dõi nhiệm vụ', 'Track quest'), () => { track('sq:' + sq.id); talk(''); })}
+              {st === 4 && cmd(t('Trả nhiệm vụ · ', 'Turn in · ') + sq.reward, 'side', sq.id + ':return')}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
   function mission(npc) {
     const [place, vi, en] = jobs[npc],
       n = errands[npc] || 0;
@@ -507,10 +588,120 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         </>
       );
     }
-    if (dialog === 'journal' || dialog === 'board')
+    if (dialog.startsWith('sq_')) {
+      const sqId = dialog.slice(3);
+      const sq = sideCatalog[sqId];
+      const st = sideState[sqId] || 0;
+      if (!sq) return null;
+      if (spotStep >= 1 && spotStep <= 3 && st > spotStep && st < 4) {
+        return (
+          <>
+            <div className="lan-qhead">
+              <b>{sq.steps[spotStep - 1].label}</b>
+              <span className="lan-qbadge is-side">✓ {spotStep}/3</span>
+            </div>
+            <p>{t('Đã ghi nhận manh mối! Hãy đi theo chỉ dẫn ánh sáng tới điểm tiếp theo.', 'Clue recorded! Follow the glowing trail to the next spot.')}</p>
+            <button onClick={() => { track('sq:' + sqId); talk(''); }}>
+              {t('Đi tiếp tới manh mối ', 'Head to clue ')}{st}/3
+            </button>
+          </>
+        );
+      }
+      if (st >= 1 && st <= 3) {
+        const cur = sq.steps[st - 1];
+        return (
+          <>
+            <div className="lan-qhead">
+              <b>{cur.label}</b>
+              <span className="lan-qbadge is-side">{t('Manh mối ', 'Clue ')}{st}/3</span>
+            </div>
+            <div className="lan-qpips" aria-hidden="true">
+              {[0, 1, 2].map((i) => <i key={i} data-state={i < st - 1 ? 'done' : i === st - 1 ? 'cur' : 'todo'} />)}
+            </div>
+            <TypeText text={cur.text} npc={sq.giver} />
+            {cmd(
+              st === 3 ? t('Thu thập manh mối cuối · Về gặp ', 'Gather final clue · Return to ') + sq.giver : t('Ghi nhận manh mối ', 'Record clue ') + st + '/3',
+              'side',
+              sqId + ':' + st,
+            )}
+          </>
+        );
+      }
+      if (st === 4) {
+        return (
+          <>
+            <p>{t('Đã thu thập đủ 3 manh mối! Quay gặp ', 'All 3 clues collected! Return to ') + sq.giver + '.'}</p>
+            <p className="lan-qmeta">{sq.reward}</p>
+            {button(t('Dẫn đường về gặp ', 'Guide back to ') + sq.giver, () => { track('sq:' + sqId); talk(''); })}
+          </>
+        );
+      }
+      return <p>{sq.done}</p>;
+    }
+    if (dialog.startsWith('rm_')) {
+      const rmId = dialog.slice(3);
+      const rm = rumorCatalog[rmId];
+      const st = rumorState?.id === rmId ? rumorStep : 0;
+      if (!rm) return null;
+      if (spotStep >= 1 && spotStep <= 2 && st > spotStep && st < 3) {
+        return (
+          <>
+            <div className="lan-qhead">
+              <b>{rm.steps[spotStep - 1].label}</b>
+              <span className="lan-qbadge is-rumor">✓ {spotStep}/2</span>
+            </div>
+            <p>{t('Đã ghi nhận dấu vết! Hãy đi theo chỉ dẫn ánh sáng tới điểm tiếp theo.', 'Spot checked! Follow the glowing trail to the next spot.')}</p>
+            <button onClick={() => { track('rumor'); talk(''); }}>
+              {t('Đi tiếp tới điểm ', 'Head to spot ')}{st}/2
+            </button>
+          </>
+        );
+      }
+      if (st >= 1 && st <= 2) {
+        const cur = rm.steps[st - 1];
+        return (
+          <>
+            <div className="lan-qhead">
+              <b>{cur.label}</b>
+              <span className="lan-qbadge is-rumor">{t('Tin đồn ', 'Rumor ')}{st}/2</span>
+            </div>
+            <div className="lan-qpips" aria-hidden="true">
+              {[0, 1].map((i) => <i key={i} data-state={i < st - 1 ? 'done' : i === st - 1 ? 'cur' : 'todo'} />)}
+            </div>
+            <TypeText text={cur.text} npc={rm.giver} />
+            {cmd(
+              st === 2 ? t('Hoàn tất kiểm tra · Báo lại ', 'Finish check · Report to ') + rm.giver : t('Ghi nhận dấu vết ', 'Mark spot ') + st + '/2',
+              'rumor',
+              String(st),
+            )}
+          </>
+        );
+      }
+      if (st === 3) {
+        return (
+          <>
+            <p>{t('Đã kiểm tra xong! Báo lại cho ', 'All checked! Report back to ') + rm.giver + '.'}</p>
+            <p className="lan-qmeta">{rm.reward}</p>
+            {button(t('Dẫn đường về gặp ', 'Guide back to ') + rm.giver, () => { track('rumor'); talk(''); })}
+          </>
+        );
+      }
+      return <p>{rm.done}</p>;
+    }
+    if (dialog === 'journal' || dialog === 'board') {
+      const currentKey = task.side
+        ? 'sq:' + task.side
+        : task.rumor
+          ? 'rumor'
+          : task.health
+            ? 'health'
+            : task.garden
+              ? 'garden'
+              : task.npc || 'story';
       return (
         <>
-          <section className="lan-guide">
+          <section className="lan-guide lan-qsec">
+            <div className="lan-qsec-title">{t('Chỉ dẫn chính', 'Main Guide')}</div>
             <header>{task.title} <strong>{t('Bước ', 'Step ')}{task.step}/{task.total}</strong></header>
             <div className="lan-progress" aria-hidden="true">
               {Array.from({length: task.total}, (_, i) => <i key={i} data-active={i < task.step} />)}
@@ -529,13 +720,81 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </>
             )}
             {options.length > 1 && !p.battle && (
-              <button className="lan-switch" onClick={() => track(options[(options.indexOf(task.health ? 'health' : task.garden ? 'garden' : task.npc || 'story') + 1) % options.length])}>
+              <button className="lan-switch" onClick={() => track(options[(options.indexOf(currentKey) + 1) % options.length])}>
                 {t('Đổi nhiệm vụ', 'Switch quest')}
               </button>
             )}
           </section>
+
+          {rumorMeta && (
+            <section className="lan-qsec">
+              <div className="lan-qsec-title">
+                <span>{t('Tin đồn hôm nay', 'Daily Rumor')}</span>
+                <span className="lan-qbadge is-rumor">{rumorStep >= 4 ? t('Xong ✓', 'Done ✓') : `${Math.min(3, rumorStep)}/3`}</span>
+              </div>
+              <div className={`lan-qcard is-rumor${rumorStep >= 4 ? ' is-done' : ''}`}>
+                <div className="lan-qhead">
+                  <b>{rumorMeta.title}</b>
+                  <small>{rumorMeta.giver}</small>
+                </div>
+                <div className="lan-qpips" aria-hidden="true">
+                  {[0, 1, 2].map((i) => <i key={i} data-state={rumorStep >= 4 || i < rumorStep ? 'done' : i === rumorStep && rumorStep > 0 ? 'cur' : 'todo'} />)}
+                </div>
+                <p className="lan-qmeta">{rumorStep >= 4 ? rumorMeta.done : rumorMeta.intro}</p>
+                <div className="lan-qfoot">
+                  <small>{rumorMeta.reward}</small>
+                  {rumorStep === 0 && cmd(t('Nhận tin đồn', 'Accept'), 'rumor', 'accept')}
+                  {rumorStep >= 1 && rumorStep <= 3 && button(
+                    tracked === 'rumor' ? t('Đang theo dõi', 'Tracking') : t('Theo dõi', 'Track'),
+                    () => { track('rumor'); talk(''); },
+                  )}
+                  {rumorStep >= 4 && <span className="lan-qdone">✓ {t('Hoàn tất', 'Completed')}</span>}
+                </div>
+              </div>
+            </section>
+          )}
+
+          <section className="lan-qsec">
+            <div className="lan-qsec-title">
+              <span>{t('Nhiệm vụ phụ quanh làng', 'Village Side Quests')}</span>
+              <span className="lan-qbadge is-side">{doneSideCount}/{sideIds.length}</span>
+            </div>
+            <p className="lan-qmeta">
+              {doneSideCount >= 3
+                ? t('✓ Đã mở khóa danh hiệu Nhà thám hiểm làng!', '✓ Village Explorer trophy unlocked!')
+                : t(`Hoàn thành 3 nhiệm vụ để nhận cúp Nhà thám hiểm làng (${doneSideCount}/3).`, `Finish 3 quests to earn the Village Explorer trophy (${doneSideCount}/3).`)}
+            </p>
+            <div className="lan-qlist">
+              {sideIds.map((id) => {
+                const sq = sideCatalog[id];
+                const st = sideState[id] || 0;
+                const done = st >= 5;
+                return (
+                  <div key={id} className={`lan-qcard is-side${done ? ' is-done' : ''}`}>
+                    <div className="lan-qhead">
+                      <b>{sq.title}</b>
+                      <small>{sq.giver} · {done ? '✓' : `${Math.min(4, st)}/4`}</small>
+                    </div>
+                    <div className="lan-qpips" aria-hidden="true">
+                      {[0, 1, 2, 3].map((i) => <i key={i} data-state={done || i < st ? 'done' : i === st && st > 0 ? 'cur' : 'todo'} />)}
+                    </div>
+                    <div className="lan-qfoot">
+                      <small>{sq.reward}</small>
+                      {st === 0 && cmd(t('Nhận', 'Accept'), 'side', id + ':accept')}
+                      {st >= 1 && st <= 4 && button(
+                        tracked === 'sq:' + id ? t('Đang theo dõi', 'Tracking') : t('Theo dõi', 'Track'),
+                        () => { track('sq:' + id); talk(''); },
+                      )}
+                      {done && <span className="lan-qdone">✓ {t('Đã xong', 'Done')}</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </>
       );
+    }
     if (dialog === 'daily')
       return (
         <>
@@ -788,10 +1047,16 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       );
     if (dialog === 'books') return link('adventure', labels.books);
     if (dialog === 'failed')
-      return <>
-        <p>{t('Không tải được ảnh bản đồ. Kiểm tra kết nối rồi thử lại.', 'The map image could not load. Check the connection and retry.')}</p>
-        {button(t('Tải lại ảnh', 'Reload images'), () => window.location.reload())}
-      </>;
+      return (
+        <div className="lan-failed">
+          <p>{t('Không tải được ảnh bản đồ. Kiểm tra kết nối rồi thử tải lại tại chỗ — không mất tiến trình.', 'Map images could not finish loading. Retry in-place without losing progress.')}</p>
+          <button onClick={() => {
+            io.current.retryAssets?.();
+            talk('');
+          }}>{t('Thử lại tại chỗ', 'Retry loading')}</button>
+          <button onClick={() => window.location.reload()}>{t('Tải lại trang', 'Reload page')}</button>
+        </div>
+      );
     if (dialog === 'Minh' || dialog === 'Mother' || dialog === 'Visitor' || dialog === 'Sori') {
       const soriBond = p.bonds?.Sori || 0;
       const shownSoriTier = bondView === '2' && soriBond >= 3 ? 2 : soriBond;
@@ -822,6 +1087,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {dialog === 'Mother' && stage >= 50 && !p.act2 && (
             cmd(t('Bắt đầu Phần II · Thánh Địa Tử Đằng (Lv 26)', 'Begin Act II · Wisteria Moonrise (Lv 26)'), 'act2', '', game.level < 26)
           )}
+          {dialog === 'Minh' && npcSideSection('Minh')}
         </>
       );
     }
@@ -865,6 +1131,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {dialog === 'Bram' && <p>{t('Hoàn thành kế hoạch 4 ngày trong tuần để nhận 4 gỗ.', 'Follow your plan on 4 days this week for 4 wood.')} · {p.planDays?.length||0}/4</p>}
           {dialog === 'Milo' && <p>{t('Đổi xu từ rương ngày lấy trang bị hoặc ghé tủ đồ.', 'Spend daily chest coins on gear or visit the wardrobe.')}</p>}
           {jobs[dialog] && (staff[room] === dialog || dialog === 'Lyra' || dialog === 'Hana') && mission(dialog)}
+          {npcSideSection(dialog)}
           {dialog === 'Auren' && (
             <>
               {l === 0 && cmd(t('Nhận nhiệm vụ', 'Accept quest'), 'lantern', 'accept')}
@@ -983,6 +1250,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   };
   const head =
     labels[dialog] ||
+    (dialog.startsWith('sq_') && sideCatalog[dialog.slice(3)]?.title) ||
+    (dialog.startsWith('rm_') && rumorCatalog[dialog.slice(3)]?.title) ||
     {
       Lyra: t('Lyra · Trạm chăm sóc', 'Lyra · Clinic'),
       Hana: t('Hana · Nhà bếp', 'Hana · Kitchen'),
@@ -992,6 +1261,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       daily: t('Nhiệm vụ ngày', 'Daily quests'),
       map: t('Bản đồ', 'Map'),
       menu: 'Vitalia',
+      failed: t('Không tải được bản đồ', 'Map loading failed'),
       win: place,
       loss: place,
       treasure: place,
@@ -1000,6 +1270,21 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       briefing: t('Trước trận đấu', 'Battle controls'),
     }[dialog] ||
     (find ? t(find[1], find[2]) : dialog);
+  const lv = game.level ?? 1;
+  const hpMax = game.stats?.hp || 100;
+  const hpCur = fighting ? combat.hp : hpMax;
+  const hpPct = Math.max(0, Math.min(100, Math.round((hpCur / hpMax) * 100)));
+  const expVal = lv === 50 ? 100 : (p.xp || 0) % 100;
+  const energy = Math.max(0, Math.min(5, p.energy ?? 0));
+  const jobNames = {
+    warrior: t('Chiến binh', 'Warrior'),
+    guardian: t('Hộ vệ', 'Guardian'),
+    healer: t('Trị liệu', 'Healer'),
+    mage: t('Pháp sư', 'Mage'),
+    ranger: t('Xạ thủ', 'Ranger'),
+  };
+  const jobLabel = jobNames[p.job] || t('Tân binh', 'Novice');
+  const activeTitle = p.title ? (chapters[Number(p.title) - 1]?.[0] || p.title) : t('Người giữ đèn', 'Lantern Keeper');
   return (
     <section className="lan" data-room={room} data-combat={fighting}>
       {fighting && (
@@ -1024,14 +1309,89 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         </b>
       </div>
       <RewardNotice player={p}/>
-      {!fighting && <aside className="well-hud">
-        <button onClick={book} aria-label={t('Sổ sức khỏe','Wellness journal')}>♥ {count}/5</button>
-        <button aria-expanded={!compact} aria-label={t('Thu gọn hoặc mở rộng','Toggle details')} onClick={()=>collapse(!compact)}>{compact ? '+' : '−'}</button>
-        {!compact && <button onClick={()=>open(focus?.rest || focus?.end ? 'focus' : 'training')}>
-          {focus?.rest ? t('Lyra · Giờ nghỉ','Lyra · Break time') : focus?.end ? t('Đang tập trung','Focusing') :
-            (p.quests.includes('plan')?'✓ ':'◇ ') + (game.rest ? t('Ngày nghỉ','Rest day') : t('Buổi tập','Workout'))}
-        </button>}
-      </aside>}
+      {!fighting && (
+        <aside className={`rpg-hud${compact ? ' is-compact' : ''}`} aria-label={t('Bảng nhân vật', 'Character HUD')}>
+          <div className="rpg-hud-top">
+            <button
+              className="rpg-avatar-btn"
+              onClick={() => open('keeper')}
+              aria-label={t('Mở hồ sơ nhân vật', 'Open character sheet')}
+            >
+              <span className="rpg-avatar-frame">
+                {items?.skin ? <Hero portrait items={items} playerName={name} /> : <Portrait id="hero" size={44} />}
+              </span>
+              <span className="rpg-lv">Lv.{lv}</span>
+            </button>
+            <div className="rpg-identity">
+              <button className="rpg-name-btn" onClick={() => open('keeper')}>
+                <strong className="rpg-name">{name}</strong>
+                {!compact && <span className="rpg-title">{activeTitle}</span>}
+              </button>
+              <div className="rpg-subrow">
+                <span className="rpg-job">{jobLabel}</span>
+                {compact && <span className="rpg-mini-res">◉ {game.coins}</span>}
+              </div>
+            </div>
+            <button
+              className="rpg-toggle"
+              aria-expanded={!compact}
+              aria-label={t('Thu gọn hoặc mở rộng', 'Toggle details')}
+              onClick={() => collapse(!compact)}
+            >
+              {compact ? '+' : '−'}
+            </button>
+          </div>
+
+          <div className="rpg-bars">
+            <div className="rpg-bar-row">
+              <span className="rpg-bar-lbl">HP</span>
+              <div className="rpg-bar is-hp" role="progressbar" aria-label={t('Máu', 'HP')} aria-valuenow={hpCur} aria-valuemin={0} aria-valuemax={hpMax}>
+                <i style={{ width: `${hpPct}%` }} />
+              </div>
+              <span className="rpg-bar-val">{hpCur}/{hpMax}</span>
+            </div>
+            <div className="rpg-bar-row">
+              <span className="rpg-bar-lbl">XP</span>
+              <div className="rpg-bar is-xp" role="progressbar" aria-label={t('Kinh nghiệm', 'EXP')} aria-valuenow={expVal} aria-valuemin={0} aria-valuemax={100}>
+                <i style={{ width: `${expVal}%` }} />
+              </div>
+              <span className="rpg-bar-val">{lv === 50 ? 'MAX' : `${expVal}%`}</span>
+            </div>
+            <div className="rpg-energy-row" aria-label={t(`Năng lượng ${energy}/5`, `Energy ${energy}/5`)}>
+              <span className="rpg-bar-lbl">⚡</span>
+              <div className="rpg-pips">
+                {[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < energy} />)}
+              </div>
+              <span className="rpg-bar-val">{energy}/5</span>
+            </div>
+          </div>
+
+          {!compact && (
+            <div className="rpg-stats">
+              <span title={t('Tấn công', 'Attack')}>⚔ {game.stats?.attack ?? 0}</span>
+              <span title={t('Phòng thủ', 'Defense')}>🛡 {game.stats?.defense ?? 0}</span>
+              <span title={t('Kỹ năng', 'Skill')}>✦ {game.stats?.skill ?? 0}</span>
+              <span title={t('Xu', 'Coins')} className="is-coin">◉ {game.coins ?? 0}</span>
+              <span title={t('Gỗ', 'Wood')} className="is-wood">🪵 {p.wood ?? 0}</span>
+            </div>
+          )}
+
+          <div className="rpg-wellness">
+            <button className="rpg-well-btn" onClick={book} aria-label={t('Sổ sức khỏe', 'Wellness journal')}>
+              ♥ {count}/5
+            </button>
+            {!compact && (
+              <button className="rpg-well-status" onClick={() => open(focus?.rest || focus?.end ? 'focus' : 'training')}>
+                {focus?.rest
+                  ? t('Lyra · Giờ nghỉ', 'Lyra · Break')
+                  : focus?.end
+                    ? t('Đang tập trung', 'Focusing')
+                    : (p.quests.includes('plan') ? '✓ ' : '◇ ') + (game.rest ? t('Ngày nghỉ', 'Rest day') : t('Buổi tập', 'Workout'))}
+              </button>
+            )}
+          </div>
+        </aside>
+      )}
       <div className="lan-stage">
         <div ref={mount} />
         <div className="lan-hero" ref={hero} onClick={fighting || !items?.skin ? undefined : book} style={{pointerEvents: fighting || !items?.skin ? 'none' : 'auto', cursor: items?.skin ? 'pointer' : 'default', minHeight: '9%'}}>
@@ -1088,6 +1448,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               <kbd>E</kbd>
               <span>
                 {labels[near] ||
+                  (near.startsWith('sq_') ? sideCatalog[near.slice(3)]?.title || t('Manh mối', 'Clue') : '') ||
+                  (near.startsWith('rm_') ? rumorCatalog[near.slice(3)]?.title || t('Tin đồn', 'Rumor') : '') ||
                   (near.startsWith('find') ? t('Nhặt', 'Take') : near) ||
                   t('Tương tác', 'Interact')}
               </span>
@@ -1139,7 +1501,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     ? 'Lyra'
                     : dialog === 'gardenBook'
                       ? 'Auren'
-                      : dialog}
+                      : dialog.startsWith('sq_')
+                        ? sideCatalog[dialog.slice(3)]?.giver || 'side'
+                        : dialog.startsWith('rm_')
+                          ? rumorCatalog[dialog.slice(3)]?.giver || 'rumor'
+                          : dialog === 'failed'
+                            ? 'memory'
+                            : dialog}
                   size={40}
                 />
                 <h3>{head}</h3>
