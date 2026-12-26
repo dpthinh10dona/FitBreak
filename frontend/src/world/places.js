@@ -120,6 +120,12 @@ export const DAILY_RUMORS = {
     ],
   },
 };
+export const HIDDEN_SPOTS = {
+  sec_root: { room: 'village', x: 428, y: 160 },
+  sec_glass: { room: 'library', x: 176, y: 138 },
+  sec_river: { room: 'market', x: 426, y: 224 },
+  sec_ember: { room: 'field', x: 414, y: 248 },
+};
 export function names(t, playerName) {
   return {
     tree: t('Cây Sinh Mệnh', 'Life Tree'),
@@ -171,6 +177,9 @@ function addHotspots(items, room, p) {
       const [r, x, y] = meta.steps[rumor.step - 1];
       if (r === room) items.push({ name: 'rm_' + rumor.id, x, y });
     }
+  }
+  for (const [id, spot] of Object.entries(HIDDEN_SPOTS)) {
+    if (spot.room === room) items.push({ name: id, x: spot.x, y: spot.y, secret: true });
   }
 }
 export function points(room, p) {

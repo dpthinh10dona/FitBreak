@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.token_authorization import tokenAuthorization, token_authorization
 from app.services.game_transactions import game_transaction
-from app.services.vitalia import play
+from app.services.vitalia import build_rankings, level, play, power_score, refresh
 
 router = APIRouter()
 
@@ -37,6 +37,46 @@ def command(data: Command, token: tokenAuthorization = Depends(token_authorizati
         game_transaction("fitbreak_vitalia", token.user_id, p_expected=snapshot["tag"],
                          p_player=state["player"], p_guild=state["guild"], p_delta=response["delta"])
     return {**response, "revision": snapshot["pr"] + int(changed)}
+
+
+def _load_guilds():
+    from app.core.database import service_client
+    res = service_client().table("vitalia_guilds").select("team,state").limit(100).execute()
+    return getattr(res, "data", None) or []
+
+
+@router.get("/vitalia/rankings")
+def rankings(token: tokenAuthorization = Depends(token_authorization)):
+    snapshot = game_transaction("fitbreak_vitalia", token.user_id)
+    state = deepcopy(snapshot)
+    refresh(state)
+    p, g = state["player"], state["guild"]
+    my_team = state.get("team")
+    my_alias = p["alias"]
+    my_power = power_score(p, g["village"])
+    fallback_entry = None
+    if my_team is not None:
+        fallback_g = deepcopy(g)
+        fallback_roster = fallback_g.get("roster") if isinstance(fallback_g.get("roster"), dict) else {}
+        fallback_roster[my_alias] = {
+            "power": my_power,
+            "level": level(p),
+            "job": p["job"],
+            "weapon": p["weapon"],
+            "stage": p["stage"],
+            "bestStreak": p["bestStreak"],
+        }
+        fallback_g["roster"] = fallback_roster
+        fallback_entry = {"team": my_team, "state": fallback_g}
+    try:
+        rows = _load_guilds()
+    except Exception:
+        rows = None
+    if rows is None:
+        rows = [fallback_entry] if fallback_entry is not None else []
+    elif fallback_entry is not None and my_team not in {row.get("team") for row in rows if isinstance(row, dict)}:
+        rows = [*rows, fallback_entry]
+    return build_rankings(rows, my_team, p, fallback_entry["state"] if fallback_entry else g, my_power)
 
 
 class Beacon(BaseModel):

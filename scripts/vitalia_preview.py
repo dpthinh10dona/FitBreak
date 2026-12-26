@@ -17,15 +17,62 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from api.app.services.vitalia import play
+from api.app.services.vitalia import build_rankings, level, play, power_score, refresh
 
 FRONT = ROOT / "frontend"
 PORT = int(os.environ.get("VITALIA_PORT", "8765"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
-app.mount("/vitalia", StaticFiles(directory=FRONT / "public/vitalia"))
 state = dict(day=date.today().isoformat(), coins=300, player={}, guild={}, active=1,
              team=1, trained=False, pause=False, rest=True, revision=0)
+
+
+@app.get("/vitalia/rankings")
+def rankings():
+    trial = deepcopy(state)
+    refresh(trial)
+    p, g = trial["player"], trial["guild"]
+    my_power = power_score(p, g["village"])
+    my_guild = deepcopy(g)
+    my_guild["roster"][p["alias"]] = {
+        "power": my_power,
+        "level": level(p),
+        "job": p["job"],
+        "weapon": p["weapon"],
+        "stage": p["stage"],
+        "bestStreak": p["bestStreak"],
+    }
+    sample_rows = [
+        {"team": trial["team"], "state": my_guild},
+        {"team": 2, "state": {
+            "victories": 6,
+            "village": {"hall": 3, "forge": 2, "tree": 3, "market": 2, "monument": 2},
+            "roster": {
+                "7a3f19c2": {"power": 1120, "level": 34, "job": "guardian", "weapon": "heartwood_blade", "stage": 52, "bestStreak": 9},
+                "b4e08d11": {"power": 980, "level": 28, "job": "mage", "weapon": "stillmind_staff", "stage": 44, "bestStreak": 6},
+                "c92d4a50": {"power": 860, "level": 23, "job": "ranger", "weapon": "", "stage": 36, "bestStreak": 4},
+            },
+        }},
+        {"team": 3, "state": {
+            "victories": 4,
+            "village": {"hall": 2, "forge": 2, "tree": 2, "market": 1, "monument": 1},
+            "roster": {
+                "e51b7f03": {"power": 1240, "level": 41, "job": "warrior", "weapon": "dawnbreaker", "stage": 63, "bestStreak": 12},
+                "f04a2c88": {"power": 890, "level": 25, "job": "healer", "weapon": "dewdrop_bow", "stage": 40, "bestStreak": 5},
+            },
+        }},
+        {"team": 4, "state": {
+            "victories": 2,
+            "village": {"hall": 1, "forge": 1, "tree": 2, "market": 1, "monument": 0},
+            "roster": {
+                "9d103e7a": {"power": 720, "level": 18, "job": "ranger", "weapon": "", "stage": 27, "bestStreak": 3},
+            },
+        }},
+    ]
+    return build_rankings(sample_rows, trial["team"], p, my_guild, my_power)
+
+
+app.mount("/vitalia", StaticFiles(directory=FRONT / "public/vitalia"))
 
 
 class Action(BaseModel):

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../useLanguage';
 import { drawAct2Boss } from '../world/paint';
 import { audio } from '../world/audio';
+import { apiFetch } from '../apiFetch';
+import { API_BASE_URL } from '../config';
 import {
   chronicle,
   motherNotes,
@@ -13,11 +15,28 @@ import {
   guildBossLore,
   epilogueData,
   familyDialog,
+  secretCatalog,
 } from '../vitaliaStory';
 import '../style/vitalia.css';
 
 const pets = ['ember', 'moss', 'lumi', 'astra', 'clover'];
 const jobs = ['warrior', 'guardian', 'healer', 'mage', 'ranger'];
+function calcPower(st, p) {
+  if (!st) return 0;
+  return (
+    (st.hp || 0) +
+    (st.attack || 0) * 6 +
+    (st.defense || 0) * 8 +
+    (st.skill || 0) * 5 +
+    ((p?.weapons || []).length) * 40 +
+    (p?.prestige || 0) * 60
+  );
+}
+function calcGuildPower(rosterList, g) {
+  const rosterPower = rosterList.reduce((s, m) => s + (Number(m?.power) || 0), 0);
+  const villageLv = Object.values(g?.village || {}).reduce((s, v) => s + (Number(v) || 0), 0);
+  return rosterPower + villageLv * 40 + (g?.victories || 0) * 120;
+}
 function readStill() {
   try { return localStorage.getItem('vtStill') === '1'; } catch { return false; }
 }
@@ -210,6 +229,10 @@ export default function Adventure({
   const [page, read] = useState(null);
   const [confirmPrestige, setConfirmPrestige] = useState(false);
   const [quiet, mute] = useState(readStill);
+  const [rankTab, setRankTab] = useState('guilds');
+  const [rankings, setRankings] = useState(null);
+  const [rankLoading, setRankLoading] = useState(false);
+  const [rankTick, setRankTick] = useState(0);
   const prevRevRef = useRef(game?.revision ?? null);
   const pAudio = game?.player;
   const bAudio = pAudio?.battle;
@@ -258,6 +281,31 @@ export default function Adventure({
       audio.playSfx(lastMove === 'shield' ? 'guard' : 'hit');
     }
   }, [game, maxChapterAudio]);
+  useEffect(() => {
+    if (tab !== 4) return undefined;
+    const controller = new AbortController();
+    setRankLoading(true);
+    const req = userId
+      ? apiFetch(API_BASE_URL + '/vitalia/rankings', { signal: controller.signal })
+      : fetch('/vitalia/rankings', { signal: controller.signal });
+    req
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        if (data && (Array.isArray(data.guilds) || Array.isArray(data.players))) {
+          setRankings(data);
+        } else {
+          setRankings(null);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRankings(null);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setRankLoading(false);
+      });
+    return () => controller.abort();
+  }, [tab, userId, rankTick]);
   const warning = error && (
     <div role="alert">
       {error === 409
@@ -278,6 +326,11 @@ export default function Adventure({
   const postcards = tripPostcards(t, playerName);
   const tLore = trialLore(t);
   const bossLore = guildBossLore(t);
+  const secretsMap = secretCatalog(t);
+  const secretList = Object.values(secretsMap);
+  const weaponsById = Object.fromEntries(secretList.map((s) => [s.weaponId, s]));
+  const equippedWeapon = p.weapon ? weaponsById[p.weapon] : null;
+  const myPower = typeof game.power === 'number' ? game.power : calcPower(stats, p);
   const maxChapter = p.act2 || p.stage > 50 ? 7 : 4;
   const current = Math.min(maxChapter, Math.floor(p.stage / 10));
   const i = page ?? current;
@@ -353,6 +406,9 @@ export default function Adventure({
     claim: t('Đã nhận thưởng mốc hội quán', 'Guild milestone claimed'),
     upgrade: t('Đã rèn nâng cấp trang bị', 'Gear upgraded'),
     buy: t('Đã mua bảo vật mới', 'New relic purchased'),
+    secret: t('Đã ghi nhận dấu hiệu bí khí', 'Secret relic recorded'),
+    buyWeapon: t('Đã rèn và sở hữu bí khí!', 'Secret weapon forged!'),
+    weapon: t('Đã đổi bí khí trang bị', 'Equipped weapon updated'),
   }[result];
   const next =
     step === 3
@@ -770,9 +826,27 @@ export default function Adventure({
       {tab === 2 && (
         <div className="vt-grid">
           <article>
-            <h3>
-              {name}{p.job && ' · ' + jobName(p.job)} · ✧ {p.prestige}
-            </h3>
+            <div className="vt-keeper-head">
+              <h3>
+                {name}{p.job && ' · ' + jobName(p.job)} · ✧ {p.prestige}
+              </h3>
+              <div className="vt-keeper-badges">
+                <span className="vt-cp-badge" title={t('Sức mạnh chiến đấu (CP)', 'Combat Power (CP)')}>
+                  ⚔ CP {myPower}
+                </span>
+                <span className="vt-streak-badge" title={t('Chuỗi ngày kế hoạch tốt nhất', 'Best daily plan streak')}>
+                  🔥 {p.bestStreak || 0}
+                </span>
+                {equippedWeapon && (
+                  <span
+                    className="vt-equipped-weapon-pill"
+                    style={{ '--weapon-accent': equippedWeapon.accent }}
+                  >
+                    {equippedWeapon.glyph} {equippedWeapon.weaponName}
+                  </span>
+                )}
+              </div>
+            </div>
             <div className="vt-wardrobe">
               <Hero playerName={name} items={items} portrait />
               {userId && (
@@ -816,6 +890,7 @@ export default function Adventure({
               legend: t('Huyền thoại', 'Legend'),
               builder: t('Xây làng', 'Builder'),
               explorer: t('Nhà thám hiểm làng', 'Village explorer'),
+              secret_keeper: t('Người giữ bí khí', 'Secret weapon keeper'),
             }).map(([k, name]) => (
               <p key={k}>
                 {p.trophies.includes(k) ? '✓' : '◇'} {name}
@@ -863,6 +938,119 @@ export default function Adventure({
               '',
               lv < 15 || p.rank >= 10 || b || game.coins < 50 + p.rank * 10 - g.village.forge * 5,
             )}
+          </article>
+          <article className="vt-armory-panel">
+            <div className="vt-armory-head">
+              <div>
+                <small>{t('KHO BÍ KHÍ THUNG LŨNG', 'VALLEY SECRET ARMORY')}</small>
+                <h3>{t('Kho Bí Khí', 'Secret Weapons')}</h3>
+              </div>
+              <span className="vt-guild-pill vt-guild-pill-gold">
+                ✦ {(p.weapons || []).length}/{secretList.length} {t('đã sở hữu', 'owned')}
+              </span>
+            </div>
+            <div className="vt-armory-grid">
+              {secretList.map((item) => {
+                const state = p.secrets?.[item.id] || '';
+                const owned = (p.weapons || []).includes(item.weaponId);
+                const equipped = owned && p.weapon === item.weaponId;
+                const discovered = Boolean(state) || owned;
+                const condResults = item.conditions.map((c) => {
+                  const cur = c.value(game);
+                  return { ...c, cur, met: cur >= c.target };
+                });
+                const allMet = condResults.every((c) => c.met);
+                const canAfford = game.coins >= item.costCoins && (p.wood || 0) >= item.costWood;
+                const statusKey = equipped
+                  ? 'equipped'
+                  : owned
+                    ? 'owned'
+                    : state === 'unlocked' || (discovered && allMet)
+                      ? 'unlocked'
+                      : discovered
+                        ? 'found'
+                        : 'hidden';
+                const statusLabel = equipped
+                  ? t('Đang trang bị', 'Equipped')
+                  : owned
+                    ? t('Đã sở hữu', 'Owned')
+                    : statusKey === 'unlocked'
+                      ? t('Sẵn sàng rèn', 'Ready')
+                      : statusKey === 'found'
+                        ? t('Đã phát hiện', 'Discovered')
+                        : t('Bí ẩn', 'Hidden');
+                return (
+                  <div
+                    key={item.id}
+                    className={'vt-weapon-card is-' + statusKey}
+                    style={{ '--weapon-accent': item.accent }}
+                  >
+                    <div className="vt-weapon-top">
+                      <div className="vt-weapon-emblem" aria-hidden="true">
+                        {discovered ? item.glyph : '?'}
+                      </div>
+                      <span className={'vt-weapon-state is-' + statusKey}>{statusLabel}</span>
+                    </div>
+                    {!discovered ? (
+                      <>
+                        <h4>???</h4>
+                        <p className="vt-weapon-hint">
+                          {t(
+                            '??? — Ẩn giấu quanh bản đồ. Hãy đi dạo và để ý những tia sáng lấp lánh rất khẽ.',
+                            '??? — Hidden around the map. Walk slowly and watch for faint starlight glints.',
+                          )}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h4>{item.weaponName}</h4>
+                        <p className="vt-weapon-stats">{item.statsLabel}</p>
+                        <ul className="vt-weapon-conds">
+                          {condResults.map((c) => (
+                            <li key={c.key} className={c.met ? 'is-met' : ''}>
+                              <span>
+                                {c.met ? '✓' : '◇'} {c.label}
+                              </span>
+                              <span>
+                                {Math.min(c.cur, c.target)}/{c.target}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        {!owned && (
+                          <div className="vt-weapon-cost">
+                            {item.costCoins} ◉ · {item.costWood} 🪵
+                          </div>
+                        )}
+                        {owned
+                          ? button(
+                              equipped ? t('Tháo trang bị', 'Unequip') : t('Trang bị', 'Equip'),
+                              'weapon',
+                              equipped ? '' : item.weaponId,
+                              b,
+                              equipped,
+                            )
+                          : statusKey === 'unlocked'
+                            ? button(
+                                state === 'unlocked'
+                                  ? t('Rèn & mua', 'Acquire')
+                                  : t('Mở khóa & mua', 'Unlock & buy'),
+                                'buyWeapon',
+                                item.weaponId,
+                                b || !canAfford,
+                                canAfford && !b,
+                              )
+                            : (
+                              <button disabled>
+                                {t('Chưa đủ điều kiện', 'Wellness goals pending')}
+                              </button>
+                            )}
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </article>
         </div>
       )}
@@ -966,6 +1154,54 @@ export default function Adventure({
         const readyMilestones = milestones.filter(
           (m) => hasJoined && hpMax > 0 && hpNow * 100 <= hpMax * m && !p.claimed.includes(m),
         );
+        const villageTotalLv = villageDefs.reduce((sum, d) => sum + (g.village[d.key] || 0), 0);
+        const myTeamKey = rankings?.myTeam ?? game.team ?? null;
+        const myAliasKey = rankings?.myAlias ?? p.alias;
+        const rosterMap = g.roster || {};
+        const fallbackRoster = Object.entries(rosterMap).map(([alias, m]) => ({
+          alias,
+          power: Number(m?.power) || 0,
+          level: Number(m?.level) || 1,
+          job: m?.job || '',
+          weapon: m?.weapon || '',
+          stage: Number(m?.stage) || 0,
+          bestStreak: Number(m?.bestStreak) || 0,
+        }));
+        if (!fallbackRoster.some((m) => m.alias === p.alias)) {
+          fallbackRoster.push({
+            alias: p.alias,
+            power: myPower,
+            level: lv,
+            job: p.job || '',
+            weapon: p.weapon || '',
+            stage: p.stage || 0,
+            bestStreak: p.bestStreak || 0,
+          });
+        }
+        const myGuildRoster = fallbackRoster.sort((a, z) => z.power - a.power);
+        const boardGuildPower = typeof rankings?.myGuildPower === 'number'
+          ? rankings.myGuildPower
+          : calcGuildPower(myGuildRoster, g);
+        const guildRankRows = Array.isArray(rankings?.guilds) && rankings.guilds.length > 0
+          ? rankings.guilds
+          : [
+              {
+                team: myTeamKey ?? 'local',
+                power: boardGuildPower,
+                members: myGuildRoster.length,
+                victories: g.victories || 0,
+                villageLevel: villageTotalLv,
+              },
+            ];
+        const topKeeperRows = (
+          Array.isArray(rankings?.players) && rankings.players.length > 0
+            ? rankings.players
+            : myGuildRoster.map((m) => ({ ...m, team: myTeamKey ?? 'local' }))
+        ).slice(0, 25);
+        const maxGuildPow = Math.max(1, guildRankRows[0]?.power || 1);
+        const maxRosterPow = Math.max(1, myGuildRoster[0]?.power || 1);
+        const maxKeeperPow = Math.max(1, topKeeperRows[0]?.power || 1);
+        const usingLiveRankings = Boolean(rankings && (rankings.guilds?.length || rankings.players?.length));
         return (
           <div className="vt-guild-shell">
             {/* Hero Weekly Raid Boss Banner */}
@@ -1234,6 +1470,219 @@ export default function Adventure({
                 </p>
               </article>
             </div>
+
+            {/* Power Comparison Board (Guilds / My Guild / Top Keepers) */}
+            <article className="vt-power-panel">
+              <div className="vt-power-head">
+                <div>
+                  <small>{t('SO SÁNH SỨC MẠNH ẨN DANH', 'ANONYMOUS POWER RANKINGS')}</small>
+                  <h3>{t('Bảng So Sánh Sức Mạnh', 'Power Comparison Board')}</h3>
+                </div>
+                <div className="vt-power-summary">
+                  <span className="vt-cp-badge">
+                    ⚔ {t('CP của bạn', 'Your CP')}: {typeof rankings?.myPower === 'number' ? rankings.myPower : myPower}
+                  </span>
+                  <span className="vt-guild-pill vt-guild-pill-gold">
+                    ♛ {t('Sức mạnh Hội', 'Guild CP')}: {boardGuildPower}
+                  </span>
+                  <button
+                    type="button"
+                    className="vt-power-refresh"
+                    disabled={rankLoading}
+                    onClick={() => setRankTick((n) => n + 1)}
+                    aria-label={t('Làm mới bảng xếp hạng', 'Refresh rankings')}
+                  >
+                    ↻
+                  </button>
+                </div>
+              </div>
+
+              <div className="vt-power-tabs" role="tablist" aria-label={t('Chế độ xem bảng sức mạnh', 'Power board views')}>
+                {[
+                  ['guilds', t('Sức mạnh Hội', 'Guilds')],
+                  ['roster', t('Trong Hội', 'My Guild')],
+                  ['players', t('Toàn Làng', 'Top Keepers')],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={rankTab === key}
+                    className={rankTab === key ? 'is-active' : ''}
+                    onClick={() => setRankTab(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {rankTab === 'guilds' && (
+                <ol className="vt-power-list">
+                  {guildRankRows.map((row, idx) => {
+                    const rank = idx + 1;
+                    const rankClass = rank <= 3 ? ' rank-' + rank : '';
+                    const isMine = myTeamKey !== null && String(row.team) === String(myTeamKey);
+                    const isLocalOnly = row.team === 'local';
+                    const fillPct = Math.max(6, ((Number(row.power) || 0) / maxGuildPow) * 100);
+                    return (
+                      <li
+                        key={'g-' + row.team}
+                        className={'vt-power-row' + rankClass + (isMine || isLocalOnly ? ' is-self' : '')}
+                      >
+                        <div className="vt-power-fill" style={{ width: `${fillPct}%` }} aria-hidden="true" />
+                        <span className={'vt-rank-badge' + rankClass}>
+                          {rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `#${rank}`}
+                        </span>
+                        <div className="vt-power-body">
+                          <div className="vt-power-title">
+                            <strong>
+                              {isLocalOnly
+                                ? t('Hội của bạn', 'Your guild')
+                                : `${t('Hội', 'Guild')} #${row.team}`}
+                            </strong>
+                            {isMine && !isLocalOnly && (
+                              <span className="vt-power-mine-tag">{t('Hội của bạn', 'Your guild')}</span>
+                            )}
+                          </div>
+                          <div className="vt-power-meta">
+                            <span className="vt-power-meta-chip">
+                              👥 {row.members || 0} {t('thành viên', 'members')}
+                            </span>
+                            <span className="vt-power-meta-chip">
+                              ♛ {row.victories || 0} {t('thắng', 'wins')}
+                            </span>
+                            <span className="vt-power-meta-chip">
+                              ⌂ Lv {row.villageLevel || 0}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="vt-power-score">
+                          <strong>{Number(row.power) || 0}</strong>
+                          <small>CP</small>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
+              {rankTab === 'roster' && (
+                <ol className="vt-power-list">
+                  {myGuildRoster.map((row, idx) => {
+                    const rank = idx + 1;
+                    const rankClass = rank <= 3 ? ' rank-' + rank : '';
+                    const isSelf = row.alias === myAliasKey || row.alias === p.alias;
+                    const fillPct = Math.max(6, ((Number(row.power) || 0) / maxRosterPow) * 100);
+                    const wMeta = row.weapon ? weaponsById[row.weapon] : null;
+                    return (
+                      <li
+                        key={'r-' + row.alias}
+                        className={'vt-power-row' + rankClass + (isSelf ? ' is-self' : '')}
+                      >
+                        <div className="vt-power-fill" style={{ width: `${fillPct}%` }} aria-hidden="true" />
+                        <span className={'vt-rank-badge' + rankClass}>
+                          {rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `#${rank}`}
+                        </span>
+                        <div className="vt-power-body">
+                          <div className="vt-power-title">
+                            <strong>#{row.alias}</strong>
+                            {isSelf && <span className="vt-power-mine-tag">{t('Bạn', 'You')}</span>}
+                            {wMeta && (
+                              <span
+                                className="vt-power-weapon-glyph"
+                                style={{ '--weapon-accent': wMeta.accent }}
+                                title={wMeta.weaponName}
+                              >
+                                {wMeta.glyph}
+                              </span>
+                            )}
+                          </div>
+                          <div className="vt-power-meta">
+                            <span className="vt-power-meta-chip">Lv {row.level || 1}</span>
+                            {row.job && (
+                              <span className="vt-power-meta-chip">{jobName(row.job) || row.job}</span>
+                            )}
+                            <span className="vt-power-meta-chip">🔥 {row.bestStreak || 0}</span>
+                          </div>
+                        </div>
+                        <div className="vt-power-score">
+                          <strong>{Number(row.power) || 0}</strong>
+                          <small>CP</small>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
+              {rankTab === 'players' && (
+                <ol className="vt-power-list">
+                  {topKeeperRows.map((row, idx) => {
+                    const rank = idx + 1;
+                    const rankClass = rank <= 3 ? ' rank-' + rank : '';
+                    const isSelf = row.alias === myAliasKey || row.alias === p.alias;
+                    const fillPct = Math.max(6, ((Number(row.power) || 0) / maxKeeperPow) * 100);
+                    const wMeta = row.weapon ? weaponsById[row.weapon] : null;
+                    return (
+                      <li
+                        key={'p-' + row.team + '-' + row.alias}
+                        className={'vt-power-row' + rankClass + (isSelf ? ' is-self' : '')}
+                      >
+                        <div className="vt-power-fill" style={{ width: `${fillPct}%` }} aria-hidden="true" />
+                        <span className={'vt-rank-badge' + rankClass}>
+                          {rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `#${rank}`}
+                        </span>
+                        <div className="vt-power-body">
+                          <div className="vt-power-title">
+                            <strong>#{row.alias}</strong>
+                            {isSelf && <span className="vt-power-mine-tag">{t('Bạn', 'You')}</span>}
+                            {row.team !== undefined && row.team !== null && row.team !== 'local' && (
+                              <span className="vt-power-team-tag">
+                                {t('Hội', 'Guild')} #{row.team}
+                              </span>
+                            )}
+                            {wMeta && (
+                              <span
+                                className="vt-power-weapon-glyph"
+                                style={{ '--weapon-accent': wMeta.accent }}
+                                title={wMeta.weaponName}
+                              >
+                                {wMeta.glyph}
+                              </span>
+                            )}
+                          </div>
+                          <div className="vt-power-meta">
+                            <span className="vt-power-meta-chip">Lv {row.level || 1}</span>
+                            {row.job && (
+                              <span className="vt-power-meta-chip">{jobName(row.job) || row.job}</span>
+                            )}
+                            <span className="vt-power-meta-chip">🔥 {row.bestStreak || 0}</span>
+                          </div>
+                        </div>
+                        <div className="vt-power-score">
+                          <strong>{Number(row.power) || 0}</strong>
+                          <small>CP</small>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+
+              <p className="vt-power-status">
+                {rankLoading
+                  ? t('Đang cập nhật bảng xếp hạng…', 'Refreshing rankings…')
+                  : usingLiveRankings
+                    ? t(
+                        'Chỉ hiển thị bí danh ẩn danh, mã hội và chỉ số trò chơi — không chứa thông tin cá nhân hay y tế.',
+                        'Anonymous aliases, guild IDs, and game power only — zero personal or medical data.',
+                      )
+                    : t(
+                        'Đang hiển thị dữ liệu cục bộ của hội bạn (chỉ bí danh ẩn danh và chỉ số trò chơi).',
+                        'Showing your guild’s local snapshot (anonymous aliases and game stats only).',
+                      )}
+              </p>
+            </article>
 
             {/* 5-Card Lantern Village Upgrades Grid */}
             <article className="vt-village-panel">

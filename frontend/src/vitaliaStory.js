@@ -1067,3 +1067,166 @@ export function dailyRumorCatalog(t) {
     },
   };
 }
+
+export function secretCatalog(t) {
+  return {
+    sec_root: {
+      id: 'sec_root',
+      weaponId: 'heartwood_blade',
+      title: t('Mạch rễ cổ dưới tán cây', 'Ancient Root Sign'),
+      spot: t('Gốc Cây Sinh Mệnh · Làng Ánh Đèn', 'Life Tree roots · Lantern Village'),
+      lore: t(
+        'Ẩn sâu giữa những rễ rêu phía sau Cây Sinh Mệnh, một rãnh khắc hình ngọn lá phát ra ánh xanh dịu. Phía dưới là thanh kiếm gỗ hóa đá chưa từng gỉ sét — chỉ mở ra khi nhịp sống đều đặn làm hoa nở quanh làng.',
+        'Tucked among mossy roots behind the Life Tree, a carved leaf rune breathes faint emerald light. Beneath lies a petrified heartwood blade, waiting for steady daily care to wake its bloom.',
+      ),
+      weaponName: t('Kiếm Mạch Nguồn', 'Heartwood Edge'),
+      weaponLore: t(
+        'Lưỡi kiếm đan từ rễ Cây Mẹ và tinh quặng đầu tiên, nhẹ tay nhưng bền bỉ — giữ nhịp thở vững ngay cả giữa đêm gió lớn.',
+        'Woven from Mother Tree roots and early star ore. Light on the shoulder yet resilient, steadying every breath against the gale.',
+      ),
+      accent: '#6effb5',
+      glyph: '🌿',
+      stats: { atk: 12, def: 4, skl: 10, hp: 0 },
+      statsLabel: '+12 ATK · +4 DEF · +10 SKL',
+      costCoins: 420,
+      costWood: 12,
+      conditions: [
+        {
+          key: 'bestStreak',
+          label: t('Chuỗi ngày kế hoạch cao nhất', 'Best daily plan streak'),
+          target: 3,
+          value: (g) => g?.player?.bestStreak || 0,
+        },
+        {
+          key: 'blooms',
+          label: t('Số hoa nở trên Cây Sinh Mệnh', 'Life Tree blooms'),
+          target: 3,
+          value: (g) => g?.player?.blooms || 0,
+        },
+      ],
+    },
+    sec_glass: {
+      id: 'sec_glass',
+      weaponId: 'stillmind_staff',
+      title: t('Khe sáng kính màu', 'Stained-Glass Whisper'),
+      spot: t('Góc kính màu · Thư viện', 'Stained-glass nook · Library'),
+      lore: t(
+        'Khi ánh sáng lướt qua ô kính màu phía sau giá sách, một vệt tím nhỏ rơi xuống viên gạch lỏng. Bên trong là chiếc trượng pha lê lắng đọng những giờ tập trung yên tĩnh và trang nhật ký của mẹ.',
+        'As light grazes the stained glass behind the stacks, a soft violet gleam marks a loose stone. Inside rests a crystal staff steeped in quiet focus and Mother’s kept pages.',
+      ),
+      weaponName: t('Trượng Tĩnh Tâm', 'Stillmind Staff'),
+      weaponLore: t(
+        'Đầu trượng giữ lại mảnh kính thánh đường xưa, giúp tâm trí sáng tỏ và hồi phục sâu sau mỗi lần đối mặt thử thách.',
+        'Its crown holds a shard of old sanctuary glass, clearing the mind and lending quiet resilience through every trial.',
+      ),
+      accent: '#cfa3ff',
+      glyph: '✦',
+      stats: { atk: 10, def: 0, skl: 18, hp: 25 },
+      statsLabel: '+10 ATK · +18 SKL · +25 HP',
+      costCoins: 520,
+      costWood: 16,
+      conditions: [
+        {
+          key: 'blooms',
+          label: t('Số hoa nở trên Cây Sinh Mệnh', 'Life Tree blooms'),
+          target: 10,
+          value: (g) => g?.player?.blooms || 0,
+        },
+        {
+          key: 'activeDays',
+          label: t('Số ngày chăm sóc bản thân', 'Wellness active days'),
+          target: 5,
+          value: (g) => g?.player?.activeDays || 0,
+        },
+        {
+          key: 'memories',
+          label: t('Trang ký ức của mẹ đã lưu', 'Mother’s memory pages kept'),
+          target: 3,
+          value: (g) => g?.player?.memories?.length || 0,
+        },
+      ],
+    },
+    sec_river: {
+      id: 'sec_river',
+      weaponId: 'dewdrop_bow',
+      title: t('Dấu nước góc bến đông', 'Dewdrop Pier Mark'),
+      spot: t('Góc bến đông · Chợ ven sông', 'East riverbank · Riverside market'),
+      lore: t(
+        'Sau hàng cọc tre sát mép nước phía đông khu chợ, một hạt sương lấp lánh đọng trên cánh cung gỗ liễu cong mềm. Người lái đò từng dặn: món quà của dòng sông chỉ dành cho đôi tay biết nuôi dưỡng cả xóm.',
+        'Behind the bamboo pilings at the quiet eastern corner of the market, a drop of dew shimmers on a supple willow bow. The ferryman said the river rewards hands that nourish the whole village.',
+      ),
+      weaponName: t('Cung Bến Sương', 'Dewdrop Bow'),
+      weaponLore: t(
+        'Dây cung se từ sợi lụa phơi sương sáng, bắn ra mũi tên chuẩn xác mà chẳng cần kéo căng quá sức.',
+        'Strung with dawn-misted silk, launching crisp arrows without straining the keeper’s arm.',
+      ),
+      accent: '#7af2ff',
+      glyph: '💧',
+      stats: { atk: 16, def: 0, skl: 12, hp: 0 },
+      statsLabel: '+16 ATK · +12 SKL',
+      costCoins: 480,
+      costWood: 14,
+      conditions: [
+        {
+          key: 'recipes',
+          label: t('Món trái cây đã chế biến', 'Fruit recipes crafted'),
+          target: 5,
+          value: (g) => g?.player?.recipes?.length || 0,
+        },
+        {
+          key: 'fruitSorted',
+          label: t('Trái cây tươi đã phân loại đúng', 'Fresh fruit sorted'),
+          target: 24,
+          value: (g) => g?.player?.fruitSorted || 0,
+        },
+        {
+          key: 'sideQuestsDone',
+          label: t('Nhiệm vụ phụ đã hoàn thành', 'Village side quests completed'),
+          target: 3,
+          value: (g) => Object.values(g?.player?.sideQuests || {}).filter((v) => v >= 5).length,
+        },
+      ],
+    },
+    sec_ember: {
+      id: 'sec_ember',
+      weaponId: 'dawnbreaker',
+      title: t('Tàn lửa bình minh', 'Dawn Ember Relic'),
+      spot: t('Góc khuất · Đường Hành trình', 'Hidden corner · Journey trail'),
+      lore: t(
+        'Nơi rìa đá vắng bóng người bên con đường Hành trình, một tia nắng vàng bị giữ lại trong lớp tro lạnh. Khi bạn bước qua đủ bảy ngày bền bỉ và mở khóa hồi kết Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
+        'At a quiet corner of the Journey trail, a trapped sunbeam glints within cool ash. Walk steadily through a seven-day streak and finish Act I to awaken the blade of first dawn.',
+      ),
+      weaponName: t('Đại Đao Bình Minh', 'Dawnbreaker'),
+      weaponLore: t(
+        'Rèn từ mảnh lửa gốc và lời hứa của cả bảy mái nhà Làng Ánh Đèn — lưỡi đao sáng rực để xua tan màn sương dày nhất.',
+        'Forged from the origin flame and promises of all seven village homes — shining warm enough to part the deepest mist.',
+      ),
+      accent: '#ffd454',
+      glyph: '☀',
+      stats: { atk: 20, def: 8, skl: 18, hp: 35 },
+      statsLabel: '+20 ATK · +8 DEF · +18 SKL · +35 HP',
+      costCoins: 680,
+      costWood: 20,
+      conditions: [
+        {
+          key: 'bestStreak',
+          label: t('Chuỗi ngày kế hoạch cao nhất', 'Best daily plan streak'),
+          target: 7,
+          value: (g) => g?.player?.bestStreak || 0,
+        },
+        {
+          key: 'activeDays',
+          label: t('Số ngày chăm sóc bản thân', 'Wellness active days'),
+          target: 14,
+          value: (g) => g?.player?.activeDays || 0,
+        },
+        {
+          key: 'stage',
+          label: t('Chặng Hành trình (hoàn thành Phần I)', 'Journey stage (clear Act I)'),
+          target: 50,
+          value: (g) => g?.player?.stage || 0,
+        },
+      ],
+    },
+  };
+}

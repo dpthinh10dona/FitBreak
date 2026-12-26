@@ -660,25 +660,11 @@ body:has(.lan) { overflow: hidden; }
 }
 
 
-.lan .lan-short [data-tool="Lyra"] { background: #17483f; border-color: #80ddbb; }
-.lan .lan-short [data-tool="Lyra"] svg { color: #98ffd6; }
-.lan .lan-short [data-tool="Hana"] { background: #683528; border-color: #ffc185; }
-.lan .lan-short [data-tool="Hana"] svg { color: #ffcf93; }
 @media (max-width: 1400px) {
   .lan .lan-menu-btn > .lan-label { display: none; }
 }
-@media (max-width: 800px), (pointer: coarse) {
-  .lan .lan-short [data-tool="Hana"], .lan .lan-short [data-tool="Lyra"] {
-    position: fixed;
-    top: 138px;
-    flex: none;
-  }
-  .lan .lan-short [data-tool="Hana"] { left: 10px; }
-  .lan .lan-short [data-tool="Lyra"] { right: 10px; }
-}
 @media (max-height: 625px) {
   .lan:not([data-combat=true]) .lan-short { flex-direction: row; bottom: 104px; }
-  .lan .lan-short [data-tool="Hana"], .lan .lan-short [data-tool="Lyra"] { position: static; }
 }
 @media (max-height: 520px) {
   .lan:not([data-combat=true]) .lan-short { flex-direction: row; bottom: 64px; }
@@ -766,53 +752,6 @@ body:has(.lan) { overflow: hidden; }
   opacity: 1;
   box-shadow: inset 0 -2px 0 #080403;
 }
-.lan .lan-short [data-tool="Hana"] {
-  --plaque-top: #7d3a27;
-  --plaque-mid: #5b2619;
-  --plaque-bot: #3f1810;
-  --plaque-rim: #e39e62;
-  --plaque-hover-top: #994932;
-  --plaque-hover-mid: #713121;
-  --plaque-hover-bot: #4f1f14;
-  --plaque-hover-rim: #ffd28f;
-}
-.lan .lan-short [data-tool="Lyra"] {
-  --plaque-top: #236353;
-  --plaque-mid: #17453a;
-  --plaque-bot: #0f2f27;
-  --plaque-rim: #70d4ad;
-  --plaque-hover-top: #2d7d69;
-  --plaque-hover-mid: #1e594b;
-  --plaque-hover-bot: #143d33;
-  --plaque-hover-rim: #abffe0;
-}
-.lan .lan-short [data-tool="keeper"] {
-  --plaque-top: #5e3c24;
-  --plaque-mid: #402716;
-  --plaque-bot: #2b1a0e;
-  --plaque-rim: #cf9c55;
-  --plaque-hover-top: #754b2e;
-  --plaque-hover-mid: #52331e;
-  --plaque-hover-bot: #382213;
-}
-.lan .lan-short [data-tool="journal"] {
-  --plaque-top: #47392e;
-  --plaque-mid: #31271f;
-  --plaque-bot: #211a14;
-  --plaque-rim: #c7a060;
-  --plaque-hover-top: #5c4a3b;
-  --plaque-hover-mid: #403228;
-  --plaque-hover-bot: #2b221b;
-}
-.lan .lan-short [data-tool="map"] {
-  --plaque-top: #2f4947;
-  --plaque-mid: #1f3331;
-  --plaque-bot: #142221;
-  --plaque-rim: #b89a60;
-  --plaque-hover-top: #3e615e;
-  --plaque-hover-mid: #294542;
-  --plaque-hover-bot: #1b2e2c;
-}
 .lan .lan-short [data-tool="menu"] {
   --plaque-top: #41383f;
   --plaque-mid: #2b242a;
@@ -821,6 +760,15 @@ body:has(.lan) { overflow: hidden; }
   --plaque-hover-top: #544952;
   --plaque-hover-mid: #393037;
   --plaque-hover-bot: #262025;
+}
+.lan .lan-short [data-tool="sound"] {
+  --plaque-top: #37414a;
+  --plaque-mid: #222a32;
+  --plaque-bot: #161c22;
+  --plaque-rim: #98a8b5;
+  --plaque-hover-top: #475561;
+  --plaque-hover-mid: #2f3b45;
+  --plaque-hover-bot: #202930;
 }
 .lan .lan-short > button:hover:not(:disabled) {
   border-color: var(--plaque-hover-rim);
@@ -1571,4 +1519,188 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-failed p {
   color: #ffd9cc !important;
+}
+
+/* RPG HUD combat power, streak & equipped secret weapon chips */
+.rpg-power-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(184, 138, 78, 0.28);
+}
+.rpg-cp-chip,
+.rpg-streak-chip,
+.rpg-weapon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 1px solid #6b4f31;
+  background: rgba(18, 12, 8, 0.72);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rpg-cp-chip {
+  border-color: #c99750;
+  color: #ffe28a;
+}
+.rpg-streak-chip {
+  border-color: #c46d3b;
+  color: #ffb87a;
+}
+.rpg-weapon-chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-color: var(--wp-accent, #9bf5ff);
+  color: var(--wp-accent, #d9f8ff);
+}
+
+/* Menu village location & activity guide */
+.lan-places-guide {
+  margin: 12px 0 14px;
+  padding: 10px 12px;
+  border: 2px solid #6e5132;
+  background: rgba(18, 12, 8, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 176, 0.12);
+}
+.lan-place-list {
+  display: grid;
+  gap: 6px;
+}
+.lan-place-item {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px;
+  border-left: 3px solid #c99750;
+  background: rgba(42, 29, 20, 0.65);
+}
+.lan-place-item b {
+  font-size: 13px;
+  color: #ffe49c !important;
+  line-height: 1.3;
+}
+.lan-place-item span {
+  font-size: 12.5px;
+  color: #dfd0b4 !important;
+  line-height: 1.35;
+}
+.lan-dialog .lan-secret-hint {
+  margin: 10px 0 0 !important;
+  padding: 7px 9px;
+  border: 1.5px dashed #8a6ac9;
+  background: rgba(38, 26, 59, 0.45);
+  color: #e4d4ff !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* Hidden quests & secret weapons UI */
+.lan-secret-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lan-qbadge.is-secret {
+  border-color: var(--sec-accent, #cfa3ff);
+  color: var(--sec-accent, #e7d4ff);
+}
+.lan-secret-card {
+  padding: 10px 12px;
+  border: 2px solid var(--sec-accent, #cfa3ff);
+  background: linear-gradient(180deg, rgba(36, 24, 52, 0.92) 0%, rgba(20, 14, 28, 0.95) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #0d0704;
+}
+.lan-secret-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.lan-secret-glyph {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 20px;
+  border: 2px solid var(--sec-accent, #cfa3ff);
+  background: rgba(12, 8, 18, 0.72);
+}
+.lan-secret-head b {
+  display: block;
+  color: #fff3d6;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.lan-secret-stats {
+  display: block;
+  color: var(--sec-accent, #9bf5ff) !important;
+  font: 700 12.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.lan-secret-cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+}
+.lan-secret-cost b {
+  color: #ffe08a !important;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+.lan-cond-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border: 2px solid #594129;
+  background: rgba(20, 14, 10, 0.7);
+}
+.lan-cond-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.lan-cond-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lan-cond-row.is-ok .lan-cond-top span {
+  color: #8df0c4 !important;
+}
+.lan-cond-top b {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a !important;
+  white-space: nowrap;
+}
+.lan-cond-row.is-ok .lan-cond-top b {
+  color: #8df0c4 !important;
+}
+.lan-cond-bar {
+  height: 6px;
+  border: 1px solid #120b07;
+  background: #241913;
+  overflow: hidden;
+}
+.lan-cond-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--sec-accent, #cfa3ff), #ffe08a);
+}
+.lan-cond-row.is-ok .lan-cond-bar i {
+  background: linear-gradient(90deg, #5ce1b8, #a8ffe0);
+}
+.lan-npc-weapons {
+  margin: 10px 0 8px;
+  padding: 9px 10px 2px;
+  border: 2px dashed #9d75db;
+  background: rgba(34, 22, 50, 0.55);
 }

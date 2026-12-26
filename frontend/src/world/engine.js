@@ -57,6 +57,12 @@ const colors = {
   Sori: '#3e9c8c',
   Visitor: '#7b8fa6',
 };
+const WEAPON_AURAS = {
+  heartwood_blade: '#6effb5',
+  stillmind_staff: '#cfa3ff',
+  dewdrop_bow: '#7af2ff',
+  dawnbreaker: '#ffd454',
+};
 
 function surfaceFor(room, region) {
   if (room === 'field') {
@@ -898,6 +904,27 @@ export default function start(parent, io) {
               }
             },
           });
+        } else if (o.secret) {
+          drawables.push({
+            y: o.y,
+            draw: () => {
+              const pulse = reduced ? 0.55 : (Math.sin(clock * 0.0032 + o.x * 0.13) + 1) / 2;
+              const isNear = near === o.name;
+              const prevAlpha = c.globalAlpha;
+              c.globalAlpha = prevAlpha * (isNear ? 0.42 : 0.12 + pulse * 0.16);
+              glow(c, o.x, o.y, isNear ? 11 : 6, '#d8f4ff');
+              c.globalAlpha = prevAlpha * (isNear ? 0.85 : 0.22 + pulse * 0.42);
+              rect(c, o.x - 1, o.y - 1, 2, 2, '#eaf8ff');
+              if (pulse > 0.45 || isNear) {
+                rect(c, o.x - 2, o.y, 1, 1, '#bfe9ff');
+                rect(c, o.x + 1, o.y, 1, 1, '#bfe9ff');
+                rect(c, o.x, o.y - 2, 1, 1, '#bfe9ff');
+                rect(c, o.x, o.y + 1, 1, 1, '#bfe9ff');
+              }
+              if (pulse > 0.8 || isNear) rect(c, o.x - 1, o.y - 1, 2, 2, '#ffffff');
+              c.globalAlpha = prevAlpha;
+            },
+          });
         } else {
           drawables.push({
             y: o.y,
@@ -916,16 +943,19 @@ export default function start(parent, io) {
           });
         }
 
+        if (o.secret && near !== o.name) continue;
         const find = jobs[o.name.slice(4)];
         const label =
           names[o.name] ||
           (find
             ? t(find[1], find[2])
-            : o.name.startsWith('sq_')
-              ? t('Dấu vết', 'Clue')
-              : o.name.startsWith('rm_')
-                ? t('Tin đồn', 'Rumor')
-                : o.name);
+            : o.secret
+              ? '?'
+              : o.name.startsWith('sq_')
+                ? t('Dấu vết', 'Clue')
+                : o.name.startsWith('rm_')
+                  ? t('Tin đồn', 'Rumor')
+                  : o.name);
         const above = o.y < 170 || npc;
         if (driftX < left || driftX > left + viewW || o.y < top || o.y > top + viewH) continue;
         const fixed = room === 'village' ? villageLabels[o.name] : undefined;
@@ -933,13 +963,15 @@ export default function start(parent, io) {
           fixed ??
           (o.name === 'guardian'
             ? 52
-            : npc
-              ? o.y - 21 - 38 * actorScale
-              : above
-                ? o.y - 33
-                : o.name === 'exit'
-                  ? o.y - 25
-                  : o.y + 12);
+            : o.secret
+              ? o.y - 22
+              : npc
+                ? o.y - 21 - 38 * actorScale
+                : above
+                  ? o.y - 33
+                  : o.name === 'exit'
+                    ? o.y - 25
+                    : o.y + 12);
         const quest = o === goal;
         marker(count++, o.name, driftX, ly, (quest ? '! ' : '') + label, near === o.name, left, top);
       }
@@ -1041,15 +1073,24 @@ export default function start(parent, io) {
             clock,
           );
         }
+        const weaponAura = !io.equipped && p.weapon ? WEAPON_AURAS[p.weapon] : '';
+        if (weaponAura) {
+          const pulse = reduced ? 0.28 : 0.2 + (Math.sin(clock * 0.0045) + 1) * 0.1;
+          const prevAlpha = c.globalAlpha;
+          c.globalAlpha = prevAlpha * pulse;
+          glow(c, x + facing * 12 * actorScale, y - 16 * actorScale, Math.round(16 * actorScale), weaponAura);
+          c.globalAlpha = prevAlpha;
+        }
         if (p.lantern >= 1 && !io.equipped) {
           const lx = x + facing * 12 * actorScale;
           const ly = y - 16 * actorScale;
           rect(c, lx - 2, ly - 3, 5, 6, '#3b2416');
-          rect(c, lx - 1, ly - 2, 3, 4, '#ffe896');
+          rect(c, lx - 1, ly - 2, 3, 4, weaponAura || '#ffe896');
         }
-        if (p.lantern >= 2 && !io.equipped) {
-          rect(c, x + facing * 12 * actorScale - 1, y - 22 * actorScale, 3, Math.round(15 * actorScale), '#d5f8ff');
-          rect(c, x + facing * 12 * actorScale - 3, y - 10 * actorScale, 7, 2, '#ffcb60');
+        if ((p.lantern >= 2 || weaponAura) && !io.equipped) {
+          const bx = x + facing * 12 * actorScale;
+          rect(c, bx - 1, y - 22 * actorScale, 3, Math.round(15 * actorScale), weaponAura || '#d5f8ff');
+          rect(c, bx - 3, y - 10 * actorScale, 7, 2, '#ffcb60');
         }
       },
     });

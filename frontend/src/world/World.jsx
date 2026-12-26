@@ -13,6 +13,7 @@ import {
   petStories,
   sideQuestCatalog,
   dailyRumorCatalog,
+  secretCatalog,
 } from '../vitaliaStory';
 import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
@@ -22,7 +23,7 @@ import { audio } from './audio';
 import FruitMarket from './FruitMarket';
 import './world.css';
 
-const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', KeyM: 'map', KeyJ: 'journal', Escape: 'menu' };
+const hotkeys = { KeyJ: 'journal', Escape: 'menu' };
 const actions = { Space: 1, KeyQ: 2, Digit1: 1, Digit2: 3, Digit3: 4, Digit4: 5 };
 
 function TypeText({ text, npc }) {
@@ -130,7 +131,7 @@ function connect(io, el) {
           io.interact?.();
         }
       }
-      if (!e.repeat && (e.code === 'Escape' || (['KeyH', 'KeyF', 'KeyM'].includes(e.code) && hotkeys[e.code] === io.dialog))) io.talk('');
+      if (!e.repeat && e.code === 'Escape') io.talk('');
       return;
     }
     if (
@@ -244,6 +245,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     chapter = chapters[region];
   const sideCatalog = sideQuestCatalog(t, playerName, stage);
   const rumorCatalog = dailyRumorCatalog(t);
+  const secretsCatalog = secretCatalog(t);
+  const secretList = Object.values(secretsCatalog);
   const sideState = p?.sideQuests || {};
   const sideIds = Object.keys(sideCatalog);
   const activeSideIds = sideIds.filter((id) => sideState[id] >= 1 && sideState[id] <= 4);
@@ -273,11 +276,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       else if (a === 'chest') audio.playSfx('chest');
       else if (a === 'memory') audio.playSfx('pageTurn');
       else if (a === 'cook' || a === 'craft') audio.playSfx('cook');
-      else if (a === 'act2' || a === 'bond') audio.playSfx('unlock');
+      else if (a === 'act2' || a === 'bond' || a === 'secret') audio.playSfx('unlock');
       else if ((a === 'errand' || a === 'side') && v.endsWith(':return')) audio.playSfx('questDone');
       else if (a === 'rumor' && v === 'return') audio.playSfx('questDone');
+      else if (a === 'buyWeapon') audio.playSfx('questDone');
       else if (a === 'errand' && v.endsWith(':find')) audio.playSfx('pickup');
-      else if (a === 'side' || a === 'rumor') audio.playSfx('pickup');
+      else if (a === 'side' || a === 'rumor' || a === 'weapon') audio.playSfx('pickup');
       else if (a === 'lantern' && (v === 'crystal' || v === 'sword')) audio.playSfx('pickup');
       else if (a === 'lantern' && v === 'return') audio.playSfx('questDone');
     }
@@ -394,7 +398,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     </button>
   );
   const link = (id, label) => button(label || labels[id], () => open(id));
-  const customSfxActions = ['choice', 'chest', 'memory', 'cook', 'craft', 'act2', 'bond', 'errand', 'lantern', 'side', 'rumor'];
+  const customSfxActions = ['choice', 'chest', 'memory', 'cook', 'craft', 'act2', 'bond', 'errand', 'lantern', 'side', 'rumor', 'secret', 'buyWeapon', 'weapon'];
   const cmd = (label, a, v, locked = false) => {
     if (game.unavailable?.includes(a)) {
       return button(label + t(' · Chờ đồng bộ', ' · Awaiting sync'), () => run(), true);
@@ -688,6 +692,110 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       }
       return <p>{rm.done}</p>;
     }
+    if (dialog.startsWith('sec_')) {
+      const sec = secretsCatalog[dialog];
+      if (!sec) return null;
+      const secState = p.secrets?.[dialog] || '';
+      const owned = (p.weapons || []).includes(sec.weaponId);
+      const equipped = p.weapon === sec.weaponId;
+      const condRows = sec.conditions.map((c) => {
+        const cur = c.value(game);
+        return { ...c, cur, ok: cur >= c.target, pct: Math.min(100, Math.round((cur / Math.max(1, c.target)) * 100)) };
+      });
+      const allMet = condRows.every((c) => c.ok);
+      const canBuy = (game.coins || 0) >= sec.costCoins && (p.wood || 0) >= sec.costWood && !p.battle;
+      return (
+        <div className="lan-secret-wrap" style={{ '--sec-accent': sec.accent }}>
+          <div className="lan-qhead">
+            <small>{sec.spot}</small>
+            <span className="lan-qbadge is-secret">
+              {owned
+                ? t('Đã sở hữu', 'Owned')
+                : secState === 'unlocked'
+                  ? t('Đã mở khóa', 'Unlocked')
+                  : secState === 'found'
+                    ? t('Đã phát hiện', 'Discovered')
+                    : '???'}
+            </span>
+          </div>
+          <TypeText text={sec.lore} npc="memory" />
+          <div className="lan-secret-card">
+            <div className="lan-secret-head">
+              <span className="lan-secret-glyph" aria-hidden="true">{sec.glyph}</span>
+              <div>
+                <b>{sec.weaponName}</b>
+                <small className="lan-secret-stats">{sec.statsLabel}</small>
+              </div>
+            </div>
+            <p className="lan-qmeta">{sec.weaponLore}</p>
+            <div className="lan-secret-cost">
+              <span>{t('Chi phí rèn & mua:', 'Forge & acquire cost:')}</span>
+              <b>{sec.costCoins} ◉ · {sec.costWood} 🪵</b>
+            </div>
+          </div>
+          <div className="lan-cond-list">
+            <div className="lan-qsec-title">
+              <span>{t('Điều kiện đánh thức bí khí', 'Awakening conditions')}</span>
+              <span className="lan-qbadge is-secret">{condRows.filter((c) => c.ok).length}/{condRows.length}</span>
+            </div>
+            {condRows.map((c) => (
+              <div key={c.key} className={`lan-cond-row${c.ok ? ' is-ok' : ''}`}>
+                <div className="lan-cond-top">
+                  <span>{c.ok ? '✓' : '◇'} {c.label}</span>
+                  <b>{Math.min(c.cur, c.target)}/{c.target}</b>
+                </div>
+                <div className="lan-cond-bar" aria-hidden="true">
+                  <i style={{ width: `${c.pct}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          {!secState && !allMet && (
+            <>
+              {cmd(t('Ghi nhận bí mật (+20 EXP)', 'Record discovery (+20 XP)'), 'secret', dialog)}
+              <p className="lan-qmeta">
+                {t('Hãy giữ nhịp chăm sóc mỗi ngày để hoàn thành đủ điều kiện rồi quay lại mở khóa.', 'Keep up your gentle daily rhythm to fulfill every condition, then return to awaken it.')}
+              </p>
+            </>
+          )}
+          {!secState && allMet && cmd(t('Mở khóa bí khí (+45 EXP)', 'Unlock secret weapon (+45 XP)'), 'secret', dialog)}
+          {secState === 'found' && !allMet && (
+            <p className="lan-qmeta">
+              {t('Bí mật đã được ghi nhận. Tiếp tục thói quen lành mạnh để đánh thức bí khí này nhé!', 'Discovery recorded! Keep up your healthy habits to awaken this relic.')}
+            </p>
+          )}
+          {secState === 'found' && allMet && cmd(t('Mở khóa bí khí (+25 EXP)', 'Unlock secret weapon (+25 XP)'), 'secret', dialog)}
+          {secState === 'unlocked' && !owned && (
+            <>
+              {cmd(
+                t(`Rèn & mua bí khí · ${sec.costCoins} ◉ + ${sec.costWood} 🪵`, `Acquire weapon · ${sec.costCoins} ◉ + ${sec.costWood} 🪵`),
+                'buyWeapon',
+                sec.weaponId,
+                !canBuy,
+              )}
+              {!canBuy && !p.battle && (
+                <p className="lan-qmeta">
+                  {t(`Cần thêm tài nguyên (hiện có ${game.coins || 0} ◉ · ${p.wood || 0} 🪵).`, `More resources needed (you have ${game.coins || 0} ◉ · ${p.wood || 0} 🪵).`)}
+                </p>
+              )}
+              <p className="lan-qmeta">
+                {t('Bạn cũng có thể mua bí khí đã mở khóa tại Tiệm Milo hoặc Lò rèn Bram.', 'You can also buy unlocked relics at Milo’s shop or Bram’s forge.')}
+              </p>
+            </>
+          )}
+          {owned && (
+            cmd(
+              equipped
+                ? t('Tháo bí khí · ', 'Unequip · ') + sec.weaponName
+                : t('Trang bị bí khí · ', 'Equip · ') + sec.weaponName,
+              'weapon',
+              equipped ? '' : sec.weaponId,
+              !!p.battle,
+            )
+          )}
+        </div>
+      );
+    }
     if (dialog === 'journal' || dialog === 'board') {
       const currentKey = task.side
         ? 'sq:' + task.side
@@ -810,13 +918,25 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {link('tasks', t('Vận động & Pomodoro', 'Workout & Pomodoro'))}
         </>
       );
-    if (dialog === 'menu')
+    if (dialog === 'menu') {
+      const villageGuide = [
+        [t('Nhà riêng · Giữa nam', 'Your home · South center'), t('Nghỉ ngơi, tủ đồ, thú cưng, trò chuyện với Bé Minh & Mẹ.', 'Rest, wardrobe, pets, and talk with Minh & Mother.')],
+        [t('Thư viện · Auren (Trung tâm)', 'Library · Auren (Center)'), t('Nhật ký cốt truyện, nhiệm vụ chính và mở Phần II.', 'Story journal, main quests, and unlock Act II.')],
+        [t('Lò rèn · Bram (Tây nam)', 'Forge · Bram (Southwest)'), t('Rèn/phân rã cổ vật bằng gỗ và mua bí khí đã mở khóa.', 'Forge or salvage relics with wood and buy unlocked relics.')],
+        [t('Tiệm Milo · Milo (Tây bắc quảng trường)', 'Milo’s shop · Milo (West square)'), t('Mua/bán cổ vật bằng xu, tủ đồ và mua bí khí.', 'Buy/sell relics with coins, wardrobe, and secret weapons.')],
+        [t('Nhà bếp · Hana (Đông nam)', 'Kitchen · Hana (Southeast)'), t('Nấu súp hồi năng lượng, chế biến trái cây, gợi ý món ăn.', 'Cook energy soup, craft fruit recipes, meal ideas.')],
+        [t('Chợ ven sông · Sori (Qua cầu đông)', 'Riverside market · Sori (East bridge)'), t('Phân loại trái cây tươi mang về bếp Hana.', 'Sort sunrise fruit to bring back to Hana’s kitchen.')],
+        [t('Trạm chăm sóc · Lyra (Đông bắc)', 'Clinic · Lyra (Northeast)'), t('Điểm danh, trợ lý sức khỏe, lập lịch tập & nghỉ ngơi.', 'Check in, health assistant, workout & rest plan.')],
+        [t('Hội quán · Kael (Tây bắc)', 'Guild · Kael (Northwest)'), t('Sân tập hôm nay, lịch tập và hợp sức đánh boss cùng đội.', 'Today’s workout, schedule, and guild raid boss.')],
+        [t('Cổng bắc · Hành trình', 'North gate · Journey'), t('Chiến đấu theo chương, mở rương, lưu trang ký ức của mẹ.', 'Stage battles, treasure chests, and Mother’s memories.')],
+        [t('Cây Sinh Mệnh & Vườn ánh sáng', 'Life Tree & Light garden'), t('Tập trung Pomodoro tại quảng trường giữa; vườn đông mở sau 14 ngày khỏe.', 'Pomodoro focus at the center tree; east garden opens at 14 active days.')],
+      ];
       return (
         <>
           <p>
             {t(
-              'WASD di chuyển · Shift chạy · E tương tác · Space đánh · Q né · 1 đánh · 2 đỡ · 3 tuyệt kỹ · 4 hồi máu.',
-              'WASD move · Shift run · E interact · Space attack · Q dodge · 1 attack · 2 guard · 3 skill · 4 heal.',
+              'WASD di chuyển · Shift chạy · E tương tác · J nhiệm vụ · Space đánh · Q né · 1 đánh · 2 đỡ · 3 tuyệt kỹ · 4 hồi máu.',
+              'WASD move · Shift run · E interact · J quests · Space attack · Q dodge · 1 attack · 2 guard · 3 skill · 4 heal.',
             )}
           </p>
           {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
@@ -824,10 +944,25 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {link('adventure', t('Nhật ký cốt truyện', 'Story journal'))}
           {link('keeper', t('Nhân vật & trang bị', 'Character & gear'))}
           {link('pets', labels.cat)}
-          {link('Hana', t('Hana · Nhà bếp', 'Hana · Kitchen'))}
-          {link('Lyra', t('Lyra · Trạm chăm sóc', 'Lyra · Clinic'))}
           {link('trials', t('Thử thách', 'Trials'))}
           {link('privacy', t('Cài đặt', 'Settings'))}
+          <section className="lan-places-guide">
+            <div className="lan-qsec-title">{t('Hướng dẫn quanh làng', 'Where to go')}</div>
+            <div className="lan-place-list">
+              {villageGuide.map(([loc, desc]) => (
+                <div key={loc} className="lan-place-item">
+                  <b>{loc}</b>
+                  <span>{desc}</span>
+                </div>
+              ))}
+            </div>
+            <p className="lan-secret-hint">
+              {t(
+                '✦ Mẹo khám phá: Hãy tự dạo bước đến mọi ngóc ngách! Một vài tia sáng li ti kín đáo trong làng, thư viện, chợ và đường hành trình đang cất giữ bí khí cổ xưa.',
+                '✦ Tip: Walk every corner on your own! Faint, quiet sparkles tucked inside the village, library, market, and trail hide ancient secret relics.',
+              )}
+            </p>
+          </section>
           {userId &&
             button(
               online
@@ -850,6 +985,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {p.battle && cmd(t('Rút lui', 'Retreat'), 'retreat', '')}
         </>
       );
+    }
     if (dialog === 'routes')
       return (
         <>
@@ -1171,6 +1307,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     p.gear === i || p.skin === i || !!p.battle,
                   ),
                 )}
+              {secretList.filter((s) => p.secrets?.[s.id] === 'unlocked' && !(p.weapons || []).includes(s.weaponId)).length > 0 && (
+                <div className="lan-npc-weapons">
+                  <div className="lan-qsec-title">{t('Bí khí đã mở khóa', 'Unlocked secret weapons')}</div>
+                  {secretList
+                    .filter((s) => p.secrets?.[s.id] === 'unlocked' && !(p.weapons || []).includes(s.weaponId))
+                    .map((s) => cmd(
+                      `${s.glyph} ${s.weaponName} (${s.statsLabel}) · ${s.costCoins} ◉ + ${s.costWood} 🪵`,
+                      'buyWeapon',
+                      s.weaponId,
+                      !!p.battle || (game.coins || 0) < s.costCoins || (p.wood || 0) < s.costWood,
+                    ))}
+                </div>
+              )}
             </>
           )}
           {dialog === 'Bram' && (
@@ -1191,6 +1340,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                   !!p.battle || (owned ? p.gear === i || p.skin === i : p.wood < 4 * i),
                 );
               })}
+              {secretList.filter((s) => p.secrets?.[s.id] === 'unlocked' && !(p.weapons || []).includes(s.weaponId)).length > 0 && (
+                <div className="lan-npc-weapons">
+                  <div className="lan-qsec-title">{t('Bí khí đã mở khóa', 'Unlocked secret weapons')}</div>
+                  {secretList
+                    .filter((s) => p.secrets?.[s.id] === 'unlocked' && !(p.weapons || []).includes(s.weaponId))
+                    .map((s) => cmd(
+                      `${s.glyph} ${s.weaponName} (${s.statsLabel}) · ${s.costCoins} ◉ + ${s.costWood} 🪵`,
+                      'buyWeapon',
+                      s.weaponId,
+                      !!p.battle || (game.coins || 0) < s.costCoins || (p.wood || 0) < s.costWood,
+                    ))}
+                </div>
+              )}
               {link('keeper', t('Nâng cấp', 'Upgrade'))}
             </>
           )}
@@ -1252,6 +1414,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     labels[dialog] ||
     (dialog.startsWith('sq_') && sideCatalog[dialog.slice(3)]?.title) ||
     (dialog.startsWith('rm_') && rumorCatalog[dialog.slice(3)]?.title) ||
+    (dialog.startsWith('sec_') && (p.secrets?.[dialog] ? secretsCatalog[dialog]?.title : t('??? · Dấu hiệu bí ẩn', '??? · Faint glint'))) ||
     {
       Lyra: t('Lyra · Trạm chăm sóc', 'Lyra · Clinic'),
       Hana: t('Hana · Nhà bếp', 'Hana · Kitchen'),
@@ -1285,6 +1448,16 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   };
   const jobLabel = jobNames[p.job] || t('Tân binh', 'Novice');
   const activeTitle = p.title ? (chapters[Number(p.title) - 1]?.[0] || p.title) : t('Người giữ đèn', 'Lantern Keeper');
+  const computedPower =
+    game.power ??
+    ((game.stats?.hp ?? 0) +
+      (game.stats?.attack ?? 0) * 6 +
+      (game.stats?.defense ?? 0) * 8 +
+      (game.stats?.skill ?? 0) * 5 +
+      (p.weapons?.length || 0) * 40 +
+      (p.prestige || 0) * 60);
+  const bestStreak = p.bestStreak || 0;
+  const activeWeapon = p.weapon ? secretList.find((s) => s.weaponId === p.weapon) : null;
   return (
     <section className="lan" data-room={room} data-combat={fighting}>
       {fighting && (
@@ -1329,7 +1502,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </button>
               <div className="rpg-subrow">
                 <span className="rpg-job">{jobLabel}</span>
-                {compact && <span className="rpg-mini-res">◉ {game.coins}</span>}
+                {compact && <span className="rpg-mini-res">CP {computedPower} · 🔥 {bestStreak}</span>}
               </div>
             </div>
             <button
@@ -1367,13 +1540,35 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           </div>
 
           {!compact && (
-            <div className="rpg-stats">
-              <span title={t('Tấn công', 'Attack')}>⚔ {game.stats?.attack ?? 0}</span>
-              <span title={t('Phòng thủ', 'Defense')}>🛡 {game.stats?.defense ?? 0}</span>
-              <span title={t('Kỹ năng', 'Skill')}>✦ {game.stats?.skill ?? 0}</span>
-              <span title={t('Xu', 'Coins')} className="is-coin">◉ {game.coins ?? 0}</span>
-              <span title={t('Gỗ', 'Wood')} className="is-wood">🪵 {p.wood ?? 0}</span>
-            </div>
+            <>
+              <div className="rpg-power-row">
+                <span className="rpg-cp-chip" title={t('Lực chiến', 'Combat Power')}>
+                  ⚡ CP {computedPower}
+                </span>
+                <span
+                  className="rpg-streak-chip"
+                  title={t(`Chuỗi hiện tại: ${p.streak || 0} ngày · Cao nhất: ${bestStreak} ngày`, `Current streak: ${p.streak || 0}d · Best: ${bestStreak}d`)}
+                >
+                  🔥 {bestStreak}
+                </span>
+                {activeWeapon && (
+                  <span
+                    className="rpg-weapon-chip"
+                    style={{ '--wp-accent': activeWeapon.accent }}
+                    title={activeWeapon.weaponName + ' · ' + activeWeapon.statsLabel}
+                  >
+                    {activeWeapon.glyph} {activeWeapon.weaponName}
+                  </span>
+                )}
+              </div>
+              <div className="rpg-stats">
+                <span title={t('Tấn công', 'Attack')}>⚔ {game.stats?.attack ?? 0}</span>
+                <span title={t('Phòng thủ', 'Defense')}>🛡 {game.stats?.defense ?? 0}</span>
+                <span title={t('Kỹ năng', 'Skill')}>✦ {game.stats?.skill ?? 0}</span>
+                <span title={t('Xu', 'Coins')} className="is-coin">◉ {game.coins ?? 0}</span>
+                <span title={t('Gỗ', 'Wood')} className="is-wood">🪵 {p.wood ?? 0}</span>
+              </div>
+            </>
           )}
 
           <div className="rpg-wellness">
@@ -1448,6 +1643,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               <kbd>E</kbd>
               <span>
                 {labels[near] ||
+                  (near.startsWith('sec_') ? t('??? · Dấu hiệu bí ẩn', '??? · Faint glint') : '') ||
                   (near.startsWith('sq_') ? sideCatalog[near.slice(3)]?.title || t('Manh mối', 'Clue') : '') ||
                   (near.startsWith('rm_') ? rumorCatalog[near.slice(3)]?.title || t('Tin đồn', 'Rumor') : '') ||
                   (near.startsWith('find') ? t('Nhặt', 'Take') : near) ||
@@ -1457,31 +1653,35 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           )}
         </div>
         <div className="lan-short">
-          {[
-            ['Hana', 'pot', 'F', t('Nhà bếp', 'Kitchen')],
-            ['Lyra', 'heart', 'H', t('Trạm chăm sóc', 'Clinic')],
-            ['keeper', 'bag', 'B', t('Túi đồ', 'Bag')],
-            ['journal', 'scroll', 'J', t('Nhiệm vụ', 'Quests')],
-            ['map', 'map', 'M', t('Bản đồ', 'Map')],
-            ['menu', 'gear', 'Esc', t('Menu', 'Menu')],
-          ].map(([name, icon, k, label]) => (
-            <button key={k} data-tool={name} className="lan-menu-btn" aria-label={label} title={label + ' · ' + k} onClick={() => open(name)}>
-              <span className="lan-ico" aria-hidden="true">
-                <PixelIcon name={icon} size={20} />
-              </span>
-              <span className="lan-label">{label}</span>
-              <kbd>{k}</kbd>
-            </button>
-          ))}
-          {online &&
-            <button aria-label={t('Vẫy tay', 'Wave')} onClick={() => {
-              io.current.wave = Date.now() + 3000;
-            }}>
-              <span className="lan-ico" aria-hidden="true">✋</span>
-            </button>}
           <button
+            data-tool="menu"
+            className="lan-menu-btn"
+            aria-label={t('Cài đặt', 'Settings')}
+            title={t('Cài đặt · Esc', 'Settings · Esc')}
+            onClick={() => open('menu')}
+          >
+            <span className="lan-ico" aria-hidden="true">
+              <PixelIcon name="gear" size={20} />
+            </span>
+            <span className="lan-label">{t('Cài đặt', 'Settings')}</span>
+            <kbd>Esc</kbd>
+          </button>
+          {online && (
+            <button
+              aria-label={t('Vẫy tay', 'Wave')}
+              title={t('Vẫy tay', 'Wave')}
+              onClick={() => {
+                io.current.wave = Date.now() + 3000;
+              }}
+            >
+              <span className="lan-ico" aria-hidden="true">✋</span>
+            </button>
+          )}
+          <button
+            data-tool="sound"
             data-sfx="toggle"
             aria-label={t('Âm thanh', 'Sound')}
+            title={t('Âm thanh', 'Sound')}
             aria-pressed={audioState.masterOn}
             onClick={() => audio.toggleMaster()}
           >
@@ -1501,6 +1701,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     ? 'Lyra'
                     : dialog === 'gardenBook'
                       ? 'Auren'
+                    : dialog.startsWith('sec_')
+                      ? 'secret'
                       : dialog.startsWith('sq_')
                         ? sideCatalog[dialog.slice(3)]?.giver || 'side'
                         : dialog.startsWith('rm_')

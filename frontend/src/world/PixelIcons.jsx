@@ -387,6 +387,7 @@ const PORTRAIT_THEMES = {
   memory:  { bg: '#3a2a1c', cloak: '#c98e40', hair: '#fff2d6', accent: '#ffe082', scroll: true },
   rumor:   { bg: '#382716', cloak: '#c98e40', hair: '#fff2d6', accent: '#ffcf5c', icon: 'lantern' },
   side:    { bg: '#16303d', cloak: '#3e8f9e', hair: '#e8fbff', accent: '#6cf0ff', icon: 'star' },
+  secret:  { bg: '#261a3b', cloak: '#7d52c4', hair: '#ffe8a3', accent: '#6effb5', icon: 'star' },
 };
 
 export function Portrait({ id, size = 40 }) {
