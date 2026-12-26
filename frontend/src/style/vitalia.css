@@ -341,7 +341,7 @@
 .vt-default {
   width: 100%;
   background-size: 290% 290%;
-  background-position: 98% 77%;
+  background-position: 98% 82%;
 }
 .vt-pet.sprite-1 {
   --x: 48%;
@@ -378,15 +378,15 @@
   background-size: 300% 200%;
   --y: 0%;
 }
-.sprite-1,
-.sprite-4 {
+:is(.vt-enemy, .vt-raid).sprite-1,
+:is(.vt-enemy, .vt-raid).sprite-4 {
   --x: 50%;
 }
-.sprite-2 {
+:is(.vt-enemy, .vt-raid).sprite-2 {
   --x: 100%;
 }
-.sprite-3,
-.sprite-4 {
+:is(.vt-enemy, .vt-raid).sprite-3,
+:is(.vt-enemy, .vt-raid).sprite-4 {
   --y: 100%;
 }
 .vt-raid {
@@ -399,6 +399,9 @@
   right: 14%;
   width: min(31%, 245px);
   isolation: isolate;
+}
+.vt-enemy.vt-enemy-canvas {
+  background: none;
 }
 .vt .duel:after {
   background: linear-gradient(#041519ce, transparent 35%);
@@ -766,6 +769,9 @@
 .vt-map {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
+.vt .zone-epilogue:before {
+  background: url(/vitalia/pixel-worlds.png) 100% 100% / 201% 304%;
+}
 .vt .zone5:before {
   background: url(/vitalia/arenas.png) 100% 100% / 200% 300%;
 }
@@ -782,24 +788,45 @@
 }
 .vt-scene[data-zone="3"] .vt-motes {
   background:
-    radial-gradient(circle, #ffffff 1.5px, transparent 3px) 0 0/110px 95px,
-    radial-gradient(circle, #d6eeff 1px, transparent 2px) 40px 25px/165px 120px;
-  animation: vtsnow 12s linear infinite;
+    radial-gradient(circle, #ffffff 1.5px, transparent 3px) 0 0/110px 100px,
+    radial-gradient(circle, #d6eeff 1px, transparent 2px) 40px 25px/220px 200px;
+  animation: vtsnow3 12s linear infinite;
 }
 .vt-scene[data-zone="5"] .vt-motes {
   background:
     radial-gradient(circle, #f2b8ff 2px, transparent 3px) 0 0/130px 110px,
-    radial-gradient(circle, #b48cff 1.5px, transparent 3px) 55px 35px/190px 145px;
-  animation: vtsnow 15s linear infinite;
+    radial-gradient(circle, #b48cff 1.5px, transparent 3px) 55px 35px/260px 220px;
+  animation: vtsnow5 15s linear infinite;
+}
+.vt-scene[data-zone="6"] .vt-motes {
+  background:
+    radial-gradient(ellipse 28px 6px, rgba(204, 238, 245, 0.24), transparent 70%) 0 0/180px 120px,
+    radial-gradient(ellipse 40px 8px, rgba(164, 224, 238, 0.16), transparent 70%) 60px 55px/240px 160px;
+  animation: vtmist6 18s linear infinite;
 }
 .vt-scene[data-zone="7"] .vt-motes {
   background:
     radial-gradient(circle, #ffe89e 1.5px, transparent 3px) 0 0/150px 120px,
-    radial-gradient(circle, #9fffe8 1.5px, transparent 3px) 60px 20px/210px 160px;
-  animation: vtsnow 18s linear infinite;
+    radial-gradient(circle, #9fffe8 1.5px, transparent 3px) 60px 20px/300px 240px;
+  animation: vtsnow7 18s linear infinite;
 }
-@keyframes vtsnow {
+@keyframes vtsnow3 {
   to {
-    background-position: 80px 190px, -40px 240px;
+    background-position: 110px 200px, -180px 225px;
+  }
+}
+@keyframes vtsnow5 {
+  to {
+    background-position: 130px 220px, -205px 255px;
+  }
+}
+@keyframes vtmist6 {
+  to {
+    background-position: 180px 0, -180px 55px;
+  }
+}
+@keyframes vtsnow7 {
+  to {
+    background-position: 150px 240px, -240px 260px;
   }
 }

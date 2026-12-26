@@ -33,8 +33,8 @@ function locations(t) {
     trials: [Swords, t('Thử thách', 'Trials')],
     guild: [Shield, t('Hội quán', 'Guild')],
     team: [Shield, t('Đội của tôi', 'My team')],
-    shop: [Store, t('Chợ làng', 'Market')],
-    care: [HeartPulse, t('Trạm chăm sóc', 'Care station')],
+    shop: [Store, t('Tiệm Milo', 'Milo’s shop')],
+    care: [HeartPulse, t('Trạm chăm sóc', 'Clinic')],
     food: [CookingPot, t('Nhà bếp', 'Kitchen')],
     profile: [HeartPulse, t('Hồ sơ sức khỏe', 'Health profile')],
     schedule: [ScrollText, t('Lịch tập', 'Schedule')],
@@ -92,7 +92,9 @@ export function GameBar({ go, user, game, guide, setGuide }) {
   useEffect(() => {
     if (!sound) return;
     const play = (e) => {
-      if (e.target.closest('.v-shell button:not(:disabled)')) audio.playSfx('uiClick');
+      if (e.target.closest('.v-shell button:not(:disabled):not([data-sfx]):not(.lan-combat):not(.lan-action)')) {
+        audio.playSfx('uiClick');
+      }
     };
     document.addEventListener('click', play);
     return () => document.removeEventListener('click', play);
@@ -113,7 +115,7 @@ export function GameBar({ go, user, game, guide, setGuide }) {
               <>
                 <span>Lv {game.level}</span>
                 <span aria-live="polite">
-                  {game.player.xp} EXP {game.xpGain > 0 && <em key={game.revision}>+{game.xpGain}</em>}
+                  {game.player.xp} {t('EXP', 'XP')} {game.xpGain > 0 && <em key={game.revision}>+{game.xpGain}</em>}
                 </span>
                 <span>⚡ {game.player.energy}/5</span>
               </>
@@ -123,6 +125,7 @@ export function GameBar({ go, user, game, guide, setGuide }) {
           <div className="v-tools">
             <LanguageSelect />
             <button
+              data-sfx="toggle"
               aria-pressed={sound}
               aria-label={t('Âm thanh', 'Sound')}
               title={t('Âm thanh', 'Sound')}
@@ -145,7 +148,7 @@ export function GameBar({ go, user, game, guide, setGuide }) {
         <Guide
           close={() => {
             setGuide(false);
-            localStorage.setItem('villageIntro', '1');
+            try { localStorage.setItem('villageIntro', '1'); } catch { /* ignore storage errors */ }
           }}
         />
       )}

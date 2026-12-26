@@ -5,7 +5,7 @@ import './wellness.css';
 const foods = {
   rice: ['Cơm gà','Chicken rice','+20 HP','+20 HP','#ffc25a'],
   soup: ['Phở','Pho','+5 phòng thủ','+5 DEF','#ff9870'],
-  bread: ['Bánh mì','Banh mi','Không tốn sinh lực','No energy cost','#e49c48'],
+  bread: ['Bánh mì','Banh mi','Không tốn năng lượng','No energy cost','#e49c48'],
   greens: ['Salad','Salad','+4 tấn công','+4 ATK','#8ce578'],
   fruit: ['Trái cây','Fruit','+10 EXP nếu thắng','+10 XP on victory','#ff7878'],
 };
@@ -80,7 +80,7 @@ export function WellnessBook({ game, open, talk, track }) {
       <button onClick={()=>open('schedule')}>{t('Lịch tập của tôi','My schedule')}</button>
     </>}
     {tab===1 && <>
-      <p>{p.tonic && t('Bình Lyra · +10 HP ở trận tới', 'Lyra’s tonic · +10 HP next battle')}</p>
+      {p.tonic && <p>{t('Bình Lyra · +10 HP ở trận tới', 'Lyra’s tonic · +10 HP next battle')}</p>}
       <p>{days} {t('ngày vận động hoặc nghỉ theo lịch','active or scheduled rest days')} · {p.blooms||0} {t('hoa tập trung','focus blooms')}</p>
       <p>{t('Kế hoạch tuần','Weekly plan')} · {p.planDays?.length||0}/4 · {t('Mốc 4 ngày tặng 4 gỗ','4 days earn 4 wood')}</p>
       {[[1,'Đèn hội quán','Guild lamp'],[3,'Hoa trước nhà','Home flowers'],[14,'Vườn ánh sáng','Light garden'],[30,'Lễ hội đèn','Lantern festival']].map(([n,vi,en])=>
@@ -111,8 +111,8 @@ export function RewardNotice({ player }) {
     if (added.length) setReward(added.join(','));
   }
   const labels = {
-    plan: t('Kế hoạch · +50 EXP · +2 sinh lực', 'Plan · +50 XP · +2 energy'),
-    break: t('Nghỉ vận động · +10 EXP · +1 sinh lực', 'Break · +10 XP · +1 energy'),
+    plan: t('Kế hoạch · +50 EXP · +2 năng lượng', 'Plan · +50 XP · +2 energy'),
+    break: t('Nghỉ vận động · +10 EXP · +1 năng lượng', 'Break · +10 XP · +1 energy'),
     check: t('Bình Lyra · +10 EXP', 'Lyra’s tonic · +10 XP'),
     focus: t('Cây nở hoa · +10 EXP · +1 gỗ', 'New bloom · +10 XP · +1 wood'),
     meal: t('Quà của Hana · +20 EXP', 'Hana’s gift · +20 XP'),

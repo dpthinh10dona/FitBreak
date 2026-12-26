@@ -522,11 +522,6 @@ body:has(.lan) { overflow: hidden; }
   .lan .lan-action { min-width: 0; }
   .lan .lan-action:disabled { display: none; }
 }
-@media (max-height: 520px) {
-  .lan .lan-short { flex-direction: row; bottom: 64px; }
-  .v-shell .lan .lan-hud { top: 52px; }
-  .lan .lan-hud strong { display: none; }
-}
 
 .lan-labels { position: absolute; inset: 0; pointer-events: none; container-type: size; }
 .lan .lan-labels span {
@@ -645,8 +640,22 @@ body:has(.lan) { overflow: hidden; }
   .lan .lan-combat kbd { white-space: nowrap; min-width: 0; padding: 1px 2px; font-size: 10px; }
   .lan-vitals { font-size: 12px; gap: 6px; padding: 7px; }
 }
+@media (max-width: 420px) {
+  .lan[data-combat=true] .lan-stick { width: 64px; height: 64px; }
+  .lan[data-combat=true] .lan-keys { gap: 5px; flex: 1; }
+  .lan .lan-keys .lan-combat {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .lan .lan-combat kbd { font-size: 9px; }
+}
 @media (max-width: 370px) {
-  .lan[data-combat=true] .lan-stick { width: 68px; height: 68px; }
+  .lan[data-combat=true] .lan-stick { width: 60px; height: 60px; }
   .lan .lan-combat kbd { font-size: 9px; }
 }
 
@@ -661,7 +670,7 @@ body:has(.lan) { overflow: hidden; }
 @media (max-width: 800px), (pointer: coarse) {
   .lan .lan-short [data-tool="Hana"], .lan .lan-short [data-tool="Lyra"] {
     position: fixed;
-    top: 118px;
+    top: 138px;
     flex: none;
   }
   .lan .lan-short [data-tool="Hana"] { left: 10px; }
@@ -670,6 +679,11 @@ body:has(.lan) { overflow: hidden; }
 @media (max-height: 625px) {
   .lan:not([data-combat=true]) .lan-short { flex-direction: row; bottom: 104px; }
   .lan .lan-short [data-tool="Hana"], .lan .lan-short [data-tool="Lyra"] { position: static; }
+}
+@media (max-height: 520px) {
+  .lan:not([data-combat=true]) .lan-short { flex-direction: row; bottom: 64px; }
+  .v-shell .lan .lan-hud { top: 52px; }
+  .lan .lan-hud strong { display: none; }
 }
 
 .lan-guide header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; clear: both; }

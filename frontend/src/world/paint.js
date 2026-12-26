@@ -337,20 +337,27 @@ export function wilderness(c, n) {
   const [grass, road, shade, leaf, light] = palettes[n] || palettes[0];
   rect(c, 0, 0, 480, 300, grass);
   if (n === 6) {
-    // Mist Harbor: dark lantern pier stretching over misty sea
+    // Mist Harbor: wide dark lantern pier stretching over misty sea
     for (let y = 0; y < 300; y += 6) {
       rect(c, 0, y, 480, 6, y < 120 ? '#12263a' : '#18374d');
       for (let i = 0; i < 6; i++) {
         rect(c, Math.floor(rand() * 440), y + 1, 24 + Math.floor(rand() * 34), 2, '#5fb5c933');
       }
     }
-    rect(c, 84, 96, 312, 180, '#2e1f1c');
-    for (let y = 98; y < 274; y += 10) {
-      rect(c, 88, y, 304, 8, y % 20 ? '#6e4735' : '#5e3c2d');
-      rect(c, 88, y, 304, 2, '#9c6e50');
+    // Pier pilings & edge framing
+    rect(c, 42, 82, 396, 208, '#231614');
+    rect(c, 46, 84, 388, 202, '#32211d');
+    for (let y = 86; y < 284; y += 10) {
+      rect(c, 48, y, 384, 8, y % 20 ? '#6e4735' : '#5e3c2d');
+      rect(c, 48, y, 384, 2, '#9c6e50');
     }
-    for (const x of [92, 376]) {
-      for (const y of [100, 178, 252]) {
+    // Subtle wooden rail posts flanking playable edge
+    for (const x of [44, 428]) {
+      rect(c, x, 82, 8, 206, '#3a2520');
+      rect(c, x + 2, 82, 3, 206, '#7a523c');
+    }
+    for (const x of [52, 416]) {
+      for (const y of [104, 184, 260]) {
         rect(c, x, y - 14, 12, 22, '#2a1a18');
         rect(c, x + 2, y - 10, 8, 8, '#ffd470');
         glow(c, x + 6, y - 6, 34, '#ffbd54');
@@ -360,26 +367,27 @@ export function wilderness(c, n) {
   }
   if (n === 7) {
     // Starrest Ridge: starlit peak with soft green aurora bands
-    rect(c, 0, 0, 480, 100, '#0a0f26');
+    rect(c, 0, 0, 480, 86, '#0a0f26');
     for (let i = 0; i < 90; i++) {
-      rect(c, rand() * 480, rand() * 92, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i % 3 ? '#d8e8ff' : '#ffe89e');
+      rect(c, rand() * 480, rand() * 78, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i % 3 ? '#d8e8ff' : '#ffe89e');
     }
     for (let i = 0; i < 8; i++) {
       const x = 30 + i * 56;
-      glow(c, x, 58 + Math.sin(i) * 14, 48, i % 2 ? '#59ffc6' : '#85a8ff');
+      glow(c, x, 46 + Math.sin(i) * 12, 48, i % 2 ? '#59ffc6' : '#85a8ff');
     }
-    rect(c, 0, 92, 480, 208, '#1b2645');
-    for (let i = 0; i < 320; i++) {
+    rect(c, 0, 82, 480, 218, '#1b2645');
+    rect(c, 0, 82, 480, 3, '#4c669e');
+    for (let i = 0; i < 340; i++) {
       const x = rand() * 480;
-      const y = 94 + rand() * 204;
+      const y = 85 + rand() * 213;
       const center = Math.hypot(x - 240, y - 178) < 110;
       rect(c, x, y, 9, 5, center ? '#3a4c78' : '#26345c');
       if (i % 11 === 0) rect(c, x, y, 3, 2, '#9cecff');
     }
     for (const x of [96, 384]) {
-      rect(c, x - 3, 86, 7, 26, '#23283d');
-      rect(c, x - 4, 80, 9, 9, '#ffdf88');
-      glow(c, x, 84, 34, '#8ff5e8');
+      rect(c, x - 3, 82, 7, 26, '#23283d');
+      rect(c, x - 4, 76, 9, 9, '#ffdf88');
+      glow(c, x, 80, 34, '#8ff5e8');
     }
     return;
   }
@@ -542,49 +550,150 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1, role =
 }
 
 export function drawAct2Boss(c, u, v, region, size, clock = 0) {
+  const s = (size || 72) / 72;
+  const bob = Math.sin(clock * 0.004) * 2.5;
   c.save();
-  c.translate(Math.round(u), Math.round(v - size * 0.52));
-  const bob = Math.sin(clock * 0.004) * 3;
-  c.translate(0, Math.round(bob));
+  c.translate(Math.round(u), Math.round(v));
+  c.scale(s, s);
+  const r = (x, y, w, h, color) => rect(c, x, y, w, h, color);
+
   if (region === 5) {
-    // Moonlit Stag
-    glow(c, 0, -4, size * 0.55, '#c99cff');
-    rect(c, -16, -10, 32, 20, '#2a1d42');
-    rect(c, -14, -8, 28, 16, '#8763c2');
-    rect(c, -22, -20, 14, 14, '#cbb2ff');
-    rect(c, -26, -32, 4, 14, '#ffe9a3');
-    rect(c, -14, -34, 4, 16, '#ffe9a3');
-    rect(c, -18, -16, 3, 3, '#ffffff');
-    for (const lx of [-12, -4, 6, 12]) rect(c, lx, 8, 4, 14, '#4e3678');
+    // Moonlit Stag — anchored with hooves at y=0
+    glow(c, 0, -34, 44, '#c99cff');
+    c.translate(0, Math.round(bob * 0.6));
+    // Tail tuft
+    r(18, -36, 7, 6, ink);
+    r(19, -35, 5, 4, '#ebd9ff');
+    // Hind & front legs
+    for (const [lx, shade] of [[-13, '#4e3678'], [-6, '#654996'], [7, '#4e3678'], [14, '#654996']]) {
+      r(lx - 1, -20, 7, 20, ink);
+      r(lx, -19, 5, 16, shade);
+      r(lx, -19, 2, 14, '#9b7ed4');
+      r(lx, -4, 5, 4, '#241a33');
+    }
+    // Body silhouette & multi-tone violet coat
+    r(-20, -40, 42, 23, ink);
+    r(-18, -38, 38, 19, '#6c4ca6');
+    r(-17, -37, 36, 8, '#9575cf');
+    r(-15, -36, 18, 4, '#cbb2ff');
+    r(-16, -24, 34, 4, '#4c3478');
+    // Glowing moon-rune saddle mark
+    r(-5, -34, 10, 8, '#ffe699');
+    r(-3, -32, 6, 4, '#4c3478');
+    // Fluffy chest ruff
+    r(-22, -39, 10, 14, ink);
+    r(-21, -38, 8, 12, '#e6d4ff');
+    r(-19, -35, 5, 8, '#fff5ff');
+    // Neck & head
+    r(-24, -52, 13, 18, ink);
+    r(-22, -50, 9, 14, '#8763c2');
+    r(-29, -56, 18, 12, ink);
+    r(-27, -54, 14, 8, '#bfa6f5');
+    r(-28, -50, 5, 4, '#e6d4ff');
+    // Eye & nose
+    r(-24, -51, 3, 3, '#fff9d6');
+    r(-28, -48, 2, 2, '#1c122b');
+    // Ear
+    r(-16, -59, 5, 6, ink);
+    r(-15, -58, 3, 4, '#cbb2ff');
+    // Branching golden antlers
+    for (const ax of [-22, -14]) {
+      r(ax - 1, -72, 5, 17, ink);
+      r(ax, -71, 3, 15, '#ffcf6e');
+      r(ax, -71, 1, 12, '#fff5b8');
+      r(ax - 5, -67, 5, 4, ink);
+      r(ax - 4, -66, 3, 2, '#ffe9a3');
+      r(ax + 3, -63, 6, 4, ink);
+      r(ax + 4, -62, 4, 2, '#ffe9a3');
+      r(ax - 4, -75, 4, 4, '#ffec9e');
+    }
+    glow(c, -17, -68, 16, '#ffe59c');
   } else if (region === 6) {
-    // Lantern Whale
-    glow(c, 0, 0, size * 0.62, '#62d9f0');
-    rect(c, -26, -12, 52, 24, '#123047');
-    rect(c, -24, -10, 48, 20, '#276d8f');
-    rect(c, -18, 2, 36, 6, '#96dce8');
-    rect(c, 22, -16, 10, 14, '#276d8f');
-    rect(c, -18, -18, 6, 8, '#ffcf5c');
-    rect(c, -2, -20, 6, 9, '#ffe28a');
-    rect(c, 12, -18, 6, 8, '#ffcf5c');
-    rect(c, -20, -2, 3, 3, '#fff7cc');
+    // Lantern Whale — majestic hovering whale above y=-6
+    glow(c, 0, -28, 48, '#62d9f0');
+    c.translate(0, Math.round(-6 + bob));
+    // Tail fluke
+    r(22, -32, 13, 14, ink);
+    r(24, -30, 9, 10, '#1f5a78');
+    r(26, -34, 10, 7, ink);
+    r(27, -33, 8, 5, '#3b8db0');
+    r(26, -21, 10, 7, ink);
+    r(27, -20, 8, 5, '#194a63');
+    // Dorsal fin
+    r(-4, -44, 14, 9, ink);
+    r(-2, -42, 10, 7, '#276d8f');
+    r(0, -41, 6, 3, '#6ccce3');
+    // Main whale body
+    r(-30, -38, 56, 30, ink);
+    r(-28, -36, 52, 26, '#1f5d7d');
+    r(-26, -35, 48, 12, '#3483a6');
+    r(-22, -34, 34, 5, '#6fcce0');
+    // Pale ribbed belly
+    r(-26, -18, 46, 8, '#8edbe8');
+    r(-24, -15, 42, 4, '#cef4fa');
+    for (let rx = -20; rx <= 14; rx += 7) r(rx, -18, 1, 7, '#4fa0b8');
+    // Side flipper
+    r(-10, -14, 18, 10, ink);
+    r(-8, -12, 14, 6, '#1e5775');
+    r(-6, -11, 10, 3, '#57b8d1');
+    // Eye & gentle smile
+    r(-22, -26, 5, 5, ink);
+    r(-21, -25, 3, 3, '#fff6cc');
+    r(-28, -21, 8, 2, '#102e40');
+    // Three glowing dorsal lanterns hanging from small brass posts
+    for (const [lx, ly] of [[-18, -46], [-2, -49], [14, -45]]) {
+      r(lx + 1, ly + 8, 2, 5, ink);
+      r(lx - 2, ly - 1, 8, 10, ink);
+      r(lx - 1, ly, 6, 8, '#c95c26');
+      r(lx, ly + 1, 4, 6, '#ffe99c');
+      glow(c, lx + 2, ly + 4, 14, '#ffcb54');
+    }
   } else {
-    // Echo of Stillness
-    glow(c, 0, -4, size * 0.6, '#7af5d8');
-    rect(c, -18, -26, 36, 48, '#10162c');
-    rect(c, -14, -22, 28, 38, '#28335e');
-    rect(c, -10, -14, 20, 14, '#0c1021');
-    rect(c, -6, -10, 4, 4, '#9effea');
-    rect(c, 2, -10, 4, 4, '#9effea');
-    rect(c, -4, 6, 8, 12, '#ffe082');
-    glow(c, 0, 12, 16, '#ffcb5c');
+    // Echo of Stillness — floating hooded spirit guardian
+    glow(c, 0, -34, 46, '#7af5d8');
+    c.translate(0, Math.round(-4 + bob));
+    // Orbiting starlight halo
+    for (let i = 0; i < 6; i++) {
+      const a = clock * 0.002 + (i * Math.PI * 2) / 6;
+      const hx = Math.round(Math.cos(a) * 26);
+      const hy = Math.round(-48 + Math.sin(a) * 7);
+      r(hx - 2, hy - 2, 4, 4, i % 2 ? '#ffe99c' : '#8efce4');
+    }
+    // Floating tattered cloak tails
+    for (const [cx, h] of [[-16, 12], [-8, 15], [2, 15], [10, 11]]) {
+      r(cx - 1, -10, 8, h, ink);
+      r(cx, -10, 6, h - 2, '#1d274d');
+      r(cx + 1, -10, 2, h - 4, '#4463a8');
+    }
+    // Main layered cloak body
+    r(-22, -56, 44, 48, ink);
+    r(-20, -54, 40, 44, '#1b2447');
+    r(-18, -52, 36, 40, '#2b396b');
+    // Cyan mantle shoulders & gold trim
+    r(-20, -48, 40, 8, '#3f5a96');
+    r(-18, -40, 36, 3, '#72e8cf');
+    r(-2, -38, 4, 28, '#4a6ba6');
+    // Hood opening & twin glowing eyes
+    r(-14, -56, 28, 22, ink);
+    r(-12, -54, 24, 18, '#0b0e1f');
+    r(-8, -46, 6, 5, '#9effea');
+    r(-7, -45, 4, 3, '#ffffff');
+    r(2, -46, 6, 5, '#9effea');
+    r(3, -45, 4, 3, '#ffffff');
+    // Held golden core lantern
+    r(-7, -26, 14, 17, ink);
+    r(-5, -24, 10, 13, '#bd5926');
+    r(-4, -22, 8, 9, '#ffeb9e');
+    r(-2, -20, 4, 5, '#ffffff');
+    glow(c, 0, -17, 20, '#ffcb5c');
   }
   c.restore();
 }
 
 export function homeDecorOverlay(c, decor = 0, clock = 0) {
   if (decor === 1) {
-    // Garden vines & warm blossoms along the walls
-    const pts = [[110, 68], [160, 56], [320, 56], [372, 68], [120, 232], [360, 232]];
+    // Garden vines & warm blossoms anchored to window/wall trim & bottom planter edges
+    const pts = [[168, 44], [202, 34], [278, 34], [312, 44], [150, 254], [330, 254]];
     for (const [x, y] of pts) {
       rect(c, x - 5, y - 3, 10, 6, '#2e6f40');
       rect(c, x - 3, y - 5, 6, 10, '#4ea946');
@@ -592,9 +701,9 @@ export function homeDecorOverlay(c, decor = 0, clock = 0) {
       rect(c, x - 1, y - 1, 2, 2, '#fff1b8');
     }
   } else if (decor === 2) {
-    // Festival lantern garlands
+    // Festival lantern garlands kept within x = 128..352
     for (let i = 0; i < 6; i++) {
-      const x = 112 + i * 51;
+      const x = 128 + i * 44;
       const y = 44 + Math.round(Math.sin(i * 0.9) * 8) + Math.round(Math.sin(clock * 0.003 + i) * 1.5);
       rect(c, x - 4, y - 5, 8, 10, '#bd4824');
       rect(c, x - 2, y - 3, 4, 6, '#ffeb9e');
@@ -603,7 +712,15 @@ export function homeDecorOverlay(c, decor = 0, clock = 0) {
   }
 }
 
-export function villageEvolution(c, p, clock = 0) {
+export function drawWolfCub(c, wx = 368, wy = 186) {
+  rect(c, wx - 7, wy - 1, 14, 3, 'rgba(18,10,20,0.35)');
+  rect(c, wx - 7, wy - 4, 14, 7, '#2d3a45');
+  rect(c, wx - 6, wy - 3, 12, 5, '#7c8f99');
+  rect(c, wx - 8, wy - 6, 6, 5, '#9ab0ba');
+  rect(c, wx - 7, wy - 5, 1, 2, '#1c242b');
+}
+
+export function villageEvolution(c, p, clock = 0, skipCub = false) {
   const choices = p.choices || [];
   const lightCount = choices.filter((v) => v === 'light').length;
   const listenCount = choices.filter((v) => v === 'listen').length;
@@ -622,11 +739,7 @@ export function villageEvolution(c, p, clock = 0) {
 
   // 'listen' choices bring night flowers & a peaceful wolf cub by the Life Tree
   if (listenCount >= 1) {
-    const wx = 368, wy = 186;
-    rect(c, wx - 7, wy - 4, 14, 7, '#2d3a45');
-    rect(c, wx - 6, wy - 3, 12, 5, '#7c8f99');
-    rect(c, wx - 8, wy - 6, 6, 5, '#9ab0ba');
-    rect(c, wx - 7, wy - 5, 1, 2, '#1c242b');
+    if (!skipCub) drawWolfCub(c, 368, 186);
     for (let i = 0; i < Math.min(8, listenCount * 2); i++) {
       const fx = 344 + i * 16;
       const fy = 192 + (i % 2) * 8;
@@ -638,7 +751,7 @@ export function villageEvolution(c, p, clock = 0) {
 
 
 // Draw the tree and garden once per change in the player's milestones.
-function lifeTree(c, x, y, blooms, mature) {
+export function lifeTree(c, x, y, blooms, mature) {
   const rand = random(711);
   const r = mature ? 32 : 20 + Math.min(9, blooms);
   rect(c,x-16,y-2,32,4,'#152a3680');
@@ -679,24 +792,24 @@ function lifeTree(c, x, y, blooms, mature) {
     rect(c,u-1,v-1,3,3,gold);
   }
 }
-export function wellnessScene(c, room, p) {
-  const garden = room === 'garden';
-  if (garden) wilderness(c,1);
-  lifeTree(c,garden?240:396,garden?109:169,p.blooms||0,garden||p.gardenLight);
-  if (p.activeDays && !garden) {
-    for(const x of [112,157]){
-      rect(c,x-3,119,7,9,gold);
-      glow(c,x,122,19);
+export function wellnessScene(c, room, p, skipTree = false) {
+  const isGarden = room === 'garden' || room === 'gardenOverlay';
+  if (room === 'garden') wilderness(c, 1);
+  if (!skipTree) lifeTree(c, isGarden ? 240 : 396, isGarden ? 109 : 169, p.blooms || 0, isGarden || p.gardenLight);
+  if (p.activeDays && !isGarden) {
+    for (const x of [112, 157]) {
+      rect(c, x - 3, 119, 7, 9, gold);
+      glow(c, x, 122, 19);
     }
   }
-  if (garden || p.activeDays>=3) {
-    const rand=random(573);
-    for(let i=0;i<(garden?190:24);i++){
-      const u=(garden?240:304)+(i%2?1:-1)*(garden?76+rand()*107:33+rand()*34);
-      const v=garden?104+rand()*173:321+rand()*25;
-      rect(c,u,v,2,6,'#306c49');
-      rect(c,u-2,v,6,2,i%3?'#ff94b2':'#fcc860');
-      rect(c,u,v-2,2,6,'#fff2be');
+  if (room === 'garden' || (!isGarden && p.activeDays >= 3)) {
+    const rand = random(573);
+    for (let i = 0; i < (isGarden ? 190 : 24); i++) {
+      const u = (isGarden ? 240 : 304) + (i % 2 ? 1 : -1) * (isGarden ? 76 + rand() * 107 : 33 + rand() * 34);
+      const v = isGarden ? 104 + rand() * 173 : 321 + rand() * 25;
+      rect(c, u, v, 2, 6, '#306c49');
+      rect(c, u - 2, v, 6, 2, i % 3 ? '#ff94b2' : '#fcc860');
+      rect(c, u, v - 2, 2, 6, '#fff2be');
     }
   }
 }

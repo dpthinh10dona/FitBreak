@@ -4,7 +4,7 @@ import { API_BASE_URL } from '../config';
 import { Hero } from '../components/Sprites';
 import { useLanguage } from '../useLanguage';
 import { useEquippedAvatar } from '../useEquippedAvatar';
-import { chronicle, motherNotes, npcBonds, familyDialog, epilogueData } from '../vitaliaStory';
+import { chronicle, motherNotes, npcBonds, familyDialog, epilogueData, petStories } from '../vitaliaStory';
 import { names, jobs, staff } from './places';
 import { activeJobs, guide } from './guide';
 import { WellnessBook, RewardNotice } from './Wellness';
@@ -17,31 +17,68 @@ const hotkeys = { KeyH: 'Lyra', KeyF: 'Hana', KeyB: 'keeper', KeyC: 'keeper', Ke
 const actions = { Space: 1, KeyQ: 2, Digit1: 1, Digit2: 3, Digit3: 4, Digit4: 5 };
 
 function TypeText({ text, npc }) {
+  const full = text || '';
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [shown, setShown] = useState(reduced ? text.length : 0);
+  const [shown, setShown] = useState(reduced ? full.length : 0);
+  const timerRef = useRef(null);
+  const lastVoiceRef = useRef(0);
   useEffect(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     if (reduced) {
-      setShown(text.length);
+      setShown(full.length);
       return;
     }
     setShown(0);
+    lastVoiceRef.current = 0;
     let i = 0;
-    const timer = setInterval(() => {
-      i += 2;
+    timerRef.current = setInterval(() => {
+      i = Math.min(full.length, i + 2);
       setShown(i);
-      if (npc && i % 6 === 0) audio.playSfx('voice', { npc });
-      if (i >= text.length) clearInterval(timer);
+      const ch = full.slice(Math.max(0, i - 2), i);
+      const now = Date.now();
+      if (npc && /\S/.test(ch) && now - lastVoiceRef.current >= 88) {
+        lastVoiceRef.current = now;
+        audio.playSfx('voice', { npc });
+      }
+      if (i >= full.length && timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
     }, 18);
-    return () => clearInterval(timer);
-  }, [text, npc, reduced]);
-  const done = shown >= text.length;
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [full, npc, reduced]);
+  const done = shown >= full.length;
+  const skip = () => {
+    if (done) return;
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    setShown(full.length);
+  };
   return (
     <p
       className={done ? 'lan-type done' : 'lan-type'}
-      onClick={() => !done && setShown(text.length)}
+      aria-label={full}
+      tabIndex={done ? undefined : 0}
+      onClick={skip}
+      onKeyDown={(e) => {
+        if (!done && (e.key === ' ' || e.key === 'Enter')) {
+          e.preventDefault();
+          skip();
+        }
+      }}
       title={done ? undefined : '...'}
     >
-      {text.slice(0, shown)}
+      {full.slice(0, shown)}
       {!done && <i className="lan-caret" aria-hidden="true" />}
     </p>
   );
@@ -84,7 +121,7 @@ function connect(io, el) {
           io.interact?.();
         }
       }
-      if (!e.repeat && (e.code === 'Escape' || (['KeyH', 'KeyF'].includes(e.code) && hotkeys[e.code] === io.dialog))) io.talk('');
+      if (!e.repeat && (e.code === 'Escape' || (['KeyH', 'KeyF', 'KeyM'].includes(e.code) && hotkeys[e.code] === io.dialog))) io.talk('');
       return;
     }
     if (
@@ -158,27 +195,35 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const { t } = useLanguage(),
     items = useEquippedAvatar(userId, avatarVersion);
   const mount = useRef(null),
-    hero = useRef(null);
-  const io = useRef({ keys: new Set(), peers: [], sound: () => {} });
+    hero = useRef(null),
+    dialogRef = useRef(null);
+  const io = useRef({ keys: new Set(), peers: [] });
   const [room, setRoom] = useState('home'),
     [near, setNear] = useState(''),
     [dialog, talk] = useState(''),
+    [bondView, setBondView] = useState(''),
     [online, share] = useState(false);
   const [combat, setCombat] = useState(null);
   const [ready, setReady] = useState(false);
   const [fieldRegion, setRegion] = useState(0);
   const [audioState, setAudioState] = useState(() => audio.getState());
   useEffect(() => audio.subscribe(setAudioState), []);
+  useEffect(() => {
+    setBondView('');
+    if (dialog) dialogRef.current?.querySelector('.lan-x')?.focus();
+  }, [dialog]);
   const name = playerName || t('Bạn', 'You');
   const labels = names(t, playerName),
     chapters = chronicle(t, playerName),
     notes = motherNotes(t, playerName),
-    bondLore = npcBonds(t, playerName);
+    bondLore = npcBonds(t, playerName),
+    pLore = petStories(t, playerName);
   const p = game?.player,
     stage = p?.stage || 0,
-    region = Math.min(7, Math.floor(stage / 10)),
+    maxChapter = p?.act2 || stage > 50 ? 7 : 4,
+    region = Math.min(maxChapter, Math.floor(stage / 10)),
     chapter = chapters[region];
-  const fam = familyDialog(t, playerName, stage, p?.choices || [], p?.prestige || 0);
+  const fam = familyDialog(t, playerName, stage, p?.choices || [], p?.prestige || 0, !!p?.act2, room);
   const [tracked, track] = useState('health');
   const [compact, collapse] = useState(false);
   const practice = dialog === 'spar';
@@ -186,15 +231,17 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const act = (a, v = '') => {
     if (busy) return;
     if (a === 'errand' && v.endsWith(':accept')) track(v.split(':')[0]);
-    if (a === 'choice') audio.playSfx(v === 'light' ? 'choiceLight' : 'choiceListen');
-    else if (a === 'chest') audio.playSfx('chest');
-    else if (a === 'memory') audio.playSfx('pageTurn');
-    else if (a === 'cook' || a === 'craft') audio.playSfx('cook');
-    else if (a === 'act2' || a === 'bond') audio.playSfx('unlock');
-    else if (a === 'errand' && v.endsWith(':return')) audio.playSfx('questDone');
-    else if (a === 'errand' && v.endsWith(':find')) audio.playSfx('pickup');
-    else if (a === 'lantern' && (v === 'crystal' || v === 'sword')) audio.playSfx('pickup');
-    else if (a === 'lantern' && v === 'return') audio.playSfx('questDone');
+    if (!game?.unavailable?.includes(a)) {
+      if (a === 'choice') audio.playSfx(v === 'light' ? 'choiceLight' : 'choiceListen');
+      else if (a === 'chest') audio.playSfx('chest');
+      else if (a === 'memory') audio.playSfx('pageTurn');
+      else if (a === 'cook' || a === 'craft') audio.playSfx('cook');
+      else if (a === 'act2' || a === 'bond') audio.playSfx('unlock');
+      else if (a === 'errand' && v.endsWith(':return')) audio.playSfx('questDone');
+      else if (a === 'errand' && v.endsWith(':find')) audio.playSfx('pickup');
+      else if (a === 'lantern' && (v === 'crystal' || v === 'sword')) audio.playSfx('pickup');
+      else if (a === 'lantern' && v === 'return') audio.playSfx('questDone');
+    }
     run(a, String(v), game?.revision);
   };
   function open(name) {
@@ -300,17 +347,18 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     ),
     Kael: t('Nhờ bản đồ của cháu, đội tuần tra đã tìm được đường về.', 'Your chart led the patrol home.'),
   };
-  const button = (text, fn, locked = false) => (
-    <button key={text} disabled={locked} onClick={fn}>
+  const button = (text, fn, locked = false, dataSfx = undefined) => (
+    <button key={text} disabled={locked} data-sfx={dataSfx} onClick={fn}>
       {text}
     </button>
   );
   const link = (id, label) => button(label || labels[id], () => open(id));
+  const customSfxActions = ['choice', 'chest', 'memory', 'cook', 'craft', 'act2', 'bond', 'errand', 'lantern'];
   const cmd = (label, a, v, locked = false) => {
     if (game.unavailable?.includes(a)) {
       return button(label + t(' · Chờ đồng bộ', ' · Awaiting sync'), () => run(), true);
     }
-    return button(label, () => act(a, v), busy || locked);
+    return button(label, () => act(a, v), busy || locked, customSfxActions.includes(a) ? 'cmd' : undefined);
   };
   const fighting = !!combat && !!p.battle && room === 'field';
   const moves = [
@@ -348,12 +396,21 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const words = {
     Auren: [
       t(
-        'Đèn của mẹ cháu còn ấm. Hãy tìm Milo ở chợ, rồi qua cổng bắc lấy lại tinh thể cho làng.',
-        'Your mother’s lamp is warm. See Milo, then recover the crystal beyond the north gate.',
+        'Đèn của mẹ cháu còn ấm. Hãy tìm Milo ở tiệm, rồi qua cổng bắc lấy lại tinh thể cho làng.',
+        'Your mother’s lamp is warm. See Milo at his shop, then recover the crystal beyond the north gate.',
       ),
-      objective,
-      objective,
-      objective,
+      t(
+        'Thanh kiếm mẹ cháu để lại đang ở tiệm Milo. Cầm lấy rồi hãy tiến qua cổng phía bắc.',
+        'The blade your mother left waits at Milo’s shop. Take it before heading past the north gate.',
+      ),
+      t(
+        'Đi qua cổng phía bắc cẩn thận nhé. Tinh thể nằm sau lưng linh thú giữ rừng.',
+        'Tread carefully beyond the north gate. The crystal waits behind the guardian.',
+      ),
+      t(
+        'Ánh tinh thể ngay trước mắt rồi. Nhặt lấy và mang về cho ta nhé.',
+        'The crystal’s glow is within reach. Bring it back to me.',
+      ),
       t(
         'Ta nghe thấy tiếng nước dưới rễ cây. Cháu mang ánh sáng về rồi!',
         'I hear water beneath the roots. You brought the light home!',
@@ -393,18 +450,18 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'wellness') return <WellnessBook {...{game, open, talk, track}} />;
     if (dialog === 'tree' || dialog === 'gardenBook') return <>
       {dialog === 'gardenBook' && <p>{p.activeDays >= 30
-        ? t('Auren · Ba mươi ngày chăm sóc bản thân, ba mươi ánh đèn. Đêm nay cả làng sẽ thắp đèn cùng con.', 'Auren · Thirty days of care, thirty lights. Tonight the village joins you.')
-        : t('Auren · Con còn nhớ hạt mầm bên giếng? Mỗi ngày con trở về, nó lại bén rễ sâu hơn. Đó là cách khu vườn này ra đời.', 'Auren · Remember the seed by the well? Each time you returned, it took deeper root. That is how this garden grew.')}</p>}
-      <p>{t('Lyra · Mỗi ngày tập trung, cây nở thêm một bông hoa. Hãy nghỉ khi bạn muốn.',
-        'Lyra · Each focus day grows a bloom. Take a break whenever you want.')}</p>
+        ? t('Ba mươi ngày chăm sóc bản thân, ba mươi ánh đèn. Đêm nay cả làng sẽ thắp đèn cùng con.', 'Thirty days of care, thirty lights. Tonight the village joins you.')
+        : t('Con còn nhớ hạt mầm bên giếng? Mỗi ngày con trở về, nó lại bén rễ sâu hơn. Đó là cách khu vườn này ra đời.', 'Remember the seed by the well? Each time you returned, it took deeper root. That is how this garden grew.')}</p>}
+      <p>{t('Mỗi ngày tập trung, cây nở thêm một bông hoa. Hãy nghỉ khi bạn muốn.',
+        'Each focus day grows a bloom. Take a break whenever you want.')}</p>
       <p>✿ {p.blooms || 0} · {t('Ngày khỏe', 'Wellness days')} {p.activeDays || 0}</p>
       {link(focus?.rest || task.health !== 'break' ? 'focus' : 'tasks', focus?.rest || task.health === 'break' ? t('Đến giờ nghỉ', 'Take a break') : t('Tập trung 25 phút', 'Focus for 25 minutes'))}
       {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
     </>;
-    if (dialog === 'practice') return <p>{t('Đã kết thúc đấu tập. Không mất sinh lực, không nhận thưởng.', 'Practice complete. No energy spent or rewards earned.')}</p>;
+    if (dialog === 'practice') return <p>{t('Đã kết thúc đấu tập. Không mất năng lượng, không nhận thưởng.', 'Practice complete. No energy spent or rewards earned.')}</p>;
     if (dialog === 'checkin') return <>
-      <p>{t('Lyra · Hôm nay bạn thấy thế nào? Câu trả lời chỉ dùng để gợi ý bước tiếp theo, không lưu vào hồ sơ.',
-        'Lyra · How do you feel? Your answer guides the next step and is not saved to your profile.')}</p>
+      <p>{t('Hôm nay bạn thấy thế nào? Câu trả lời chỉ dùng để gợi ý bước tiếp theo, không lưu vào hồ sơ.',
+        'How do you feel? Your answer guides the next step and is not saved to your profile.')}</p>
       {[[t('Sẵn sàng vận động', 'Ready to move'), 'Kael'],[t('Mình muốn nghỉ', 'I need rest'), 'restNote'],[t('Mình muốn hỏi Lyra','Talk with Lyra'),'assistant']].map(([label,next]) =>
         button(label, () => {
           if (!p.quests.includes('check')) act('quest','check');
@@ -414,12 +471,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         }, busy))}
     </>;
     if (dialog === 'restNote') return <>
-      <p>{t('Lyra · Bạn có thể dừng hôm nay. Tiến trình vẫn được giữ nguyên.', 'Lyra · Take today off if you wish. Your progress stays safe.')}</p>
+      <p>{t('Bạn có thể dừng hôm nay. Tiến trình vẫn được giữ nguyên.', 'Take today off if you wish. Your progress stays safe.')}</p>
       {game.rest && !p.quests.includes('plan') && cmd(t('Ghi nhận ngày nghỉ · +50 EXP', 'Log rest day · +50 XP'), 'quest','plan')}
       {button(t('Trở lại làng', 'Back to the village'),()=>talk(''))}
     </>;
 
-    if (dialog === 'map')
+    if (dialog === 'map') {
+      const mapRooms = ['guild', 'field', 'care', 'forge', 'village', 'shop', 'library', 'home', 'food', 'market'];
+      if (p.activeDays >= 14) mapRooms.push('garden');
       return (
         <>
           <p>
@@ -429,21 +488,25 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             )}
           </p>
           <div className="lan-grid">
-            {['guild', 'field', 'care', 'forge', 'village', 'shop', 'library', 'home', 'food', 'market'].map((id) => (
+            {mapRooms.map((id) => (
               <span key={id}>
-                {labels[id]} {staff[id]} {id === room ? '◆' : ''}
+                {labels[id]} {id === 'market' ? 'Sori' : staff[id]} {id === room ? '◆' : ''}
               </span>
             ))}
           </div>
           <p>{t('Qua cầu phía đông để đến chợ ven sông.', 'Cross the eastern bridge to reach the market.')}</p>
           {route('market')}{route('kitchen')}
-          {chapters.map(([name], i) => (
+          {chapters.slice(0, maxChapter + 1).map(([name], i) => (
             <p key={name}>
-              {stage >= i * 10 && game.level >= 1 + i * 5 ? '◆' : '◇'} {name} · Lv {i * 5 + 1}
+              {stage >= i * 10 && game.level >= 1 + i * 5 && (i < 5 || p.act2 || stage > 50) ? '◆' : '◇'} {name} · Lv {i * 5 + 1}
             </p>
           ))}
+          {stage >= 50 && !p.act2 && (
+            <p>◇ {t('Phần II · Gặp Auren ở thư viện (Lv 26)', 'Act II · Visit Auren at the library (Lv 26)')}</p>
+          )}
         </>
       );
+    }
     if (dialog === 'journal' || dialog === 'board')
       return (
         <>
@@ -494,7 +557,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           <p>
             {t(
               'WASD di chuyển · Shift chạy · E tương tác · Space đánh · Q né · 1 đánh · 2 đỡ · 3 tuyệt kỹ · 4 hồi máu.',
-              'WASD move · Shift run · E interact · Space attack · Q dodge · 1 attack · 2 block · 3 skill · 4 heal.',
+              'WASD move · Shift run · E interact · Space attack · Q dodge · 1 attack · 2 guard · 3 skill · 4 heal.',
             )}
           </p>
           {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
@@ -513,12 +576,17 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 : t('Chia sẻ vị trí game với đội', 'Show game position to team'),
               () => share(!online),
             )}
+          <button data-sfx="toggle" aria-pressed={audioState.masterOn} onClick={() => audio.toggleMaster()}>
+            {t('Âm thanh chính: ', 'Master sound: ') + (audioState.masterOn ? t('Bật', 'On') : t('Tắt', 'Off'))}
+          </button>
           {button(t('Nhạc nền: ', 'Music: ') + (audioState.bgmOn ? t('Bật', 'On') : t('Tắt', 'Off')), () => audio.setBgm(!audioState.bgmOn))}
           {button(t('Hiệu ứng & môi trường: ', 'SFX & ambient: ') + (audioState.sfxOn ? t('Bật', 'On') : t('Tắt', 'Off')), () => audio.setSfx(!audioState.sfxOn))}
           {button(
             t('Âm lượng: ', 'Volume: ') +
               (audioState.volume < 0.45 ? t('Nhỏ', 'Low') : audioState.volume < 0.85 ? t('Vừa', 'Medium') : t('Lớn', 'High')),
             () => audio.cycleVolume(),
+            false,
+            'toggle',
           )}
           {p.battle && cmd(t('Rút lui', 'Retreat'), 'retreat', '')}
         </>
@@ -526,12 +594,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'routes')
       return (
         <>
-          {chapters.map(([name], i) =>
+          {chapters.slice(0, maxChapter + 1).map(([name], i) =>
             <button key={name} disabled={i === fieldRegion || stage < i * 10 || game.level < i * 5 + 1 || !!p.battle || (i >= 5 && !p.act2 && stage <= 50)} onClick={() => {
               io.current.visit(i);
               talk('');
             }}>
-              {(i >= 5 ? '★ ' : '') + name + ' · Lv ' + (1 + i * 5)}
+              {(i === fieldRegion ? '◆ ' : i >= 5 ? '★ ' : '') + name + ' · Lv ' + (1 + i * 5)}
             </button>,
           )}
         </>
@@ -539,6 +607,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'memory')
       return (
         <>
+          <p>{t('Trang ký ức', 'Memory pages')} · {(p.memories || []).length}/{p.act2 || stage > 50 ? 8 : 5}</p>
           <TypeText text={notes[fieldRegion] || chapters[fieldRegion][2]} npc="memory" />
           {p.memories?.includes(fieldRegion)
             ? <p>✓ {t('Đã lưu vào Biên niên sử', 'Saved to Chronicle')}</p>
@@ -631,6 +700,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 <button disabled={busy || locked} onClick={() => {
                   if (stage % 10 !== 3) return talk('briefing');
                   io.current.region = null;
+                  if (!game.unavailable?.includes('fight')) audio.playSfx('chest');
                   act('fight', 'story');
                   talk('treasure');
                 }}>
@@ -639,7 +709,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </>
             )
           )}
-          {!p.battle && button(t('Đấu tập · 0 sinh lực', 'Practice · 0 energy'), () => talk('spar'))}
+          {!p.battle && button(t('Đấu tập · 0 năng lượng', 'Practice · 0 energy'), () => talk('spar'))}
           {link('adventure', t('Chơi theo lượt & nhật ký', 'Turn-based mode & journal'))}
         </>
       );
@@ -647,6 +717,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog === 'treasure')
       return (
         <>
+          {busy && <p role="status">{t('Đang mở rương…', 'Opening chest…')}</p>}
           <p>{chapter[4]}</p>
           {needsChoice && (
             <>
@@ -657,16 +728,24 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {p.choices[region] && <p>{chapter[p.choices[region] === 'listen' ? 6 : 5]}</p>}
         </>
       );
-    if (dialog === 'win')
+    if (dialog === 'win') {
+      const petOrder = ['ember', 'moss', 'lumi', 'astra', 'clover'];
+      const rescuedPet = stage > 0 && stage <= 50 && stage % 10 === 8
+        ? pLore[petOrder[(Math.floor(stage / 10) + 1) % 5]]
+        : null;
+      const act2Bonus = stage > 50 && stage % 10 === 8;
       return (
         <>
           <p>
             {t('Chiến thắng', 'Victory')} · +{game.delta} ◉ · +1 {t('gỗ', 'wood')}
           </p>
+          {rescuedPet && <p className="vt-note">♥ {rescuedPet.name} — {rescuedPet.rescue}</p>}
+          {act2Bonus && <p className="vt-note">✦ {t('Đồng hành tiếp sức · +3 gỗ · +10 ◉', 'Companion rallied · +3 wood · +10 ◉')}</p>}
           <p>{stage > 0 && stage % 10 === 0 ? chapters[stage / 10 - 1][7] : objective}</p>
           {(stage === 50 || stage === 80) && link('adventure', t('Đoạn kết', 'Ending'))}
         </>
       );
+    }
     if (dialog === 'loss')
       return (
         <p>
@@ -713,22 +792,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         <p>{t('Không tải được ảnh bản đồ. Kiểm tra kết nối rồi thử lại.', 'The map image could not load. Check the connection and retry.')}</p>
         {button(t('Tải lại ảnh', 'Reload images'), () => window.location.reload())}
       </>;
-    if (dialog === 'Hana' && room !== 'food')
-      return (
-        <>
-          {route('kitchen')}{route('market')}
-          <p>{t('Chọn ngân sách, mục tiêu, chế độ ăn và thực phẩm cần tránh.', 'Choose your budget, goals, diet and foods to avoid.')}</p>
-          {link('food', t('Gợi ý món ăn', 'Food recommendations'))}
-          {button(t('Sổ sức khỏe', 'Wellness journal'),book)}
-        </>
-      );
     if (dialog === 'Minh' || dialog === 'Mother' || dialog === 'Visitor' || dialog === 'Sori') {
       const soriBond = p.bonds?.Sori || 0;
+      const shownSoriTier = bondView === '2' && soriBond >= 3 ? 2 : soriBond;
       const canBond2 = dialog === 'Sori' && soriBond === 0 && (p.fruitSorted || 0) >= 3 && (stage >= 20 || (p.activeDays || 0) >= 7);
       const canBond3 = dialog === 'Sori' && soriBond === 2 && (stage >= 40 || (p.activeDays || 0) >= 14);
       const text =
-        dialog === 'Sori' && soriBond >= 2
-          ? bondLore.Sori[soriBond]
+        dialog === 'Sori' && shownSoriTier >= 2
+          ? bondLore.Sori[shownSoriTier]
           : fam[dialog];
       return (
         <>
@@ -738,6 +809,10 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               <p>
                 {t('Trái cây đã phân loại đúng', 'Fresh fruit sorted')}: {p.fruitSorted || 0}
               </p>
+              {soriBond >= 3 && button(
+                bondView === '2' ? t('Quay lại Hồi 3', 'Back to Act 3') : t('Xem lại Hồi 2', 'Replay Act 2'),
+                () => setBondView(bondView === '2' ? '' : '2'),
+              )}
               {canBond2 && cmd(t('Tâm sự cùng Sori · Hồi 2 (+20 EXP · +2 gỗ)', 'Hear Sori’s story · Act 2 (+20 XP · +2 wood)'), 'bond', 'Sori:2')}
               {canBond3 && cmd(t('Kết thân sâu sắc · Hồi 3 (+30 EXP · +20 ◉)', 'Deepen bond · Act 3 (+30 XP · +20 ◉)'), 'bond', 'Sori:3')}
               {button(labels.produce, () => talk('produce'))}
@@ -751,21 +826,27 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       );
     }
     if (who) {
+      const relicNames = t(['Đồng', 'Ngọc', 'Lam', 'Tử tinh', 'Hoàng kim'], ['Bronze', 'Jade', 'Azure', 'Amethyst', 'Gold']);
       const bondTier = p.bonds?.[dialog] || 0;
+      const shownTier = bondView === '2' && bondTier >= 3 ? 2 : bondTier;
       const isFriend = !!p.friends?.[dialog];
       const canBond2 = isFriend && bondTier === 0 && (stage >= 20 || (p.activeDays || 0) >= 7);
       const canBond3 = bondTier === 2 && (stage >= 40 || (p.activeDays || 0) >= 14);
       const primaryLine =
         dialog === 'Auren' && fam.prestigeNote && l === 5 && bondTier === 0
           ? fam.prestigeNote.Auren
-          : bondTier >= 2 && bondLore[dialog]?.[bondTier]
-            ? bondLore[dialog][bondTier]
+          : shownTier >= 2 && bondLore[dialog]?.[shownTier]
+            ? bondLore[dialog][shownTier]
             : isFriend
               ? conversations[dialog] + ' ♥'
               : words[dialog];
       return (
         <>
           <TypeText text={primaryLine} npc={dialog} />
+          {bondTier >= 3 && bondLore[dialog]?.[2] && button(
+            bondView === '2' ? t('Quay lại Hồi 3', 'Back to Act 3') : t('Xem lại Hồi 2', 'Replay Act 2'),
+            () => setBondView(bondView === '2' ? '' : '2'),
+          )}
           {dialog === 'Lyra' && !p.quests.includes('check') && button(t('Điểm danh · +10 EXP và bình hồi phục', 'Check in · +10 XP and a tonic'), () => talk('checkin'))}
           {canBond2 && bondLore[dialog] && cmd(t('Tâm sự chuyện xưa · Hồi 2 (+20 EXP · +2 gỗ)', 'Hear past story · Act 2 (+20 XP · +2 wood)'), 'bond', dialog + ':2')}
           {canBond3 && bondLore[dialog] && cmd(t('Lời hứa đồng hành · Hồi 3 (+30 EXP · +20 ◉)', 'Shared promise · Act 3 (+30 XP · +20 ◉)'), 'bond', dialog + ':3')}
@@ -783,7 +864,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {dialog === 'Auren' && button(t('Xem hành trình sức khỏe','View wellness journey'),book)}
           {dialog === 'Bram' && <p>{t('Hoàn thành kế hoạch 4 ngày trong tuần để nhận 4 gỗ.', 'Follow your plan on 4 days this week for 4 wood.')} · {p.planDays?.length||0}/4</p>}
           {dialog === 'Milo' && <p>{t('Đổi xu từ rương ngày lấy trang bị hoặc ghé tủ đồ.', 'Spend daily chest coins on gear or visit the wardrobe.')}</p>}
-          {jobs[dialog] && staff[room] === dialog && mission(dialog)}
+          {jobs[dialog] && (staff[room] === dialog || dialog === 'Lyra' || dialog === 'Hana') && mission(dialog)}
           {dialog === 'Auren' && (
             <>
               {l === 0 && cmd(t('Nhận nhiệm vụ', 'Accept quest'), 'lantern', 'accept')}
@@ -807,7 +888,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 .map((i) => {
                   const cost = i * (80 - 5 * game.guild.village.market);
                   return cmd(
-                    t('Mua bảo vật ', 'Buy relic ') + i + ' · ' + cost + ' ◉',
+                    t('Mua ', 'Buy ') + relicNames[i] + ' · ' + cost + ' ◉',
                     'buy',
                     i,
                     game.coins < cost,
@@ -817,7 +898,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 .filter((i) => i > 0)
                 .map((i) =>
                   cmd(
-                    t('Bán bảo vật ', 'Sell relic ') + i + ' · +' + 15 * i + ' ◉',
+                    t('Bán ', 'Sell ') + relicNames[i] + ' · +' + 15 * i + ' ◉',
                     'sell',
                     i,
                     p.gear === i || p.skin === i || !!p.battle,
@@ -828,16 +909,16 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {dialog === 'Bram' && (
             <>
               <p>
-                {p.wood} {t('gỗ', 'wood')}
+                {p.wood} 🪵 {t('gỗ', 'wood')}
               </p>
               {[1, 2, 3, 4].map((i) => {
                 const owned = p.loot.includes(i);
                 return cmd(
-                  (owned ? t('Phân rã', 'Salvage') : t('Rèn', 'Forge')) +
-                    ' ' +
-                    i +
+                  (owned ? t('Phân rã ', 'Salvage ') : t('Rèn ', 'Forge ')) +
+                    relicNames[i] +
                     ' · ' +
-                    (owned ? '+' + 2 * i : '−' + 4 * i),
+                    (owned ? '+' + 2 * i : '−' + 4 * i) +
+                    ' 🪵',
                   'forge',
                   i,
                   !!p.battle || (owned ? p.gear === i || p.skin === i : p.wood < 4 * i),
@@ -871,6 +952,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           )}
           {dialog === 'Hana' && (
             <>
+              {room !== 'food' && <>{route('kitchen')}{route('market')}</>}
               {cmd(
                 t('Nấu súp · −1 gỗ +1 ⚡', 'Cook soup · −1 wood +1 ⚡'),
                 'cook',
@@ -952,7 +1034,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       </aside>}
       <div className="lan-stage">
         <div ref={mount} />
-        <div className="lan-hero" ref={hero} onClick={fighting ? undefined : book} style={{pointerEvents: fighting ? 'none' : 'auto', cursor:'pointer', minHeight: '9%'}}>
+        <div className="lan-hero" ref={hero} onClick={fighting || !items?.skin ? undefined : book} style={{pointerEvents: fighting || !items?.skin ? 'none' : 'auto', cursor: items?.skin ? 'pointer' : 'default', minHeight: '9%'}}>
           {items?.skin && <Hero playerName={name} items={items} />}
         </div>
       </div>
@@ -977,6 +1059,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             moves.map(([code, key, label], i) => (
               <button
                 key={code}
+                data-sfx="action"
                 className="lan-combat"
                 aria-label={label + ' · ' + key}
                 disabled={combat.submitted || (i >= 3 && combat.cooldown > 0)}
@@ -1001,7 +1084,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <span>WASD · Shift</span>
           )}
           {!fighting && (
-            <button className="lan-action" disabled={!near} onClick={() => io.current.interact?.()}>
+            <button data-sfx="action" className="lan-action" disabled={!near} onClick={() => io.current.interact?.()}>
               <kbd>E</kbd>
               <span>
                 {labels[near] ||
@@ -1029,24 +1112,36 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             </button>
           ))}
           {online &&
-            <button onClick={() => {
+            <button aria-label={t('Vẫy tay', 'Wave')} onClick={() => {
               io.current.wave = Date.now() + 3000;
-            }}>✋</button>}
+            }}>
+              <span className="lan-ico" aria-hidden="true">✋</span>
+            </button>}
           <button
+            data-sfx="toggle"
             aria-label={t('Âm thanh', 'Sound')}
             aria-pressed={audioState.masterOn}
             onClick={() => audio.toggleMaster()}
           >
-            <PixelIcon name={audioState.masterOn ? 'sound' : 'mute'} size={20} />
+            <span className="lan-ico" aria-hidden="true">
+              <PixelIcon name={audioState.masterOn ? 'sound' : 'mute'} size={20} />
+            </span>
           </button>
         </div>
       </div>
       {dialog && (
-        <div className="lan-shade">
-          <div role="dialog" aria-label={head} className="lan-dialog">
+        <div className="lan-shade" onClick={(e) => { if (e.target === e.currentTarget) talk(''); }}>
+          <div ref={dialogRef} role="dialog" aria-label={head} className="lan-dialog">
             <header className="lan-dialog-head">
               <div className="lan-head-id">
-                <Portrait id={dialog} size={40} />
+                <Portrait
+                  id={dialog === 'checkin' || dialog === 'restNote' || dialog === 'tree'
+                    ? 'Lyra'
+                    : dialog === 'gardenBook'
+                      ? 'Auren'
+                      : dialog}
+                  size={40}
+                />
                 <h3>{head}</h3>
               </div>
               <button className="lan-x" aria-label={t('Đóng', 'Close')} onClick={() => talk('')}>

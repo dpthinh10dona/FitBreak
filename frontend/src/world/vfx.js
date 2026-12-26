@@ -9,6 +9,7 @@ export function createVfx() {
   let rings = [];
   let shakeTime = 0;
   let shakeMag = 0;
+  let shakeDuration = 160;
   let hitFlash = 0;
   let bossKnock = 0;
   let lastEnemy = null;
@@ -35,13 +36,18 @@ export function createVfx() {
     hitFlash = 0;
     bossKnock = 0;
     shakeTime = 0;
+    shakeMag = 0;
+    shakeDuration = 160;
     afterimages = [];
     slashes = [];
     rings = [];
   }
 
   function addShake(mag, ms = 160) {
-    shakeMag = Math.max(shakeMag, mag);
+    if (shakeTime <= 0 || mag >= shakeMag) {
+      shakeMag = mag;
+      shakeDuration = ms;
+    }
     shakeTime = Math.max(shakeTime, ms);
   }
 
@@ -172,7 +178,10 @@ export function createVfx() {
 
   function update(dtMs, reduced) {
     const dt = dtMs / 1000;
-    if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dtMs);
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dtMs);
+      if (shakeTime === 0) shakeMag = 0;
+    }
     if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - dtMs);
     bossKnock *= Math.pow(0.05, dt * 3.5);
     if (bossKnock < 0.1) bossKnock = 0;
@@ -203,7 +212,10 @@ export function createVfx() {
       r.life += dt;
       return r.life < r.max;
     });
-    if (reduced) shakeTime = 0;
+    if (reduced) {
+      shakeTime = 0;
+      shakeMag = 0;
+    }
   }
 
   function stepDust(x, y, running) {
@@ -223,7 +235,7 @@ export function createVfx() {
 
   function getShake() {
     if (shakeTime <= 0) return [0, 0];
-    const amp = shakeMag * (shakeTime / 180);
+    const amp = shakeMag * (shakeTime / Math.max(1, shakeDuration));
     return [(Math.random() * 2 - 1) * amp, (Math.random() * 2 - 1) * amp];
   }
 
@@ -253,7 +265,7 @@ export function createVfx() {
         c.fillStyle = '#f5eee6';
         const r = 3 + phase * 5;
         c.beginPath();
-        c.arc(522 + Math.sin(t + i) * 4 + phase * 10, 224 - phase * 38, r, 0, Math.PI * 2);
+        c.arc(525 + Math.sin(t + i) * 4 + phase * 10, 198 - phase * 38, r, 0, Math.PI * 2);
         c.fill();
       }
       c.restore();
@@ -313,9 +325,9 @@ export function createVfx() {
     c.restore();
   }
 
-  function drawCombatUnder(c, arena, enemyX, enemyY, reduced) {
+  function drawCombatUnder(c, arena, enemyX, enemyY, reduced, maximum) {
     const n = arena.inputs.length;
-    const rage = arena.enemy * 2 <= (arena.maximum || 1);
+    const rage = arena.enemy * 2 <= (maximum || arena.maximum || 1);
 
     // Boss Rage aura beneath feet
     if (rage && !reduced) {

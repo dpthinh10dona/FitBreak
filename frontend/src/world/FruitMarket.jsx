@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { audio } from './audio';
 
 const scanner = import.meta.env.VITE_FOOD_SCANNER_URL;
@@ -17,9 +17,13 @@ export default function FruitMarket({ p, kitchen, cmd, route, t }) {
   const [failed, setFailed] = useState('');
   const { basket, stall } = p;
   const feedback = stall?.feedback;
+  const prevFeedbackRef = useRef(feedback);
   useEffect(() => {
-    if (feedback) audio.playSfx(feedback.correct ? 'fruitOk' : 'fruitBad');
-  }, [feedback]);
+    if (!kitchen && feedback && feedback !== prevFeedbackRef.current) {
+      audio.playSfx(feedback.correct ? 'fruitOk' : 'fruitBad');
+    }
+    prevFeedbackRef.current = feedback;
+  }, [feedback, kitchen]);
   if (!stall || !basket) return <p>{t('Chợ chưa sẵn sàng.', 'Market unavailable.')}</p>;
   const names = { apple:t('Táo','Apple'), banana:t('Chuối','Banana'), orange:t('Cam','Orange') };
   const id = stall.card || feedback?.card;

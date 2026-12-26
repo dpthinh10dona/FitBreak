@@ -61,7 +61,8 @@ export function guide(game, room, tracked, t, chapter, playerName) {
   if (l === 1) return destination('shop', 'Milo', t('Nhận kiếm từ Milo', 'Take the sword from Milo'));
   if (l === 3) return destination('field', 'crystal', t('Nhặt tinh thể', 'Collect the crystal'));
   if (l === 4) return destination('village', 'Auren', t('Đưa tinh thể cho Auren', 'Give Auren the crystal'));
-  const region = Math.min(7, Math.floor(stage / 10));
+  const maxChapter = p.act2 || stage > 50 ? 7 : 4;
+  const region = Math.min(maxChapter, Math.floor(stage / 10));
   if (l === 5) {
     title = chapter;
     step = stage % 10 + 1;
@@ -69,7 +70,12 @@ export function guide(game, room, tracked, t, chapter, playerName) {
     if ((stage === 50 && !p.act2) || stage >= 80) {
       if (!p.battle) {
         step = 10;
-        return destination('library', 'books', t('Đọc đoạn kết', 'Read the ending'));
+        if (stage === 50 && !p.act2 && game.level >= 26) {
+          return destination('library', 'Auren', t('Gặp Auren mở Phần II', 'Speak with Auren to start Act II'));
+        }
+        return destination('library', 'books', stage === 50 && !p.act2
+          ? t('Đọc đoạn kết · Đạt cấp 26 để mở Phần II', 'Read the ending · Reach Lv 26 for Act II')
+          : t('Đọc đoạn kết', 'Read the ending'));
       }
     }
   }

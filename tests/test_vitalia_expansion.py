@@ -102,3 +102,113 @@ def test_beacon_accepts_act2_fields(monkeypatch):
     for room in ("field5", "field6", "field7"):
         res = router.nearby(router.Beacon(room=room, x=200, y=180), SimpleNamespace(user_id="u1"))
         assert res == []
+
+
+@pytest.mark.parametrize("job", ["warrior", "guardian", "healer", "mage", "ranger"])
+def test_all_classes_clear_act2_at_unlock_levels(job):
+    s = fresh()
+    p = s["player"]
+    p.update(stage=50, xp=2500, energy=5, loot=[0, 1, 2, 3, 4], gear=4, rank=0,
+             job=job, path="power", pet="ember", pets=["ember", "moss", "lumi", "astra", "clover"],
+             choices=["light"] * 5, act2=True)
+    for stage_target, lv in ((60, 26), (70, 31), (80, 36)):
+        p["xp"] = max(p["xp"], (lv - 1) * 100)
+        while p["stage"] < stage_target:
+            p["energy"] = 5
+            if p["stage"] % 10 == 4 and len(p["choices"]) == p["stage"] // 10:
+                play(s, "choice", "light")
+            before_wood = p["wood"]
+            res = play(s, "fight", "story")
+            if p["battle"]:
+                win = play(s, "turn", "auto")
+                assert win["result"] == "win", f"{job} lost stage {p['stage'] + 1} at lv {lv}"
+                if p["stage"] in (58, 68, 78):
+                    # Rescue fallback: +1 win wood +3 fallback wood, +10 fallback coins
+                    assert p["wood"] == before_wood + 4
+                    assert win["delta"] == 18
+            else:
+                assert res["result"] == "treasure"
+        title = str(stage_target // 10)
+        assert title in p["titles"] and p["title"] == title
+    assert p["stage"] == 80 and {"6", "7", "8"}.issubset(p["titles"])
+
+
+def test_act2_story_and_memory_gating_and_combat_rules():
+    from api.app.services.vitalia import turn
+
+    s = fresh()
+    p = s["player"]
+    p.update(stage=50, xp=2500, energy=5, loot=[0, 1, 2, 3, 4], gear=4,
+             job="warrior", path="power", pet="ember", pets=["ember"], choices=["light"] * 5)
+    # Stage 51 requires explicit act2 action
+    with pytest.raises(ValueError):
+        play(s, "fight", "story")
+    # Memory 5 requires act2 or stage > 50
+    with pytest.raises(ValueError):
+        play(s, "memory", "5")
+    play(s, "act2")
+    assert p["act2"] is True
+    play(s, "memory", "5")
+    assert 5 in p["memories"]
+    assert play(s, "fight", "story")["result"] == "fight"
+
+    # Region 5: guardian skill should NOT trigger the shield cooldown reduction on cast turn
+    p["job"] = "guardian"
+    p["battle"] = dict(mode="story", stage=51, hp=200, enemy=500, maximum=500,
+                       region=5, turn=1, cooldown=0, log=[],
+                       stats=dict(hp=200, attack=20, defense=10, skill=20))
+    turn(p, "skill")
+    assert p["battle"]["cooldown"] == 3  # 4 -> 3 (no extra -1 from skill's guard)
+    turn(p, "shield")
+    assert p["battle"]["cooldown"] == 1  # 3 -> 2 (shield) -> 1 (end of turn)
+
+    # Region 4: enemy rage (+10 incoming) and player bonus evaluate pre-damage consistently
+    p["job"] = "warrior"
+    p["battle"] = dict(mode="story", stage=41, hp=200, enemy=51, maximum=100,
+                       region=4, turn=1, cooldown=0, log=[],
+                       stats=dict(hp=200, attack=20, defense=10, skill=20))
+    turn(p, "attack")
+    # Pre-damage 51 > 50 -> NOT raged: hit=20, incoming=max(1, 11+41-10)=42 (no +10)
+    assert p["battle"]["log"][-1] == [1, "attack", 20, 42]
+    # Pre-damage 31 <= 50 -> raged: hit=20 + 20//2 = 30, incoming=42 + 10 = 52
+    turn(p, "attack")
+    assert p["battle"]["log"][-1] == [2, "attack", 30, 52]
+
+
+def test_bond_via_active_days_malformed_inputs_and_sori_sort_flow():
+    from api.app.services.vitalia_market import ANSWERS
+
+    s = fresh()
+    p = s["player"]
+    # Malformed bond and errand inputs raise ValueError cleanly
+    for bad in ("", "Hana", "Hana:", "Hana:1", "Hana:2:extra", "Unknown:2"):
+        with pytest.raises(ValueError):
+            play(s, "bond", bad)
+    for bad in ("", "Hana", "Hana:accept:extra", "Hana:bad"):
+        with pytest.raises(ValueError):
+            play(s, "errand", bad)
+
+    # Sort 3 fruits correctly via market flow, then bond Sori using activeDays=7
+    for _ in range(3):
+        play(s, "drawFruit")
+        card = p["stall"]["card"]
+        _, answer = ANSWERS[card]
+        play(s, "sortFruit", f"{card}:{answer}")
+    assert p["fruitSorted"] == 3
+    p["activeDays"] = 7
+    play(s, "bond", "Sori:2")
+    assert p["bonds"]["Sori"] == 2 and p["friends"]["Sori"] == 1
+    with pytest.raises(ValueError):
+        play(s, "bond", "Sori:3")
+    p["activeDays"] = 14
+    assert play(s, "bond", "Sori:3")["delta"] == 20
+    assert p["bonds"]["Sori"] == 3
+
+
+def test_season_title_not_duplicated():
+    s = fresh()
+    p = s["player"]
+    p["seasonDays"] = 12
+    p["titles"] = [p["season"]]
+    assert play(s, "season")["delta"] == 100
+    assert p["titles"].count(p["season"]) == 1

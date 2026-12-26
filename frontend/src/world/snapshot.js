@@ -5,7 +5,7 @@ export function readSnapshot(data, previous, owner) {
   const player = { ...data.player };
   const samePlayer = previous?.owner === owner ? previous.player : null;
   const unavailable = Object.keys(villageFields).filter(action => player[villageFields[action]] == null);
-  for (const [key, fallback] of Object.entries({ lantern: 0, decor: 0, errands: {}, memories: [], friends: {} })) {
+  for (const [key, fallback] of Object.entries({ lantern: 0, decor: 0, errands: {}, memories: [], friends: {}, bonds: {}, act2: false, fruitSorted: 0, choices: [] })) {
     player[key] ??= samePlayer?.[key] ?? fallback;
   }
   const xpGain = samePlayer ? Math.max(0, player.xp - samePlayer.xp) : 0;

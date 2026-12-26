@@ -124,3 +124,96 @@ def test_practice_never_generates_currency_or_energy():
     assert result["result"] == "practice" and result["delta"] == 0
     assert not any(p[k] for k in ("wins", "wood", "stage", "energy", "xp"))
     assert p["battle"] is None
+
+
+def test_retreat_and_loss_preserve_buffs_until_victory():
+    s = world()
+    p = s["player"]
+    play(s, "quest", "check")
+    play(s, "meal", "rice")
+    p["compote"] = True
+    assert p["packed"] == "rice" and p["compote"] and p["tonic"]
+
+    # Retreat preserves all three buffs and energy
+    play(s, "fight", "story")
+    assert p["battle"]["hp"] == 149
+    assert not p.get("packed") and not p.get("compote") and not p.get("tonic")
+    play(s, "retreat")
+    assert p["packed"] == "rice" and p["compote"] is True and p["tonic"] is True
+    assert p["energy"] == 3
+
+    # Loss via turn preserves all three buffs and energy
+    p["stage"] = 49
+    p["xp"] = 2000  # lv 21 so stage 50 is allowed
+    play(s, "fight", "story")
+    for _ in range(50):
+        res = play(s, "turn", "attack")
+        if res["result"] == "loss":
+            break
+    assert p["battle"] is None
+    assert p["packed"] == "rice" and p["compote"] is True and p["tonic"] is True
+    assert p["energy"] == 3
+
+    # Loss via field replay preserves all three buffs
+    play(s, "fight", "story")
+    assert play(s, "field", "0" * 1200)["result"] == "loss"
+    assert p["packed"] == "rice" and p["compote"] is True and p["tonic"] is True
+
+    # Victory consumes all three buffs
+    p["stage"] = 0
+    play(s, "fight", "story")
+    assert play(s, "turn", "auto")["result"] == "win"
+    assert "packed" not in p and "compote" not in p and "tonic" not in p
+
+
+def test_market_fruit_diversity_and_midnight_rollover():
+    from api.app.services.vitalia_market import ANSWERS
+
+    s = world()
+    p = s["player"]
+    # Each 3-card block offers apple, banana, and orange exactly once
+    for block in range(4):
+        seen = set()
+        for _ in range(3):
+            play(s, "drawFruit")
+            card = p["stall"]["card"]
+            fruit, answer = ANSWERS[card]
+            assert fruit not in seen
+            seen.add(fruit)
+            play(s, "sortFruit", f"{card}:{answer}")
+        assert seen == {"apple", "banana", "orange"}
+
+    # Unanswered card is cleared on midnight rollover
+    tomorrow(s)
+    play(s, "drawFruit")
+    assert p["stall"].get("card")
+    tomorrow(s)
+    assert "card" not in p["stall"] and p["stall"]["used"] == []
+
+
+def test_guild_raid_allowed_post_boss_defeat():
+    s = world()
+    p, g = s["player"], s["guild"]
+    # Defeat boss on day 1 with low hp remaining
+    g.update(maximum=400, hp=10, victories=0, board={})
+    play(s, "raid")
+    assert g["hp"] == 0 and g["victories"] == 1
+    assert p["alias"] in g["board"]
+    tomorrow(s)
+
+    # Same player can complete daily guild quest post-defeat with 0 boss damage
+    before_xp, before_wood = p["xp"], p["wood"]
+    play(s, "raid")
+    assert "guild" in p["quests"]
+    assert p["xp"] == before_xp + 10 and p["wood"] == before_wood + 2
+    assert g["hp"] == 0 and g["victories"] == 1
+
+    # A different player raiding post-defeat gets quest credit without empty board claim access
+    other = dict(day=s["day"], active=1, coins=0, team=1, player={}, guild=g,
+                 trained=False, pause=False, rest=True)
+    play(other, "sync")
+    play(other, "raid")
+    assert "guild" in other["player"]["quests"]
+    assert other["player"]["wood"] == 2
+    assert other["player"]["alias"] not in g["board"]
+    assert g["victories"] == 1

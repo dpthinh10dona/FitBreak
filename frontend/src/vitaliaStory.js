@@ -21,8 +21,8 @@ export function chronicle(t, playerName) {
         'The lantern reveals a tunnel. Children follow its glow back to the village.',
       ),
       t(
-        `${name} áp tai vào đất. Tiếng khóc là tiếng sói con. Bạn đào một lối nhỏ cho nó về với mẹ.`,
-        `With an ear to the earth, ${name} can hear a wolf cub crying. You dig a way back to its mother.`,
+        `${name} áp tai vào đất. Tiếng khóc là tiếng sói con. ${name} đào một lối nhỏ cho nó về với mẹ.`,
+        `With an ear to the earth, ${name} ${playerName ? 'hears' : 'hear'} a wolf cub crying and ${playerName ? 'digs' : 'dig'} a way back to its mother.`,
       ),
       t(
         'Lớp gai đen trên sừng sói rụng xuống. Lần đầu sau ba mùa hạn, nước chảy về ruộng. Một chiếc thuyền giấy trôi ngược dòng.',
@@ -49,7 +49,7 @@ export function chronicle(t, playerName) {
         `${name} hang${playerName ? "s" : ""} the lamp from the mast. One by one the boats find each other.`,
       ),
       t(
-        `${name} đếm nhịp chuông. Trong quãng lặng giữa hai tiếng ngân, bạn nghe thấy chốt đập kẹt dưới đá.`,
+        `${name} đếm nhịp chuông. Trong quãng lặng giữa hai tiếng ngân, ${name} nghe thấy chốt đập kẹt dưới đá.`,
         `Between two chimes ${name} hear${playerName ? "s" : ""} a latch caught under a stone.`,
       ),
       t(
@@ -105,7 +105,7 @@ export function chronicle(t, playerName) {
         `${name} guide${playerName ? "s" : ""} the group into a cave. They braid coats into a rope to rescue the bear.`,
       ),
       t(
-        `${name} cảm thấy sợi dây chùng theo từng cơn gió. Bạn chờ đúng nhịp để gỡ chân gấu.`,
+        `${name} cảm thấy sợi dây chùng theo từng cơn gió và chờ đúng nhịp để gỡ chân gấu.`,
         `The wire gives with each gust. ${name} wait${playerName ? "s" : ""} for the right moment to free the paw.`,
       ),
       t(
@@ -121,11 +121,11 @@ export function chronicle(t, playerName) {
         'Beyond the lava, Mother sleeps. Each breath feeds the furnace a little light from her chest.',
       ),
       t(
-        `Rồng Tro chìa ra một vòng xích vừa cổ tay ${name}. “Đến lượt con rồi.” Chiếc đèn trong tay bạn bỗng nặng trĩu.`,
+        `Rồng Tro chìa ra một vòng xích vừa cổ tay ${name}. “Đến lượt con rồi.” Chiếc đèn trong tay ${name} bỗng nặng trĩu.`,
         `The dragon offers a shackle shaped to ${playerName ? name + "’s" : "your"} wrist. “Your turn.” The lantern suddenly feels heavy.`,
       ),
       t(
-        `${name} mở đèn. Hạt cây đã nứt vỏ. Bạn có thể giơ nó lên cao hoặc đặt nó xuống đất.`,
+        `${name} mở đèn. Hạt cây đã nứt vỏ. ${name} có thể giơ nó lên cao hoặc đặt nó xuống đất.`,
         `Inside the lamp, the seed has split. ${name} can hold it high or lay it in the earth.`,
       ),
       t(
@@ -305,7 +305,7 @@ export function petStories(t, playerName) {
       name: t('Clover · Thỏ tuyết hiền lành', 'Clover · Snowfield Rabbit'),
       rescue: t(
         `Nép dưới lớp tuyết ở Đèo Lặng Gió, chú thỏ trắng run nhẹ rồi nằm ngoan trong lòng bàn tay ${name}, sưởi ấm cả đôi tay cóng.`,
-        `Tucked beneath Stillwind snow, a tiny white rabbit trembles before curling safely in ${name}’s palms.`,
+        `Tucked beneath Stillwind snow, a tiny white rabbit trembles before curling safely in ${playerName ? name + '’s' : 'your'} palms.`,
       ),
       note: t('“Dịu dàng với chính mình cũng là một sức mạnh.”', '“Gentleness with yourself is its own strength.”'),
     },
@@ -347,7 +347,7 @@ export function trialLore(t) {
       title: t('Hang động ngày · Mạch rễ sâu', 'Daily dungeon · Deep root cavern'),
       desc: t(
         'Dưới lòng Cây Sinh Mệnh có những rễ cây giữ lại ký ức cũ. Mỗi ngày chỉ mở một lượt khám phá nhẹ nhàng để thu gỗ và bảo vật.',
-        'Beneath the Mother Tree old roots hold quiet memories. One gentle dive opens each day for wood and relics.',
+        'Beneath the Life Tree old roots hold quiet memories. One gentle dive opens each day for wood and relics.',
       ),
     },
     legend: {
@@ -375,138 +375,166 @@ export function npcBonds(t, playerName) {
   return {
     Auren: {
       2: t(
-        `Auren · “Trước mẹ ${name}, ta từng là Người giữ đèn. Ta nghĩ phải thức trắng mỗi đêm mới bảo vệ được làng — cho đến khi mẹ cháu cầm lấy chiếc đèn và bảo: ‘Bác nghỉ đi, đến phiên cháu.’ Từ đó ta hiểu, ánh đèn bền nhất khi biết truyền tay nhau.”`,
-        `Auren · “Before your mother, I was the keeper. I thought staying awake every night kept the village safe — until she took the lamp and said, ‘Rest now, it is my turn.’ That taught me light endures best when passed hand to hand.”`,
+        '“Trước mẹ cháu, ta từng là Người giữ đèn. Ta nghĩ phải thức trắng mỗi đêm mới bảo vệ được làng — cho đến khi mẹ cháu cầm lấy chiếc đèn và bảo: ‘Bác nghỉ đi, đến phiên cháu.’ Từ đó ta hiểu, ánh đèn bền nhất khi biết truyền tay nhau.”',
+        '“Before your mother, I was the keeper. I thought staying awake every night kept the village safe — until she took the lamp and said, ‘Rest now, it is my turn.’ That taught me light endures best when passed hand to hand.”',
       ),
       3: t(
-        `Auren · “Ta đã ghi tên ${name} vào trang đẹp nhất của Biên niên sử — không phải vì cháu đánh thắng bao nhiêu linh thú, mà vì cháu biết quay về làng mỗi ngày. Tối nay mình cùng thắp đèn ở thư viện nhé.”`,
-        `Auren · “I wrote ${name}’s name on the finest page of the chronicle — not for the beasts vanquished, but for returning gently each day. Tonight let us keep the library lamp lit together.”`,
+        `“Ta đã ghi tên ${name} vào trang đẹp nhất của Biên niên sử — không phải vì cháu đánh thắng bao nhiêu linh thú, mà vì cháu biết quay về làng mỗi ngày. Tối nay mình cùng thắp đèn ở thư viện nhé.”`,
+        `“I wrote ${playerName ? name + '’s' : 'your'} name on the finest page of the chronicle — not for the beasts vanquished, but for returning gently each day. Tonight let us keep the library lamp lit together.”`,
       ),
     },
     Bram: {
       2: t(
-        'Bram · “Nói nhỏ nhé: thanh kiếm Milo đưa cháu hồi đầu là do mẹ cháu nhờ ta rèn từ mảnh quặng sao rơi sau vườn. Bà dặn rèn nhẹ tay thôi — ‘Để con cầm không bị nặng vai.’ Ta cứ nhớ mãi câu ấy.”',
-        'Bram · “Between us: the blade Milo handed you was forged by me from star ore your mother found behind the garden. She told me to keep it light — ‘So my child’s shoulders won’t ache.’ I never forgot that.”',
+        '“Nói nhỏ nhé: thanh kiếm Milo đưa cháu hồi đầu là do mẹ cháu nhờ ta rèn từ mảnh quặng sao rơi sau vườn. Bà dặn rèn nhẹ tay thôi — ‘Để con cầm không bị nặng vai.’ Ta cứ nhớ mãi câu ấy.”',
+        '“Between us: the blade Milo handed you was forged by me from star ore your mother found behind the garden. She told me to keep it light — ‘So my child’s shoulders won’t ache.’ I never forgot that.”',
       ),
       3: t(
-        'Bram · “Lò rèn cũng phải có lúc nguội than thì thép mới dẻo. Người cũng vậy. Khi nào mỏi tay, cứ ghé ngồi bên đống lửa với ta một lát, không cần rèn gì cả.”',
-        'Bram · “Even a forge needs cool embers so steel stays supple. People are no different. Whenever your arms tire, come sit by the hearth with me — no hammering required.”',
+        '“Lò rèn cũng phải có lúc nguội than thì thép mới dẻo. Người cũng vậy. Khi nào mỏi tay, cứ ghé ngồi bên đống lửa với ta một lát, không cần rèn gì cả.”',
+        '“Even a forge needs cool embers so steel stays supple. People are no different. Whenever your arms tire, come sit by the hearth with me — no hammering required.”',
       ),
     },
     Milo: {
       2: t(
-        'Milo · “Ta giữ giùm mẹ cháu không chỉ mỗi thanh kiếm, mà cả một túi hạt giống nhỏ. Bà bảo bán đồ gì cũng được, miễn đừng bán rẻ giấc ngủ và bữa sáng của mình. Nghe buồn cười mà đúng phết đấy!”',
-        'Milo · “Your mother left me more than that blade — she left a pouch of seeds. She said sell whatever you must, just never trade away your sleep or breakfast. Sounds funny, turns out it’s gold!”',
+        '“Ta giữ giùm mẹ cháu không chỉ mỗi thanh kiếm, mà cả một túi hạt giống nhỏ. Bà bảo bán đồ gì cũng được, miễn đừng bán rẻ giấc ngủ và bữa sáng của mình. Nghe buồn cười mà đúng phết đấy!”',
+        '“Your mother left me more than that blade — she left a pouch of seeds. She said sell whatever you must, just never trade away your sleep or breakfast. Sounds funny, turns out it’s gold!”',
       ),
       3: t(
-        'Milo · “Tiệm Milo chẳng giàu nhất vùng, nhưng ai ghé cũng được gửi nhờ ít đồ và nghe chuyện vui. Cháu là khách ruột số một rồi đấy, lần sau nhớ lấy giá hữu nghị nhé!”',
-        'Milo · “Milo’s isn’t the richest shop around, yet every traveler leaves lighter than they came. You’re officially our favorite regular!”',
+        '“Tiệm Milo chẳng giàu nhất vùng, nhưng ai ghé cũng được gửi nhờ ít đồ và nghe chuyện vui. Cháu là khách ruột số một rồi đấy, lần sau nhớ lấy giá hữu nghị nhé!”',
+        '“Milo’s isn’t the richest shop around, yet every traveler leaves lighter than they came. You’re officially our favorite regular!”',
       ),
     },
     Hana: {
       2: t(
-        'Hana · “Cái công thức táo nấu cam trong sổ bếp là của mẹ cháu chỉ ta hồi năm hạn. Bà bảo không cần mâm cao cỗ đầy, chỉ một bát súp ấm đúng lúc là giữ được cả người thương ở lại.”',
-        'Hana · “That apple-orange compote recipe came from your mother during the dry year. She said you don’t need a grand feast — one warm bowl at the right hour keeps someone going.”',
+        '“Cái công thức táo nấu cam trong sổ bếp là của mẹ cháu chỉ ta hồi năm hạn. Bà bảo không cần mâm cao cỗ đầy, chỉ một bát súp ấm đúng lúc là giữ được cả người thương ở lại.”',
+        '“That apple-orange compote recipe came from your mother during the dry year. She said you don’t need a grand feast — one warm bowl at the right hour keeps someone going.”',
       ),
       3: t(
-        `Hana · “Bao giờ hành trình xong hẳn, ${name} kéo cả làng sang nhà bếp nhé! Ta nấu một nồi lớn nhất lịch sử Làng Ánh Đèn, cả mẹ cháu và bé Minh đều ngồi ăn khi cơm còn nóng hổi.”`,
-        `Hana · “When the road settles, bring the whole village to the kitchen! I’ll cook the biggest pot Lantern Village has ever seen — hot rice for you, Mother, and Minh.”`,
+        `“Bao giờ hành trình xong hẳn, ${name} kéo cả làng sang nhà bếp nhé! Ta nấu một nồi lớn nhất lịch sử Làng Ánh Đèn, cả mẹ cháu và bé Minh đều ngồi ăn khi cơm còn nóng hổi.”`,
+        `“When the road settles, bring the whole village to the kitchen! I’ll cook the biggest pot Lantern Village has ever seen — hot rice for you, Mother, and Minh.”`,
       ),
     },
     Lyra: {
       2: t(
-        'Lyra · “Thú thật hồi mới mở trạm chăm sóc, ta từng tự ép mình phải chữa lành cho tất cả mọi người mà chẳng dám nghỉ lấy một ngày. Chính mẹ cháu là người kéo rèm cửa sổ lại và đặt tách trà bạc hà trước mặt ta.”',
-        'Lyra · “Truthfully, when I first opened the clinic I tried to heal everyone without taking a single day off. Your mother drew the curtain shut and placed a cup of mint tea right in front of me.”',
+        '“Thú thật hồi mới mở trạm chăm sóc, ta từng tự ép mình phải chữa lành cho tất cả mọi người mà chẳng dám nghỉ lấy một ngày. Chính mẹ cháu là người kéo rèm cửa sổ lại và đặt tách trà bạc hà trước mặt ta.”',
+        '“Truthfully, when I first opened the clinic I tried to heal everyone without taking a single day off. Your mother drew the curtain shut and placed a cup of mint tea right in front of me.”',
       ),
       3: t(
-        'Lyra · “Chăm sóc không phải cuộc chạy đua. Dù hôm nay cháu tiến được năm bước hay chỉ đủ sức thở sâu và nghỉ ngơi, Trạm chăm sóc vẫn luôn giữ một ghế ấm cho cháu.”',
-        'Lyra · “Care is never a race. Whether today held five bold steps or one quiet breath of rest, this clinic keeps a warm chair for you.”',
+        '“Chăm sóc không phải cuộc chạy đua. Dù hôm nay cháu tiến được năm bước hay chỉ đủ sức thở sâu và nghỉ ngơi, Trạm chăm sóc vẫn luôn giữ một ghế ấm cho cháu.”',
+        '“Care is never a race. Whether today held five bold steps or one quiet breath of rest, this clinic keeps a warm chair for you.”',
       ),
     },
     Kael: {
       2: t(
-        'Kael · “Bóng Tối Trì Trệ không mạnh vì nó hung dữ — nó mạnh khi mỗi người trong đội cứ tưởng mình phải gánh hết một mình. Tấm bản đồ cũ cháu tìm lại giúp ta hiểu đường tuần tra phải nối liền mọi mái nhà.”',
-        'Kael · “The Shadow of Stillness isn’t fierce — it grows whenever teammates think they must carry the watch alone. The old chart you found reminded me patrol routes exist to connect every home.”',
+        '“Bóng Tối Trì Trệ không mạnh vì nó hung dữ — nó mạnh khi mỗi người trong đội cứ tưởng mình phải gánh hết một mình. Tấm bản đồ cũ cháu tìm lại giúp ta hiểu đường tuần tra phải nối liền mọi mái nhà.”',
+        '“The Shadow of Stillness isn’t fierce — it grows whenever teammates think they must carry the watch alone. The old chart you found reminded me patrol routes exist to connect every home.”',
       ),
       3: t(
-        `Kael · “Hội quán không đo giá trị bằng thành tích cao nhất, mà bằng số lần mình quay lại hỏi thăm nhau. Cảm ơn ${name} đã giữ nhịp cùng cả đội!”`,
-        `Kael · “Our guild doesn’t measure worth by peak scores, but by how often we show up for one another. Thank you for keeping the rhythm with us, ${name}!”`,
+        `“Hội quán không đo giá trị bằng thành tích cao nhất, mà bằng số lần mình quay lại hỏi thăm nhau. Cảm ơn ${name} đã giữ nhịp cùng cả đội!”`,
+        `“Our guild doesn’t measure worth by peak scores, but by how often we show up for one another. Thank you for keeping the rhythm with us, ${name}!”`,
       ),
     },
     Sori: {
       2: t(
-        'Sori · “Chợ ven sông mỗi sáng rộn ràng lắm! Hồi mẹ cháu còn hay qua cầu mua cam, bà luôn chỉ cách nhìn vết lõm trên vỏ và nhắc: trái nào chín vừa thì để dành ăn tươi, trái nào héo thì đừng cố giữ.”',
-        'Sori · “The riverside market wakes up bright every morning! When your mother crossed the bridge for oranges, she showed me how to spot fresh fruit — keep what nourishes, let go of what’s bruised.”',
+        '“Chợ ven sông mỗi sáng rộn ràng lắm! Hồi mẹ cháu còn hay qua cầu mua cam, bà luôn chỉ cách nhìn vết lõm trên vỏ và nhắc: trái nào chín vừa thì để dành ăn tươi, trái nào héo thì đừng cố giữ.”',
+        '“The riverside market wakes up bright every morning! When your mother crossed the bridge for oranges, she showed me how to spot fresh fruit — keep what nourishes, let go of what’s bruised.”',
       ),
       3: t(
-        'Sori · “Khách quen của quầy Sori giờ toàn gọi tên cháu đấy! Nhờ cháu chọn trái kỹ mà quầy hàng lúc nào cũng tươi ngon, Hana nấu súp cũng thơm lừng cả bờ sông.”',
-        'Sori · “Half the riverside regulars ask for you now! Thanks to your careful sorting, our stall stays bright and Hana’s kitchen smells wonderful across the water.”',
+        '“Khách quen của quầy Sori giờ toàn gọi tên cháu đấy! Nhờ cháu chọn trái kỹ mà quầy hàng lúc nào cũng tươi ngon, Hana nấu súp cũng thơm lừng cả bờ sông.”',
+        '“Half the riverside regulars ask for you now! Thanks to your careful sorting, our stall stays bright and Hana’s kitchen smells wonderful across the water.”',
       ),
     },
   };
 }
 
-export function familyDialog(t, playerName, stage = 0, choices = [], prestige = 0) {
-  const name = playerName || t('anh/chị', 'you');
+export function familyDialog(t, playerName, stage = 0, choices = [], prestige = 0, act2 = false, room = 'home') {
+  const minhCall = playerName || t('anh/chị', 'you');
+  const motherCall = playerName || t('con', 'you');
   const minhLines = [
     t(
-      `Minh · “Chiếc guốc nhỏ ở Rừng Mạch Nguồn đúng là của em! Em để đây giữ bên giường để nhắc mình luôn ở nhà chờ ${name} về an toàn.”`,
-      `Minh · “That little wooden shoe from Heartwood really was mine! I keep it beside the bed while waiting for ${name} to come home safe.”`,
+      `“Chiếc guốc nhỏ ở Rừng Mạch Nguồn đúng là của em! Em để đây giữ bên giường để nhắc mình luôn ở nhà chờ ${minhCall} về an toàn.”`,
+      `“That little wooden shoe from Heartwood really was mine! I keep it beside the bed while waiting for ${minhCall} to come home safe.”`,
     ),
     t(
-      `Minh · “Hôm qua em gấp ba chiếc thuyền giấy thả ngoài suối rồi. Hy vọng chúng trôi tới Hồ Đèn Trôi để cổ vũ ${name}!”`,
-      `Minh · “I folded three paper boats by the creek yesterday. I hope they drift all the way to Lantern Lake to cheer ${name} on!”`,
+      `“Hôm qua em gấp ba chiếc thuyền giấy thả ngoài suối rồi. Hy vọng chúng trôi tới Hồ Đèn Trôi để cổ vũ ${minhCall}!”`,
+      `“I folded three paper boats by the creek yesterday. I hope they drift all the way to Lantern Lake to cheer ${minhCall} on!”`,
     ),
     t(
-      'Minh · “Anh/chị ơi, chú Bram cho em mượn kính lúp đọc chữ trên chìa khóa cũ. Mẹ dặn nhớ ngủ sớm trước khi sao mọc nhé!”',
-      'Minh · “Bram lent me his magnifying glass to read the old key. Mother wrote that we should rest before the stars climb too high!”',
+      `“${playerName ? playerName + ' ơi' : 'Anh/chị ơi'}, chú Bram cho em mượn kính lúp đọc chữ trên chìa khóa cũ. Mẹ dặn nhớ ngủ sớm trước khi sao mọc nhé!”`,
+      '“Bram lent me his magnifying glass to read the old key. Mother wrote that we should rest before the stars climb too high!”',
     ),
     t(
-      'Minh · “Gió ngoài kia lạnh lắm phải không? Em treo thêm một chiếc đèn nhỏ bên cửa sổ rồi, nhìn từ Đèo Lặng Gió chắc thấy ngay đấy.”',
-      'Minh · “Is the pass freezing out there? I hung an extra lantern by the window so you can spot home from Stillwind!”',
+      '“Gió ngoài kia lạnh lắm phải không? Em treo thêm một chiếc đèn nhỏ bên cửa sổ rồi, nhìn từ Đèo Lặng Gió chắc thấy ngay đấy.”',
+      '“Is the pass freezing out there? I hung an extra lantern by the window so you can spot home from Stillwind!”',
     ),
     t(
-      'Minh · “Mẹ về rồi! Bây giờ nhà mình đông vui quá. Em đang tập nấu cháo với cô Hana để đãi cả nhà bữa sáng đầu tiên!”',
-      'Minh · “Mother is home! Our house feels so warm again. I’m learning porridge with Hana to cook everyone’s first breakfast!”',
+      '“Mẹ về rồi! Bây giờ nhà mình đông vui quá. Em đang tập nấu cháo với cô Hana để đãi cả nhà bữa sáng đầu tiên!”',
+      '“Mother is home! Our house feels so warm again. I’m learning porridge with Hana to cook everyone’s first breakfast!”',
+    ),
+    t(
+      `“Hoa tử đằng tím ở thung lũng xa chắc đẹp lắm! Khi nào ${minhCall} đi về, kể em nghe chuyện Hươu Trăng nhé!”`,
+      `“The purple wisteria beyond the valley must be so pretty! When ${minhCall} get${playerName ? 's' : ''} back, tell me about the Moonlit Stag!”`,
+    ),
+    t(
+      '“Chú Sori gửi ít cam ngon lắm. Em để dành sẵn một phần đợi người giữ đèn về từ Bến Sương Mù!”',
+      '“Sori sent over sweet oranges. I saved some for when our lantern keeper returns from Mist Harbor!”',
+    ),
+    t(
+      `“Cả thung lũng sáng lấp lánh rồi! Em rất tự hào vì ${minhCall} luôn biết quay về nghỉ cùng gia đình.”`,
+      `“The whole valley is sparkling now! I’m so proud that ${minhCall} always come${playerName ? 's' : ''} home to rest with us.”`,
     ),
   ];
-  const chapterIdx = Math.min(4, Math.max(0, Math.floor((stage - 10) / 10)));
+  const chapterIdx = Math.min(7, Math.max(0, Math.floor((stage - 10) / 10)));
+  const where = room === 'garden' ? t('ở vườn', 'in the garden') : t('ở nhà', 'at home');
   const motherText =
     stage >= 80
       ? t(
-          `Mẹ · “Cả thung lũng đều sáng dịu dàng rồi. Từ nay ${name} không phải mang ngọn đèn nặng trĩu nữa — mình cùng giữ, cùng nghỉ, cùng lớn lên nhé.”`,
-          `Mother · “The whole valley glows softly now. You never have to carry a heavy lamp again — we shine, rest, and grow together.”`,
+          `“Cả thung lũng đều sáng dịu dàng rồi. Từ nay ${motherCall} không phải mang ngọn đèn nặng trĩu nữa — mình cùng giữ, cùng nghỉ, cùng lớn lên nhé.”`,
+          `“The whole valley glows softly now. You never have to carry a heavy lamp again — we shine, rest, and grow together.”`,
         )
-      : stage >= 50
+      : act2 || stage > 50
         ? t(
-            `Mẹ · “Cảm ơn ${name} đã mang bữa cơm nóng đánh thức mẹ. Nếu con muốn bước tiếp ra ngoài thung lũng tới Thánh Địa Tử Đằng, nhớ ghé Thư viện gặp bác Auren nhé — mẹ sẽ ở nhà giữ đèn đợi con.”`,
-            `Mother · “Thank you for waking me with a warm meal. If you wish to step beyond the valley toward Wisteria Moonrise, speak with Auren at the library — I’ll keep our hearth lit.”`,
+            `“Đi thong thả thôi nhé, ${motherCall}. Ngoài thung lũng dù sương dày tới đâu, mẹ vẫn giữ ấm chiếc đèn này ${where} đợi con về.”`,
+            `“Take your time out there, ${motherCall}. No matter how thick the mist grows beyond the valley, I’m keeping our hearth warm ${where} for you.”`,
           )
-        : '';
+        : stage >= 50
+          ? t(
+              `“Cảm ơn ${motherCall} đã mang bữa cơm nóng đánh thức mẹ. Nếu con đã sẵn sàng bước ra ngoài thung lũng tới Thánh Địa Tử Đằng, mình có thể mở Phần II ngay bên dưới — mẹ sẽ ${where} giữ đèn đợi con.”`,
+              `“Thank you for waking me with a warm meal. Whenever you’re ready to step beyond the valley toward Wisteria Moonrise, you can begin Act II below — I’ll keep our lamp lit ${where}.”`,
+            )
+          : '';
 
-  const lightCount = choices.filter((c) => c === 'light').length;
   const visitorText =
-    lightCount >= 3
+    choices[3] === 'light'
       ? t(
           'Khách từ Đèo Lặng Gió · “Tấm áo ấm và ánh đèn dọc quảng trường làm chúng tôi nhớ mãi. Hôm nay cả nhóm ghé làng mang theo ít trà thảo mộc biếu mọi người!”',
           'Traveler from Stillwind · “We never forgot the warm coats and plaza lanterns. We brought herbal tea back for the whole village!”',
         )
-      : lightCount >= 2
+      : choices[2] === 'light'
         ? t(
             'Người giữ tháp · “Nhờ cả làng chia phiên trực mà tôi mới được ngủ một giấc ngon như thế! Đèn lồng ở đây đẹp thật đấy.”',
             'Tower Keeper · “Thanks to everyone sharing the watch, I finally slept soundly! Your village lanterns are lovely.”',
           )
-        : t(
-            'Người lái đò · “Từ đêm ngọn đèn sáng trên cột buồm, thuyền nào cũng tìm về đúng bến. Tôi ghé thăm làng để nói lời cảm ơn.”',
-            'Ferryman · “Since the lamp shone from the mast, every boat found its pier. I sailed over just to say thank you.”',
-          );
+        : choices[1] === 'light'
+          ? t(
+              'Người lái đò · “Từ đêm ngọn đèn sáng trên cột buồm, thuyền nào cũng tìm về đúng bến. Tôi ghé thăm làng để nói lời cảm ơn.”',
+              'Ferryman · “Since the lamp shone from the mast, every boat found its pier. I sailed over just to say thank you.”',
+            )
+          : choices[0] === 'light'
+            ? t(
+                'Người làng Mạch Nguồn · “Ánh đèn trong đường hầm đã đưa bọn trẻ về nhà an toàn. Hôm nay tôi mang bánh mật ong ghé cảm ơn người giữ đèn!”',
+                'Heartwood villager · “Your lantern in the tunnel led the children home safely. I brought honey cakes to thank our keeper!”',
+              )
+            : t(
+                'Khách ven sông · “Làng mình yên ả lạ thường — nghe rõ cả tiếng nước chảy dưới rễ cây. Tôi ghé qua ngồi nghe gió cùng mọi người một lát.”',
+                'Riverside listener · “Your village feels wonderfully quiet — you can hear water flowing beneath the roots. I stopped by just to rest and listen awhile.”',
+              );
 
   const prestigeNote =
     prestige > 0
       ? {
           Auren: t(
-            `Auren · “Vòng đèn thứ ${prestige + 1} rồi đấy. Bác vẫn nhận ra ánh ấm trong tay cháu — lần này mình đi thong thả và ngắm kỹ hơn nhé.”`,
-            `Auren · “Lantern cycle ${prestige + 1}. I still recognize the warmth in your hand — let us walk more gently this time.”`,
+            `“Vòng đèn thứ ${prestige + 1} rồi đấy. Bác vẫn nhận ra ánh ấm trong tay cháu — lần này mình đi thong thả và ngắm kỹ hơn nhé.”`,
+            `“Lantern cycle ${prestige + 1}. I still recognize the warmth in your hand — let us walk more gently this time.”`,
           ),
           dragon: t(
             `Rồng Tro khẽ mỉm cười: “Ta nhớ hơi ấm của ngọn đèn ấy. Lần này ngươi quay lại không phải vì sợ hãi, phải không?”`,
@@ -519,8 +547,8 @@ export function familyDialog(t, playerName, stage = 0, choices = [], prestige = 
     Minh: minhLines[chapterIdx],
     Mother: motherText,
     Sori: t(
-      'Sori · “Quả tươi ở chợ ven sông lúc nào cũng vừa hái lúc bình minh. Phân loại đúng để mang về cho cô Hana làm sinh tố hoặc táo nấu cam nhé!”',
-      'Sori · “Our riverside fruit is picked at sunrise. Sort it right and take it back to Hana for smoothies or warm compote!”',
+      '“Quả tươi ở chợ ven sông lúc nào cũng vừa hái lúc bình minh. Phân loại đúng để mang về cho cô Hana làm sinh tố hoặc táo nấu cam nhé!”',
+      '“Our riverside fruit is picked at sunrise. Sort it right and take it back to Hana for smoothies or warm compote!”',
     ),
     Visitor: visitorText,
     prestigeNote,
@@ -531,7 +559,7 @@ export function epilogueData(t, playerName, p) {
   const name = playerName || t('Bạn', 'You');
   const act1Choices = (p.choices || []).slice(0, 5);
   const lightCount = act1Choices.filter((v) => v === 'light').length;
-  const allFriends = ['Auren', 'Hana', 'Bram', 'Lyra', 'Kael', 'Milo'].every((n) => p.friends?.[n]);
+  const allFriends = ['Auren', 'Hana', 'Bram', 'Lyra', 'Kael', 'Milo', 'Sori'].every((n) => p.friends?.[n]);
   const secret = (p.memories?.length || 0) >= 5 && allFriends && lightCount >= 2 && lightCount <= 3;
 
   if (p.stage >= 80) {

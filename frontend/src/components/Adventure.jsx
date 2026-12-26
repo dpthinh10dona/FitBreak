@@ -1,7 +1,9 @@
 import { Hero, Pet } from './Sprites';
 import { useEquippedAvatar } from '../useEquippedAvatar';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../useLanguage';
+import { drawAct2Boss } from '../world/paint';
+import { audio } from '../world/audio';
 import {
   chronicle,
   motherNotes,
@@ -16,8 +18,51 @@ import '../style/vitalia.css';
 
 const pets = ['ember', 'moss', 'lumi', 'astra', 'clover'];
 const jobs = ['warrior', 'guardian', 'healer', 'mage', 'ranger'];
-function World({ index }) {
-  return <div className={'vt-world zone' + index} aria-hidden="true" />;
+function readStill() {
+  try { return localStorage.getItem('vtStill') === '1'; } catch { return false; }
+}
+function writeStill(val) {
+  try { localStorage.setItem('vtStill', val ? '1' : '0'); } catch { /* ignore storage errors */ }
+}
+function World({ index, epilogue = false }) {
+  return <div className={epilogue ? 'vt-world zone-epilogue' : 'vt-world zone' + index} aria-hidden="true" />;
+}
+function Act2BossCanvas({ region, quiet }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    const draw = (clock) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawAct2Boss(ctx, 64, 112, region, 72, clock);
+    };
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (quiet || prefersReduced) {
+      draw(0);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now) => {
+      draw(now - start);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [region, quiet]);
+  return (
+    <canvas
+      ref={ref}
+      width={128}
+      height={128}
+      className="vt-enemy vt-enemy-canvas"
+      style={{ imageRendering: 'pixelated' }}
+      aria-hidden="true"
+    />
+  );
 }
 
 export default function Adventure({
@@ -36,7 +81,56 @@ export default function Adventure({
   const { t } = useLanguage();
   const tab = area;
   const [page, read] = useState(null);
-  const [quiet, mute] = useState(() => localStorage.getItem('vtStill') === '1');
+  const [confirmPrestige, setConfirmPrestige] = useState(false);
+  const [quiet, mute] = useState(readStill);
+  const prevRevRef = useRef(game?.revision ?? null);
+  const pAudio = game?.player;
+  const bAudio = pAudio?.battle;
+  const act1EndAudio = !!pAudio && pAudio.stage === 50 && !pAudio.act2;
+  const act2EndAudio = !!pAudio && pAudio.stage >= 80;
+  const maxChapterAudio = pAudio?.act2 || (pAudio?.stage || 0) > 50 ? 7 : 4;
+  const currentAudio = Math.min(maxChapterAudio, Math.floor((pAudio?.stage || 0) / 10));
+  const moodScene = bAudio
+    ? bAudio.region
+    : tab === 4
+      ? game?.guild?.boss ?? 0
+      : (act1EndAudio || act2EndAudio) && page === null
+        ? (act2EndAudio ? 7 : 5)
+        : (page ?? currentAudio);
+  useEffect(() => {
+    if (!game) return;
+    if (bAudio) {
+      const rage = bAudio.enemy * 2 <= (bAudio.maximum || 1) && (bAudio.region === 4 || bAudio.region === 7);
+      audio.setMood(rage ? 'battleRage' : 'battle');
+    } else if ((act1EndAudio || act2EndAudio) && page === null && tab === 0) {
+      audio.setMood('garden');
+    } else {
+      audio.setMood('field' + Math.min(7, Math.max(0, moodScene)));
+    }
+  }, [game, bAudio, act1EndAudio, act2EndAudio, page, tab, moodScene]);
+  useEffect(() => {
+    if (!game) return;
+    const rev = game.revision;
+    if (prevRevRef.current === null) {
+      prevRevRef.current = rev;
+      return;
+    }
+    if (rev === prevRevRef.current) return;
+    prevRevRef.current = rev;
+    const res = game.result;
+    if (res === 'win') audio.playSfx('victory');
+    else if (res === 'loss') audio.playSfx('defeat');
+    else if (res === 'choice') {
+      const lastChoice = game.player.choices?.[Math.min(maxChapterAudio, Math.floor(game.player.stage / 10))];
+      audio.playSfx(lastChoice === 'light' ? 'choiceLight' : 'choiceListen');
+    } else if (['treasure', 'chest', 'weekly', 'claim'].includes(res)) audio.playSfx('chest');
+    else if (['act2', 'prestige', 'season'].includes(res)) audio.playSfx('unlock');
+    else if (['build', 'upgrade', 'buy'].includes(res)) audio.playSfx('pickup');
+    else if (game.player.battle?.log?.length) {
+      const lastMove = game.player.battle.log.at(-1)?.[1];
+      audio.playSfx(lastMove === 'shield' ? 'guard' : 'hit');
+    }
+  }, [game, maxChapterAudio]);
   const warning = error && (
     <div role="alert">
       {error === 409
@@ -67,7 +161,7 @@ export default function Adventure({
   const end = act1End || act2End;
   const choice = step === 4 && p.choices.length === current && !end;
   const epilogue = epilogueData(t, playerName, p);
-  const fam = familyDialog(t, playerName, p.stage, p.choices || [], p.prestige || 0);
+  const fam = familyDialog(t, playerName, p.stage, p.choices || [], p.prestige || 0, !!p.act2, 'home');
   const done = p.quests;
   const act = (action, value = '') => run(action, String(value), game.revision);
   const button = (label, action, value = '', locked = false, selected = false) => (
@@ -109,12 +203,13 @@ export default function Adventure({
     t('+5 công', '+5 attack'),
     t('+4 thủ', '+4 defense'),
     t('Tăng phẩm chất mỗi 5 trận thắng', 'Better loot every 5 wins'),
-    '+10% EXP',
+    '+10% XP',
     t('+4 HP mỗi lượt', '+4 HP per turn'),
   ];
   const title = (key) => chapters[Number(key) - 1]?.[0] || key;
   const log = b?.log || (['win', 'loss'].includes(result) && p.last);
-  const scene = b ? b.region : tab === 4 ? g.boss : end && page === null ? 5 : i;
+  const isAct1Epilogue = !b && tab !== 4 && act1End && page === null;
+  const scene = b ? b.region : tab === 4 ? g.boss : end && page === null ? (act2End ? 7 : 5) : i;
   const message = {
     win: t('Đã hóa giải bóng tối', 'Darkness lifted'),
     loss: t('Đã hoàn năng lượng. Hãy đỡ đòn khi có cảnh báo.', 'Energy returned. Guard when warned.'),
@@ -122,12 +217,21 @@ export default function Adventure({
     raid: t('Đã tiếp sức cho hội', 'Guild supported'),
     choice: t('Đã ghi vào nhật ký', 'Journal updated'),
     build: t('Đã xây dựng', 'Building upgraded'),
+    act2: t('Đã mở khóa Phần II · Thánh Địa Tử Đằng', 'Act II unlocked · Wisteria Moonrise'),
+    prestige: t('Đã bắt đầu vòng đèn mới', 'New lantern cycle begun'),
+    trip: p.trip ? t('Bạn đồng hành đã lên đường', 'Companion sent exploring') : t('Bạn đồng hành đã trở về mang quà', 'Companion returned with gifts'),
+    chest: t('Đã mở rương ngày', 'Daily chest opened'),
+    weekly: t('Đã mở rương tuần', 'Weekly chest opened'),
+    season: t('Đã nhận danh hiệu mùa', 'Season title claimed'),
+    claim: t('Đã nhận thưởng mốc hội quán', 'Guild milestone claimed'),
+    upgrade: t('Đã rèn nâng cấp trang bị', 'Gear upgraded'),
+    buy: t('Đã mua bảo vật mới', 'New relic purchased'),
   }[result];
   const next =
     step === 3
       ? t('Mở rương', 'Open chest')
       : step === 7
-        ? t('Giải cứu', 'Rescue')
+        ? (i >= 5 ? t('Tiếp sức đồng hành', 'Rally companion') : t('Giải cứu', 'Rescue'))
         : step === 9
           ? t('Đối mặt linh thú', 'Face the warden')
           : t('Tiến bước', 'Continue');
@@ -145,14 +249,14 @@ export default function Adventure({
               {name}{p.job && ' · ' + jobName(p.job)} {title(p.title)} · Lv {lv}
             </span>
             <span>
-              <progress aria-label="EXP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} EXP
+              <progress aria-label="XP" max={100} value={lv === 50 ? 100 : p.xp % 100} /> {p.xp} {t('EXP', 'XP')}
             </span>
             <span>
               ⚡ {p.energy}/5 ◉ {game.coins}
             </span>
             <button
               onClick={() => {
-                localStorage.setItem('vtStill', quiet ? '0' : '1');
+                writeStill(!quiet);
                 mute(!quiet);
               }}
               aria-pressed={quiet}
@@ -178,7 +282,7 @@ export default function Adventure({
       {userId && tab === 0 && (
         <button
           onClick={() => {
-            localStorage.setItem('vtStill', quiet ? '0' : '1');
+            writeStill(!quiet);
             mute(!quiet);
           }}
           aria-pressed={quiet}
@@ -188,8 +292,8 @@ export default function Adventure({
       )}
       {tab === 0 && (
         <>
-          <div className={'vt-scene ' + (b ? 'duel' : '')} data-zone={scene}>
-            <World index={scene} />
+          <div className={'vt-scene ' + (b ? 'duel' : '')} data-zone={isAct1Epilogue ? 'epilogue' : scene}>
+            <World index={scene} epilogue={isAct1Epilogue} />
             <div className="vt-motes" />
             <div
               className="vt-lan"
@@ -209,7 +313,7 @@ export default function Adventure({
             )}
             {b ? (
               <>
-                <div className={'vt-enemy sprite-' + scene} />
+                {scene >= 5 ? <Act2BossCanvas region={scene} quiet={quiet} /> : <div className={'vt-enemy sprite-' + scene} />}
                 {b.log.length > 0 && (
                   <strong className="vt-hit" key={b.turn}>
                     −{b.log.at(-1)[2]}
@@ -235,6 +339,9 @@ export default function Adventure({
                           'Đòn thường yếu đi ở lượt chẵn',
                           'Đỡ đòn hồi 10% máu',
                           'Dưới nửa máu rồng, cả hai tăng sát thương',
+                          'Đỡ đòn giảm thêm 1 lượt hồi kỹ năng',
+                          'Kỹ năng gây thêm sát thương xuyên sương',
+                          'Dưới nửa máu boss, đỡ đòn vừa hồi vừa phản công',
                         ],
                         [
                           'Guard heavy hits to reflect thorns',
@@ -242,6 +349,9 @@ export default function Adventure({
                           'Basic attacks weaken on even turns',
                           'Guard restores 10% HP',
                           'Both strike harder below half dragon HP',
+                          'Guard cuts skill cooldown by 1 extra turn',
+                          'Skills deal bonus damage through the mist',
+                          'Below half boss HP, guard heals and counters',
                         ],
                       )[scene]
                     }
@@ -313,7 +423,17 @@ export default function Adventure({
                         lv < 26,
                         true,
                       )}
-                      {button(t('Tái sinh · Lv 50', 'Prestige · Lv 50'), 'prestige', '', lv < 50)}
+                      {confirmPrestige ? (
+                        <div className="vt-note">
+                          <p>{t('Bạn chắc chắn muốn tái sinh? Cấp, nghề và tiến trình truyện sẽ đặt lại; bộ sưu tập được giữ và +1 công.', 'Reset level, class and story for +1 attack? Collections are kept.')}</p>
+                          {button(t('Xác nhận tái sinh', 'Confirm prestige'), 'prestige', '', lv < 50, true)}
+                          <button onClick={() => setConfirmPrestige(false)}>{t('Hủy', 'Cancel')}</button>
+                        </div>
+                      ) : (
+                        <button disabled={busy || lv < 50} onClick={() => setConfirmPrestige(true)}>
+                          {t('Tái sinh · Lv 50', 'Prestige · Lv 50')}
+                        </button>
+                      )}
                       <p>
                         {t(
                           'Tái sinh đặt lại cấp, nghề và truyện, giữ bộ sưu tập và thêm 1 công.',
@@ -324,13 +444,13 @@ export default function Adventure({
                   )
                 ) : (
                   <>
-                    {fam.prestigeNote && step === 0 && i === 0 && <p className="vt-note">{fam.prestigeNote.Auren}</p>}
+                    {fam.prestigeNote && step === 0 && i === 0 && <p className="vt-note">Auren · {fam.prestigeNote.Auren}</p>}
                     {fam.prestigeNote && i === 4 && step >= 8 && <p className="vt-note">{fam.prestigeNote.dragon}</p>}
                     <p>
                       {step === 0 && i > 0 && chapters[i - 1][7] + ' '}
                       {step === 0 &&
                         i > 0 &&
-                        i <= 4 &&
+                        i <= 7 &&
                         (p.choices[i - 1] === 'light'
                           ? t(
                               [
@@ -339,6 +459,9 @@ export default function Adventure({
                                 `Người lái đò vẽ cho ${name} đường qua cát. `,
                                 `Những người đổi ca gửi ${name} một áo ấm. `,
                                 `Đoàn người từ hang đá cùng ${name} xuống núi. `,
+                                `Mẹ và cả làng đứng ở cổng bắc vẫy đèn tiễn ${name} ra ngoài thung lũng. `,
+                                `Ánh tử đằng hòa cùng ánh trăng tím soi rõ đường ra Bến Sương Mù cho ${name}. `,
+                                `Những con thuyền về bến cùng treo đèn hướng lên đỉnh Sao Ngủ dõi theo ${name}. `,
                               ],
                               [
                                 '',
@@ -346,6 +469,9 @@ export default function Adventure({
                                 'The ferryman sketches a route across the dunes. ',
                                 `The new watch brings ${name} a warm coat. `,
                                 `The people from the cave join ${name} on the descent. `,
+                                `Mother and the village raise lamps at the north gate to see ${name} beyond the valley. `,
+                                `Violet wisteria light blends with moonbeams, guiding ${name} toward Mist Harbor. `,
+                                `Moored boats raise their lanterns toward Starrest Ridge, watching over ${name}. `,
                               ],
                             )[i]
                           : t(
@@ -355,6 +481,9 @@ export default function Adventure({
                                 `Tiếng chốt đập vẫn ngân trong chiếc chìa khóa ${name} nhặt được. `,
                                 `Dòng nước từ ống cũ dẫn ${name} đến chân đèo. `,
                                 `${name} chờ gió lặng như lúc cứu gấu, rồi bước qua khe lửa. `,
+                                `Nhịp rễ Cây Mẹ vẫn ấm dưới chân khi ${name} rời khỏi thung lũng yên bình. `,
+                                `Gió tử đằng ru nhẹ nhịp thở, dẫn ${name} lắng nghe hướng thủy triều tới bến sương. `,
+                                `Nhịp sóng êm từ Bến Sương Mù vẫn vang lên khi ${name} chậm rãi leo lên Đỉnh Sao Ngủ. `,
                               ],
                               [
                                 '',
@@ -362,22 +491,34 @@ export default function Adventure({
                                 `The latch still rings in a key ${name} found. `,
                                 `Water from the old pipe leads ${name} to the pass. `,
                                 `${name} wait${playerName ? "s" : ""} for the lull as before, when rescuing the bear, then ${playerName ? "crosses" : "cross"} the fire. `,
+                                `The Life Tree’s roots pulse warmly underfoot as ${name} leave${playerName ? 's' : ''} the quiet valley. `,
+                                `A wisteria breeze steadies ${playerName ? name + '’s' : 'your'} breath, leading toward the tide of Mist Harbor. `,
+                                `The calm harbor tide still echoes softly as ${name} climb${playerName ? 's' : ''} Starrest Ridge. `,
                               ],
                             )[i])}
                       {c[step < 2 ? 2 : step < 4 ? 3 : choice ? 4 : p.choices[i] === 'light' ? 5 : 6]}
                     </p>
-                    {step >= 7 && (
+                    {step === 7 && (
                       <p className="vt-note">
-                        {pLore[pets[(i + 1) % 5]]?.rescue || t(
-                          'Bạn đồng hành đã an toàn. Phá lời nguyền để linh thú được tự do.',
-                          'Your companion is safe. Break the curse to free the warden.',
-                        )}
+                        {i >= 5
+                          ? t('Một người bạn đồng hành đang chờ tiếp sức phía trước (+3 gỗ · +10 ◉ khi hoàn thành).', 'A companion awaits your rally ahead (+3 wood · +10 ◉ on completion).')
+                          : t('Thắng màn này để giải cứu một người bạn đồng hành mới!', 'Win this stage to rescue a new companion!')}
+                      </p>
+                    )}
+                    {step >= 8 && (
+                      <p className="vt-note">
+                        {i >= 5
+                          ? t('Các bạn đồng hành đã tiếp sức cho ngọn đèn của bạn. Phá lời nguyền để khép lại chương này.', 'Your companions have rallied around your lantern. Break the curse to finish this chapter.')
+                          : (pLore[pets[(i + 1) % 5]]?.rescue || t(
+                              'Bạn đồng hành đã an toàn. Phá lời nguyền để linh thú được tự do.',
+                              'Your companion is safe. Break the curse to free the warden.',
+                            ))}
                       </p>
                     )}
                     {choice ? (
                       <>
                         {button(t('Giơ đèn · +3 gỗ', 'Raise the lamp · +3 wood'), 'choice', 'light')}
-                        {button(t('Lắng nghe · +20 EXP', 'Listen · +20 EXP'), 'choice', 'listen')}
+                        {button(t('Lắng nghe · +20 EXP', 'Listen · +20 XP'), 'choice', 'listen')}
                       </>
                     ) : lv < i * 5 + 1 || !p.energy ? (
                       <button onClick={() => go(1)}>
@@ -404,7 +545,7 @@ export default function Adventure({
             </div>
           )}
           <div className="vt-map">
-            {chapters.map(([name], n) => (
+            {chapters.slice(0, maxChapter + 1).map(([name], n) => (
               <button
                 key={name}
                 disabled={!!b || n > current}
@@ -419,6 +560,11 @@ export default function Adventure({
                 <progress max={10} value={Math.min(10, Math.max(0, p.stage - n * 10))} />
               </button>
             ))}
+            {p.stage >= 50 && !p.act2 && (
+              <button disabled>
+                <span>◇ {t('Phần II · Lv 26', 'Act II · Lv 26')}</span>
+              </button>
+            )}
           </div>
         </>
       )}
@@ -445,7 +591,7 @@ export default function Adventure({
             ].map(([key, name, xp, link]) => (
               <div className="vt-row" key={key}>
                 <span>
-                  {name} · +{xp} EXP{' '}
+                  {name} · +{xp} {t('EXP', 'XP')}{' '}
                   <small className="quest-origin">
                     {link ? t('Tự cập nhật', 'Automatic') : t('Tự xác nhận', 'Self-reported')}
                   </small>
@@ -536,7 +682,7 @@ export default function Adventure({
             {Object.entries({
               first: t('Thắng trận đầu', 'First win'),
               steady: t('Rương tuần', 'Weekly chest'),
-              collector: t('Đủ năm bạn', 'Five friends'),
+              collector: t('Đủ năm bạn đồng hành', 'All five companions'),
               hero: t('Phá đảo Phần I', 'Act I complete'),
               dawn: t('Bình minh cả thung lũng (Phần II)', 'Valley dawn (Act II)'),
               chronicler: t('Lưu giữ 5 ký ức mẹ', 'Keeper of 5 memories'),
@@ -550,7 +696,7 @@ export default function Adventure({
             {p.titles.map((k) => button(title(k), 'title', k, b, p.title === k))}
           </article>
           <article>
-            <h3>{t('Bảo vật · Chợ làng', 'Relics · Village market')}</h3>
+            <h3>{t('Bảo vật · Tiệm Milo', 'Relics · Milo’s shop')}</h3>
             <p>
               {t(
                 'Mỗi bậc +2 công và kỹ năng. Từ bậc 2 tăng thủ, bậc 3 nhân đôi đòn thứ tư, bậc 4 thêm sức mạnh kỹ năng. Hào quang chỉ đổi ngoại hình.',
@@ -623,8 +769,8 @@ export default function Adventure({
           )}
           <p>
             {t(
-              'Giải cứu ở màn 8 mỗi chương. Đi thám hiểm sẽ tạm ngừng hiệu ứng đến khi đón về từ ngày mai.',
-              'Rescue at stage 8 of each chapter. Expeditions pause bonuses until collection from tomorrow.',
+              'Giải cứu ở màn 8 mỗi chương Phần I (Phần II tặng +3 gỗ và +10 ◉). Đi thám hiểm sẽ tạm ngừng hiệu ứng đến khi đón về từ ngày mai.',
+              'Rescue at stage 8 of each Act I chapter (Act II awards +3 wood and +10 ◉). Expeditions pause bonuses until collection from tomorrow.',
             )}
           </p>
           {button(
@@ -695,7 +841,7 @@ export default function Adventure({
               hall: t('Hội quán · +5 điểm', 'Hall · +5 points'),
               forge: t('Lò rèn · giảm 5 xu', 'Forge · 5 off'),
               tree: t('Cây Mẹ · +5 HP', 'Mother Tree · +5 HP'),
-              market: t('Chợ · giảm 5 xu mỗi bậc', 'Market · 5 off per tier'),
+              market: t('Tiệm Milo · giảm 5 xu mỗi bậc', 'Milo’s shop · 5 off per tier'),
               monument: t('Tượng đài · +2 xu mỗi mốc', 'Monument · +2 per milestone'),
             }).map(([k, name]) => (
               <div className="vt-row" key={k}>
@@ -731,7 +877,7 @@ export default function Adventure({
           <p>
             {t(
               'Thắng nhận 45 EXP và bảo vật. Thua hoặc rút lui được hoàn năng lượng.',
-              'Win 45 EXP and a relic. Defeat or retreat refunds energy.',
+              'Win 45 XP and a relic. Defeat or retreat refunds energy.',
             )}
           </p>
         </article>

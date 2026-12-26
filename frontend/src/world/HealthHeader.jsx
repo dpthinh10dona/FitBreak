@@ -9,19 +9,48 @@ export function Portrait({ kitchen = false, coach = false }) {
   useLayoutEffect(() => {
     const ctx = ref.current.getContext('2d');
     ctx.clearRect(0, 0, 32, 42);
-    actor(ctx, 16, 41, coach ? '#a94732' : kitchen ? '#eb796a' : '#41b49d', 'down', 0);
+    actor(
+      ctx,
+      16,
+      41,
+      coach ? '#4e726a' : kitchen ? '#eb796a' : '#41b49d',
+      'down',
+      0,
+      false,
+      1,
+      coach ? 'Kael' : kitchen ? 'Hana' : 'Lyra',
+    );
   }, [kitchen, coach]);
   return <canvas aria-hidden="true" ref={ref} width="32" height="42" className="vh-portrait" />;
 }
+
+const ATLAS_CELLS = { guild: [0, 1], food: [3, 0], care: [2, 0] };
 
 export default function HealthHeader({ area, close }) {
   const { t } = useLanguage();
   const kitchen = area === 'food', coach = area === 'tasks' || area === 'training';
   const ref = useRef(null);
   useLayoutEffect(() => {
+    const room = coach ? 'guild' : kitchen ? 'food' : 'care';
     const ctx = ref.current.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    interior(ctx, coach ? 'guild' : kitchen ? 'food' : 'care');
+    interior(ctx, room);
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled || !ref.current || !img.naturalWidth) return;
+      const cell = ATLAS_CELLS[room];
+      const cw = img.naturalWidth / 4;
+      const ch = img.naturalHeight / 2;
+      const pad = 4;
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, 480, 300);
+      ctx.drawImage(img, cell[0] * cw + pad, cell[1] * ch + pad, cw - pad * 2, ch - pad * 2, 0, 0, 480, 300);
+    };
+    img.src = '/vitalia/interiors-atlas.png?v=3';
+    return () => {
+      cancelled = true;
+    };
   }, [kitchen, coach]);
   const titles = {
     food: t('Gợi ý thực đơn', 'Meal planner'),

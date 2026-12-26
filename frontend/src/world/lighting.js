@@ -6,18 +6,25 @@ const SKIN_GLOW = ['#ffcf6e', '#6fffd2', '#82beff', '#d0a3ff', '#ffc44d'];
 
 const ROOM_LIGHTS = {
   village: [
+    [280, 56, 40, '#ffae40'],
+    [354, 56, 40, '#ffae40'],
     [135, 118, 46, '#ffb84d'],
-    [292, 74, 42, '#ffae40'],
-    [348, 74, 42, '#ffae40'],
-    [486, 116, 40, '#ffb84d'],
-    [122, 268, 44, '#ffab3d'],
-    [304, 272, 38, '#ffc25e'],
-    [515, 276, 48, '#ff9d38'],
+    [102, 118, 34, '#ffb84d'],
+    [168, 118, 34, '#ffb84d'],
+    [463, 108, 36, '#ffb84d'],
+    [506, 108, 36, '#ffb84d'],
+    [68, 250, 42, '#ffab3d'],
+    [178, 250, 40, '#ffab3d'],
+    [258, 260, 36, '#ffc25e'],
+    [358, 260, 36, '#ffc25e'],
+    [516, 286, 48, '#ff9d38'],
   ],
   home: [
-    [240, 68, 66, '#ffe6a3'],
-    [135, 138, 44, '#ffbd54'],
-    [360, 212, 42, '#ffbd54'],
+    [240, 62, 66, '#ffe6a3'],
+    [168, 92, 38, '#ffbd54'],
+    [310, 92, 38, '#ffbd54'],
+    [426, 174, 42, '#ffbd54'],
+    [82, 224, 38, '#ffbd54'],
   ],
   shop: [
     [240, 62, 62, '#ffe09c'],
@@ -46,8 +53,10 @@ const ROOM_LIGHTS = {
   ],
   library: [
     [240, 62, 82, '#b6d8ff'],
-    [152, 208, 44, '#ffcb66'],
-    [328, 208, 44, '#ffcb66'],
+    [162, 104, 34, '#ffcb66'],
+    [322, 104, 34, '#ffcb66'],
+    [104, 174, 44, '#ffcb66'],
+    [376, 174, 44, '#ffcb66'],
   ],
   market: [
     [106, 88, 42, '#ffcb6b'],
@@ -56,16 +65,48 @@ const ROOM_LIGHTS = {
   ],
   garden: [
     [240, 88, 86, '#d9b8ff'],
-    [118, 140, 52, '#7ce8ff'],
-    [362, 140, 52, '#e2a3ff'],
+    [84, 72, 46, '#7ce8ff'],
+    [398, 72, 46, '#e2a3ff'],
+    [44, 184, 44, '#7ce8ff'],
+    [442, 184, 44, '#e2a3ff'],
   ],
   field: [
-    [68, 96, 44, '#ffcf6e'],
-    [412, 96, 44, '#ffcf6e'],
-    [68, 240, 44, '#ffcf6e'],
-    [412, 240, 44, '#ffcf6e'],
+    [58, 78, 44, '#ffcf6e'],
+    [422, 78, 44, '#ffcf6e'],
+    [42, 220, 44, '#ffcf6e'],
+    [438, 220, 44, '#ffcf6e'],
   ],
 };
+
+function fieldLights(region) {
+  if (region === 6) {
+    return [
+      [58, 100, 46, '#ffcf6e'],
+      [422, 100, 46, '#ffcf6e'],
+      [58, 180, 46, '#ffcf6e'],
+      [422, 180, 46, '#ffcf6e'],
+      [58, 256, 46, '#ffcf6e'],
+      [422, 256, 46, '#ffcf6e'],
+    ];
+  }
+  if (region === 7) {
+    return [
+      [96, 82, 48, '#8ff5e8'],
+      [384, 82, 48, '#ffdf88'],
+    ];
+  }
+  return ROOM_LIGHTS.field;
+}
+
+function lerpHex(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) + (((pb >> 16) & 255) - ((pa >> 16) & 255)) * k);
+  const g = Math.round(((pa >> 8) & 255) + (((pb >> 8) & 255) - ((pa >> 8) & 255)) * k);
+  const bl = Math.round((pa & 255) + ((pb & 255) - (pa & 255)) * k);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+}
 
 export function createLighting() {
   const lightCanvas = document.createElement('canvas');
@@ -140,14 +181,14 @@ export function createLighting() {
     let tint;
     let alpha;
     if (room === 'village') {
-      tint = night > 0.35 ? '#0d1338' : '#3a221d';
+      tint = lerpHex('#3a221d', '#0d1338', (night - 0.15) / 0.45);
       alpha = arena ? 0.14 : night * 0.46;
     } else if (room === 'garden') {
       tint = '#160e3a';
       alpha = 0.24 + night * 0.16;
     } else if (room === 'market') {
       alpha = night * 0.28;
-      tint = night > 0.4 ? '#10183a' : '#382012';
+      tint = lerpHex('#382012', '#10183a', (night - 0.2) / 0.45);
     } else if (room === 'field') {
       const tones = ['#0e1f1c', '#0d1a38', '#3a2112', '#10243d', '#2e0e12', '#1a0e3a', '#0a1829', '#09102e'];
       tint = tones[region] || '#0e1435';
@@ -159,6 +200,8 @@ export function createLighting() {
       alpha = 0.2;
     }
 
+    const lamps = room === 'field' ? fieldLights(region) : ROOM_LIGHTS[room] || [];
+
     if (alpha > 0.02) {
       ensureSize(w, h);
       lightCtx.globalCompositeOperation = 'source-over';
@@ -169,7 +212,6 @@ export function createLighting() {
       lightCtx.globalAlpha = 1;
       lightCtx.globalCompositeOperation = 'destination-out';
 
-      const lamps = ROOM_LIGHTS[room] || [];
       for (const [lx, ly, r] of lamps) {
         punchPool(lightCtx, lx, ly, r + flicker, 0.92);
       }
@@ -185,7 +227,6 @@ export function createLighting() {
     // 3. Soft additive warm bloom over lamps & player lantern
     c.save();
     c.globalCompositeOperation = 'lighter';
-    const lamps = ROOM_LIGHTS[room] || [];
     const bloomStrength = outdoor ? 0.09 + night * 0.16 : 0.14;
     for (const [lx, ly, r, color] of lamps) {
       addWarmth(c, lx, ly, r * 0.78 + flicker * 0.6, color, bloomStrength);

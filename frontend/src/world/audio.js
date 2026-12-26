@@ -21,27 +21,27 @@ const SCALES = {
 };
 
 const MOODS = {
-  villageDay:   { root: 60, scale: 'majorPent', bpm: 92,  chords: [[0,4,7],[5,9,12],[7,11,14],[0,4,7]], rest: 0.30, amb: 'creek',   wave: 'triangle' },
-  villageNight: { root: 57, scale: 'softMinor', bpm: 68,  chords: [[0,3,7],[8,12,15],[5,8,12],[7,10,14]], rest: 0.42, amb: 'night',   wave: 'sine' },
-  home:         { root: 62, scale: 'majorPent', bpm: 74,  chords: [[0,4,7],[9,12,16],[5,9,12],[7,11,14]], rest: 0.38, amb: 'hearth',  wave: 'sine' },
-  shop:         { root: 65, scale: 'majorPent', bpm: 100, chords: [[0,4,7],[7,11,14],[9,12,16],[5,9,12]], rest: 0.28, amb: 'none',    wave: 'triangle' },
-  care:         { root: 64, scale: 'lydian',    bpm: 70,  chords: [[0,4,7],[2,6,9],[4,7,11],[0,4,7]],     rest: 0.40, amb: 'none',    wave: 'sine' },
-  food:         { root: 67, scale: 'majorPent', bpm: 104, chords: [[0,4,7],[5,9,12],[2,5,9],[7,11,14]],   rest: 0.25, amb: 'hearth',  wave: 'triangle' },
-  library:      { root: 58, scale: 'dorian',    bpm: 64,  chords: [[0,3,7],[5,9,12],[3,7,10],[7,10,14]],  rest: 0.45, amb: 'none',    wave: 'sine' },
-  forge:        { root: 55, scale: 'dorian',    bpm: 86,  chords: [[0,3,7],[10,14,17],[5,8,12],[7,10,14]],rest: 0.34, amb: 'hearth',  wave: 'triangle' },
-  guild:        { root: 57, scale: 'dorian',    bpm: 96,  chords: [[0,3,7],[7,10,14],[5,9,12],[3,7,10]],  rest: 0.30, amb: 'none',    wave: 'triangle' },
-  market:       { root: 65, scale: 'majorPent', bpm: 108, chords: [[0,4,7],[5,9,12],[9,12,16],[7,11,14]], rest: 0.24, amb: 'creek',   wave: 'triangle' },
-  garden:       { root: 64, scale: 'lydian',    bpm: 66,  chords: [[0,4,7],[7,11,14],[9,12,16],[6,9,13]], rest: 0.44, amb: 'wind',    wave: 'sine' },
-  field0:       { root: 60, scale: 'majorPent', bpm: 84,  chords: [[0,4,7],[4,7,11],[5,9,12],[7,10,14]],  rest: 0.35, amb: 'wind',    wave: 'triangle' },
-  field1:       { root: 59, scale: 'hirajoshi', bpm: 72,  chords: [[0,3,7],[8,12,15],[3,7,10],[7,10,14]], rest: 0.40, amb: 'waves',   wave: 'sine' },
-  field2:       { root: 56, scale: 'phrygian',  bpm: 82,  chords: [[0,3,7],[1,5,8],[3,7,10],[1,4,8]],     rest: 0.36, amb: 'sand',    wave: 'triangle' },
-  field3:       { root: 62, scale: 'softMinor', bpm: 66,  chords: [[0,3,7],[10,14,17],[8,12,15],[7,10,14]],rest:0.44, amb: 'snow',    wave: 'sine' },
-  field4:       { root: 52, scale: 'phrygian',  bpm: 88,  chords: [[0,3,7],[1,5,8],[8,12,15],[7,11,14]],  rest: 0.30, amb: 'rumble',  wave: 'triangle' },
-  field5:       { root: 61, scale: 'lydian',    bpm: 70,  chords: [[0,4,7],[9,12,16],[6,9,13],[4,7,11]],  rest: 0.42, amb: 'wind',    wave: 'sine' },
-  field6:       { root: 54, scale: 'hirajoshi', bpm: 74,  chords: [[0,3,7],[5,8,12],[8,12,15],[7,10,14]], rest: 0.38, amb: 'waves',   wave: 'sine' },
-  field7:       { root: 64, scale: 'lydian',    bpm: 64,  chords: [[0,4,7],[2,6,9],[7,11,14],[9,12,16]],  rest: 0.45, amb: 'snow',    wave: 'sine' },
-  battle:       { root: 57, scale: 'battle',    bpm: 126, chords: [[0,3,7],[8,12,15],[10,14,17],[7,11,14]],rest:0.20, amb: 'wind',    wave: 'sawtooth' },
-  battleRage:   { root: 55, scale: 'phrygian',  bpm: 146, chords: [[0,3,7],[1,5,8],[8,12,15],[7,11,14]],  rest: 0.14, amb: 'rumble',  wave: 'sawtooth' },
+  villageDay:   { root: 60, scale: 'majorPent', bpm: 92,  chords: [[0,4,7],[5,9,12],[7,12,14],[0,4,7]],    rest: 0.30, amb: 'creek',   wave: 'triangle' },
+  villageNight: { root: 57, scale: 'softMinor', bpm: 68,  chords: [[0,3,7],[10,14,17],[3,7,12],[7,10,14]], rest: 0.42, amb: 'night',   wave: 'sine' },
+  home:         { root: 62, scale: 'majorPent', bpm: 74,  chords: [[0,4,7],[9,12,16],[5,9,12],[7,12,14]],  rest: 0.38, amb: 'hearth',  wave: 'sine' },
+  shop:         { root: 65, scale: 'majorPent', bpm: 100, chords: [[0,4,7],[7,12,14],[9,12,16],[5,9,12]],  rest: 0.28, amb: 'none',    wave: 'triangle' },
+  care:         { root: 64, scale: 'lydian',    bpm: 70,  chords: [[0,4,7],[2,6,9],[4,7,11],[0,4,7]],      rest: 0.40, amb: 'none',    wave: 'sine' },
+  food:         { root: 67, scale: 'majorPent', bpm: 104, chords: [[0,4,7],[5,9,12],[2,7,9],[7,12,14]],    rest: 0.25, amb: 'hearth',  wave: 'triangle' },
+  library:      { root: 58, scale: 'dorian',    bpm: 64,  chords: [[0,3,7],[5,9,12],[3,7,10],[7,10,14]],   rest: 0.45, amb: 'none',    wave: 'sine' },
+  forge:        { root: 55, scale: 'dorian',    bpm: 86,  chords: [[0,3,7],[10,14,17],[5,9,12],[7,10,14]], rest: 0.34, amb: 'hearth',  wave: 'triangle' },
+  guild:        { root: 57, scale: 'dorian',    bpm: 96,  chords: [[0,3,7],[7,10,14],[5,9,12],[3,7,10]],   rest: 0.30, amb: 'none',    wave: 'triangle' },
+  market:       { root: 65, scale: 'majorPent', bpm: 108, chords: [[0,4,7],[5,9,12],[9,12,16],[7,12,14]],  rest: 0.24, amb: 'creek',   wave: 'triangle' },
+  garden:       { root: 64, scale: 'lydian',    bpm: 66,  chords: [[0,4,7],[7,11,14],[9,12,16],[6,9,12]],  rest: 0.44, amb: 'wind',    wave: 'sine' },
+  field0:       { root: 60, scale: 'majorPent', bpm: 84,  chords: [[0,4,7],[4,7,12],[5,9,12],[7,12,14]],   rest: 0.35, amb: 'wind',    wave: 'triangle' },
+  field1:       { root: 59, scale: 'hirajoshi', bpm: 72,  chords: [[0,3,7],[8,12,15],[3,7,12],[7,12,15]],  rest: 0.40, amb: 'waves',   wave: 'sine' },
+  field2:       { root: 56, scale: 'phrygian',  bpm: 82,  chords: [[0,3,7],[1,5,8],[3,7,10],[1,5,8]],      rest: 0.36, amb: 'sand',    wave: 'triangle' },
+  field3:       { root: 62, scale: 'softMinor', bpm: 66,  chords: [[0,3,7],[10,14,17],[7,10,14],[3,7,12]], rest: 0.44, amb: 'snow',    wave: 'sine' },
+  field4:       { root: 52, scale: 'phrygian',  bpm: 88,  chords: [[0,3,7],[1,5,8],[8,12,15],[10,13,17]],  rest: 0.30, amb: 'rumble',  wave: 'triangle' },
+  field5:       { root: 61, scale: 'lydian',    bpm: 70,  chords: [[0,4,7],[9,12,16],[6,9,12],[4,7,11]],   rest: 0.42, amb: 'wind',    wave: 'sine' },
+  field6:       { root: 54, scale: 'hirajoshi', bpm: 74,  chords: [[0,3,7],[3,7,12],[8,12,15],[7,12,15]],  rest: 0.38, amb: 'waves',   wave: 'sine' },
+  field7:       { root: 64, scale: 'lydian',    bpm: 64,  chords: [[0,4,7],[2,6,9],[7,11,14],[9,12,16]],   rest: 0.45, amb: 'snow',    wave: 'sine' },
+  battle:       { root: 57, scale: 'battle',    bpm: 126, chords: [[0,3,7],[3,7,10],[5,10,12],[7,10,15]],  rest: 0.20, amb: 'wind',    wave: 'sawtooth' },
+  battleRage:   { root: 55, scale: 'phrygian',  bpm: 146, chords: [[0,3,7],[1,5,8],[8,12,15],[10,13,17]],  rest: 0.14, amb: 'rumble',  wave: 'sawtooth' },
 };
 
 const VOICE_PITCH = {
@@ -68,7 +68,6 @@ const STEP_PROFILES = {
 
 const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const jitter = (amount = 0.05) => 1 + (Math.random() * 2 - 1) * amount;
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 function readBool(key, fallback) {
   try {
@@ -101,16 +100,20 @@ class VitaliaAudio {
     this.ctx = null;
     this.master = null;
     this.bgmGain = null;
+    this.padGain = null;
     this.sfxGain = null;
     this.ambGain = null;
-    this.reverbIn = null;
+    this.bgmReverbIn = null;
+    this.sfxReverbIn = null;
     this.noiseBuf = null;
     this.ambSource = null;
-    this.ambFilter = null;
-    this.ambLfo = null;
+    this.ambChannels = [];
+    this.ambActive = 0;
     this.ambType = 'none';
     this.moodName = 'villageDay';
     this.step = 0;
+    this.melIdx = 2;
+    this.motif = [];
     this.timer = null;
     this.listeners = new Set();
     this.masterOn = readBool(STORAGE.master, false);
@@ -163,6 +166,8 @@ class VitaliaAudio {
       this.bgmGain.gain.value = 0.48;
       this.bgmGain.connect(this.master);
 
+      this.padGain = this._makePadBus();
+
       this.ambGain = ctx.createGain();
       this.ambGain.gain.value = 0.22;
       this.ambGain.connect(this.master);
@@ -171,22 +176,9 @@ class VitaliaAudio {
       this.sfxGain.gain.value = 0.85;
       this.sfxGain.connect(this.master);
 
-      // Warm filtered stereo-feel delay bus (gentle JRPG space)
-      const delay = ctx.createDelay(0.6);
-      delay.delayTime.value = 0.24;
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 1750;
-      const fb = ctx.createGain();
-      fb.gain.value = 0.25;
-      const wet = ctx.createGain();
-      wet.gain.value = 0.34;
-      delay.connect(lp);
-      lp.connect(fb);
-      fb.connect(delay);
-      lp.connect(wet);
-      wet.connect(this.master);
-      this.reverbIn = delay;
+      // Separate filtered delay wet returns so BGM/SFX mute and levels stay independent
+      this.bgmReverbIn = this._makeDelayBus(this.bgmGain, 0.26, 1550, 0.24, 0.24);
+      this.sfxReverbIn = this._makeDelayBus(this.sfxGain, 0.19, 1950, 0.2, 0.22);
 
       // Seamless 2-second white noise buffer for ambient & foley
       const len = ctx.sampleRate * 2;
@@ -197,13 +189,39 @@ class VitaliaAudio {
 
       this._syncGains(true);
       this._startAmbient();
-      this._startSequencer();
+      if (this.masterOn && this.bgmOn && !this.hidden) this._startSequencer();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.masterOn && !this.hidden && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
     this.unlocked = true;
     return this.ctx;
+  }
+
+  _makePadBus() {
+    const g = this.ctx.createGain();
+    g.gain.value = 1;
+    g.connect(this.bgmGain);
+    return g;
+  }
+
+  _makeDelayBus(dest, delaySec, lpFreq, fbGain, wetGain) {
+    const ctx = this.ctx;
+    const delay = ctx.createDelay(0.6);
+    delay.delayTime.value = delaySec;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = lpFreq;
+    const fb = ctx.createGain();
+    fb.gain.value = fbGain;
+    const wet = ctx.createGain();
+    wet.gain.value = wetGain;
+    delay.connect(lp);
+    lp.connect(fb);
+    fb.connect(delay);
+    lp.connect(wet);
+    wet.connect(dest);
+    return delay;
   }
 
   unlock() {
@@ -229,6 +247,17 @@ class VitaliaAudio {
       this.bgmGain.gain.setTargetAtTime(targetBgm, t, 0.14);
       this.ambGain.gain.setTargetAtTime(targetAmb, t, 0.18);
       this.sfxGain.gain.setTargetAtTime(targetSfx, t, 0.04);
+    }
+    if (active && this.bgmOn) {
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      this._startSequencer();
+    } else {
+      this._stopSequencer();
+      if (!active && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      } else if (active && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
     }
   }
 
@@ -278,9 +307,26 @@ class VitaliaAudio {
     if (!MOODS[name] || name === this.moodName) return;
     this.moodName = name;
     this.step = 0;
+    this.melIdx = 2;
+    this.motif = [];
     const mood = MOODS[name];
-    if (this.ctx && mood.amb !== this.ambType) {
-      this._updateAmbient(mood.amb);
+    if (this.ctx) {
+      // Smoothly crossfade out ringing pads from the previous mood
+      if (this.padGain) {
+        const oldPad = this.padGain;
+        const t = this.ctx.currentTime;
+        oldPad.gain.cancelScheduledValues(t);
+        oldPad.gain.setTargetAtTime(0.0001, t, 0.05);
+        setTimeout(() => {
+          try { oldPad.disconnect(); } catch { /* already disconnected */ }
+        }, 380);
+        this.padGain = this._makePadBus();
+      }
+      if (mood.amb !== this.ambType) this._updateAmbient(mood.amb);
+      if (this.masterOn && this.bgmOn && !this.hidden) {
+        this._stopSequencer();
+        this._startSequencer(60);
+      }
     }
   }
 
@@ -290,38 +336,39 @@ class VitaliaAudio {
     src.buffer = this.noiseBuf;
     src.loop = true;
 
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 320;
-    filter.Q.value = 1.0;
+    const makeChannel = () => {
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 320;
+      filter.Q.value = 1.0;
 
-    const subGain = this.ctx.createGain();
-    subGain.gain.value = 0;
+      const subGain = this.ctx.createGain();
+      subGain.gain.value = 0;
 
-    const lfo = this.ctx.createOscillator();
-    const lfoGain = this.ctx.createGain();
-    lfo.frequency.value = 0.25;
-    lfoGain.gain.value = 120;
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      lfo.frequency.value = 0.25;
+      lfoGain.gain.value = 120;
+      lfo.connect(lfoGain);
+      lfoGain.connect(filter.frequency);
 
-    src.connect(filter);
-    filter.connect(subGain);
-    subGain.connect(this.ambGain);
+      src.connect(filter);
+      filter.connect(subGain);
+      subGain.connect(this.ambGain);
+      lfo.start();
+      return { filter, subGain, lfo, lfoGain };
+    };
 
+    this.ambChannels = [makeChannel(), makeChannel()];
+    this.ambActive = 0;
     src.start();
-    lfo.start();
     this.ambSource = src;
-    this.ambFilter = filter;
-    this.ambSubGain = subGain;
-    this.ambLfo = lfo;
-    this.ambLfoGain = lfoGain;
     this._updateAmbient(MOODS[this.moodName].amb);
   }
 
   _updateAmbient(amb) {
     this.ambType = amb;
-    if (!this.ctx || !this.ambFilter || !this.ambSubGain) return;
+    if (!this.ctx || this.ambChannels.length < 2) return;
     const t = this.ctx.currentTime;
     const presets = {
       none:   { f: 300, q: 0.7, type: 'lowpass',  g: 0.0,   lfoF: 0.1, lfoA: 0 },
@@ -332,28 +379,80 @@ class VitaliaAudio {
       waves:  { f: 480, q: 1.1, type: 'lowpass',  g: 0.12,  lfoF: 0.16,lfoA: 220 },
       sand:   { f: 1450,q: 1.4, type: 'bandpass', g: 0.055, lfoF: 0.28,lfoA: 420 },
       snow:   { f: 1200,q: 2.5, type: 'bandpass', g: 0.05,  lfoF: 0.22,lfoA: 340 },
-      rumble: { f: 130, q: 1.0, type: 'lowpass',  g: 0.22,  lfoF: 0.14,lfoA: 45 },
+      rumble: { f: 130, q: 1.0, type: 'lowpass',  g: 0.13,  lfoF: 0.14,lfoA: 45 },
     };
     const p = presets[amb] || presets.none;
-    this.ambFilter.type = p.type;
-    this.ambFilter.frequency.setTargetAtTime(p.f, t, 0.35);
-    this.ambFilter.Q.setTargetAtTime(p.q, t, 0.35);
-    this.ambSubGain.gain.setTargetAtTime(p.g, t, 0.4);
-    this.ambLfo.frequency.setTargetAtTime(p.lfoF, t, 0.3);
-    this.ambLfoGain.gain.setTargetAtTime(p.lfoA, t, 0.3);
+    const prev = this.ambChannels[this.ambActive];
+    const nextIdx = 1 - this.ambActive;
+    const next = this.ambChannels[nextIdx];
+    this.ambActive = nextIdx;
+
+    // Fade out old channel while configuring & fading in idle channel (no live filter.type click)
+    prev.subGain.gain.cancelScheduledValues(t);
+    prev.subGain.gain.setTargetAtTime(0, t, 0.25);
+
+    next.subGain.gain.cancelScheduledValues(t);
+    next.subGain.gain.setValueAtTime(0, t);
+    next.filter.type = p.type;
+    next.filter.frequency.setValueAtTime(p.f, t);
+    next.filter.Q.setValueAtTime(p.q, t);
+    next.lfo.frequency.setValueAtTime(p.lfoF, t);
+    next.lfoGain.gain.setValueAtTime(p.lfoA, t);
+    next.subGain.gain.setTargetAtTime(p.g, t, 0.35);
   }
 
-  _startSequencer() {
-    if (this.timer) return;
+  _stopSequencer() {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+
+  _startSequencer(delayMs = 120) {
+    if (this.timer || !this.ctx || !this.masterOn || !this.bgmOn || this.hidden) return;
     const tick = () => {
+      this.timer = null;
+      if (!this.ctx || !this.masterOn || !this.bgmOn || this.hidden) return;
       const mood = MOODS[this.moodName] || MOODS.villageDay;
       const eighthMs = (60 / mood.bpm / 2) * 1000;
-      if (this.ctx && this.ctx.state === 'running' && this.masterOn && this.bgmOn && !this.hidden) {
+      if (this.ctx.state === 'running') {
         this._playStep(mood);
       }
       this.timer = setTimeout(tick, eighthMs);
     };
-    this.timer = setTimeout(tick, 120);
+    this.timer = setTimeout(tick, delayMs);
+  }
+
+  _nextMelodyNote(scale, chord, beatInBar, bar) {
+    // Reuse an 8-step phrase motif with occasional variation for coherent phrasing
+    if (beatInBar === 0 && (bar === 0 || this.motif.length < 8)) {
+      this.motif = [];
+    }
+    if (bar > 0 && bar % 2 === 1 && this.motif[beatInBar] !== undefined && Math.random() < 0.55) {
+      return this.motif[beatInBar];
+    }
+    const maxIdx = scale.length - 1;
+    let idx = this.melIdx;
+    if (beatInBar === 0 || beatInBar === 4) {
+      // Bias strongly to chord tones on strong beats
+      const targetCandidates = [];
+      for (let i = 0; i <= maxIdx; i++) {
+        if (chord.some((c) => (c % 12) === (scale[i] % 12))) targetCandidates.push(i);
+      }
+      if (targetCandidates.length) {
+        idx = targetCandidates.reduce((best, cur) =>
+          Math.abs(cur - this.melIdx) < Math.abs(best - this.melIdx) ? cur : best, targetCandidates[0]);
+      }
+    } else {
+      // Stepwise contour motion (-2..+2 scale degrees, favoring ±1)
+      const r = Math.random();
+      const delta = r < 0.36 ? 1 : r < 0.72 ? -1 : r < 0.84 ? 2 : r < 0.96 ? -2 : 0;
+      idx = Math.max(0, Math.min(maxIdx, idx + delta));
+    }
+    this.melIdx = idx;
+    const semi = scale[idx];
+    this.motif[beatInBar] = semi;
+    return semi;
   }
 
   _playStep(mood) {
@@ -367,8 +466,8 @@ class VitaliaAudio {
     const isBattle = this.moodName === 'battle' || this.moodName === 'battleRage';
     const beatSec = 60 / mood.bpm;
 
-    // 1. Warm pad on bar downbeat
-    if (beatInBar === 0) {
+    // 1. Warm pad on bar downbeat (clean envelope reaches near 0 before stop)
+    if (beatInBar === 0 && this.padGain) {
       const dur = beatSec * 4.2;
       chord.forEach((semi, idx) => {
         const osc = ctx.createOscillator();
@@ -381,12 +480,13 @@ class VitaliaAudio {
         lp.frequency.value = isBattle ? 920 : 680;
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(isBattle ? 0.042 : 0.032, t + 0.35);
-        g.gain.setTargetAtTime(0.0001, t + dur * 0.68, dur * 0.25);
+        g.gain.setTargetAtTime(0.0001, t + dur * 0.62, dur * 0.09);
+        g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.08);
         osc.connect(lp);
         lp.connect(g);
-        g.connect(this.bgmGain);
+        g.connect(this.padGain);
         osc.start(t);
-        osc.stop(t + dur + 0.2);
+        osc.stop(t + dur + 0.14);
       });
     }
 
@@ -403,10 +503,10 @@ class VitaliaAudio {
       this._tone(midiToHz(bassNote), 'sine', isBattle ? 0.1 : 0.07, isBattle ? 0.18 : 0.55, 0.01);
     }
 
-    // 4. Generative flute / celesta melody with natural breathing rests
+    // 4. Stepwise motif flute / celesta melody with natural breathing rests
     if (Math.random() > mood.rest && (beatInBar % 2 === 0 || Math.random() > 0.55)) {
       const octave = isBattle ? 0 : 12;
-      const semi = pick(scale);
+      const semi = this._nextMelodyNote(scale, chord, beatInBar, bar);
       const dur = beatSec * (Math.random() > 0.5 ? 1.3 : 0.65);
       this._pluck(
         midiToHz(mood.root + octave + semi),
@@ -417,20 +517,22 @@ class VitaliaAudio {
       );
     }
 
-    // 5. Light percussion in battle moods
+    // 5. Light percussion in battle moods (hi-hats routed to bgmGain!)
     if (isBattle) {
       if (beatInBar % 4 === 0 || (this.moodName === 'battleRage' && beatInBar === 6)) {
         this._kick(0.16);
       }
       if (beatInBar % 2 === 1) {
-        this._noiseBurst(900, 0.032, 0.035, 'highpass');
+        this._noiseBurst(900, 0.035, 0.032, 'highpass', 1.4, this.bgmGain);
       }
     }
   }
 
-  _tone(freq, type, peak, dur, attack = 0.012, bus = null, wet = 0) {
+  _tone(freq, type, peak, dur, attack = 0.012, bus = null, wet = 0, delay = 0) {
     if (!this.ctx) return;
-    const t = this.ctx.currentTime;
+    const t = this.ctx.currentTime + delay;
+    const dest = bus || this.bgmGain;
+    const reverbTarget = dest === this.sfxGain ? this.sfxReverbIn : this.bgmReverbIn;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
     osc.type = type;
@@ -439,12 +541,12 @@ class VitaliaAudio {
     g.gain.linearRampToValueAtTime(peak, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(g);
-    g.connect(bus || this.bgmGain);
-    if (wet > 0 && this.reverbIn) {
+    g.connect(dest);
+    if (wet > 0 && reverbTarget) {
       const wg = this.ctx.createGain();
       wg.gain.value = wet;
       g.connect(wg);
-      wg.connect(this.reverbIn);
+      wg.connect(reverbTarget);
     }
     osc.start(t);
     osc.stop(t + dur + 0.03);
@@ -467,17 +569,17 @@ class VitaliaAudio {
     osc.connect(lp);
     lp.connect(g);
     g.connect(this.bgmGain);
-    if (wet > 0 && this.reverbIn) {
+    if (wet > 0 && this.bgmReverbIn) {
       const wg = this.ctx.createGain();
       wg.gain.value = wet;
       g.connect(wg);
-      wg.connect(this.reverbIn);
+      wg.connect(this.bgmReverbIn);
     }
     osc.start(t);
     osc.stop(t + dur + 0.03);
   }
 
-  _noiseBurst(freq, dur, peak, filterType = 'bandpass', q = 1.4) {
+  _noiseBurst(freq, dur, peak, filterType = 'bandpass', q = 1.4, bus = null) {
     if (!this.ctx || !this.noiseBuf) return;
     const t = this.ctx.currentTime;
     const src = this.ctx.createBufferSource();
@@ -487,12 +589,13 @@ class VitaliaAudio {
     f.frequency.value = freq * jitter(0.08);
     f.Q.value = q;
     const g = this.ctx.createGain();
-    g.gain.setValueAtTime(peak, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.012, dur));
     src.connect(f);
     f.connect(g);
-    g.connect(this.sfxGain);
-    src.start(t, Math.random() * 1.5, dur + 0.02);
+    g.connect(bus || this.sfxGain);
+    src.start(t, Math.random() * 1.5, Math.max(0.012, dur) + 0.02);
   }
 
   _kick(peak = 0.2) {
@@ -503,7 +606,8 @@ class VitaliaAudio {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(125, t);
     osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-    g.gain.setValueAtTime(peak, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
     osc.connect(g);
     g.connect(this.bgmGain);
@@ -514,11 +618,7 @@ class VitaliaAudio {
   _arpeggio(notes, gap = 0.07, dur = 0.35, peak = 0.08, type = 'triangle') {
     if (!this.ctx) return;
     notes.forEach((n, i) => {
-      setTimeout(() => {
-        if (this.ctx && this.masterOn && this.sfxOn) {
-          this._tone(midiToHz(n) * jitter(0.01), type, peak, dur, 0.01, this.sfxGain, 0.32);
-        }
-      }, i * gap * 1000);
+      this._tone(midiToHz(n) * jitter(0.01), type, peak, dur, 0.01, this.sfxGain, 0.32, i * gap);
     });
   }
 
@@ -535,8 +635,8 @@ class VitaliaAudio {
         break;
       }
       case 'door':
-        this._tone(210 * jitter(0.04), 'triangle', 0.07, 0.16, 0.01, this.sfxGain, 0.15);
-        setTimeout(() => this._tone(310 * jitter(0.04), 'triangle', 0.055, 0.2, 0.01, this.sfxGain, 0.22), 65);
+        this._tone(210 * jitter(0.04), 'triangle', 0.07, 0.16, 0.01, this.sfxGain, 0.15, 0);
+        this._tone(310 * jitter(0.04), 'triangle', 0.055, 0.2, 0.01, this.sfxGain, 0.22, 0.065);
         break;
       case 'uiClick':
         this._tone(580 * jitter(0.04), 'triangle', 0.06, 0.09, 0.005, this.sfxGain, 0.12);
@@ -572,18 +672,19 @@ class VitaliaAudio {
         this._arpeggio([72, 76, 79], 0.05, 0.22, 0.075);
         break;
       case 'fruitBad':
-        this._tone(210 * jitter(0.03), 'sawtooth', 0.045, 0.18, 0.008, this.sfxGain);
-        setTimeout(() => this._tone(165 * jitter(0.03), 'sawtooth', 0.04, 0.22, 0.008, this.sfxGain), 90);
+        this._tone(210 * jitter(0.03), 'sawtooth', 0.045, 0.18, 0.008, this.sfxGain, 0, 0);
+        this._tone(165 * jitter(0.03), 'sawtooth', 0.04, 0.22, 0.008, this.sfxGain, 0, 0.09);
         break;
       case 'swing': {
         const job = opts.job || 'warrior';
         if (job === 'mage') {
           const osc = ctx.createOscillator();
-          const g = ctx.createGain();
+          const g = this.ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(620 * jitter(0.06), t);
           osc.frequency.exponentialRampToValueAtTime(240, t + 0.18);
-          g.gain.setValueAtTime(0.09, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.09, t + 0.004);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
           osc.connect(g);
           g.connect(this.sfxGain);
