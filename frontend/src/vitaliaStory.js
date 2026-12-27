@@ -1068,13 +1068,90 @@ export function dailyRumorCatalog(t) {
   };
 }
 
+export function relicMythos(t, playerName) {
+  const name = playerName || t('Người giữ đèn', 'Keeper');
+  return {
+    title: t('Tứ Đại Thần Khí · Biên Niên Kỷ Không Ngủ', 'Four Ancient Relics · Chronicle of the Sleepless Era'),
+    subtitle: t('Những bia đá câm lặng chờ người biết nghỉ ngơi đánh thức', 'Silent slabs awaiting a keeper who remembers how to rest'),
+    prologue: t(
+      `Thuở xa xưa, trước khi Làng Ánh Đèn biết đến giấc ngủ yên, cả thung lũng từng chìm trong Kỷ Nguyên Không Ngủ — thời đại người ta tin rằng chỉ cần một kẻ thức trắng gồng gánh mãi mãi thì bóng tối sẽ không dám tới gần. Mãi đến khi đất nứt, chuông vỡ, đập khóa và tro đỏ nuốt chửng niềm kiêu hãnh ấy, Bảy Bếp Lửa Cổ mới khắc lại chân tướng vào đá và gửi gắm sức mạnh vào Tứ Đại Thần Khí. Nay ${name} mang ngọn đèn ấm của mẹ bước lại đúng dấu chân xưa — không phải để lặp lại sự kiệt sức, mà để khép lại lời nguyền cũ.`,
+      `Long before Lantern Village knew peaceful sleep, the valley endured the Sleepless Era — an age when folk believed one lone soul staying awake forever could hold back the dark. Only after droughts cracked the soil, bells shattered, sluices locked, and ash swallowed pride did the Seven First Hearths carve the truth into stone and entrust their resolve to the Four Ancient Relics. Now ${name} walks those same steps with Mother’s warm lantern — not to repeat their exhaustion, but to finish the quiet promise they began.`,
+    ),
+    tabletsIntro: t(
+      'Bốn cổ vật từng biến mất khỏi chính sử, chỉ còn lưu lại trên những tấm bia đá xanh ngọc, gáy sách phủ bụi, bến lau sương lạnh và góc tro sau cổng đá Hầm Ngục. Từng tấm bia là một mảnh chân tướng của Kỷ Nguyên Không Ngủ.',
+      'Four artifacts vanished from official ledgers, remembered only on jade-lit slabs, dusty library masonry, misty riverside reeds, and cold ash behind the Raid Dungeon gate. Each carving holds one shard of the Sleepless Era’s truth.',
+    ),
+    prophecyTitle: t('Lời Tiên Tri Bốn Nhịp Đèn', 'Prophecy of the Four Lantern Beats'),
+    prophecy: t(
+      '“Một kiếm chạm mạch đất cho mùa khô biết khóc.\nMột trượng gom kính vỡ cho tiếng chuông biết ngừng.\nMột cung mở khóa đập cho dòng sông biết chảy.\nMột đao gọi bình minh cho bảy bếp lửa cùng chia ca đêm.”',
+      '“One edge wakes the earth-pulse till dry seasons weep.\nOne staff binds the sky-glass till frantic bells hush.\nOne bow parts the sluice-lock till frozen tides run.\nOne blade calls the first dawn till seven hearths share the watch.”',
+    ),
+    convergenceTitle: t('Khi Tứ Đại Thần Khí Cộng Hưởng', 'When the Four Ancient Relics Converge'),
+    convergenceText: t(
+      `Khi ${name} thức tỉnh cả bốn cổ vật, Tứ Đại Thần Khí không hợp thành vũ khí chinh phạt — chúng nối liền thành lời hứa mà mẹ và Người Giữ Đèn Đầu Tiên luôn mơ tới: ánh sáng bền vững nhất là ánh sáng biết luân phiên tỏa ấm và nghỉ ngơi.`,
+      `When ${name} awakens all four artifacts, the Four Ancient Relics do not unite into a weapon of conquest — they complete the promise Mother and the First Keeper always dreamed of: the truest light knows how to take turns shining and resting.`,
+    ),
+  };
+}
+
 export function secretCatalog(t) {
   return {
     sec_root: {
       id: 'sec_root',
       weaponId: 'heartwood_blade',
+      roman: 'I',
       title: t('Mạch rễ cổ dưới tán cây', 'Ancient Root Sign'),
+      epithet: t('Thần Khí I · Địa Mạch', 'Ancient Relic I · Earth-Pulse'),
+      era: t('Kỷ Hạn Ba Mùa · Kỷ Nguyên Không Ngủ', 'The Three-Year Drought · Sleepless Era'),
+      maker: t('Dược sư Soren & Người Nắn Rễ', 'Herbalist Soren & the Root-Shaper'),
       spot: t('Thánh địa Rễ Cổ · Dưới gốc anh đào tây', 'Ancient Root Sanctum · Beneath the western cherry'),
+      sealRiddle: t(
+        '“Nơi cánh hoa hồng rơi xuống mặt giếng ngọc không đóng băng, hãy ngước về hốc đá khuất phía đông bắc dưới tán anh đào cổ — ở đó mạch đất vẫn đập chậm chờ người biết chăm từng ngày.”',
+        '“Where pink petals settle above a jade spring that never freezes, lift your gaze to the high northeast recess beneath the old cherry’s roots — there the earth-pulse waits for steady hands.”',
+      ),
+      quote: t(
+        '“Lưỡi kiếm không sinh ra để chặt đứt rễ sâu, mà để giữ nhịp thở cho đất qua mùa hạn dài.”',
+        '“This edge was not shaped to sever deep roots, but to keep the soil breathing through the long drought.”',
+      ),
+      witness: {
+        npc: 'Bram',
+        line: t(
+          '“Ta từng sờ qua một vết rèn cổ lạ lùng lắm — không có dấu búa sắt, mà tựa như thép mọc ra từ thớ gỗ sống. Mẹ cháu bảo Kiếm Mạch Nguồn được rèn nhẹ tay để người giữ đèn chẳng bao giờ gãy vai vì cố gồng.”',
+          '“I once traced an old forging mark with no hammer dents — it looked as though star steel had grown straight out of living timber. Your mother said Heartwood Edge was balanced light so a keeper’s shoulders would never break under the watch.”',
+        ),
+      },
+      chapters: [
+        {
+          id: 'origin',
+          act: t('Hồi I · Khởi nguồn', 'Act I · Origin'),
+          title: t('Ba Mùa Đất Nứt', 'Three Dry Seasons'),
+          text: t(
+            'Trong Kỷ Hạn Ba Mùa của Kỷ Nguyên Không Ngủ, mặt ruộng quanh thung lũng khô nẻ vì người xưa cứ thức thâu đêm gánh nước thay vì lắng nghe mạch ngầm. Dược sư Soren cùng Người Nắn Rễ đã mang mảnh quặng sao đầu tiên xuống gốc Cây Mẹ, để rễ cổ tự ôm lấy kim loại suốt một trăm đêm trăng, kết tinh thành Kiếm Mạch Nguồn.',
+            'During the Three-Year Drought of the Sleepless Era, the valley fields cracked while fearful folk hauled buckets all night instead of listening underground. Herbalist Soren and the Root-Shaper laid the first star ore beneath the Mother Tree, letting ancient roots cradle the metal through a hundred moonlit nights until Heartwood Edge took shape.',
+          ),
+          unlockAt: 'found',
+        },
+        {
+          id: 'seal',
+          act: t('Hồi II · Đêm phong ấn', 'Act II · The Sealing'),
+          title: t('Lời Khóc Dưới Rễ Sâu', 'Weeping Beneath the Roots'),
+          text: t(
+            'Khi người đời tranh nhau thanh kiếm để cưỡng ép dòng suối phun trào, Soren lặng lẽ mang nó trốn xuống hốc rễ dưới gốc anh đào tây. Ông khắc lên đá xanh dòng thề đầu tiên của Tứ Đại Thần Khí: chừng nào chưa có ai chịu dừng bước để nghe tiếng đất và tiếng khóc của muôn loài, lưỡi kiếm sẽ hóa đá trong rêu.',
+            'When factions sought the blade to force the springs open by might, Soren slipped away beneath the western cherry roots. On jade stone he carved the first vow of the Four Ancient Relics: until someone paused long enough to hear the earth and the weeping beneath it, the blade would sleep as petrified wood.',
+          ),
+          unlockAt: 'unlocked',
+        },
+        {
+          id: 'oath',
+          act: t('Hồi III · Lời thề thức tỉnh', 'Act III · Awakening Oath'),
+          title: t('Mạch Đập Đầu Tiên', 'The First Renewed Pulse'),
+          text: t(
+            'Những ngày bền bỉ gieo từng thói quen nhỏ đã đánh thức thớ gỗ cổ. Khi lớp rêu khô bong xuống, mùi nhựa thông non hòa cùng hơi nước xanh ngọc lan dọc sống kiếm — như lời mẹ vẫn nhắc: không cần ánh lửa bùng dữ dội, chỉ cần đều đặn mỗi ngày là suối lại chảy về ruộng.',
+            'Steady days of small, gentle habits finally roused the ancient grain. As dry moss fell away, crisp cedar scent and jade mist shimmered along the edge — echoing Mother’s note: a flame never needs to roar, only stay steady each day for water to reach the fields.',
+          ),
+          unlockAt: 'owned',
+        },
+      ],
       lore: t(
         'Sâu dưới gốc anh đào phía tây Làng Ánh Đèn là một hốc rễ dẫn xuống Thánh địa ngập ánh xanh ngọc. Trên bệ đá ẩn phía đông bắc thánh địa, thanh kiếm gỗ hóa đá chưa từng gỉ sét — chỉ thức tỉnh khi nhịp sống đều đặn làm hoa nở quanh làng.',
         'Beneath Lantern Village’s western cherry tree, a hidden root hollow opens into a moss-lit sanctum. On its recessed northeast stone ledge lies a petrified heartwood blade, waiting for steady daily care to wake its bloom.',
@@ -1108,8 +1185,59 @@ export function secretCatalog(t) {
     sec_glass: {
       id: 'sec_glass',
       weaponId: 'stillmind_staff',
+      roman: 'II',
       title: t('Khe sáng kính màu', 'Stained-Glass Whisper'),
+      epithet: t('Thần Khí II · Thiên Kính', 'Ancient Relic II · Sky-Glass'),
+      era: t('Kỷ Chuông Vỡ · Kỷ Nguyên Không Ngủ', 'Age of Shattered Bells · Sleepless Era'),
+      maker: t('Học giả Mirei của Thánh đường Kính', 'Archivist Mirei of the Glass Sanctuary'),
       spot: t('Hốc tường đông sau kệ sách · Thư viện', 'East alcove behind the shelves · Library'),
+      sealRiddle: t(
+        '“Khi nắng xiên qua ô kính màu chạm vách sách cổ phía đông, một vệt tím sẽ lọt vào khe đá lặng im giữa những gáy nhật ký bị quên — hãy dừng đủ lâu để nghe khoảng trống giữa hai hồi chuông.”',
+        '“Where slant light through stained glass grazes the tall eastern shelves, a violet thread slips behind forgotten spines — pause softly to hear the silence resting between two chimes.”',
+      ),
+      quote: t(
+        '“Sóng âm ồn ã không giữ nổi tâm bình; một mảnh kính lặng đủ soi rõ cả đêm dài.”',
+        '“Endless bells never keep a heart steady; one quiet shard of glass outshines the frantic dark.”',
+      ),
+      witness: {
+        npc: 'Auren',
+        line: t(
+          '“Hồi ta còn trẻ và khăng khăng thức trắng gác làng, trong kho lưu trữ cũ vẫn lưu một trang chép về Trượng Tĩnh Tâm của Mirei. Mẹ cháu đọc xong chỉ mỉm cười bảo: ‘Bác nghe xem, kính màu đẹp nhất khi mình thôi sợ bóng tối.’”',
+          '“When I was younger and swore I had to stay awake every night, an old folio still described Mirei’s Stillmind Staff. Your mother read it and smiled softly: ‘Listen — stained glass shines fairest once we stop fearing the dark.’”',
+        ),
+      },
+      chapters: [
+        {
+          id: 'origin',
+          act: t('Hồi I · Khởi nguồn', 'Act I · Origin'),
+          title: t('Thời Đại Chuông Không Ngừng', 'The Bells That Never Slept'),
+          text: t(
+            'Trong Kỷ Chuông Vỡ, các tháp canh quanh thung lũng rung chuông báo động suốt ngày đêm để không một ai dám chợp mắt. Áp lực và tiếng vọng làm cả mái vòm Thánh đường Kính nứt tan. Học giả Mirei gom những mảnh kính tím dịu nhất còn sót lại, nung chậm cùng pha lê sương thành Trượng Tĩnh Tâm để lọc đi nỗi hoảng loạn trong từng nhịp thở.',
+            'During the Age of Shattered Bells, watchtowers tolled day and night so no soul would dare close their eyes. The relentless clamor finally cracked the Glass Sanctuary’s dome. Archivist Mirei gathered the gentlest violet shards and annealed them with dawn crystal into the Stillmind Staff — meant to sift panic out of every breath.',
+          ),
+          unlockAt: 'found',
+        },
+        {
+          id: 'seal',
+          act: t('Hồi II · Đêm phong ấn', 'Act II · The Sealing'),
+          title: t('Khoảng Lặng Sau Kệ Sách', 'Silence Behind the Stacks'),
+          text: t(
+            'Khi hội đồng Kỷ Nguyên Không Ngủ ra lệnh đập bỏ mọi thư viện vì cho rằng nghỉ ngơi là yếu đuối, Mirei đã chôn kín cây trượng vào khe đá sau kệ đông của nơi nay là Thư viện làng. Bà gài kèm những tờ nhật ký chép tay, để chỉ người biết đọc lại ký ức của người đi trước mới mở được niêm phong pha lê.',
+            'When Sleepless Era stewards tried to shutter libraries for calling rest a virtue, Mirei sealed the staff inside the eastern masonry behind what is now Lantern Village’s stacks. Alongside it she slipped handwritten journals, ensuring only a keeper who honored past memories could break the crystal seal.',
+          ),
+          unlockAt: 'unlocked',
+        },
+        {
+          id: 'oath',
+          act: t('Hồi III · Lời thề thức tỉnh', 'Act III · Awakening Oath'),
+          title: t('Ánh Tím Soi Sáng Lòng', 'Violet Light Within'),
+          text: t(
+            'Mỗi trang ký ức của mẹ được cất giữ, từng ngày bạn tự chăm sóc bản thân, đều vọng lại như tiếng chuông ấm dịu bên trong đầu trượng. Tấm kính cổ không còn vỡ vụn nữa — nó ôm lấy cả nỗi mệt lẫn niềm tin, nhắc rằng tâm trí tĩnh lại chính là khi sức mạnh trở về.',
+            'Every page of Mother’s memories kept and every wellness day honored echoes like a warm, softened chime inside the crown. The old glass no longer trembles with cracks — it holds weariness and trust alike, proving clarity returns whenever the mind is allowed to settle.',
+          ),
+          unlockAt: 'owned',
+        },
+      ],
       lore: t(
         'Khi ánh sáng xiên qua ô kính màu cạnh vách đông thư viện, một vệt tím khẽ rọi vào khe đá lỏng sau giá sách cổ. Bên trong là chiếc trượng pha lê lắng đọng những giờ tập trung yên tĩnh và trang nhật ký mẹ để lại.',
         'Where light filters past the tall eastern shelves of the library, a quiet violet glint slips into a hollow in the masonry. Inside rests a crystal staff steeped in calm focus and Mother’s kept pages.',
@@ -1149,8 +1277,59 @@ export function secretCatalog(t) {
     sec_river: {
       id: 'sec_river',
       weaponId: 'dewdrop_bow',
+      roman: 'III',
       title: t('Dấu nước góc bến đông', 'Dewdrop Pier Mark'),
+      epithet: t('Thần Khí III · Hải Lưu', 'Ancient Relic III · Tide-Current'),
+      era: t('Kỷ Khóa Đập · Kỷ Nguyên Không Ngủ', 'Age of the Closed Sluice · Sleepless Era'),
+      maker: t('Người Lái Đò Vô Danh & Bếp trưởng Bình Minh', 'The Nameless Ferryman & Dawn-Cook'),
       spot: t('Bờ lau phía đông · Chợ ven sông', 'Eastern reeds · Riverside market'),
+      sealRiddle: t(
+        '“Vượt qua tiếng rao xôn xao và những sọt quả chín bên bến sông, nơi rặng lau phía đông khẽ cúi mình trước làn sương không tan — chỉ đôi tay biết sẻ chia bữa ăn ấm mới đánh thức được dây cung lụa.”',
+        '“Drift past the lively stalls and sunrise baskets along the quay, to where the eastern reeds bow beneath dew that never dries — only hands that nourish the whole village can draw the silk-strung arc.”',
+      ),
+      quote: t(
+        '“Đừng giữ dòng nước lại chỉ vì sợ khát; càng trao đi bát cơm ấm, bến sông càng dồi dào.”',
+        '“Fear of thirst must never hold the river; the more warm bowls you share, the fuller the tide returns.”',
+      ),
+      witness: {
+        npc: 'Sori',
+        line: t(
+          '“Bà ngoại ta từng kể lúc chèo đò qua sương sớm, thi thoảng nghe tiếng dây cung bật khẽ giữa đám lau đông nghe êm như sóng vỗ mạn thuyền. Chắc Cung Bến Sương vẫn ngóng xem làng mình còn biết chia nhau từng trái cam chín hay không!”',
+          '“My grandmother swore that rowing through dawn mist, she’d hear a soft bowstring twang in the eastern reeds like ripples tapping a wooden hull. I bet Dewdrop Bow still watches to see if our village keeps sharing sunrise fruit!”',
+        ),
+      },
+      chapters: [
+        {
+          id: 'origin',
+          act: t('Hồi I · Khởi nguồn', 'Act I · Origin'),
+          title: t('Con Đò Vượt Cửa Đập Khóa', 'The Boat Beyond the Locked Sluice'),
+          text: t(
+            'Ở Kỷ Khóa Đập, nỗi sợ thiếu thốn khiến người ta đóng chặt cống hồ và tích trữ từng vốc lương thực riêng lẻ. Dưới màn sương dày, Người Lái Đò Vô Danh đã cùng Bếp trưởng Bình Minh uốn cành liễu ven bến, se sợi lụa phơi sương thành Cung Bến Sương — dùng nó bắn những gói hạt giống và dây phao ấm áp sang từng bờ cô lập.',
+            'During the Age of the Closed Sluice, fear of scarcity drove towns to seal the lake gates and hoard every handful of grain. Through thick fog, the Nameless Ferryman and the Dawn-Cook bent supple riverside willow and spun dawn-misted silk into Dewdrop Bow — sending warm towlines and packets of seed across every stranded bank.',
+          ),
+          unlockAt: 'found',
+        },
+        {
+          id: 'seal',
+          act: t('Hồi II · Đêm phong ấn', 'Act II · The Sealing'),
+          title: t('Giọt Sương Không Tan', 'The Unmelting Drop'),
+          text: t(
+            'Khi Giao Long ngủ yên giữ lấy chốt đập và mùa nước mới trở về, Người Lái Đò giấu cánh cung vào rặng lau khuất phía đông chợ ven sông. Ông chẳng cần bia đá đồ sộ — chỉ gửi lại một giọt sương lạnh và lời dặn trong bản đồ cũ của Bếp trưởng: hễ ai còn nhớ chăm từng bữa cơm cho xóm, dòng sông sẽ tự mở đường.',
+            'Once the River Warden settled around the quiet sluice and waters flowed again, the Ferryman tucked the bow inside the hushed reeds east of the riverside market. He left no towering monument — only an unmelting bead of dew and the Dawn-Cook’s vow: wherever someone cares for the village’s daily table, the current will reveal the way.',
+          ),
+          unlockAt: 'unlocked',
+        },
+        {
+          id: 'oath',
+          act: t('Hồi III · Lời thề thức tỉnh', 'Act III · Awakening Oath'),
+          title: t('Mũi Tên Hơi Ấm', 'Arrow of Morning Tide'),
+          text: t(
+            'Từ những trái cây được chọn cẩn thận, những món súp nóng và việc làng lặng thầm hoàn thành, sợi dây lụa trên Cung Bến Sương bỗng ngân vang như mặt sông đầu ngày. Khi kéo cung, không hề có sự gồng cứng — chỉ có độ chuẩn xác nhẹ nhàng của dòng chảy luôn nhớ đường về bờ.',
+            'Through every crisp fruit sorted, every warm recipe shared, and every village errand faithfully kept, the silk cord of Dewdrop Bow hums like a dawn river. Drawn back, it asks for no strain — only the quiet certainty of a tide that always remembers its shore.',
+          ),
+          unlockAt: 'owned',
+        },
+      ],
       lore: t(
         'Vượt khỏi gian hàng Sori về mép lau phía đông bến sông, một giọt sương lạnh không tan đọng trên cánh cung gỗ liễu cong mềm. Người lái đò từng dặn: món quà của dòng sông chỉ dành cho đôi tay biết nuôi dưỡng cả xóm.',
         'Past Sori’s baskets along the hushed eastern edge of the riverside market, a cool drop of dew shimmers on a supple willow bow. The ferryman said the river rewards hands that nourish the whole village.',
@@ -1190,8 +1369,59 @@ export function secretCatalog(t) {
     sec_ember: {
       id: 'sec_ember',
       weaponId: 'dawnbreaker',
+      roman: 'IV',
       title: t('Tàn lửa bình minh', 'Dawn Ember Relic'),
+      epithet: t('Thần Khí IV · Nhật Nguyên', 'Ancient Relic IV · First Dawn'),
+      era: t('Đêm Cuối Kỷ Không Ngủ', 'Final Night of the Sleepless Era'),
+      maker: t('Người Giữ Đèn Đầu Tiên & Bảy Bếp Lửa Cổ', 'The First Keeper & Seven First Hearths'),
       spot: t('Hốc tro đông nam · Hầm Ngục Hội quán', 'Southeast ember alcove · Guild Raid Dungeon'),
+      sealRiddle: t(
+        '“Sau cánh cổng đá canh bên hông Hội quán, đi tới góc tro nguội phía đông nam nơi màn sương không chạm tới — tia nắng cuối cùng của Đêm Không Ngủ vẫn giữ ấm chờ người đi hết bảy nhịp bình minh.”',
+        '“Past the stone gate beside the Guild Hall, seek the cool ember alcove toward the southeast where no chill creeps — the last sunbeam of the Sleepless Night waits for one who walks seven steady dawns.”',
+      ),
+      quote: t(
+        '“Bình minh không thuộc về một ngọn đuốc đơn độc, mà thuộc về bảy mái nhà biết cùng giữ lửa.”',
+        '“Dawn never belonged to a solitary torch, but to seven hearths willing to share the watch.”',
+      ),
+      witness: {
+        npc: 'Kael',
+        line: t(
+          '“Bản đồ tuần tra cổ của Hội quán luôn vẽ bảy tia nắng chụm lại ở rìa nam Hầm Ngục. Anh từng nghĩ đó chỉ là ký hiệu canh gác — giờ mới hiểu đó là dấu nơi Đại Đao Bình Minh chờ cả đội đồng lòng quay về.”',
+          '“Our oldest Guild patrol chart marks seven rays meeting along the southern rim of the Raid Dungeon. I used to think it was just a watch sigil — now I know it points to where Dawnbreaker waits for a team that refuses to leave anyone alone.”',
+        ),
+      },
+      chapters: [
+        {
+          id: 'origin',
+          act: t('Hồi I · Khởi nguồn', 'Act I · Origin'),
+          title: t('Đêm Cuối Và Bảy Bếp Lửa', 'The Final Night & Seven Hearths'),
+          text: t(
+            'Trong Đêm Cuối Kỷ Không Ngủ, ngọn lửa gốc ở Miệng Lò Đỏ cháy quá nóng vì chỉ một mình Người Giữ Đèn Đầu Tiên tự buộc cổ tay vào xích lò. Trước khi kiệt sức, người ấy triệu tập đại diện Bảy Bếp Lửa Cổ — tiền thân bảy mái nhà Làng Ánh Đèn ngày nay. Mỗi bếp góp một hòn than ấm để cùng rèn nên Đại Đao Bình Minh, chia nhẹ sức nóng ra cho cả cộng đồng.',
+            'On the Final Night of the Sleepless Era, the origin flame burned too fierce because the First Keeper alone chained their wrist to the caldera. Before collapsing, they summoned the Seven First Hearths — ancestors of Lantern Village’s seven homes today. Each hearth offered one glowing coal to forge Dawnbreaker, sharing the furnace’s weight among all.',
+          ),
+          unlockAt: 'found',
+        },
+        {
+          id: 'seal',
+          act: t('Hồi II · Đêm phong ấn', 'Act II · The Sealing'),
+          title: t('Tia Nắng Trong Tro Nguội', 'A Sunbeam in Cool Ash'),
+          text: t(
+            'Sau khi sương tan, Người Giữ Đèn Đầu Tiên không muốn lưỡi đại đao trở thành gánh nặng hay biểu tượng quyền lực mới. Họ phong ấn tia nắng đầu ngày vào hốc tro đông nam sâu sau cổng đá Hầm Ngục cạnh Hội quán, thề rằng chỉ người đi hết hành trình cứu mẹ bằng lòng thương chứ không phải sự giận dữ mới đánh thức nổi nó.',
+            'When the fog parted, the First Keeper refused to let the greatblade become a new burden or crown. They sealed the first sunbeam inside the cool southeast ember alcove behind the Raid Dungeon gate, vowing only a keeper who walked all the way to wake Mother with warmth rather than anger could rouse it.',
+          ),
+          unlockAt: 'unlocked',
+        },
+        {
+          id: 'oath',
+          act: t('Hồi III · Lời thề thức tỉnh', 'Act III · Awakening Oath'),
+          title: t('Lời Hứa Của Tứ Đại Thần Khí', 'Promise of the Four Relics'),
+          text: t(
+            'Bảy ngày kế hoạch bền bỉ, mười bốn ngày chăm sóc dịu dàng và cái kết Phần I ấm áp khi mẹ trở về bên mâm cơm nóng đã làm tro nguội bừng sáng trở lại. Đại Đao Bình Minh không chói lòa để đốt cháy ai — nó ấm như khung cửa sổ sáng đèn đợi cả gia đình về nhà lúc chiều muộn.',
+            'Seven steady plan days, fourteen days of gentle self-care, and Act I’s warm return to hot rice coaxed the cool ash back to gold. Dawnbreaker does not flare to scorch — it glows like a lit cottage window waiting for everyone to come home at dusk.',
+          ),
+          unlockAt: 'owned',
+        },
+      ],
       lore: t(
         'Đi qua cổng đá Hầm Ngục bên ngoài cạnh Hội quán để vào Hầm Ngục sâu, nơi rìa đá đông nam tối ấm có một tia nắng vàng bị phong ấn trong tro nguội. Khi bạn giữ nhịp bảy ngày bền bỉ và khép lại Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
         'Pass through the outdoor stone Raid Dungeon gate beside the Guild Hall into the Raid Dungeon, where a lone sunbeam sleeps within cool ash in the southeast alcove. Keep a seven-day streak and finish Act I to awaken the blade of first dawn.',
@@ -1235,44 +1465,44 @@ export function sanctumLore(t) {
   return {
     sanctumWell: {
       title: t('Giếng Rễ Ngọc', 'Jade Root Spring'),
-      subtitle: t('Mạch nguồn cổ dưới Làng Ánh Đèn', 'Ancient spring beneath Lantern Village'),
+      subtitle: t('Mạch nguồn Tứ Đại Thần Khí · Kỷ Nguyên Không Ngủ', 'Wellspring of the Four Ancient Relics · Sleepless Era'),
       accent: '#5ce8c9',
       glyph: '💧',
       body: t(
-        'Mặt nước xanh ngọc không hề đóng băng dù qua mùa gió rét. Đây là nơi rễ Cây Sinh Mệnh uống sương sớm trước khi đẩy ánh sáng lên khắp thung lũng. Lắng nghe một nhịp ở đây, bạn như nghe lại hơi thở êm ái của cả ngôi làng.',
-        'This turquoise spring never freezes even in still winter winds. Here the Life Tree’s deep roots drink dawn water before sending warmth up to the valley. Pause a breath, and you can hear the whole village breathing softly together.',
+        'Mặt nước xanh ngọc không hề đóng băng kể từ Kỷ Nguyên Không Ngủ. Dưới gợn sóng lặng in bóng bốn vết khắc cổ tượng trưng cho Tứ Đại Thần Khí — Địa Mạch, Thiên Kính, Hải Lưu và Nhật Nguyên. Đây là nơi rễ Cây Sinh Mệnh uống sương sớm trước khi gửi hơi ấm đi khắp thung lũng.',
+        'This turquoise spring has never frozen since the Sleepless Era. Beneath its calm ripples rest four carved marks honoring the Four Ancient Relics — Earth-Pulse, Sky-Glass, Tide-Current, and First Dawn. Here the Life Tree’s deep roots drink dawn water before sending warmth up to the valley.',
       ),
       hint: t(
-        '“Ánh đèn sáng nhất không phải ngọn cháy vội, mà là ngọn giữ lửa đều mỗi ngày.”',
-        '“The steadiest lamp is never the fiercest flame — it is the one tended gently each day.”',
+        '“Ánh đèn bền nhất từ Kỷ Nguyên Không Ngủ chưa bao giờ cháy vội — nó biết luân phiên nghỉ ngơi.”',
+        '“The truest lamp since the Sleepless Era never burned in haste — it knew how to take turns resting.”',
       ),
     },
     tabletRoot: {
       title: t('Bia Đá Rễ Cổ', 'Rootwood Tablet'),
-      subtitle: t('Ký tự khắc trên rễ hóa đá', 'Carved into petrified root'),
+      subtitle: t('Bia cổ khắc sự tích Tứ Đại Thần Khí', 'Ancient slab of the Four Ancient Relics'),
       accent: '#76e89e',
       glyph: '🌿',
       body: t(
-        'Tấm bia ghi lại lời thề của những Người giữ đèn đầu tiên: mỗi khi một người biết dừng lại nghỉ ngơi, một sợi rễ dưới đất lại bền thêm. Người xưa từng đặt một di vật mộc mạc nơi hốc đá phía đông bắc thánh địa này.',
-        'This slab preserves the oath of the earliest keepers: whenever someone grants themselves real rest, another root grows deeper below. Long ago, they tucked a quiet wooden relic into the recessed ledge toward the northeast of this cavern.',
+        'Như một tấm bia chân tướng còn sót lại từ Kỷ Nguyên Không Ngủ, mặt đá hóa thạch ghi rõ: “Khi nỗi sợ khiến cả thung lũng quên ngủ, Bảy Bếp Lửa Cổ đã chia ánh đèn vào Tứ Đại Thần Khí. Kỷ Hạn Ba Mùa phong ấn Kiếm Mạch Nguồn nơi hốc đá phía đông bắc; Kỷ Chuông Vỡ gửi Trượng Tĩnh Tâm sau kệ kính thư viện.”',
+        'Like a slab of forbidden history surviving from the Sleepless Era, the petrified stone reads: “When fear stole the valley’s sleep, the Seven First Hearths divided the lamp among the Four Ancient Relics. The Three-Year Drought sealed Heartwood Edge in the northeast recess; the Age of Shattered Bells hid Stillmind Staff behind the library’s stained-glass stacks.”',
       ),
       hint: t(
-        '“Nhìn lên góc đá cao bên phải — có tia sáng xanh vẫn chờ bàn tay kiên nhẫn.”',
-        '“Watch the high stone recess to the northeast — a faint emerald glint still waits for patient hands.”',
+        '“Nhìn lên góc đá cao bên phải — Tứ Đại Thần Khí đầu tiên vẫn chờ bàn tay kiên nhẫn.”',
+        '“Watch the high stone recess to the northeast — the first of the Four Ancient Relics still waits for patient hands.”',
       ),
     },
     tabletRiver: {
       title: t('Bia Đá Dòng Sông', 'Riverstone Tablet'),
-      subtitle: t('Dấu ấn người lái đò xưa', 'Mark of the old ferryman'),
+      subtitle: t('Mảnh bia thứ hai · Kỷ Nguyên Không Ngủ', 'Second chronicle slab · Sleepless Era'),
       accent: '#7af2ff',
       glyph: '〰',
       body: t(
-        'Đường khắc uốn lượn như khúc sông qua cầu đông: “Nước chảy qua chợ không bao giờ giữ riêng cho mình. Ai chăm lo bữa cơm ấm cho làng, dòng sông sẽ để lại món quà nhỏ sau đám lau phía đông bến.”',
-        'Waves curve across the stone like the creek under the eastern bridge: “The river passes the market without keeping itself alone. Whoever nourishes the village earns a quiet gift tucked near the eastern reeds.”',
+        'Đường khắc uốn lượn như khúc sông qua cầu đông, tiếp nối sử thi Tứ Đại Thần Khí: “Từ Kỷ Khóa Đập của Kỷ Nguyên Không Ngủ, người lái đò gửi Cung Bến Sương bên rặng lau phía đông chợ ven sông — chỉ dành cho đôi tay nuôi dưỡng cả xóm. Còn mảnh thứ tư, Đại Đao Bình Minh, vẫn ngủ giữa tro nguội của Đêm Cuối Kỷ Không Ngủ.”',
+        'Waves curve across the stone like the creek under the eastern bridge, continuing the legend of the Four Ancient Relics: “Since the Closed Sluice of the Sleepless Era, the ferryman entrusted Dewdrop Bow to the eastern reeds beside the riverside market — reserved for hands that nourish the whole village. The fourth, Dawnbreaker, sleeps in cool ash from the Sleepless Era’s final night.”',
       ),
       hint: t(
-        '“Người xưa còn chôn một mảnh nắng ấm sâu sau cổng đá Hầm Ngục cạnh Hội quán.”',
-        '“Another ember sleeps deep past the stone Raid Dungeon gate beside the Guild Hall, waiting in cool ash.”',
+        '“Người xưa phong ấn mảnh nắng ấm thứ tư sau cổng đá Hầm Ngục cạnh Hội quán.”',
+        '“The ancients sealed that fourth dawn-ember past the stone Raid Dungeon gate beside the Guild Hall, waiting in cool ash.”',
       ),
     },
   };

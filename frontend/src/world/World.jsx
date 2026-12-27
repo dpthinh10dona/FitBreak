@@ -14,6 +14,7 @@ import {
   sideQuestCatalog,
   dailyRumorCatalog,
   secretCatalog,
+  relicMythos,
   sanctumLore,
   trialLore,
   guildBossLore,
@@ -215,6 +216,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     [near, setNear] = useState(''),
     [dialog, talk] = useState(''),
     [dashOpen, setDashOpen] = useState(false),
+    [codexId, setCodexId] = useState('sec_root'),
     [bondView, setBondView] = useState(''),
     [online, share] = useState(false);
   const [combat, setCombat] = useState(null);
@@ -258,6 +260,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const trialsMeta = trialLore(t);
   const bossLoreList = guildBossLore(t);
   const secretList = Object.values(secretsCatalog);
+  const mythos = relicMythos(t, playerName);
   const sideState = p?.sideQuests || {};
   const sideIds = Object.keys(sideCatalog);
   const activeSideIds = sideIds.filter((id) => sideState[id] >= 1 && sideState[id] <= 4);
@@ -420,6 +423,88 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       </section>
     );
   const l = p.lantern ?? 0;
+  const ownedWeaponCount = secretList.filter((s) => (p.weapons || []).includes(s.weaponId)).length;
+  const getRelicState = (sec) => {
+    const secState = p.secrets?.[sec.id] || '';
+    const owned = (p.weapons || []).includes(sec.weaponId);
+    const equipped = p.weapon === sec.weaponId;
+    const discovered = Boolean(secState) || owned;
+    const condRows = (sec.conditions || []).map((c) => {
+      const cur = c.value(game);
+      return { ...c, cur, ok: cur >= c.target, pct: Math.min(100, Math.round((cur / Math.max(1, c.target)) * 100)) };
+    });
+    const allMet = condRows.every((c) => c.ok);
+    const rank = owned ? 3 : (secState === 'unlocked' || (discovered && allMet)) ? 2 : discovered ? 1 : 0;
+    return { secState, owned, equipped, discovered, condRows, allMet, rank };
+  };
+  const isChapterUnlocked = (ch, rank) =>
+    (ch.unlockAt === 'found' && rank >= 1) ||
+    (ch.unlockAt === 'unlocked' && rank >= 2) ||
+    (ch.unlockAt === 'owned' && rank >= 3);
+  const chapterSealNotice = (ch) => {
+    if (ch.unlockAt === 'found') {
+      return t(
+        'Bia đá còn phong ấn — Tìm thấy thần khí để giải mã Hồi I.',
+        'Tablet sealed — Discover this relic to decode Act I.',
+      );
+    }
+    if (ch.unlockAt === 'unlocked') {
+      return t(
+        'Bia đá còn phong ấn — Hoàn thành đủ điều kiện đánh thức để giải mã Hồi II.',
+        'Tablet sealed — Fulfill all awakening conditions to decode Act II.',
+      );
+    }
+    return t(
+      'Bia đá còn phong ấn — Rèn & sở hữu thần khí để giải mã Hồi III.',
+      'Tablet sealed — Forge & own this relic to decode Act III.',
+    );
+  };
+  const renderRelicChronicle = (sec, rank) => {
+    const list = Array.isArray(sec.chapters) ? sec.chapters : [];
+    if (!list.length) return null;
+    const unlockedCount = list.filter((ch) => isChapterUnlocked(ch, rank)).length;
+    return (
+      <div className="lan-relic-chapters">
+        <div className="lan-qsec-title">
+          <span className="lan-inline-stat">
+            <PixelIcon name="book" size={14} /> {t('Biên niên thần khí', 'Relic Chronicle')}
+          </span>
+          <span className="lan-qbadge is-secret">{unlockedCount}/{list.length}</span>
+        </div>
+        {list.map((ch) => {
+          const openCh = isChapterUnlocked(ch, rank);
+          return (
+            <article key={ch.id} className={`lan-relic-ch${openCh ? ' is-unlocked' : ' is-sealed'}`}>
+              <header className="lan-relic-ch-head">
+                <span className="lan-relic-ch-act">{ch.act}</span>
+                <b>{openCh ? ch.title : t('Ký tự bị phong ấn', 'Sealed Inscription')}</b>
+                <span className="lan-relic-ch-state" aria-label={openCh ? t('Đã giải mã', 'Decoded') : t('Chưa giải mã', 'Sealed')}>
+                  <PixelIcon name={openCh ? 'check' : 'key'} size={13} />
+                </span>
+              </header>
+              {openCh ? (
+                <p className="lan-relic-ch-text">{ch.text}</p>
+              ) : (
+                <p className="lan-relic-ch-lock">{chapterSealNotice(ch)}</p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    );
+  };
+  const renderRelicWitness = (sec) => {
+    if (!sec?.witness?.npc || !sec?.witness?.line) return null;
+    return (
+      <div className="lan-relic-witness">
+        <Portrait id={sec.witness.npc} size={30} />
+        <div>
+          <small>{t('Lời kể của ', 'Whisper from ')}{sec.witness.npc}</small>
+          <p>{sec.witness.line}</p>
+        </div>
+      </div>
+    );
+  };
   const objective = task.text;
   const arrived = bindings.arrived;
   const options = ['story', ...activeJobs(p), ...activeSideIds.map((id) => 'sq:' + id)];
@@ -811,19 +896,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     if (dialog.startsWith('sec_')) {
       const sec = secretsCatalog[dialog];
       if (!sec) return null;
-      const secState = p.secrets?.[dialog] || '';
-      const owned = (p.weapons || []).includes(sec.weaponId);
-      const equipped = p.weapon === sec.weaponId;
-      const condRows = sec.conditions.map((c) => {
-        const cur = c.value(game);
-        return { ...c, cur, ok: cur >= c.target, pct: Math.min(100, Math.round((cur / Math.max(1, c.target)) * 100)) };
-      });
-      const allMet = condRows.every((c) => c.ok);
+      const { secState, owned, equipped, condRows, allMet, rank } = getRelicState(sec);
       const canBuy = (game.coins || 0) >= sec.costCoins && (p.wood || 0) >= sec.costWood && !p.battle;
       return (
         <div className="lan-secret-wrap" style={{ '--sec-accent': sec.accent }}>
-          <div className="lan-qhead">
-            <small>{sec.spot}</small>
+          <div className="lan-relic-epithet-bar">
+            <span className="lan-relic-roman">{sec.roman}</span>
+            <span className="lan-relic-epithet">{sec.epithet}</span>
             <span className="lan-qbadge is-secret">
               {owned
                 ? t('Đã sở hữu', 'Owned')
@@ -834,7 +913,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                     : '???'}
             </span>
           </div>
+          <div className="lan-qhead">
+            <small>{sec.spot}</small>
+          </div>
+          {(sec.era || sec.maker) && (
+            <div className="lan-relic-meta">
+              {sec.era && <span><small>{t('Niên đại', 'Era')}</small><b>{sec.era}</b></span>}
+              {sec.maker && <span><small>{t('Người rèn', 'Keeper / Maker')}</small><b>{sec.maker}</b></span>}
+            </div>
+          )}
           <TypeText text={sec.lore} npc="memory" />
+          {sec.quote && (
+            <blockquote className="lan-relic-quote">{sec.quote}</blockquote>
+          )}
           <div className="lan-secret-card">
             <div className="lan-secret-head">
               <span className="lan-secret-glyph" aria-hidden="true">{sec.glyph}</span>
@@ -851,6 +942,8 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               </b>
             </div>
           </div>
+          {renderRelicChronicle(sec, rank)}
+          {renderRelicWitness(sec)}
           <div className="lan-cond-list">
             <div className="lan-qsec-title">
               <span>{t('Điều kiện đánh thức bí khí', 'Awakening conditions')}</span>
@@ -917,6 +1010,163 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
               equipped ? '' : sec.weaponId,
               !!p.battle,
             )
+          )}
+          <button
+            key="open-codex-from-sec"
+            type="button"
+            className="lan-relic-codex-btn"
+            onClick={() => {
+              setCodexId(dialog);
+              talk('relicCodex');
+            }}
+          >
+            <PixelIcon name="scroll" size={15} /> {t('Mở Biên Niên Thần Khí', 'Open Relic Codex')}
+          </button>
+        </div>
+      );
+    }
+    if (dialog === 'relicCodex') {
+      const activeSec = secretsCatalog[codexId] || secretList[0];
+      const info = activeSec ? getRelicState(activeSec) : null;
+      const converged = ownedWeaponCount >= secretList.length;
+      return (
+        <div className="lan-relic-codex">
+          <div className="lan-relic-mythos">
+            <div className="lan-relic-mythos-head">
+              <small>{mythos.subtitle}</small>
+              <span className={`lan-relic-progress${converged ? ' is-done' : ''}`}>
+                <PixelIcon name={converged ? 'trophy' : 'sparkles'} size={14} /> {ownedWeaponCount}/{secretList.length}
+              </span>
+            </div>
+            <p className="lan-relic-prologue">{mythos.prologue}</p>
+            <p className="lan-relic-tablets-intro">{mythos.tabletsIntro}</p>
+            <div className="lan-relic-prophecy">
+              <b>{mythos.prophecyTitle}</b>
+              <p>{mythos.prophecy}</p>
+            </div>
+          </div>
+
+          {converged && (
+            <div className="lan-relic-convergence" role="status">
+              <div className="lan-relic-convergence-head">
+                <PixelIcon name="trophy" size={18} />
+                <b>{mythos.convergenceTitle}</b>
+              </div>
+              <p>{mythos.convergenceText}</p>
+            </div>
+          )}
+
+          <div className="lan-relic-tabs" role="tablist" aria-label={t('Chọn Thần Khí', 'Select Ancient Relic')}>
+            {secretList.map((s) => {
+              const st = getRelicState(s);
+              const selected = activeSec?.id === s.id;
+              const statusCls = st.owned
+                ? 'is-owned'
+                : st.secState === 'unlocked' || (st.discovered && st.allMet)
+                  ? 'is-unlocked'
+                  : st.discovered
+                    ? 'is-found'
+                    : 'is-sealed';
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className={`lan-relic-tab ${statusCls}${selected ? ' is-active' : ''}`}
+                  style={{ '--sec-accent': s.accent }}
+                  onClick={() => setCodexId(s.id)}
+                >
+                  <span className="lan-relic-tab-roman">{s.roman}</span>
+                  <span className="lan-relic-tab-name">
+                    {st.discovered ? s.weaponName : t('???', '???')}
+                  </span>
+                  <small className="lan-relic-tab-status">
+                    {st.owned
+                      ? t('Sở hữu', 'Owned')
+                      : st.secState === 'unlocked' || (st.discovered && st.allMet)
+                        ? t('Mở khóa', 'Unlocked')
+                        : st.discovered
+                          ? t('Đã thấy', 'Found')
+                          : t('Phong ấn', 'Sealed')}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+
+          {activeSec && info && (
+            <div className="lan-relic-detail" style={{ '--sec-accent': activeSec.accent }}>
+              <div className="lan-relic-epithet-bar">
+                <span className="lan-relic-roman">{activeSec.roman}</span>
+                <span className="lan-relic-epithet">{activeSec.epithet}</span>
+                <span className="lan-qbadge is-secret">
+                  {info.owned
+                    ? t('Đã sở hữu', 'Owned')
+                    : info.rank >= 2
+                      ? t('Đã mở khóa', 'Unlocked')
+                      : info.discovered
+                        ? t('Đã phát hiện', 'Discovered')
+                        : t('Phong ấn', 'Sealed')}
+                </span>
+              </div>
+
+              <div className="lan-relic-riddle">
+                <small><PixelIcon name="scroll" size={13} /> {t('Minh văn bia đá', 'Carved Tablet Riddle')}</small>
+                <p>{activeSec.sealRiddle}</p>
+              </div>
+
+              {info.discovered ? (
+                <>
+                  <div className="lan-relic-meta">
+                    {activeSec.era && <span><small>{t('Niên đại', 'Era')}</small><b>{activeSec.era}</b></span>}
+                    {activeSec.maker && <span><small>{t('Người rèn', 'Keeper / Maker')}</small><b>{activeSec.maker}</b></span>}
+                  </div>
+                  {activeSec.quote && (
+                    <blockquote className="lan-relic-quote">{activeSec.quote}</blockquote>
+                  )}
+                  <div className="lan-secret-card">
+                    <div className="lan-secret-head">
+                      <span className="lan-secret-glyph" aria-hidden="true">{activeSec.glyph}</span>
+                      <div>
+                        <b>{activeSec.weaponName}</b>
+                        <small className="lan-secret-stats">{activeSec.statsLabel}</small>
+                      </div>
+                    </div>
+                    <p className="lan-qmeta">{activeSec.weaponLore}</p>
+                    <div className="lan-secret-cost">
+                      <span>
+                        {info.owned
+                          ? info.equipped
+                            ? t('Đang trang bị', 'Currently equipped')
+                            : t('Đã cất trong Kho Bí Khí', 'Stored in Secret Armory')
+                          : info.rank >= 2
+                            ? t('Đã mở khóa · Chi phí rèn:', 'Unlocked · Forge cost:')
+                            : t('Chờ đánh thức · Chi phí dự kiến:', 'Awaiting awakening · Cost:')}
+                      </span>
+                      <b className="lan-inline-stat">
+                        {activeSec.costCoins} <PixelIcon name="coin" size={13} /> · {activeSec.costWood} <PixelIcon name="wood" size={13} />
+                      </b>
+                    </div>
+                  </div>
+                  {renderRelicChronicle(activeSec, info.rank)}
+                  {renderRelicWitness(activeSec)}
+                </>
+              ) : (
+                <>
+                  <div className="lan-relic-sealed-note">
+                    <PixelIcon name="key" size={16} />
+                    <p>
+                      {t(
+                        'Thần khí này chưa được tìm thấy. Hãy lần theo minh văn bia đá ở trên để khám phá vị trí bí mật và giải mã ba hồi biên niên sử.',
+                        'This relic remains undiscovered. Follow the carved riddle above to uncover its hiding place and decode all three chronicle acts.',
+                      )}
+                    </p>
+                  </div>
+                  {renderRelicChronicle(activeSec, 0)}
+                </>
+              )}
+            </div>
           )}
         </div>
       );
@@ -1280,6 +1530,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             </button>
             {link('guild', t('Bảng Sức Mạnh & Xếp hạng', 'Power Board & Rankings'))}
             {link('team', t('Đội nhóm & Mời bạn', 'Join Team & Roster'))}
+            {button(
+              <><PixelIcon name="scroll" size={15} /> {t('Biên Niên Thần Khí', 'Relic Codex')}</>,
+              () => talk('relicCodex'),
+              false,
+              undefined,
+              'open-relic-codex-war',
+            )}
           </div>
         </div>
       );
@@ -1373,6 +1630,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           {button(t('Sổ sức khỏe', 'Wellness journal'), book)}
           {button(t('Nhiệm vụ ngày', 'Daily quests'), () => talk('daily'))}
           {link('adventure', t('Nhật ký cốt truyện', 'Story journal'))}
+          {button(
+            <><PixelIcon name="scroll" size={15} /> {t('Biên Niên Thần Khí', 'Relic Codex')}</>,
+            () => talk('relicCodex'),
+            false,
+            undefined,
+            'open-relic-codex-menu',
+          )}
           {link('keeper', t('Nhân vật & trang bị', 'Character & gear'))}
           {link('pets', labels.cat)}
           {link('trials', t('Thử thách', 'Trials'))}
@@ -1784,7 +2048,18 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
         </div>
       );
     }
-    if (dialog === 'books') return link('adventure', labels.books);
+    if (dialog === 'books') return (
+      <>
+        {link('adventure', labels.books)}
+        {button(
+          <><PixelIcon name="scroll" size={15} /> {t('Biên Niên Thần Khí', 'Relic Codex')}</>,
+          () => talk('relicCodex'),
+          false,
+          undefined,
+          'open-relic-codex-books',
+        )}
+      </>
+    );
     if (dialog === 'failed')
       return (
         <div className="lan-failed">
@@ -1882,6 +2157,13 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                 )}
               {link('journal', labels.board)}
               {link('adventure', labels.books)}
+              {button(
+                <><PixelIcon name="scroll" size={15} /> {t('Biên Niên Thần Khí', 'Relic Codex')}</>,
+                () => talk('relicCodex'),
+                false,
+                undefined,
+                'open-relic-codex-auren',
+              )}
             </>
           )}
           {dialog === 'Milo' && (
@@ -2066,6 +2348,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       sanctumWell: sanctumEntries.sanctumWell.title,
       tabletRoot: sanctumEntries.tabletRoot.title,
       tabletRiver: sanctumEntries.tabletRiver.title,
+      relicCodex: t('Biên Niên Tứ Đại Thần Khí', 'Ancient Relic Codex'),
       dungeon: t('Hầm Ngục Hội quán', 'Guild Raid Dungeon'),
       sanctum: t('Thánh Địa Rễ Cổ', 'Ancient Root Sanctum'),
     }[dialog] ||
@@ -2344,7 +2627,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       )}
       {dialog && (
         <div className="lan-shade" onClick={(e) => { if (e.target === e.currentTarget) talk(''); }}>
-          <div ref={dialogRef} role="dialog" aria-label={head} className="lan-dialog">
+          <div ref={dialogRef} role="dialog" aria-label={head} className={`lan-dialog${dialog === 'relicCodex' ? ' is-wide' : ''}`}>
             <header className="lan-dialog-head">
               <div className="lan-head-id">
                 <Portrait
@@ -2356,7 +2639,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
                         ? 'Kael'
                         : dialog === 'workoutShrine'
                           ? 'Bram'
-                          : dialog === 'rootCavern' || dialog === 'tabletRoot' || dialog === 'tabletRiver' || dialog === 'sanctum'
+                          : dialog === 'rootCavern' || dialog === 'tabletRoot' || dialog === 'tabletRiver' || dialog === 'sanctum' || dialog === 'relicCodex'
                             ? 'secret'
                             : dialog === 'firstKeeper' || dialog === 'sanctumWell'
                               ? 'memory'

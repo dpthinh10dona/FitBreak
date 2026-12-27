@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import AvatarDisplay from '../components/avatarDisplay';
 import { Pet } from '../components/Sprites';
 import { useLanguage } from '../useLanguage';
-import { petStories } from '../vitaliaStory';
+import { petStories, relicMythos } from '../vitaliaStory';
 import { PixelIcon } from './PixelIcons';
 import { parseHeroLook, EquipPixelIcon } from './heroArt';
 
@@ -110,6 +110,7 @@ export default function CharacterDashboard({
 }) {
   const { t } = useLanguage();
   const [tab, setTab] = useState('stats');
+  const [loreRelicId, setLoreRelicId] = useState('');
   const closeBtnRef = useRef(null);
 
   useEffect(() => {
@@ -156,6 +157,7 @@ export default function CharacterDashboard({
   const look = parseHeroLook(items || {}, p);
   const relicNames = t(RELIC_NAMES_VI, RELIC_NAMES_EN);
   const pLore = petStories(t, playerName);
+  const mythos = relicMythos(t, playerName);
   const petIndex = PET_IDS.indexOf(p.pet);
   const activePetLore = p.pet ? pLore[p.pet] : null;
   const trophies = Array.isArray(p.trophies) ? p.trophies : [];
@@ -582,19 +584,39 @@ export default function CharacterDashboard({
                     <span>
                       <PixelIcon name="sparkles" size={15} /> {t('Kho Bí Khí', 'Secret Armory')}
                     </span>
-                    <span className="cdb-sec-pill">
-                      {ownedWeapons.length}/{secretList.length}
-                    </span>
+                    <div className="cdb-relic-head-actions">
+                      <span className="cdb-sec-pill">
+                        {ownedWeapons.length}/{secretList.length}
+                      </span>
+                      <button
+                        type="button"
+                        className="cdb-mini-btn is-gold"
+                        onClick={() => goDialog('relicCodex')}
+                      >
+                        <PixelIcon name="scroll" size={14} /> {t('Biên Niên Thần Khí', 'Relic Codex')}
+                      </button>
+                    </div>
                   </div>
+                  <p className="cdb-relic-subtitle">{mythos.subtitle}</p>
+                  {ownedWeapons.length >= secretList.length && (
+                    <div className="cdb-relic-convergence" role="status">
+                      <div className="cdb-relic-convergence-head">
+                        <PixelIcon name="trophy" size={16} />
+                        <b>{mythos.convergenceTitle}</b>
+                      </div>
+                      <p>{mythos.convergenceText}</p>
+                    </div>
+                  )}
                   <div className="cdb-armory-grid">
                     {secretList.map((sec) => {
                       const owned = ownedWeapons.includes(sec.weaponId);
                       const equipped = owned && p.weapon === sec.weaponId;
                       const state = p.secrets?.[sec.id] || '';
+                      const isLoreOpen = loreRelicId === sec.id;
                       return (
                         <div
                           key={sec.id}
-                          className={`cdb-weapon-card${owned ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}`}
+                          className={`cdb-weapon-card${owned ? ' is-owned' : ''}${equipped ? ' is-equipped' : ''}${isLoreOpen ? ' is-lore-open' : ''}`}
                           style={{ '--sec-accent': sec.accent }}
                         >
                           <div className="cdb-weapon-head">
@@ -602,6 +624,7 @@ export default function CharacterDashboard({
                               {owned ? <EquipPixelIcon item={sec.weaponId} category="weapon" size={26} /> : <PixelIcon name="key" size={16} />}
                             </span>
                             <div>
+                              <span className="cdb-relic-epithet">{sec.epithet}</span>
                               <b>{owned || state ? sec.weaponName : t('??? · Bí khí ẩn', '??? · Hidden Relic')}</b>
                               <small>{owned || state ? sec.statsLabel : t('Chưa đánh thức', 'Locked')}</small>
                             </div>
@@ -621,19 +644,120 @@ export default function CharacterDashboard({
                                 t('Trang bị', 'Equip')
                               )}
                             </button>
-                          ) : (
+                          ) : state === 'unlocked' ? (
                             <p className="cdb-weapon-hint">
-                              {state === 'unlocked'
-                                ? t(`Đã mở khóa · Có thể rèn tại ${sec.spot}`, `Unlocked · Forge at ${sec.spot}`)
-                                : state === 'found'
-                                  ? t(`Đã phát hiện tại ${sec.spot}`, `Found at ${sec.spot}`)
-                                  : t(`Gợi ý: ${sec.spot}`, `Hint: ${sec.spot}`)}
+                              {t(`Đã mở khóa · Có thể rèn tại ${sec.spot}`, `Unlocked · Forge at ${sec.spot}`)}
                             </p>
+                          ) : state === 'found' ? (
+                            <p className="cdb-weapon-hint">
+                              {t(`Đã phát hiện tại ${sec.spot}`, `Found at ${sec.spot}`)}
+                            </p>
+                          ) : (
+                            <p className="cdb-relic-riddle-mini">{sec.sealRiddle}</p>
                           )}
+                          <button
+                            type="button"
+                            className={`cdb-mini-btn cdb-relic-lore-btn${isLoreOpen ? ' is-active' : ''}`}
+                            aria-pressed={isLoreOpen}
+                            onClick={() => setLoreRelicId(isLoreOpen ? '' : sec.id)}
+                          >
+                            <PixelIcon name="book" size={13} /> {t('Truyền thuyết', 'Lore')}
+                          </button>
                         </div>
                       );
                     })}
                   </div>
+                  {(() => {
+                    const activeSec = secretList.find((s) => s.id === loreRelicId);
+                    if (!activeSec) return null;
+                    const owned = ownedWeapons.includes(activeSec.weaponId);
+                    const secState = p.secrets?.[activeSec.id] || '';
+                    const discovered = Boolean(secState) || owned;
+                    const condRows = (activeSec.conditions || []).map((c) => {
+                      const cur = c.value(game);
+                      return { ...c, cur, ok: cur >= c.target };
+                    });
+                    const allMet = condRows.every((c) => c.ok);
+                    const rank = owned ? 3 : (secState === 'unlocked' || (discovered && allMet)) ? 2 : discovered ? 1 : 0;
+                    const chList = Array.isArray(activeSec.chapters) ? activeSec.chapters : [];
+                    const chUnlocked = (ch) =>
+                      (ch.unlockAt === 'found' && rank >= 1) ||
+                      (ch.unlockAt === 'unlocked' && rank >= 2) ||
+                      (ch.unlockAt === 'owned' && rank >= 3);
+                    const chSealText = (ch) => {
+                      if (ch.unlockAt === 'found') {
+                        return t('Tìm thấy thần khí để giải mã Hồi I.', 'Discover this relic to decode Act I.');
+                      }
+                      if (ch.unlockAt === 'unlocked') {
+                        return t('Đạt đủ điều kiện đánh thức để giải mã Hồi II.', 'Fulfill awakening conditions to decode Act II.');
+                      }
+                      return t('Rèn & sở hữu thần khí để giải mã Hồi III.', 'Forge & own this relic to decode Act III.');
+                    };
+                    return (
+                      <div className="cdb-relic-reader" style={{ '--sec-accent': activeSec.accent }}>
+                        <div className="cdb-relic-reader-head">
+                          <div className="cdb-relic-reader-id">
+                            <span className="cdb-relic-roman">{activeSec.roman}</span>
+                            <div>
+                              <span className="cdb-relic-epithet">{activeSec.epithet}</span>
+                              <b>{discovered ? activeSec.weaponName : t('??? · Bí khí phong ấn', '??? · Sealed Relic')}</b>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            className="cdb-mini-btn"
+                            aria-label={t('Đóng truyền thuyết', 'Close lore reader')}
+                            onClick={() => setLoreRelicId('')}
+                          >
+                            <PixelIcon name="cross" size={13} />
+                          </button>
+                        </div>
+                        <div className="cdb-relic-riddle">
+                          <small><PixelIcon name="scroll" size={13} /> {t('Minh văn bia đá', 'Carved Tablet Riddle')}</small>
+                          <p>{activeSec.sealRiddle}</p>
+                        </div>
+                        {discovered && (activeSec.era || activeSec.maker) && (
+                          <div className="cdb-relic-meta">
+                            {activeSec.era && <span><small>{t('Niên đại', 'Era')}</small><b>{activeSec.era}</b></span>}
+                            {activeSec.maker && <span><small>{t('Người rèn', 'Keeper / Maker')}</small><b>{activeSec.maker}</b></span>}
+                          </div>
+                        )}
+                        {discovered && activeSec.quote && (
+                          <blockquote className="cdb-relic-quote">{activeSec.quote}</blockquote>
+                        )}
+                        {chList.length > 0 && (
+                          <div className="cdb-relic-chapters">
+                            {chList.map((ch) => {
+                              const openCh = chUnlocked(ch);
+                              return (
+                                <article key={ch.id} className={`cdb-relic-ch${openCh ? ' is-unlocked' : ' is-sealed'}`}>
+                                  <header className="cdb-relic-ch-head">
+                                    <span>{ch.act}</span>
+                                    <b>{openCh ? ch.title : t('Ký tự bị phong ấn', 'Sealed Inscription')}</b>
+                                    <PixelIcon name={openCh ? 'check' : 'key'} size={13} />
+                                  </header>
+                                  {openCh ? (
+                                    <p className="cdb-relic-ch-text">{ch.text}</p>
+                                  ) : (
+                                    <p className="cdb-relic-ch-lock">{chSealText(ch)}</p>
+                                  )}
+                                </article>
+                              );
+                            })}
+                          </div>
+                        )}
+                        {discovered && activeSec.witness?.npc && activeSec.witness?.line && (
+                          <div className="cdb-relic-witness">
+                            <PixelIcon name="scroll" size={15} />
+                            <div>
+                              <small>{t('Lời kể của ', 'Whisper from ')}{activeSec.witness.npc}</small>
+                              <p>{activeSec.witness.line}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </section>
 
                 <section className="cdb-card">

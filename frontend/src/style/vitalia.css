@@ -2186,6 +2186,566 @@
 }
 
 /* =========================================================
+   Ancient Relic Mythos Banner, Poneglyph Riddles & Chronicle
+   (tab === 2 · Kho Bí Khí) — Oak & Brass + Carved Stone
+   ========================================================= */
+.vt-relic-convergence {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 0;
+  border: 2px solid #ffe484;
+  background:
+    radial-gradient(ellipse 65% 85% at 18% 15%, rgba(255, 224, 114, 0.22), transparent 68%),
+    linear-gradient(135deg, #4d3512 0%, #2a1c0b 65%, #1c1309 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 244, 196, 0.32),
+    inset 0 -3px 0 rgba(18, 11, 4, 0.55),
+    0 0 18px rgba(255, 210, 86, 0.22),
+    0 4px 0 #0b0604;
+}
+
+.vt-relic-convergence-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vt-relic-convergence-seal {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  border: 2px solid #fff0b3;
+  background: linear-gradient(180deg, #ffe68a, #c98821);
+  color: #2b1605;
+  box-shadow: 0 3px 0 #0d0704;
+}
+
+.vt-relic-convergence small {
+  display: block;
+  font: 800 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.1em;
+  color: #ffe896;
+}
+
+.vt-relic-convergence h4 {
+  margin: 2px 0 0;
+  font: 800 20px/1.25 'Times New Roman', Georgia, serif;
+  color: #fff6d6;
+  text-shadow: 0 2px 0 #120b07;
+}
+
+.vt-relic-convergence p {
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  color: #fff0c4 !important;
+}
+
+.vt-relic-mythos {
+  border-radius: 0;
+  border: 2px solid #8a6439;
+  background:
+    radial-gradient(ellipse 40% 70% at 88% 12%, rgba(201, 151, 80, 0.12), transparent 65%),
+    linear-gradient(180deg, #271e19 0%, #19120e 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.08), 0 4px 0 #0b0604;
+}
+
+.vt-relic-mythos.is-open {
+  border-color: #c99750;
+}
+
+.vt-relic-mythos-toggle {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 13px 16px !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  text-align: left !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #35251a 0%, #241912 100%) !important;
+  box-shadow: inset 0 -2px 0 rgba(12, 7, 5, 0.55) !important;
+}
+
+.vt-relic-mythos-toggle:hover:enabled,
+.vt-relic-mythos-toggle:focus-visible {
+  background: linear-gradient(180deg, #432f20 0%, #2e2016 100%) !important;
+  outline: 2px solid #ffe98f;
+  outline-offset: -2px;
+}
+
+.vt-relic-mythos-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vt-relic-mythos-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  border: 2px solid #c99750;
+  background: #140d09;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.6);
+}
+
+.vt-relic-mythos-title small {
+  display: block;
+  font: 700 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: #e6bc70;
+}
+
+.vt-relic-mythos-title strong {
+  display: block;
+  font: 800 19px/1.25 'Times New Roman', Georgia, serif !important;
+  letter-spacing: 0.02em !important;
+  color: #fff3cf !important;
+  text-shadow: 0 2px 0 #120b07 !important;
+}
+
+.vt-relic-mythos-chevron {
+  flex: none;
+  padding: 5px 10px;
+  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  border: 1px solid #8a6439;
+  background: #17100b;
+  color: #ffe28c;
+  white-space: nowrap;
+}
+
+.vt-relic-mythos-body {
+  display: grid;
+  gap: 12px;
+  padding: 15px 18px 18px;
+  border-top: 2px solid #6b4e2e;
+}
+
+.vt-relic-prologue {
+  margin: 0 !important;
+  font-size: 15.5px !important;
+  line-height: 1.65 !important;
+  color: #f2e4c7 !important;
+}
+
+.vt-relic-tablets-intro {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: #d8c29c !important;
+}
+
+.vt-relic-prophecy {
+  display: grid;
+  gap: 6px;
+  padding: 12px 15px;
+  border-radius: 0;
+  border: 2px solid #72645a;
+  border-left: 4px solid #f0c45c;
+  background: linear-gradient(180deg, #211d1a 0%, #161311 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
+}
+
+.vt-relic-prophecy small {
+  font: 800 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: #ffe28c;
+}
+
+.vt-relic-prophecy blockquote {
+  margin: 0;
+  font: italic 500 15.5px/1.65 Georgia, 'Times New Roman', serif;
+  color: #f5e6c8;
+  white-space: pre-line;
+}
+
+.vt-relic-card-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vt-relic-roman {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 0;
+  border: 2px solid var(--weapon-accent, #8a6439);
+  background: #140d09;
+  color: var(--weapon-accent, #ffe28c);
+  font: 800 15px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.06em;
+}
+
+.vt-weapon-card.is-hidden .vt-relic-roman {
+  border-color: #6c5947;
+  color: #cbb89d;
+}
+
+.vt-weapon-card.is-chronicle-open {
+  border-color: var(--weapon-accent, #ffe07d);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--weapon-accent, #ffe07d) 55%, transparent),
+    0 0 16px color-mix(in srgb, var(--weapon-accent, #ffe07d) 28%, transparent),
+    0 4px 0 #0b0604;
+}
+
+.vt-relic-epithet {
+  margin: 0 !important;
+  font: italic 600 14.5px/1.4 Georgia, 'Times New Roman', serif !important;
+  color: #e6c993 !important;
+}
+
+.vt-relic-riddle {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 0;
+  border: 1px solid #5e5147;
+  border-left: 3px solid var(--weapon-accent, #a8875a);
+  background: #161311;
+  font: italic 500 14.5px/1.55 Georgia, 'Times New Roman', serif;
+  color: #dfd0b4;
+}
+
+.vt-relic-card-actions {
+  margin-top: auto;
+  display: grid;
+  gap: 6px;
+}
+
+.vt-relic-card-actions button {
+  margin: 0 !important;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14.5px;
+}
+
+.vt-relic-toggle {
+  border-color: #7d6241 !important;
+  background: linear-gradient(180deg, #33271e 0%, #211812 100%) !important;
+  color: #f4dfba !important;
+}
+
+.vt-relic-toggle.is-open {
+  border-color: var(--weapon-accent, #ffe07d) !important;
+  background: linear-gradient(180deg, #473524 0%, #2b1f15 100%) !important;
+  color: #fff6d4 !important;
+}
+
+/* Full-width Ancient Relic Chronicle Reader */
+.vt-relic-chronicle {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 0;
+  border: 2px solid var(--weapon-accent, #c99750);
+  background:
+    radial-gradient(ellipse 42% 60% at 92% 8%, color-mix(in srgb, var(--weapon-accent, #f0c45c) 14%, transparent), transparent 68%),
+    linear-gradient(180deg, #241d18 0%, #16110e 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.12),
+    0 5px 0 #0a0503;
+}
+
+.vt-relic-chronicle-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(184, 138, 78, 0.35);
+}
+
+.vt-relic-chronicle-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vt-relic-chronicle-roman {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  border: 2px solid var(--weapon-accent, #c99750);
+  background: #120d0a;
+  color: var(--weapon-accent, #ffe28c);
+  font: 800 20px/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 0 12px color-mix(in srgb, var(--weapon-accent, #c99750) 24%, transparent);
+}
+
+.vt-relic-chronicle-id small {
+  display: block;
+  font: italic 600 15px/1.3 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.02em;
+  color: #e8cb92;
+}
+
+.vt-relic-chronicle-id h4 {
+  margin: 2px 0 0;
+  font: 800 20px/1.25 'Times New Roman', Georgia, serif;
+  color: #fff4d4;
+}
+
+.vt-relic-chronicle-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vt-relic-close {
+  margin: 0 !important;
+  padding: 6px 12px !important;
+  min-height: 36px !important;
+  font-size: 14.5px !important;
+}
+
+.vt-relic-chronicle-riddle {
+  display: grid;
+  gap: 5px;
+  padding: 12px 15px;
+  border-radius: 0;
+  border: 2px solid #594f47;
+  border-left: 4px solid var(--weapon-accent, #c99750);
+  background: #151210;
+}
+
+.vt-relic-chronicle-riddle small {
+  font: 800 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: var(--weapon-accent, #ffe28c);
+}
+
+.vt-relic-chronicle-riddle p {
+  margin: 0 !important;
+  font: italic 500 15.5px/1.6 Georgia, 'Times New Roman', serif !important;
+  color: #ebdcbc !important;
+}
+
+.vt-relic-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vt-relic-meta-item {
+  padding: 10px 14px;
+  border-radius: 0;
+  border: 2px solid #6b4e2e;
+  background: #1c140f;
+}
+
+.vt-relic-meta-item small {
+  display: block;
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: #d9b574;
+}
+
+.vt-relic-meta-item strong {
+  display: block;
+  margin-top: 3px;
+  font: 700 15.5px/1.35 system-ui, sans-serif !important;
+  letter-spacing: 0.01em !important;
+  color: #fff2d1 !important;
+  text-shadow: none !important;
+}
+
+.vt-relic-quote {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 0;
+  border: 2px solid #756558;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--weapon-accent, #f0c45c) 12%, transparent), transparent 45%),
+    #181513;
+  font: italic 600 17px/1.55 Georgia, 'Times New Roman', serif;
+  color: #fff2cf;
+  text-align: center;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+}
+
+.vt-relic-chapters-wrap {
+  display: grid;
+  gap: 10px;
+}
+
+.vt-relic-chapters-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.vt-relic-chapters-head small {
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.1em;
+  color: #e6bc70;
+}
+
+.vt-relic-rank-pill {
+  padding: 3px 10px;
+  border-radius: 0;
+  border: 1px solid var(--weapon-accent, #b88a4e);
+  background: #140d09;
+  font: 800 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe8a6;
+}
+
+.vt-relic-chapters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vt-relic-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 0;
+  border: 2px solid #6b4e2e;
+  background: #1e1610;
+  box-shadow: inset 0 2px 0 rgba(255, 232, 176, 0.06), 0 3px 0 #0b0604;
+}
+
+.vt-relic-chapter.is-unlocked {
+  border-color: var(--weapon-accent, #c99750);
+  background: linear-gradient(180deg, #2b2118 0%, #1b140f 100%);
+}
+
+.vt-relic-chapter.is-sealed {
+  border-style: dashed;
+  border-color: #5a4b40;
+  background: #161210;
+  opacity: 0.9;
+}
+
+.vt-relic-chapter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vt-relic-chapter-act {
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.08em;
+  color: var(--weapon-accent, #ffe28c);
+}
+
+.vt-relic-chapter.is-sealed .vt-relic-chapter-act {
+  color: #a89580;
+}
+
+.vt-relic-chapter-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 0;
+  border: 1px solid #635142;
+  background: #120e0c;
+  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #c4b29a;
+}
+
+.vt-relic-chapter-badge.is-open {
+  border-color: #6bc98e;
+  background: #153326;
+  color: #b7f5cd;
+}
+
+.vt-relic-chapter h5 {
+  margin: 0;
+  font: 800 17px/1.3 'Times New Roman', Georgia, serif;
+  color: #fff2d0;
+}
+
+.vt-relic-chapter.is-sealed h5 {
+  color: #bba890;
+}
+
+.vt-relic-chapter p {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: #ecdcb9 !important;
+}
+
+.vt-relic-chapter.is-sealed p {
+  font-style: italic;
+  color: #b8a68e !important;
+}
+
+.vt-relic-witness {
+  display: grid;
+  gap: 5px;
+  padding: 12px 15px;
+  border-radius: 0;
+  border: 2px solid #8a6439;
+  border-left: 4px solid #f0c45c;
+  background: linear-gradient(90deg, #2d2116 0%, #1d150f 100%);
+}
+
+.vt-relic-witness small {
+  font: 800 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  letter-spacing: 0.05em;
+  color: #ffe28c;
+}
+
+.vt-relic-witness p {
+  margin: 0 !important;
+  font: italic 500 15.5px/1.6 Georgia, 'Times New Roman', serif !important;
+  color: #f5e6c8 !important;
+}
+
+@media (max-width: 1080px) {
+  .vt-relic-chapters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .vt-relic-mythos-toggle {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  .vt-relic-meta {
+    grid-template-columns: 1fr;
+  }
+  .vt-relic-chronicle {
+    padding: 14px;
+  }
+  .vt-relic-chronicle-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .vt-relic-chronicle-controls {
+    justify-content: space-between;
+  }
+}
+
+/* =========================================================
    Power Comparison Board (tab === 4) — 16-bit Oak & Brass
    ========================================================= */
 .vt-power-panel {

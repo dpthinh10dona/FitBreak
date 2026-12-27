@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEATHER_IDS, WEATHER_DEFS, createWeather } from '../src/world/weather.js';
 import { points, walkable } from '../src/world/places.js';
+import { relicMythos, sanctumLore, secretCatalog } from '../src/vitaliaStory.js';
 import {
   BOUNDS,
   LINE_MS,
@@ -500,5 +501,146 @@ test('dungeon door lives in village at (238, 132), not guild, with BFS-reachable
       [],
       `all points in ${room} should be reachable from (240, 242)`
     );
+  }
+});
+
+// ---- Four Ancient Relics lore & mythos tests ----
+
+test('marketCrowd keeps exact counts and weaves Four Ancient Relics legend without spoilers', () => {
+  assert.equal(PAIR_DIALOGUES.length, 42, `expected exact 42 pair dialogues, got ${PAIR_DIALOGUES.length}`);
+  for (const wId of EXPECTED_IDS) {
+    assert.equal(
+      PAIR_DIALOGUES.filter((d) => d.weather === wId).length,
+      4,
+      `expected exact 4 pairs for weather '${wId}'`
+    );
+  }
+  const allSolo = Object.values(SOLO_REMARKS).flat();
+  assert.equal(allSolo.length, 22, `expected exact 22 solo remarks, got ${allSolo.length}`);
+  assert.equal(
+    allSolo.filter((r) => r.speakerId === 'Sori').length,
+    10,
+    'expected exact 10 Sori callouts'
+  );
+
+  const coordDigits = /\b(396|120|434|154|408|244|148)\b/;
+  const allPairVi = PAIR_DIALOGUES.flatMap((d) => d.lines.map((l) => l.vi)).join(' ');
+  const allPairEn = PAIR_DIALOGUES.flatMap((d) => d.lines.map((l) => l.en)).join(' ');
+  const allText = `${allPairVi} ${allPairEn} ${allSolo.map((r) => `${r.vi} ${r.en}`).join(' ')}`;
+
+  assert.doesNotMatch(allText, coordDigits, 'market chatter must not spoil numeric coordinates');
+  assert.doesNotMatch(allText, /🪵/, 'market chatter must not contain wood emoji tofu glyph');
+  for (const term of ['Tứ Đại Thần Khí', 'Kỷ Nguyên Không Ngủ', 'Kiếm Mạch Nguồn', 'Trượng Tĩnh Tâm', 'Cung Bến Sương', 'Đại Đao Bình Minh']) {
+    assert.ok(allPairVi.includes(term), `expected VI market rumor to mention ${term}`);
+  }
+  for (const term of ['Four Ancient Relics', 'Sleepless Era', 'Heartwood Edge', 'Stillmind Staff', 'Dewdrop Bow', 'Dawnbreaker']) {
+    assert.ok(allPairEn.includes(term), `expected EN market rumor to mention ${term}`);
+  }
+});
+
+test('secretCatalog exposes rich bilingual relic lore contract with zero coordinate spoilers', () => {
+  const tVi = (vi) => vi;
+  const tEn = (_, en) => en;
+  const viCat = secretCatalog(tVi);
+  const enCat = secretCatalog(tEn);
+
+  const expected = [
+    { id: 'sec_root', weaponId: 'heartwood_blade', roman: 'I', npc: 'Bram' },
+    { id: 'sec_glass', weaponId: 'stillmind_staff', roman: 'II', npc: 'Auren' },
+    { id: 'sec_river', weaponId: 'dewdrop_bow', roman: 'III', npc: 'Sori' },
+    { id: 'sec_ember', weaponId: 'dawnbreaker', roman: 'IV', npc: 'Kael' },
+  ];
+  const coordDigits = /\b(396|120|434|154|408|244|148)\b/;
+  const coordPair = /\(\s*\d+\s*,\s*\d+\s*\)/;
+
+  assert.deepEqual(Object.keys(viCat), expected.map((e) => e.id));
+
+  for (const spec of expected) {
+    const vi = viCat[spec.id];
+    const en = enCat[spec.id];
+
+    // Preserved legacy fields
+    for (const key of ['id', 'weaponId', 'title', 'spot', 'lore', 'weaponName', 'weaponLore', 'accent', 'glyph', 'stats', 'statsLabel', 'costCoins', 'costWood', 'conditions']) {
+      assert.ok(vi[key] !== undefined && en[key] !== undefined, `${spec.id} missing preserved field ${key}`);
+    }
+    assert.equal(vi.weaponId, spec.weaponId);
+    assert.equal(vi.roman, spec.roman);
+    assert.equal(en.roman, spec.roman);
+
+    // Bilingual ancient fields
+    for (const field of ['epithet', 'era', 'maker', 'sealRiddle', 'quote']) {
+      assert.ok(typeof vi[field] === 'string' && vi[field].trim().length > 0, `${spec.id}.${field} VI empty`);
+      assert.ok(typeof en[field] === 'string' && en[field].trim().length > 0, `${spec.id}.${field} EN empty`);
+      assert.notEqual(vi[field], en[field], `${spec.id}.${field} should differ between VI and EN`);
+      assert.doesNotMatch(vi[field], /🪵/, `${spec.id}.${field} VI contains tofu glyph`);
+      assert.doesNotMatch(en[field], /🪵/, `${spec.id}.${field} EN contains tofu glyph`);
+    }
+
+    assert.doesNotMatch(vi.sealRiddle, coordDigits, `${spec.id}.sealRiddle VI leaks coordinates`);
+    assert.doesNotMatch(en.sealRiddle, coordDigits, `${spec.id}.sealRiddle EN leaks coordinates`);
+    assert.doesNotMatch(vi.sealRiddle, coordPair, `${spec.id}.sealRiddle VI leaks (x,y)`);
+    assert.doesNotMatch(en.sealRiddle, coordPair, `${spec.id}.sealRiddle EN leaks (x,y)`);
+
+    // Witness
+    assert.equal(vi.witness?.npc, spec.npc);
+    assert.equal(en.witness?.npc, spec.npc);
+    assert.ok(vi.witness.line.trim().length > 0 && en.witness.line.trim().length > 0);
+    assert.notEqual(vi.witness.line, en.witness.line);
+    assert.doesNotMatch(vi.witness.line + en.witness.line, /🪵/);
+
+    // Exactly 3 distinct chapters with ordered unlockAt
+    assert.equal(vi.chapters.length, 3, `${spec.id} expected 3 chapters`);
+    assert.equal(en.chapters.length, 3, `${spec.id} expected 3 chapters`);
+    assert.deepEqual(vi.chapters.map((c) => c.id), ['origin', 'seal', 'oath']);
+    assert.deepEqual(en.chapters.map((c) => c.id), ['origin', 'seal', 'oath']);
+    assert.deepEqual(vi.chapters.map((c) => c.unlockAt), ['found', 'unlocked', 'owned']);
+    assert.deepEqual(en.chapters.map((c) => c.unlockAt), ['found', 'unlocked', 'owned']);
+
+    for (let i = 0; i < 3; i++) {
+      for (const cf of ['act', 'title', 'text']) {
+        assert.ok(vi.chapters[i][cf].trim().length > 0, `${spec.id}.chapters[${i}].${cf} VI empty`);
+        assert.ok(en.chapters[i][cf].trim().length > 0, `${spec.id}.chapters[${i}].${cf} EN empty`);
+        assert.notEqual(vi.chapters[i][cf], en.chapters[i][cf], `${spec.id}.chapters[${i}].${cf} should differ VI/EN`);
+        assert.doesNotMatch(vi.chapters[i][cf] + en.chapters[i][cf], /🪵/);
+      }
+    }
+  }
+});
+
+test('relicMythos and sanctumLore provide complete bilingual Four Ancient Relics lore', () => {
+  const tVi = (vi) => vi;
+  const tEn = (_, en) => en;
+  const viMyth = relicMythos(tVi, 'Lan');
+  const enMyth = relicMythos(tEn, 'Lan');
+  const fields = [
+    'title',
+    'subtitle',
+    'prologue',
+    'tabletsIntro',
+    'prophecyTitle',
+    'prophecy',
+    'convergenceTitle',
+    'convergenceText',
+  ];
+
+  for (const key of fields) {
+    assert.ok(typeof viMyth[key] === 'string' && viMyth[key].trim().length > 0, `relicMythos.${key} VI empty`);
+    assert.ok(typeof enMyth[key] === 'string' && enMyth[key].trim().length > 0, `relicMythos.${key} EN empty`);
+    assert.notEqual(viMyth[key], enMyth[key], `relicMythos.${key} should differ VI/EN`);
+    assert.doesNotMatch(viMyth[key] + enMyth[key], /🪵/);
+  }
+  assert.ok(viMyth.prologue.includes('Lan') && enMyth.prologue.includes('Lan'));
+  assert.ok(viMyth.convergenceText.includes('Lan') && enMyth.convergenceText.includes('Lan'));
+
+  const viSanctum = sanctumLore(tVi);
+  const enSanctum = sanctumLore(tEn);
+  for (const slab of ['sanctumWell', 'tabletRoot', 'tabletRiver']) {
+    const viCombined = `${viSanctum[slab].title} ${viSanctum[slab].subtitle} ${viSanctum[slab].body} ${viSanctum[slab].hint}`;
+    const enCombined = `${enSanctum[slab].title} ${enSanctum[slab].subtitle} ${enSanctum[slab].body} ${enSanctum[slab].hint}`;
+    assert.ok(viCombined.includes('Tứ Đại Thần Khí'), `sanctumLore.${slab} VI should mention Tứ Đại Thần Khí`);
+    assert.ok(viCombined.includes('Kỷ Nguyên Không Ngủ'), `sanctumLore.${slab} VI should mention Kỷ Nguyên Không Ngủ`);
+    assert.ok(enCombined.includes('Four Ancient Relics'), `sanctumLore.${slab} EN should mention Four Ancient Relics`);
+    assert.ok(enCombined.includes('Sleepless Era'), `sanctumLore.${slab} EN should mention Sleepless Era`);
+    assert.doesNotMatch(viCombined + enCombined, /🪵/);
   }
 });

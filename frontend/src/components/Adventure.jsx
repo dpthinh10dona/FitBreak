@@ -17,6 +17,7 @@ import {
   epilogueData,
   familyDialog,
   secretCatalog,
+  relicMythos,
 } from '../vitaliaStory';
 import '../style/vitalia.css';
 
@@ -234,6 +235,8 @@ export default function Adventure({
   const [rankings, setRankings] = useState(null);
   const [rankLoading, setRankLoading] = useState(false);
   const [rankTick, setRankTick] = useState(0);
+  const [activeRelicId, setActiveRelicId] = useState('');
+  const [mythosOpen, setMythosOpen] = useState(true);
   const prevRevRef = useRef(game?.revision ?? null);
   const pAudio = game?.player;
   const bAudio = pAudio?.battle;
@@ -321,6 +324,7 @@ export default function Adventure({
   const { player: p, guild: g, level: lv, stats, result, delta } = game;
   const b = p.battle;
   const name = playerName || t('Bạn', 'You');
+  const mythos = relicMythos(t, playerName);
   const chapters = chronicle(t, playerName);
   const notes = motherNotes(t, playerName);
   const pLore = petStories(t, playerName);
@@ -952,6 +956,55 @@ export default function Adventure({
                 <PixelIcon name="sparkles" size={13} /> {(p.weapons || []).length}/{secretList.length} {t('đã sở hữu', 'owned')}
               </span>
             </div>
+            {(p.weapons || []).length >= secretList.length && (
+              <div className="vt-relic-convergence" role="status">
+                <div className="vt-relic-convergence-head">
+                  <span className="vt-relic-convergence-seal" aria-hidden="true">
+                    <PixelIcon name="trophy" size={20} />
+                  </span>
+                  <div>
+                    <small>{t('ẤN CHỨNG HOÀN TẤT · 4/4 THẦN KHÍ', 'CONVERGENCE COMPLETE · 4/4 RELICS')}</small>
+                    <h4>{mythos.convergenceTitle}</h4>
+                  </div>
+                </div>
+                <p>{mythos.convergenceText}</p>
+              </div>
+            )}
+            <div className={'vt-relic-mythos' + (mythosOpen ? ' is-open' : '')}>
+              <button
+                type="button"
+                className="vt-relic-mythos-toggle"
+                aria-expanded={mythosOpen}
+                onClick={() => setMythosOpen((open) => !open)}
+              >
+                <div className="vt-relic-mythos-title">
+                  <span className="vt-relic-mythos-icon" aria-hidden="true">
+                    <PixelIcon name="book" size={18} />
+                  </span>
+                  <div>
+                    <small>{mythos.subtitle}</small>
+                    <strong>{mythos.title}</strong>
+                  </div>
+                </div>
+                <span className="vt-relic-mythos-chevron">
+                  {mythosOpen ? t('Thu gọn ▲', 'Collapse ▲') : t('Đọc biên niên ▼', 'Read mythos ▼')}
+                </span>
+              </button>
+              {mythosOpen && (
+                <div className="vt-relic-mythos-body">
+                  <p className="vt-relic-prologue">{mythos.prologue}</p>
+                  {mythos.tabletsIntro && (
+                    <p className="vt-relic-tablets-intro">{mythos.tabletsIntro}</p>
+                  )}
+                  <div className="vt-relic-prophecy">
+                    <small className="vt-inline-stat">
+                      <PixelIcon name="sparkles" size={13} /> {mythos.prophecyTitle}
+                    </small>
+                    <blockquote>{mythos.prophecy}</blockquote>
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="vt-armory-grid">
               {secretList.map((item) => {
                 const state = p.secrets?.[item.id] || '';
@@ -963,6 +1016,7 @@ export default function Adventure({
                   return { ...c, cur, met: cur >= c.target };
                 });
                 const allMet = condResults.every((c) => c.met);
+                const rank = owned ? 3 : (state === 'unlocked' || (discovered && allMet)) ? 2 : discovered ? 1 : 0;
                 const canAfford = game.coins >= item.costCoins && (p.wood || 0) >= item.costWood;
                 const statusKey = equipped
                   ? 'equipped'
@@ -982,31 +1036,38 @@ export default function Adventure({
                       : statusKey === 'found'
                         ? t('Đã phát hiện', 'Discovered')
                         : t('Bí ẩn', 'Hidden');
+                const isChronicleOpen = activeRelicId === item.id;
                 return (
                   <div
                     key={item.id}
-                    className={'vt-weapon-card is-' + statusKey}
+                    className={'vt-weapon-card is-' + statusKey + (isChronicleOpen ? ' is-chronicle-open' : '')}
                     style={{ '--weapon-accent': item.accent }}
                   >
                     <div className="vt-weapon-top">
-                      <div className="vt-weapon-emblem" aria-hidden="true">
-                        {discovered ? <PixelIcon name="sword" size={20} /> : '?'}
+                      <div className="vt-relic-card-mark">
+                        <div className="vt-weapon-emblem" aria-hidden="true">
+                          {discovered ? <PixelIcon name="sword" size={20} /> : '?'}
+                        </div>
+                        {item.roman && (
+                          <span className="vt-relic-roman" aria-label={t('Thần khí số', 'Relic numeral') + ' ' + item.roman}>
+                            {item.roman}
+                          </span>
+                        )}
                       </div>
                       <span className={'vt-weapon-state is-' + statusKey}>{statusLabel}</span>
                     </div>
                     {!discovered ? (
                       <>
                         <h4>???</h4>
-                        <p className="vt-weapon-hint">
-                          {t(
-                            '??? — Ẩn giấu quanh bản đồ. Hãy đi dạo và để ý những tia sáng lấp lánh rất khẽ.',
-                            '??? — Hidden around the map. Walk slowly and watch for faint starlight glints.',
-                          )}
-                        </p>
+                        {item.epithet && <p className="vt-relic-epithet">{item.epithet}</p>}
+                        <blockquote className="vt-relic-riddle">
+                          {item.sealRiddle}
+                        </blockquote>
                       </>
                     ) : (
                       <>
                         <h4>{item.weaponName}</h4>
+                        {item.epithet && <p className="vt-relic-epithet">{item.epithet}</p>}
                         <p className="vt-weapon-stats">{item.statsLabel}</p>
                         <ul className="vt-weapon-conds">
                           {condResults.map((c) => (
@@ -1028,7 +1089,11 @@ export default function Adventure({
                             {item.costCoins} <PixelIcon name="coin" size={12} /> · {item.costWood} <PixelIcon name="wood" size={12} />
                           </div>
                         )}
-                        {owned
+                      </>
+                    )}
+                    <div className="vt-relic-card-actions">
+                      {discovered && (
+                        owned
                           ? button(
                               equipped ? t('Tháo trang bị', 'Unequip') : t('Trang bị', 'Equip'),
                               'weapon',
@@ -1050,13 +1115,176 @@ export default function Adventure({
                               <button disabled>
                                 {t('Chưa đủ điều kiện', 'Wellness goals pending')}
                               </button>
-                            )}
-                      </>
-                    )}
+                            )
+                      )}
+                      <button
+                        type="button"
+                        className={'vt-relic-toggle' + (isChronicleOpen ? ' is-open' : '')}
+                        aria-expanded={isChronicleOpen}
+                        onClick={() => setActiveRelicId((prev) => (prev === item.id ? '' : item.id))}
+                      >
+                        <PixelIcon name="scroll" size={13} />{' '}
+                        {isChronicleOpen
+                          ? t('Đóng truyền thuyết', 'Close chronicle')
+                          : `${t('Truyền thuyết', 'Chronicle')} (${rank}/3)`}
+                      </button>
+                    </div>
                   </div>
                 );
               })}
             </div>
+            {(() => {
+              const relic = secretList.find((s) => s.id === activeRelicId);
+              if (!relic) return null;
+              const state = p.secrets?.[relic.id] || '';
+              const owned = (p.weapons || []).includes(relic.weaponId);
+              const equipped = owned && p.weapon === relic.weaponId;
+              const discovered = Boolean(state) || owned;
+              const allMet = relic.conditions.every((c) => c.value(game) >= c.target);
+              const rank = owned ? 3 : (state === 'unlocked' || (discovered && allMet)) ? 2 : discovered ? 1 : 0;
+              const statusKey = equipped
+                ? 'equipped'
+                : owned
+                  ? 'owned'
+                  : state === 'unlocked' || (discovered && allMet)
+                    ? 'unlocked'
+                    : discovered
+                      ? 'found'
+                      : 'hidden';
+              const statusLabel = equipped
+                ? t('Đang trang bị', 'Equipped')
+                : owned
+                  ? t('Đã sở hữu', 'Owned')
+                  : statusKey === 'unlocked'
+                    ? t('Sẵn sàng rèn', 'Ready')
+                    : statusKey === 'found'
+                      ? t('Đã phát hiện', 'Discovered')
+                      : t('Bí ẩn', 'Hidden');
+              const unlockHints = {
+                found: t(
+                  'Hãy lần theo bia đá và tia sáng quanh thung lũng để phát hiện thần khí này (Mở khi Phát hiện).',
+                  'Follow carved stones and faint glints around the valley to find this relic (Unlocks at Discovered).',
+                ),
+                unlocked: t(
+                  'Hoàn thành mọi điều kiện rèn luyện của bí khí để giải ấn chương ký ức này (Mở khi Sẵn sàng rèn).',
+                  'Complete every wellness goal for this relic to unseal this chapter (Unlocks at Ready).',
+                ),
+                owned: t(
+                  'Rèn và sở hữu bí khí tại Kho Bí Khí để mở toàn bộ chương kết (Mở khi Sở hữu).',
+                  'Forge and claim this relic in the Armory to unveil its final chapter (Unlocks at Owned).',
+                ),
+              };
+              return (
+                <div
+                  className={'vt-relic-chronicle is-' + statusKey}
+                  style={{ '--weapon-accent': relic.accent }}
+                  role="region"
+                  aria-label={t('Truyền thuyết thần khí', 'Relic chronicle')}
+                >
+                  <div className="vt-relic-chronicle-head">
+                    <div className="vt-relic-chronicle-id">
+                      <span className="vt-relic-chronicle-roman" aria-hidden="true">
+                        {relic.roman}
+                      </span>
+                      <div>
+                        <small>{relic.epithet}</small>
+                        <h4>
+                          {discovered ? relic.weaponName : '???'}
+                        </h4>
+                      </div>
+                    </div>
+                    <div className="vt-relic-chronicle-controls">
+                      <span className={'vt-weapon-state is-' + statusKey}>{statusLabel}</span>
+                      <button
+                        type="button"
+                        className="vt-relic-close"
+                        aria-label={t('Đóng bảng truyền thuyết', 'Close chronicle panel')}
+                        onClick={() => setActiveRelicId('')}
+                      >
+                        <PixelIcon name="cross" size={13} /> {t('Đóng', 'Close')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="vt-relic-chronicle-riddle">
+                    <small className="vt-inline-stat">
+                      <PixelIcon name="sparkles" size={12} /> {t('Bia cổ giải ấn', 'Carved seal riddle')}
+                    </small>
+                    <p>{relic.sealRiddle}</p>
+                  </div>
+
+                  {discovered && (relic.era || relic.maker) && (
+                    <div className="vt-relic-meta">
+                      {relic.era && (
+                        <div className="vt-relic-meta-item">
+                          <small>{t('Niên đại', 'Era')}</small>
+                          <strong>{relic.era}</strong>
+                        </div>
+                      )}
+                      {relic.maker && (
+                        <div className="vt-relic-meta-item">
+                          <small>{t('Người rèn', 'Maker')}</small>
+                          <strong>{relic.maker}</strong>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {discovered && relic.quote && (
+                    <blockquote className="vt-relic-quote">
+                      {relic.quote}
+                    </blockquote>
+                  )}
+
+                  <div className="vt-relic-chapters-wrap">
+                    <div className="vt-relic-chapters-head">
+                      <small>{t('BIÊN NIÊN BA CHƯƠNG', 'THREE-ACT CHRONICLE')}</small>
+                      <span className="vt-relic-rank-pill">
+                        {t('Đã giải ấn', 'Unsealed')}: {rank}/{(relic.chapters || []).length || 3}
+                      </span>
+                    </div>
+                    <div className="vt-relic-chapters">
+                      {(relic.chapters || []).map((ch) => {
+                        const chUnlocked =
+                          (ch.unlockAt === 'found' && rank >= 1) ||
+                          (ch.unlockAt === 'unlocked' && rank >= 2) ||
+                          (ch.unlockAt === 'owned' && rank >= 3);
+                        return (
+                          <div
+                            key={ch.id}
+                            className={'vt-relic-chapter' + (chUnlocked ? ' is-unlocked' : ' is-sealed')}
+                          >
+                            <div className="vt-relic-chapter-top">
+                              <span className="vt-relic-chapter-act">{ch.act}</span>
+                              <span className={'vt-relic-chapter-badge' + (chUnlocked ? ' is-open' : '')}>
+                                {chUnlocked
+                                  ? <><PixelIcon name="check" size={11} /> {t('Đã mở', 'Unsealed')}</>
+                                  : <><PixelIcon name="key" size={11} /> {t('Niêm phong', 'Sealed')}</>}
+                              </span>
+                            </div>
+                            <h5>{chUnlocked ? ch.title : t('Chương đang bị niêm phong', 'Sealed Chapter')}</h5>
+                            <p>
+                              {chUnlocked
+                                ? ch.text
+                                : unlockHints[ch.unlockAt] || unlockHints.found}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {discovered && relic.witness && (
+                    <div className="vt-relic-witness">
+                      <small className="vt-inline-stat">
+                        <PixelIcon name="lantern" size={13} /> {t('Lời thì thầm nhân chứng', 'Witness whisper')} · {relic.witness.npc}
+                      </small>
+                      <p>{relic.witness.line}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </article>
         </div>
       )}

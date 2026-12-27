@@ -382,9 +382,9 @@ export const PAIR_DIALOGUES = [
     weather: null,
     speakers: ['Khoi', 'Nam'],
     lines: [
-      { who: 0, vi: 'Khách buôn đồn có báu vật ngủ giữa rễ cổ.', en: 'A traveler swore a relic sleeps in old roots.' },
-      { who: 1, vi: 'Người giữ đèn xưa cất vũ khí nơi rêu phủ.', en: 'Old keepers hid their finest gear under moss.' },
-      { who: 0, vi: 'Ước gì mình đủ can đảm lần theo ánh sáng.', en: 'Wish I were brave enough to follow the glow.' },
+      { who: 0, vi: 'Bà nghe truyền thuyết Tứ Đại Thần Khí từ Kỷ Nguyên Không Ngủ chưa?', en: 'Heard the tavern tale of the Four Ancient Relics from the Sleepless Era?' },
+      { who: 1, vi: 'Nghe rồi! Đồn Kiếm Mạch Nguồn còn ngủ dưới rễ cổ phủ rêu.', en: 'Aye! Folk swear Heartwood Edge still sleeps in moss-lit roots.' },
+      { who: 0, vi: 'Không biết ai đủ kiên nhẫn đánh thức báu vật ấy nhỉ.', en: 'Wonder whose steady hands will wake that relic.' },
     ],
   },
   {
@@ -393,9 +393,9 @@ export const PAIR_DIALOGUES = [
     weather: null,
     speakers: ['Mai', 'Tung'],
     lines: [
-      { who: 0, vi: 'Thi thoảng mé lau ven sông lóe tia sáng lạ.', en: 'The river reeds glint strangely sometimes.' },
-      { who: 1, vi: 'Không chỉ ngoài chợ đâu—cả trong thư viện nữa.', en: 'Not just by the river—dusty library shelves too.' },
-      { who: 0, vi: 'Thế giới quanh mình giấu nhiều điều thú vị nhỉ.', en: 'Our little world hides so many quiet wonders.' },
+      { who: 0, vi: 'Mé lau bến đông đồn giấu Cung Bến Sương của người lái đò xưa.', en: 'Legends say Dewdrop Bow rests in the eastern reeds from the ferryman’s tale.' },
+      { who: 1, vi: 'Còn Trượng Tĩnh Tâm thì ngủ sau vách kính thư viện từ Kỷ Nguyên Không Ngủ.', en: 'And Stillmind Staff sleeps behind the library glass since the Sleepless Era.' },
+      { who: 0, vi: 'Tứ Đại Thần Khí nghe huyền bí như truyện cổ quanh bếp lửa!', en: 'The Four Ancient Relics sound straight out of fireside myths!' },
     ],
   },
   {
@@ -404,9 +404,9 @@ export const PAIR_DIALOGUES = [
     weather: null,
     speakers: ['Tung', 'Linh'],
     lines: [
-      { who: 0, vi: 'Nghe Bram kể xưa có thanh vũ khí ánh đèn.', en: 'Bram mentioned a lantern-forged blade once.' },
-      { who: 1, vi: 'Thật sao? Nó còn sót lại ngoài đường mòn à?', en: 'Really? Still waiting out along the old trails?' },
-      { who: 0, vi: 'Ai tinh mắt khám phá hết mới biết được.', en: 'Only a sharp-eyed explorer will ever know.' },
+      { who: 0, vi: 'Nghe Bram kể Đại Đao Bình Minh rèn từ bảy bếp lửa cổ cơ đấy.', en: 'Bram told a legend that Dawnbreaker came from seven ancient hearths.' },
+      { who: 1, vi: 'Tứ Đại Thần Khí đều còn chờ sâu sau cổng đá Hầm Ngục hay góc rễ làng à?', en: 'Do the Four Ancient Relics still wait past the Raid Dungeon gate and old roots?' },
+      { who: 0, vi: 'Ai tinh mắt giữ lửa đều tay mới biết chân tướng thôi.', en: 'Only a steady-hearted keeper will ever learn the truth.' },
     ],
   },
 
