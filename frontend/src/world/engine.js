@@ -113,6 +113,7 @@ export default function start(parent, io) {
   const assetUrl = (key, query = '') => {
     const q = query ? '?' + query : '';
     if (key.startsWith('room:')) return '/vitalia/rooms/' + key.slice(5) + '.webp' + q;
+    if (key.startsWith('arena:')) return '/vitalia/arenas/arena-' + key.slice(6) + '.webp' + q;
     if (key === 'village') return '/vitalia/village.png' + q;
     if (key === 'arenas') return '/vitalia/arenas.png' + q;
     if (key === 'interiors') return '/vitalia/interiors-atlas.png' + q;
@@ -134,9 +135,15 @@ export default function start(parent, io) {
       monsters.clear();
       return;
     }
-    if (key === 'friends') return;
+    if (key === 'friends') {
+      petSprites.clear();
+      return;
+    }
     if (key === 'village' && room === 'village') setup();
-    else if (key === 'arenas' && (room === 'field' || room === 'garden')) setup();
+    else if (key.startsWith('arena:')) {
+      const idx = Number(key.slice(6));
+      if ((room === 'field' && region === idx) || (room === 'garden' && idx === 5)) setup();
+    } else if (key === 'arenas' && (room === 'field' || room === 'garden')) setup();
     else if (key === 'room:' + room) setup();
     else if (key === 'interiors' && INTERIOR_CELLS[room] && !hasAsset('room:' + room)) setup();
   }
@@ -191,17 +198,18 @@ export default function start(parent, io) {
       onAssetReady(key);
     };
     img.onerror = handleError;
-    img.src = assetUrl(key, attempt > 0 ? `v=5&r=${attempt}&t=${Date.now()}` : 'v=5');
+    img.src = assetUrl(key, attempt > 0 ? `v=6&r=${attempt}&t=${Date.now()}` : 'v=6');
   }
 
   function requestRoomAssets(roomName, curRegion) {
     if (roomName === 'village') {
       loadAsset('village');
     } else if (roomName === 'field') {
-      loadAsset('arenas');
+      if (curRegion <= 5) loadAsset('arena:' + curRegion, () => loadAsset('arenas'));
+      else loadAsset('arenas');
       if (curRegion < 5) loadAsset('guardians');
     } else if (roomName === 'garden') {
-      loadAsset('arenas');
+      loadAsset('arena:5', () => loadAsset('arenas'));
     } else if (INTERIOR_CELLS[roomName]) {
       loadAsset('room:' + roomName, () => loadAsset('interiors'));
     }
@@ -263,8 +271,17 @@ export default function start(parent, io) {
   }
 
   function drawArenaAtlas(c, idx, targetW, targetH) {
+    if (idx > 5) return false;
+    const arenaImg = getAsset('arena:' + idx);
+    if (arenaImg) {
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.drawImage(arenaImg, 0, 0, targetW, targetH);
+      c.restore();
+      return true;
+    }
     const arenas = getAsset('arenas');
-    if (!arenas || idx > 5) return false;
+    if (!arenas) return false;
     const w = arenas.naturalWidth / 2;
     const h = arenas.naturalHeight / 3;
     c.drawImage(
@@ -652,8 +669,35 @@ export default function start(parent, io) {
       if (room === 'village' && dx && nextX > 556 && nextX <= 622) {
         y = 187 - Math.round(Math.sin((nextX - 540) * 0.032) * 16);
       }
-      if (walkable(room, nextX, y, p)) x = nextX;
-      if (walkable(room, x, y + dy * speed, p)) y += dy * speed;
+      if (dx !== 0) {
+        if (walkable(room, nextX, y, p)) {
+          x = nextX;
+        } else {
+          for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
+            if (walkable(room, nextX, y + s, p)) {
+              const ny = Math.sign(s) * speed * 0.85;
+              if (walkable(room, x, y + ny, p)) y += ny;
+              if (walkable(room, nextX, y, p)) x = nextX;
+              break;
+            }
+          }
+        }
+      }
+      if (dy !== 0) {
+        const nextY = y + dy * speed;
+        if (walkable(room, x, nextY, p)) {
+          y = nextY;
+        } else {
+          for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
+            if (walkable(room, x + s, nextY, p)) {
+              const nx = Math.sign(s) * speed * 0.85;
+              if (walkable(room, x + nx, y, p)) x += nx;
+              if (walkable(room, x, nextY, p)) y = nextY;
+              break;
+            }
+          }
+        }
+      }
     }
 
     const moving = x !== oldX || y !== oldY;
@@ -963,7 +1007,7 @@ export default function start(parent, io) {
         const ly =
           fixed ??
           (o.name === 'guardian'
-            ? 52
+            ? 76
             : o.secret
               ? o.y - 22
               : npc
@@ -1042,15 +1086,11 @@ export default function start(parent, io) {
           c.ellipse(petX, petY - 1, 10 * petScale, 3.5 * petScale, 0, 0, Math.PI * 2);
           c.fill();
           c.drawImage(
-            friendsImg,
-            [0, 402, 803][i % 3],
-            i < 3 ? 125 : 660,
-            418,
-            418,
-            petX - 16 * petScale,
-            petY - (sleeping ? 22 : 30) * petScale + (reduced ? 0 : Math.sin(clock * 0.006) * 2),
-            32 * petScale,
-            (sleeping ? 24 : 32) * petScale,
+            getPetSprite(friendsImg, i),
+            Math.round(petX - 16 * petScale),
+            Math.round(petY - (sleeping ? 22 : 30) * petScale + (reduced ? 0 : Math.sin(clock * 0.006) * 2)),
+            Math.round(32 * petScale),
+            Math.round((sleeping ? 24 : 32) * petScale),
           );
         },
       });
@@ -1158,6 +1198,28 @@ export default function start(parent, io) {
   }
 
   const monsters = new Map();
+  const petSprites = new Map();
+  function applyAlphaThreshold(ctx, w, h, threshold = 120) {
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    for (let k = 3; k < data.length; k += 4) {
+      data[k] = data[k] >= threshold ? 255 : 0;
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+  function getPetSprite(friendsImg, i) {
+    if (!petSprites.has(i)) {
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = 64;
+      const ctx = sprite.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(friendsImg, [0, 402, 803][i % 3], i < 3 ? 125 : 660, 418, 418, 0, 0, 64, 64);
+      applyAlphaThreshold(ctx, 64, 64, 120);
+      petSprites.set(i, sprite);
+    }
+    return petSprites.get(i);
+  }
   function monster(c, u, v, i, w, flash = false, tClock = 0) {
     if (i >= 5) {
       c.save();
@@ -1184,7 +1246,8 @@ export default function start(parent, io) {
       const sprite = document.createElement('canvas');
       sprite.width = sprite.height = w * SCALE;
       const ctx = sprite.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(
         guardiansImg,
         (i % 3) * 512,
@@ -1196,6 +1259,7 @@ export default function start(parent, io) {
         sprite.width,
         sprite.height,
       );
+      applyAlphaThreshold(ctx, sprite.width, sprite.height, 120);
       monsters.set(key, sprite);
     }
     const breathe = reduced ? 1 : 1 + Math.sin(tClock * 0.005) * 0.025;

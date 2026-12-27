@@ -89,10 +89,10 @@ const ROOM_LIGHTS = {
     [442, 184, 44, '#e2a3ff', 0.6],
   ],
   field: [
-    [58, 78, 44, '#ffcf6e', 1],
-    [422, 78, 44, '#ffcf6e', 1],
-    [42, 220, 44, '#ffcf6e', 1],
-    [438, 220, 44, '#ffcf6e', 1],
+    [86, 90, 44, '#ffcf6e', 1],
+    [394, 90, 44, '#ffcf6e', 1],
+    [79, 217, 44, '#ffcf6e', 1],
+    [401, 218, 44, '#ffcf6e', 1],
   ],
 };
 
@@ -123,6 +123,39 @@ const WINDOW_BEAMS = {
   ],
 };
 
+const FIELD_LANTERNS = [
+  [
+    [80, 82, 44, '#ffcf6e', 1],
+    [405, 84, 44, '#ffcf6e', 1],
+    [39, 204, 44, '#ffcf6e', 1],
+    [440, 210, 44, '#ffcf6e', 1],
+  ],
+  [
+    [100, 91, 44, '#ffcf6e', 1],
+    [380, 91, 44, '#ffcf6e', 1],
+    [101, 209, 44, '#ffcf6e', 1],
+    [379, 210, 44, '#ffcf6e', 1],
+  ],
+  [
+    [96, 108, 44, '#ffcf6e', 1],
+    [383, 104, 44, '#ffcf6e', 1],
+    [97, 237, 44, '#ffcf6e', 1],
+    [382, 233, 44, '#ffcf6e', 1],
+  ],
+  [
+    [79, 87, 44, '#ffcf6e', 1],
+    [400, 87, 44, '#ffcf6e', 1],
+    [76, 229, 44, '#ffcf6e', 1],
+    [403, 229, 44, '#ffcf6e', 1],
+  ],
+  [
+    [77, 81, 44, '#ffcf6e', 1],
+    [400, 83, 44, '#ffcf6e', 1],
+    [80, 208, 44, '#ffcf6e', 1],
+    [399, 207, 44, '#ffcf6e', 1],
+  ],
+];
+
 function fieldLights(region) {
   if (region === 6) {
     return [
@@ -140,7 +173,7 @@ function fieldLights(region) {
       [384, 82, 48, '#ffdf88'],
     ];
   }
-  return ROOM_LIGHTS.field;
+  return FIELD_LANTERNS[region] || ROOM_LIGHTS.field;
 }
 
 function lerpHex(a, b, t) {
