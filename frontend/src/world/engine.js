@@ -22,6 +22,7 @@ import { walkable, points, jobs } from './places';
 import { createLighting } from './lighting';
 import { createVfx } from './vfx';
 import { audio } from './audio';
+import { parseHeroLook, drawHeroSprite } from './heroArt';
 
 const SCALE = 2;
 
@@ -60,12 +61,6 @@ const colors = {
   Sori: '#3e9c8c',
   Visitor: '#7b8fa6',
 };
-const WEAPON_AURAS = {
-  heartwood_blade: '#6effb5',
-  stillmind_staff: '#cfa3ff',
-  dewdrop_bow: '#7af2ff',
-  dawnbreaker: '#ffd454',
-};
 
 function surfaceFor(room, region) {
   if (room === 'field') {
@@ -92,7 +87,6 @@ export default function start(parent, io) {
     camX = x,
     camY = y,
     walkPhase = 0,
-    heroBob = 0,
     petX = x - 30,
     petY = y,
     dir = 'down',
@@ -390,12 +384,6 @@ export default function start(parent, io) {
   let lastPosY = NaN;
   let lastPosRoom = '';
   let lastHeroNode = null;
-  let lastHeroOpacity = '';
-  let lastHeroPointerEvents = null;
-  let lastHeroWidth = '';
-  let lastHeroLeft = '';
-  let lastHeroTop = '';
-  let lastHeroTransform = '';
   function marker(index, name, u, v, text, hot, left, top) {
     if (!markers[index]) {
       const el = document.createElement('span');
@@ -437,7 +425,6 @@ export default function start(parent, io) {
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastMove = 0;
-  let facing = 1;
 
   const isIndoorRoom = (name) => Boolean(INTERIOR_CELLS[name]);
 
@@ -711,7 +698,6 @@ export default function start(parent, io) {
     const dx = Math.sign(k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + (io.axis?.[0] || 0));
     const dy = Math.sign(k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp') + (io.axis?.[1] || 0));
     const running = Boolean(k('ShiftLeft', 'ShiftRight'));
-    if (dx) facing = dx;
     if (dx || dy) dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
     const oldX = x,
       oldY = y;
@@ -807,10 +793,6 @@ export default function start(parent, io) {
     if (moving && !reduced) {
       walkPhase += distMoved * 0.28;
     }
-    const targetBob = moving && !reduced ? Math.abs(Math.sin(walkPhase)) * -2 : 0;
-    const bobBlend = arena ? 1 : moveDt > 0 ? 1 - Math.exp(-moveDt * 0.028) : 0;
-    heroBob += (targetBob - heroBob) * bobBlend;
-    if (!moving && Math.abs(heroBob) < 0.05) heroBob = 0;
     if (moving) {
       if (!arena && (running || Math.random() < 0.08)) vfx.stepDust(x, y, running);
       if (Math.floor(clock / (running ? 210 : 280)) !== Math.floor((clock - dt) / (running ? 210 : 280))) {
@@ -1221,43 +1203,13 @@ export default function start(parent, io) {
       });
     }
 
-    // Hero
+    // Hero (rendered directly on Canvas in Y-sort order with equipped look & 4-dir animation)
+    const heroStep = moving && !reduced ? Math.round(Math.sin(walkPhase)) : 0;
+    const heroLook = parseHeroLook(io.equippedItems, p);
     drawables.push({
       y,
       draw: () => {
-        if (!io.equipped) {
-          actor(
-            c,
-            x,
-            y,
-            ['#244471', '#229370', '#497db3', '#773cb5', '#b94530'][p.skin || 0],
-            dir,
-            moving && !reduced ? Math.round(Math.sin(walkPhase)) : 0,
-            true,
-            actorScale,
-            '',
-            reduced ? 0 : clock,
-          );
-        }
-        const weaponAura = !io.equipped && p.weapon ? WEAPON_AURAS[p.weapon] : '';
-        if (weaponAura) {
-          const pulse = reduced ? 0.28 : 0.2 + (Math.sin(clock * 0.0045) + 1) * 0.1;
-          const prevAlpha = c.globalAlpha;
-          c.globalAlpha = prevAlpha * pulse;
-          glow(c, x + facing * 12 * actorScale, y - 16 * actorScale, Math.round(16 * actorScale), weaponAura);
-          c.globalAlpha = prevAlpha;
-        }
-        if (p.lantern >= 1 && !io.equipped) {
-          const lx = x + facing * 12 * actorScale;
-          const ly = y - 16 * actorScale;
-          rect(c, lx - 2, ly - 3, 5, 6, '#3b2416');
-          rect(c, lx - 1, ly - 2, 3, 4, weaponAura || '#ffe896');
-        }
-        if ((p.lantern >= 2 || weaponAura) && !io.equipped) {
-          const bx = x + facing * 12 * actorScale;
-          rect(c, bx - 1, y - 22 * actorScale, 3, Math.round(15 * actorScale), weaponAura || '#d5f8ff');
-          rect(c, bx - 3, y - 10 * actorScale, 7, 2, '#ffcb60');
-        }
+        drawHeroSprite(c, x, y, heroLook, dir, heroStep, actorScale, reduced ? 0 : clock);
       },
     });
 
@@ -1322,48 +1274,9 @@ export default function start(parent, io) {
     if (io.hero) {
       if (lastHeroNode !== io.hero) {
         lastHeroNode = io.hero;
-        lastHeroOpacity = '';
-        lastHeroPointerEvents = null;
-        lastHeroWidth = '';
-        lastHeroLeft = '';
-        lastHeroTop = '';
-        lastHeroTransform = '';
-      }
-      if (lastHeroOpacity !== nextOpacity) {
-        lastHeroOpacity = nextOpacity;
-        io.hero.style.opacity = nextOpacity;
-      }
-      const nextPointerEvents = io.equipped ? '' : 'none';
-      if (lastHeroPointerEvents !== nextPointerEvents) {
-        lastHeroPointerEvents = nextPointerEvents;
-        io.hero.style.pointerEvents = nextPointerEvents;
-      }
-      if (io.equipped) {
-        const hw = Math.round(((46 * actorScale * 100) / viewW) * 100) / 100 + '%';
-        const hl = Math.round((((x - left) * 100) / viewW) * 100) / 100 + '%';
-        const ht = Math.round((((y - top) * 100) / viewH) * 100) / 100 + '%';
-        const htr =
-          'translate3d(-50%,-100%,0) scaleX(' +
-          -facing +
-          ') translate3d(0,' +
-          Math.round(heroBob * 20) / 20 +
-          'px,0)';
-        if (lastHeroWidth !== hw) {
-          lastHeroWidth = hw;
-          io.hero.style.width = hw;
-        }
-        if (lastHeroLeft !== hl) {
-          lastHeroLeft = hl;
-          io.hero.style.left = hl;
-        }
-        if (lastHeroTop !== ht) {
-          lastHeroTop = ht;
-          io.hero.style.top = ht;
-        }
-        if (lastHeroTransform !== htr) {
-          lastHeroTransform = htr;
-          io.hero.style.transform = htr;
-        }
+        io.hero.style.display = 'none';
+        io.hero.style.pointerEvents = 'none';
+        io.hero.style.opacity = '0';
       }
     }
 

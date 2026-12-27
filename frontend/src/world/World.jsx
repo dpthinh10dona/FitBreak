@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
-import { Hero } from '../components/Sprites';
+import AvatarDisplay from '../components/avatarDisplay';
 import { useLanguage } from '../useLanguage';
 import { useEquippedAvatar } from '../useEquippedAvatar';
 import {
@@ -21,9 +21,10 @@ import { WellnessBook, RewardNotice } from './Wellness';
 import { PixelIcon, Portrait } from './PixelIcons';
 import { audio } from './audio';
 import FruitMarket from './FruitMarket';
+import CharacterDashboard from './CharacterDashboard';
 import './world.css';
 
-const hotkeys = { KeyJ: 'journal', Escape: 'menu' };
+const hotkeys = { KeyJ: 'journal', KeyC: 'dashboard', Escape: 'menu' };
 const actions = { Space: 1, KeyQ: 2, Digit1: 1, Digit2: 3, Digit3: 4, Digit4: 5 };
 
 function TypeText({ text, npc }) {
@@ -205,12 +206,12 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const { t } = useLanguage(),
     items = useEquippedAvatar(userId, avatarVersion);
   const mount = useRef(null),
-    hero = useRef(null),
     dialogRef = useRef(null);
   const io = useRef({ keys: new Set(), peers: [] });
   const [room, setRoom] = useState('home'),
     [near, setNear] = useState(''),
     [dialog, talk] = useState(''),
+    [dashOpen, setDashOpen] = useState(false),
     [bondView, setBondView] = useState(''),
     [online, share] = useState(false);
   const [combat, setCombat] = useState(null);
@@ -256,7 +257,6 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const rumorStep = rumorState?.step || 0;
   const fam = familyDialog(t, playerName, stage, p?.choices || [], p?.prestige || 0, !!p?.act2, room);
   const [tracked, track] = useState('health');
-  const [compact, collapse] = useState(() => (typeof window !== 'undefined' ? window.innerWidth <= 800 : false));
   const practice = dialog === 'spar';
   const task = p && guide(game, room, tracked, t, chapter[0], playerName);
   const act = (a, v = '') => {
@@ -288,8 +288,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     run(a, String(v), game?.revision);
   };
   function open(name) {
-    if (['map', 'journal', 'menu', 'Lyra', 'Hana'].includes(name)) talk(name);
-    else {
+    if (name === 'dashboard') {
+      talk('');
+      setDashOpen(true);
+    } else if (['map', 'journal', 'menu', 'Lyra', 'Hana'].includes(name)) {
+      setDashOpen(false);
+      talk(name);
+    } else {
+      setDashOpen(false);
       talk('');
       go(name);
     }
@@ -304,7 +310,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     chapters,
     external: paused,
     dialog,
-    paused: paused || !!dialog || !game,
+    paused: paused || !!dialog || dashOpen || !game,
     talk,
     setCombat,
     setReady,
@@ -314,18 +320,27 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     act,
     open,
     equipped: !!items?.skin,
+    equippedItems: items,
     busy,
     error,
   };
   useLayoutEffect(() => {
     questSnapRef.current = { sideState, rumorId: rumorState?.id || '', rumorStep };
-    Object.assign(io.current, bindings, { hero: hero.current });
+    Object.assign(io.current, bindings, { hero: null });
     if (io.current.paused) {
       io.current.keys.clear();
       io.current.axis = null;
       io.current.action = 0;
     }
   });
+  useEffect(() => {
+    const onOpenDash = () => {
+      talk('');
+      setDashOpen(true);
+    };
+    window.addEventListener('vitalia:open-dashboard', onOpenDash);
+    return () => window.removeEventListener('vitalia:open-dashboard', onOpenDash);
+  }, []);
   const loaded = !!game;
   useEffect(() => {
     if (!loaded) return;
@@ -365,7 +380,6 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const count = ['plan','break','meal','check','focus'].filter(key => p.quests.includes(key)).length;
   const route = target => button(t('Dẫn đường · ', 'Guide me · ') + labels[target], () => {
     track(target);
-    collapse(false);
     talk('');
   });
   const book = () => talk('wellness');
@@ -946,6 +960,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             <span><kbd>Shift</kbd> {t('Chạy', 'Run')}</span>
             <span><kbd>E</kbd> {t('Tương tác', 'Interact')}</span>
             <span><kbd>J</kbd> {t('Nhiệm vụ', 'Quests')}</span>
+            <span><kbd>C</kbd> {t('Nhân vật', 'Hero')}</span>
             <span><kbd>Esc</kbd> {t('Cài đặt', 'Menu')}</span>
             <span><kbd>Space</kbd> {t('Đánh', 'Attack')}</span>
             <span><kbd>Q</kbd> {t('Né', 'Dodge')}</span>
@@ -1453,15 +1468,6 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const hpPct = Math.max(0, Math.min(100, Math.round((hpCur / hpMax) * 100)));
   const expVal = lv === 50 ? 100 : (p.xp || 0) % 100;
   const energy = Math.max(0, Math.min(5, p.energy ?? 0));
-  const jobNames = {
-    warrior: t('Chiến binh', 'Warrior'),
-    guardian: t('Hộ vệ', 'Guardian'),
-    healer: t('Trị liệu', 'Healer'),
-    mage: t('Pháp sư', 'Mage'),
-    ranger: t('Xạ thủ', 'Ranger'),
-  };
-  const jobLabel = jobNames[p.job] || t('Tân binh', 'Novice');
-  const activeTitle = p.title ? (chapters[Number(p.title) - 1]?.[0] || p.title) : t('Người giữ đèn', 'Lantern Keeper');
   const computedPower =
     game.power ??
     ((game.stats?.hp ?? 0) +
@@ -1470,8 +1476,6 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       (game.stats?.skill ?? 0) * 5 +
       (p.weapons?.length || 0) * 40 +
       (p.prestige || 0) * 60);
-  const bestStreak = p.bestStreak || 0;
-  const activeWeapon = p.weapon ? secretList.find((s) => s.weaponId === p.weapon) : null;
   return (
     <section className="lan" data-room={room} data-combat={fighting}>
       {fighting && (
@@ -1497,119 +1501,60 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       </div>
       <RewardNotice player={p}/>
       {!fighting && (
-        <aside className={`rpg-hud${compact ? ' is-compact' : ''}`} aria-label={t('Bảng nhân vật', 'Character HUD')}>
-          <div className="rpg-hud-top">
-            <button
-              className="rpg-avatar-btn"
-              onClick={() => open('keeper')}
-              aria-label={t('Mở hồ sơ nhân vật', 'Open character sheet')}
-            >
-              <span className="rpg-avatar-frame">
-                {items?.skin ? <Hero portrait items={items} playerName={name} /> : <Portrait id="hero" size={44} />}
+        <div className="rpg-pill-wrap" aria-label={t('Thẻ nhân vật', 'Hero HUD')}>
+          <button
+            type="button"
+            className="rpg-pill"
+            onClick={() => open('dashboard')}
+            aria-label={t('Mở bảng nhân vật (C)', 'Open Character Board (C)')}
+          >
+            <span className="rpg-pill-portrait">
+              {items?.skin ? (
+                <AvatarDisplay equippedItems={{ ...items, background: null }} player={p} />
+              ) : (
+                <Portrait id="hero" size={32} />
+              )}
+              <span className="rpg-pill-lv">Lv.{lv}</span>
+            </span>
+            <span className="rpg-pill-info">
+              <span className="rpg-pill-top">
+                <strong className="rpg-pill-name">{name}</strong>
+                <span className="rpg-pill-cp">
+                  <PixelIcon name="sword" size={11} /> {computedPower}
+                </span>
               </span>
-              <span className="rpg-lv">Lv.{lv}</span>
-            </button>
-            <div className="rpg-identity">
-              <button className="rpg-name-btn" onClick={() => open('keeper')}>
-                <strong className="rpg-name">{name}</strong>
-                {!compact && <span className="rpg-title">{activeTitle}</span>}
-              </button>
-              <div className="rpg-subrow">
-                <span className="rpg-job">{jobLabel}</span>
-                {compact && (
-                  <span className="rpg-mini-res">
-                    <PixelIcon name="sword" size={11} /> {computedPower} <PixelIcon name="flame" size={11} /> {bestStreak}
-                  </span>
-                )}
-              </div>
-            </div>
-            <button
-              className="rpg-toggle"
-              aria-expanded={!compact}
-              aria-label={t('Thu gọn hoặc mở rộng', 'Toggle details')}
-              onClick={() => collapse(!compact)}
-            >
-              {compact ? '+' : '−'}
-            </button>
-          </div>
-
-          <div className="rpg-bars">
-            <div className="rpg-bar-row">
-              <span className="rpg-bar-lbl">HP</span>
-              <div className="rpg-bar is-hp" role="progressbar" aria-label={t('Máu', 'HP')} aria-valuenow={hpCur} aria-valuemin={0} aria-valuemax={hpMax}>
-                <i style={{ width: `${hpPct}%` }} />
-              </div>
-              <span className="rpg-bar-val">{hpCur}/{hpMax}</span>
-            </div>
-            <div className="rpg-bar-row">
-              <span className="rpg-bar-lbl">XP</span>
-              <div className="rpg-bar is-xp" role="progressbar" aria-label={t('Kinh nghiệm', 'EXP')} aria-valuenow={expVal} aria-valuemin={0} aria-valuemax={100}>
-                <i style={{ width: `${expVal}%` }} />
-              </div>
-              <span className="rpg-bar-val">{lv === 50 ? 'MAX' : `${expVal}%`}</span>
-            </div>
-            <div className="rpg-energy-row" aria-label={t(`Năng lượng ${energy}/5`, `Energy ${energy}/5`)}>
-              <span className="rpg-bar-lbl"><PixelIcon name="energy" size={14} /></span>
-              <div className="rpg-pips">
-                {[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < energy} />)}
-              </div>
-              <span className="rpg-bar-val">{energy}/5</span>
-            </div>
-          </div>
-
-          {!compact && (
-            <>
-              <div className="rpg-power-row">
-                <span className="rpg-cp-chip" title={t('Lực chiến', 'Combat Power')}>
-                  <PixelIcon name="sword" size={12} /> CP {computedPower}
+              <span className="rpg-pill-bars" aria-hidden="true">
+                <span className="rpg-mini-bar is-hp">
+                  <i style={{ width: `${hpPct}%` }} />
                 </span>
-                <span
-                  className="rpg-streak-chip"
-                  title={t(`Chuỗi hiện tại: ${p.streak || 0} ngày · Cao nhất: ${bestStreak} ngày`, `Current streak: ${p.streak || 0}d · Best: ${bestStreak}d`)}
-                >
-                  <PixelIcon name="flame" size={12} /> {bestStreak}
+                <span className="rpg-mini-bar is-xp">
+                  <i style={{ width: `${expVal}%` }} />
                 </span>
-                {activeWeapon && (
-                  <span
-                    className="rpg-weapon-chip"
-                    style={{ '--wp-accent': activeWeapon.accent }}
-                    title={activeWeapon.weaponName + ' · ' + activeWeapon.statsLabel}
-                  >
-                    <PixelIcon name="sparkles" size={11} /> {activeWeapon.weaponName}
-                  </span>
-                )}
-              </div>
-              <div className="rpg-stats">
-                <span title={t('Tấn công', 'Attack')}><PixelIcon name="sword" size={12} />{game.stats?.attack ?? 0}</span>
-                <span title={t('Phòng thủ', 'Defense')}><PixelIcon name="shield" size={12} />{game.stats?.defense ?? 0}</span>
-                <span title={t('Kỹ năng', 'Skill')}><PixelIcon name="sparkles" size={12} />{game.stats?.skill ?? 0}</span>
-                <span title={t('Xu', 'Coins')} className="is-coin"><PixelIcon name="coin" size={12} />{game.coins ?? 0}</span>
-                <span title={t('Gỗ', 'Wood')} className="is-wood"><PixelIcon name="wood" size={12} />{p.wood ?? 0}</span>
-              </div>
-            </>
-          )}
-
-          <div className="rpg-wellness">
-            <button className="rpg-well-btn" onClick={book} aria-label={t('Sổ sức khỏe', 'Wellness journal')}>
-              <PixelIcon name="heart" size={13} /> {count}/5
-            </button>
-            {!compact && (
-              <button className="rpg-well-status" onClick={() => open(focus?.rest || focus?.end ? 'focus' : 'training')}>
-                {focus?.rest
-                  ? t('Lyra · Giờ nghỉ', 'Lyra · Break')
-                  : focus?.end
-                    ? t('Đang tập trung', 'Focusing')
-                    : <><PixelIcon name={p.quests.includes('plan') ? 'check' : 'compass'} size={11} /> {game.rest ? t('Ngày nghỉ', 'Rest day') : t('Buổi tập', 'Workout')}</>}
-              </button>
-            )}
-          </div>
-        </aside>
+              </span>
+              <span className="rpg-pill-energy" aria-label={t(`Năng lượng ${energy}/5`, `Energy ${energy}/5`)}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <i key={i} data-on={i < energy} />
+                ))}
+              </span>
+            </span>
+            <span className="rpg-pill-badge">
+              <span>{t('Hồ sơ', 'Hero')}</span>
+              <kbd>C</kbd>
+            </span>
+          </button>
+          <button
+            type="button"
+            className="rpg-pill-well"
+            onClick={book}
+            aria-label={t('Sổ sức khỏe', 'Wellness journal')}
+            title={t('Sổ sức khỏe', 'Wellness journal')}
+          >
+            <PixelIcon name="heart" size={14} /> {count}/5
+          </button>
+        </div>
       )}
       <div className="lan-stage">
         <div ref={mount} />
-        <div className="lan-hero" ref={hero} onClick={fighting || !items?.skin ? undefined : book} style={{pointerEvents: fighting || !items?.skin ? 'none' : 'auto', cursor: items?.skin ? 'pointer' : 'default', minHeight: '9%'}}>
-          {items?.skin && <Hero playerName={name} items={items} />}
-        </div>
       </div>
       {!ready && <div className="lan-loading" role="status">{t('Đang thắp đèn…', 'Lighting up…')}</div>}
       <div className="lan-dock">
@@ -1716,6 +1661,27 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           </button>
         </div>
       </div>
+      {dashOpen && (
+        <CharacterDashboard
+          game={game}
+          playerName={playerName}
+          items={items}
+          run={act}
+          busy={busy}
+          open={open}
+          talk={talk}
+          count={count}
+          focus={focus}
+          fighting={fighting}
+          combatHp={combat?.hp}
+          place={place}
+          chapters={chapters}
+          secretList={secretList}
+          sideIds={sideIds}
+          doneSideCount={doneSideCount}
+          onClose={() => setDashOpen(false)}
+        />
+      )}
       {dialog && (
         <div className="lan-shade" onClick={(e) => { if (e.target === e.currentTarget) talk(''); }}>
           <div ref={dialogRef} role="dialog" aria-label={head} className="lan-dialog">

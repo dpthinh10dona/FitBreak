@@ -150,6 +150,18 @@ export function GameBar({ go, user, game, guide, setGuide }) {
           <div className="v-tools">
             <LanguageSelect />
             <button
+              aria-label={t('Bảng nhân vật (C)', 'Character Board (C)')}
+              title={t('Bảng nhân vật (C)', 'Character Board (C)')}
+              onClick={() => {
+                go('village');
+                setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent('vitalia:open-dashboard'));
+                }, 60);
+              }}
+            >
+              <PixelIcon name="shield" size={20} />
+            </button>
+            <button
               data-sfx="toggle"
               aria-pressed={sound}
               aria-label={t('Âm thanh', 'Sound')}

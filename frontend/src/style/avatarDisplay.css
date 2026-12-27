@@ -4,61 +4,25 @@
   height: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: var(--radius-md);
+  border-radius: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f1f5f9;
-  border: 1px solid #bae6fd;
+  background: #1c130d;
+  border: 3px solid #c99750;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 138, 0.25),
+    inset 0 -2px 0 rgba(18, 11, 7, 0.8),
+    inset 0 0 0 2px #120b07,
+    0 0 0 2px #120b07;
   box-sizing: border-box;
 }
 
-.avatar-layer {
-  position: absolute;
-  top: 0;
-  left: 0;
+.avatar-canvas {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  display: block;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   pointer-events: none;
-}
-
-.layer-bg { 
-  z-index: 1; 
-  object-fit: cover !important; 
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.layer-skin { 
-  z-index: 2; 
-}
-
-.layer-head { 
-  z-index: 3; 
-}
-
-.layer-shirt {
-  z-index: 4;
-  width: 70% !important;
-  height: auto !important;
-  top: 41% !important;
-  left: 63.3% !important;
-  transform: translateX(-50%) !important;
-  object-fit: contain;
-}
-
-.layer-hair { 
-  z-index: 5; 
-}
-
-.layer-weapon {
-  z-index: 6;
-  width: 60% !important;
-  height: auto !important;
-  top: 27% !important;
-  left: 4% !important;
-  object-fit: contain;
 }

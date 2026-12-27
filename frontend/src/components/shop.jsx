@@ -3,18 +3,17 @@ import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState, useEffect, useCallback } from 'react';
 import AvatarDisplay from './avatarDisplay';
-import CoinIcon from './CoinIcon';
+import { PixelIcon } from '../world/PixelIcons';
+import { EquipPixelIcon } from '../world/heroArt';
 import '../style/shop.css';
 
-
-
 const CATEGORIES = [
-  { id: 'all', label: 'Tất cả' },
-  { id: 'shirt', label: '👕 Áo' },
-  { id: 'hair', label: '💇 Tóc' },
-  { id: 'skin', label: '🎨 Da' },
-  { id: 'background', label: '🖼️ Phông nền' },
-  { id: 'weapon', label: '⚔️ Vũ khí' },
+  { id: 'all', icon: 'sparkles', vi: 'Tất cả', en: 'All' },
+  { id: 'shirt', icon: 'shield', vi: 'Áo', en: 'Shirts' },
+  { id: 'hair', icon: 'sparkles', vi: 'Tóc', en: 'Hair' },
+  { id: 'skin', icon: 'bag', vi: 'Da', en: 'Skin' },
+  { id: 'background', icon: 'map', vi: 'Phông nền', en: 'Backdrops' },
+  { id: 'weapon', icon: 'sword', vi: 'Vũ khí', en: 'Weapons' },
 ];
 
 const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
@@ -31,7 +30,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
     skin: null,
     shirt: null,
     hair: null,
-    weapon: null
+    weapon: null,
   });
 
   const currentUserId = user?.id || user?.user_id;
@@ -50,9 +49,8 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
       setLoading(true);
       setError('');
 
-
       const headers = {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       };
 
       const options = new URLSearchParams({ offset: String(offset) });
@@ -67,7 +65,7 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
       } else {
         const data = JSON.parse(rawText);
         const page = Array.isArray(data) ? data : [];
-        setItems((previous) => offset ? [...previous, ...page] : page);
+        setItems((previous) => (offset ? [...previous, ...page] : page));
         setMoreItems(resItems.headers.get('X-Has-More') === 'true');
       }
 
@@ -104,8 +102,8 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
         },
         body: JSON.stringify({
           user_id: String(currentUserId),
-          item_id: item.item_id
-        })
+          item_id: item.item_id,
+        }),
       });
 
       const data = await res.json();
@@ -136,8 +134,8 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
         },
         body: JSON.stringify({
           user_id: currentUserId,
-          item_id: item.item_id
-        })
+          item_id: item.item_id,
+        }),
       });
 
       if (!res.ok) {
@@ -155,30 +153,39 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
     }
   };
 
-  const filteredItems = activeCategory === 'all'
-    ? items
-    : items.filter((item) => getItemCategory(item.name) === activeCategory);
+  const filteredItems =
+    activeCategory === 'all'
+      ? items
+      : items.filter((item) => getItemCategory(item.name) === activeCategory);
+
+  const previewEquipped = equippedUrls?.background
+    ? equippedUrls
+    : { ...equippedUrls, background: undefined };
 
   return (
     <div className="shop-container">
       <div className="shop-preview-section">
         <div className="shop-preview-header">
-          <span className="shop-preview-badge">HERO PREVIEW</span>
-          <h3>{t("Xem trước Nhân vật", "Character Preview")}</h3>
+          <span className="shop-preview-badge">{t('KHO VŨ KHÍ', 'ARMORY')}</span>
+          <h3>{t('Xem trước Nhân vật', 'Character Preview')}</h3>
         </div>
 
         <div className="avatar-preview-box">
-          <AvatarDisplay equippedItems={equippedUrls} />
+          <AvatarDisplay equippedItems={previewEquipped} player={user} />
         </div>
 
         <div className="shop-preview-stats">
           <div className="preview-stat-item">
-            <span>{t("Ví vàng:", "Coin balance:")}</span>
-            <span className="preview-stat-gold"><CoinIcon size={16} /> {(user?.coins || 0).toLocaleString()}</span>
+            <span>{t('Ví vàng:', 'Coin balance:')}</span>
+            <span className="preview-stat-gold">
+              <PixelIcon name="coin" size={16} /> {(user?.coins || 0).toLocaleString()}
+            </span>
           </div>
           <div className="preview-stat-item">
-            <span>{t("Sức mạnh:", "Strength:")}</span>
-            <span className="preview-stat-str">⚔️ {user?.damage || user?.str || 1} DMG</span>
+            <span>{t('Sức mạnh:', 'Strength:')}</span>
+            <span className="preview-stat-str">
+              <PixelIcon name="sword" size={16} /> {user?.damage || user?.str || 1} DMG
+            </span>
           </div>
         </div>
 
@@ -188,8 +195,16 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
       <div className="shop-items-section">
         <div className="shop-section-header">
           <div className="shop-title-group">
-            <h2>{t("Cửa Hàng Trang Bị", "Equipment Shop")}</h2>
-            <p>{t("Trang bị cho anh hùng để gia tăng sức tấn công khi đánh Boss!", "Equip your hero to deal more damage to raid bosses.")}</p>
+            <h2>
+              <PixelIcon name="shield" size={24} />
+              <span>{t('Kho Trang Bị', 'Equipment Armory')}</span>
+            </h2>
+            <p>
+              {t(
+                'Trang bị cho anh hùng để gia tăng sức tấn công khi đánh Boss!',
+                'Equip your hero to deal more damage to raid bosses.',
+              )}
+            </p>
           </div>
         </div>
 
@@ -197,78 +212,99 @@ const Shop = ({ user, onUpdateCoins, onAvatarUpdated, onStatsUpdated }) => {
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
+              type="button"
               className={`tab-btn ${activeCategory === cat.id ? 'active' : ''}`}
               onClick={() => setActiveCategory(cat.id)}
             >
-              {t(cat.label)}
+              <PixelIcon name={cat.icon} size={15} />
+              <span>{t(cat.vi, cat.en)}</span>
             </button>
           ))}
         </div>
 
-        {error && (
-          <div className="shop-error-box">{t(error)}</div>
-        )}
+        {error && <div className="shop-error-box">{t(error)}</div>}
 
         {loading ? (
           <div className="shop-loading-box">
             <div className="shop-spinner"></div>
-            <span>{t("Đang tải kho trang bị...", "Loading equipment...")}</span>
+            <span>{t('Đang tải kho trang bị...', 'Loading equipment...')}</span>
           </div>
         ) : filteredItems.length === 0 ? (
-          !error && <p className="empty-category-msg">{moreItems ? t('Trang hiện tại chưa có vật phẩm thuộc danh mục này.', "There are no items in this category on the current page.") : t('Không có vật phẩm nào trong danh mục này.', "There are no items in this category.")}</p>
+          !error && (
+            <p className="empty-category-msg">
+              {moreItems
+                ? t(
+                    'Trang hiện tại chưa có vật phẩm thuộc danh mục này.',
+                    'There are no items in this category on the current page.',
+                  )
+                : t(
+                    'Không có vật phẩm nào trong danh mục này.',
+                    'There are no items in this category.',
+                  )}
+            </p>
+          )
         ) : (
           <div className="items-grid">
-            {filteredItems.map((item) => (
-              <div key={item.item_id} className={`item-card ${item.is_equipped ? 'item-equipped-card' : ''}`}>
-                <div className="item-image-wrapper">
-                  <div className="item-image">
-                    {item.image_url ? (
-                      <img
-                        src={item.image_url}
-                        alt={t(item.name)}
-                        loading="lazy"
-                        decoding="async"
-                        onError={(e) => {
-                          e.target.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div className="item-image-placeholder">?</div>
+            {filteredItems.map((item) => {
+              const cat = getItemCategory(item.name);
+              return (
+                <div
+                  key={item.item_id}
+                  className={`item-card ${item.is_equipped ? 'item-equipped-card' : ''}`}
+                >
+                  <div className="item-image-wrapper">
+                    <div className="item-image">
+                      <EquipPixelIcon item={item} category={cat} size={64} />
+                    </div>
+                    {item.is_equipped && (
+                      <span className="item-active-ribbon">
+                        <PixelIcon name="check" size={11} /> {t('ĐANG DÙNG', 'EQUIPPED')}
+                      </span>
                     )}
                   </div>
-                  {item.is_equipped && <span className="item-active-ribbon">{t("ĐANG DÙNG", "EQUIPPED")}</span>}
-                </div>
 
-                <div className="item-info">
-                  <h4>{t(item.name)}</h4>
-                  <div className="item-stats-row">
-                    <span className="item-stat">+{item.strength} DMG</span>
-                    <span className="item-price"><CoinIcon size={14} /> {item.price}</span>
+                  <div className="item-info">
+                    <h4>{t(item.name)}</h4>
+                    <div className="item-stats-row">
+                      <span className="item-stat">+{item.strength} DMG</span>
+                      <span className="item-price">
+                        <PixelIcon name="coin" size={14} /> {item.price}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="item-actions">
+                    {item.is_equipped ? (
+                      <button type="button" className="btn-equipped" disabled>
+                        <PixelIcon name="check" size={14} />
+                        <span>{t('Đang dùng', 'Equipped')}</span>
+                      </button>
+                    ) : item.is_owned ? (
+                      <button type="button" className="btn-equip" onClick={() => handleEquip(item)}>
+                        <PixelIcon name="shield" size={14} />
+                        <span>{t('Trang bị', 'Equip')}</span>
+                      </button>
+                    ) : (
+                      <button type="button" className="btn-buy" onClick={() => handlePurchase(item)}>
+                        <PixelIcon name="coin" size={14} />
+                        <span>{t('Mua ngay', 'Buy now')}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
-
-                <div className="item-actions">
-                  {item.is_equipped ? (
-                    <button className="btn-equipped" disabled>
-                      {t("✓ Đang dùng", "✓ Equipped")}
-                    </button>
-                  ) : item.is_owned ? (
-                    <button className="btn-equip" onClick={() => handleEquip(item)}>
-                      {t("Trang bị", "Equip")}
-                    </button>
-                  ) : (
-                    <button className="btn-buy" onClick={() => handlePurchase(item)}>
-                      Mua ngay
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
+
         {moreItems && !loading && (
-          <button type="button" className="tab-btn" onClick={() => fetchShopAndAvatarData(items.length)}>
-            {t("Xem thêm vật phẩm", "Show more items")}
+          <button
+            type="button"
+            className="tab-btn shop-more-btn"
+            onClick={() => fetchShopAndAvatarData(items.length)}
+          >
+            <PixelIcon name="bag" size={15} />
+            <span>{t('Xem thêm vật phẩm', 'Show more items')}</span>
           </button>
         )}
       </div>
