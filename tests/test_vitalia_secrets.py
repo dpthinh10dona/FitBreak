@@ -297,6 +297,13 @@ def test_legacy_none_guards_for_secrets_and_roster():
     assert p["secrets"] == {} and p["weapons"] == [] and p["weapon"] == ""
     assert "legacy1" in g["roster"]
 
+    # Empty-string or None secret entry from older saves can still be recorded (+20 XP)
+    p["secrets"]["sec_glass"] = ""
+    xp0 = p["xp"]
+    play(s, "secret", "sec_glass")
+    assert p["secrets"]["sec_glass"] == "found"
+    assert p["xp"] == xp0 + 20
+
     # Week rollover with roster=None
     s["guild"]["week"] = "2026-12-07"
     s["guild"]["roster"] = None

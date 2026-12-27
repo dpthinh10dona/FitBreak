@@ -677,7 +677,7 @@ def play(s, action, value=""):
         cur = p["secrets"].get(value)
         require(cur != "unlocked")
         ready = secret_ready(p, value)
-        if cur is None:
+        if not cur:
             p["secrets"][value] = "unlocked" if ready else "found"
             award(p, 45 if ready else 20)
         else:
