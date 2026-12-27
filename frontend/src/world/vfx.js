@@ -1,6 +1,41 @@
 // Pure visual effects & ambient motion manager for Vitalia HD-2D canvas.
 // Never mutates combat math or replay inputs.
 
+const FIELD_LANTERNS = [
+  [
+    [80, 82],
+    [405, 84],
+    [39, 204],
+    [440, 210],
+  ],
+  [
+    [100, 91],
+    [380, 91],
+    [101, 209],
+    [379, 210],
+  ],
+  [
+    [96, 108],
+    [383, 104],
+    [97, 237],
+    [382, 233],
+  ],
+  [
+    [79, 87],
+    [400, 87],
+    [76, 229],
+    [403, 229],
+  ],
+  [
+    [77, 81],
+    [400, 83],
+    [80, 208],
+    [399, 207],
+  ],
+];
+
+const FIELD_MOTE_COLORS = ['#d8ff9e', '#9ef5ff', '#ffe4a3', '#cceeff', '#ffaa55', '#e4b8ff', '#ccf5ff', '#ffe994'];
+
 export function createVfx() {
   let particles = [];
   let floats = [];
@@ -409,52 +444,53 @@ export function createVfx() {
       drawDustMotes(c, 368, 56, 62, 92, t, reduced, '#ffe3a3', 5);
       c.restore();
     } else if (room === 'forge') {
-      // Roaring forge hearth, lively ember sparks, lantern pulses, quench tub steam & gold glint
+      // Roaring forge hearth, lively ember sparks, lantern pulses, ore glints, quench tub steam & blade gleam
       c.save();
-      drawFlame(c, 240, 84, 48, 20, t, reduced, 0.4, true);
+      drawFlame(c, 240, 96, 56, 22, t, reduced, 0.4, true);
       for (let i = 0; i < 12; i++) {
         const phase = reduced ? i / 12 : (t * 1.15 + i / 12) % 1;
-        const ex = Math.round(218 + (i * 13) % 44 + Math.sin(t * 4 + i * 1.5) * 5);
-        const ey = Math.round(74 - phase * 30);
+        const ex = Math.round(212 + ((i * 13) % 56) + Math.sin(t * 4 + i * 1.5) * 5);
+        const ey = Math.round(84 - phase * 30);
         c.globalAlpha = (1 - phase) * 0.9;
         c.fillStyle = i % 3 === 0 ? '#fff5a3' : i % 2 ? '#ffae33' : '#ff5522';
         c.fillRect(ex, ey, 2, 2);
       }
-      drawCandle(c, 154, 40, t, reduced, 1.2);
-      drawCandle(c, 325, 40, t, reduced, 3.8);
-      drawCandle(c, 44, 96, t, reduced, 5.1);
-      drawSteam(c, 414, 210, t, reduced, 5, '#c4f2ff');
-      drawGlint(c, 414, 214, t, reduced, 4.2, '#b0f4ff', 2);
-      drawGlint(c, 408, 94, t, reduced, 2.7, '#fff2b0', 2);
-      drawGlint(c, 424, 102, t, reduced, 6.1, '#fff5c4', 2);
+      drawCandle(c, 166, 52, t, reduced, 1.2);
+      drawCandle(c, 314, 52, t, reduced, 3.8);
+      drawCandle(c, 52, 113, t, reduced, 5.1);
+      drawSteam(c, 411, 218, t, reduced, 5, '#c4f2ff');
+      drawGlint(c, 411, 222, t, reduced, 4.2, '#b0f4ff', 2);
+      drawGlint(c, 61, 225, t, reduced, 1.6, '#8ff5ff', 2);
+      drawGlint(c, 96, 225, t, reduced, 2.9, '#ff9848', 2);
+      drawGlint(c, 408, 118, t, reduced, 2.7, '#fff2b0', 2);
+      drawGlint(c, 292, 104, t, reduced, 6.1, '#ffcf70', 2);
+      drawDustMotes(c, 200, 54, 80, 70, t, reduced, '#ffbb70', 6);
       c.restore();
     } else if (room === 'shop') {
       // Magic crystal glints, potion shelf sparkles & sunlit window motes
       c.save();
-      drawGlint(c, 398, 134, t, reduced, 0.5, '#ffb8a8', 2);
-      drawGlint(c, 434, 134, t, reduced, 1.9, '#99e2ff', 2);
-      drawGlint(c, 398, 160, t, reduced, 3.3, '#8affff', 2);
-      drawGlint(c, 434, 160, t, reduced, 4.7, '#e8b3ff', 2);
-      drawDustMotes(c, 384, 118, 62, 54, t, reduced, '#c8f0ff', 7);
-      drawGlint(c, 86, 56, t, reduced, 2.2, '#99ffd6', 1);
-      drawGlint(c, 378, 60, t, reduced, 5.4, '#88d4ff', 1);
-      drawCandle(c, 174, 46, t, reduced, 0.7);
-      drawCandle(c, 306, 46, t, reduced, 2.9);
-      drawCandle(c, 434, 112, t, reduced, 4.1);
-      drawDustMotes(c, 176, 40, 120, 130, t, reduced, '#ffe9a8', 8);
+      drawGlint(c, 366, 166, t, reduced, 0.5, '#99e2ff', 2);
+      drawGlint(c, 365, 187, t, reduced, 1.9, '#ffd278', 2);
+      drawGlint(c, 365, 202, t, reduced, 3.3, '#e8b3ff', 2);
+      drawDustMotes(c, 344, 152, 46, 62, t, reduced, '#c8f0ff', 6);
+      drawGlint(c, 160, 92, t, reduced, 2.2, '#99ffd6', 1);
+      drawGlint(c, 320, 92, t, reduced, 5.4, '#88d4ff', 1);
+      drawCandle(c, 123, 95, t, reduced, 0.7);
+      drawCandle(c, 356, 95, t, reduced, 2.9);
+      drawDustMotes(c, 208, 62, 68, 110, t, reduced, '#ffe9a8', 8);
       c.restore();
     } else if (room === 'library') {
       // Candle flickers, crystal orb arcane glints, astrolabe shimmer & stained-glass dust motes
       c.save();
-      drawCandle(c, 153, 56, t, reduced, 0.3);
-      drawCandle(c, 328, 56, t, reduced, 2.1);
-      drawCandle(c, 100, 148, t, reduced, 4.4);
-      drawCandle(c, 383, 148, t, reduced, 5.8);
-      drawGlint(c, 314, 90, t, reduced, 1.1, '#a8e2ff', 2);
-      drawGlint(c, 319, 86, t, reduced, 3.5, '#e0b8ff', 1);
-      drawGlint(c, 182, 82, t, reduced, 2.4, '#ffeb9c', 2);
-      drawDustMotes(c, 294, 62, 42, 46, t, reduced, '#c4d8ff', 6);
-      drawDustMotes(c, 178, 36, 128, 150, t, reduced, '#ccecff', 10);
+      drawCandle(c, 196, 59, t, reduced, 0.3);
+      drawCandle(c, 284, 59, t, reduced, 2.1);
+      drawCandle(c, 101, 169, t, reduced, 4.4);
+      drawCandle(c, 379, 169, t, reduced, 5.8);
+      drawGlint(c, 294, 90, t, reduced, 1.1, '#a8e2ff', 2);
+      drawGlint(c, 298, 86, t, reduced, 3.5, '#e0b8ff', 1);
+      drawGlint(c, 188, 90, t, reduced, 2.4, '#ffeb9c', 2);
+      drawDustMotes(c, 274, 72, 42, 44, t, reduced, '#c4d8ff', 6);
+      drawDustMotes(c, 200, 38, 84, 136, t, reduced, '#ccecff', 9);
       c.restore();
     } else if (room === 'home') {
       // Cozy candle flicker, lantern pulses & warm window dust motes
@@ -481,13 +517,27 @@ export function createVfx() {
     } else if (room === 'guild') {
       // Subtle steel armor glints, warm lantern flickers & side window dust motes
       c.save();
-      drawCandle(c, 150, 36, t, reduced, 0.8);
-      drawCandle(c, 332, 36, t, reduced, 2.4);
-      drawGlint(c, 184, 78, t, reduced, 1.5, '#a8ffdf', 2);
-      drawCandle(c, 432, 108, t, reduced, 3.9);
-      drawGlint(c, 134, 64, t, reduced, 0.6, '#e8f4ff', 2);
-      drawGlint(c, 338, 64, t, reduced, 4.3, '#e8f4ff', 2);
-      drawDustMotes(c, 28, 48, 86, 112, t, reduced, '#ffe9b3', 6);
+      drawCandle(c, 166, 52, t, reduced, 0.8);
+      drawCandle(c, 314, 52, t, reduced, 2.4);
+      drawGlint(c, 186, 95, t, reduced, 1.5, '#a8ffdf', 2);
+      drawGlint(c, 118, 72, t, reduced, 0.6, '#e8f4ff', 2);
+      drawGlint(c, 362, 72, t, reduced, 4.3, '#e8f4ff', 2);
+      drawDustMotes(c, 32, 50, 84, 116, t, reduced, '#ffe9b3', 5);
+      drawDustMotes(c, 364, 50, 84, 116, t, reduced, '#ffe9b3', 5);
+      c.restore();
+    } else if (room === 'field') {
+      // Warm flickering pixel flames on the 4 corner stone lanterns + subtle floating motes
+      c.save();
+      const lanterns = FIELD_LANTERNS[region];
+      if (lanterns) {
+        for (let i = 0; i < lanterns.length; i++) {
+          const [lx, ly] = lanterns[i];
+          drawCandle(c, lx, ly + 1, t, reduced, region * 3.1 + i * 1.7);
+          drawGlint(c, lx - 1, ly - 2, t, reduced, region * 1.9 + i * 2.3, '#fff2b8', 2);
+        }
+      }
+      const moteColor = FIELD_MOTE_COLORS[region] || '#fff2be';
+      drawDustMotes(c, 64, 72, w - 128, h - 120, t, reduced, moteColor, reduced ? 4 : 8);
       c.restore();
     }
 

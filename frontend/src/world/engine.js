@@ -10,6 +10,8 @@ import {
   rect,
   drawAct2Boss,
   drawWolfCub,
+  drawBossAura,
+  drawFieldProp,
   homeDecorOverlay,
   villageEvolution,
   drawInteriorFrame,
@@ -84,6 +86,13 @@ export default function start(parent, io) {
     viewH = logicH,
     x = room === 'home' ? 240 : 320,
     y = room === 'home' ? 207 : 177,
+    vx = 0,
+    vy = 0,
+    smoothDt = 16.67,
+    camX = x,
+    camY = y,
+    walkPhase = 0,
+    heroBob = 0,
     petX = x - 30,
     petY = y,
     dir = 'down',
@@ -220,7 +229,7 @@ export default function start(parent, io) {
       onAssetReady(key);
     };
     img.onerror = handleError;
-    img.src = assetUrl(key, attempt > 0 ? `v=7&r=${attempt}&t=${Date.now()}` : 'v=7');
+    img.src = assetUrl(key, attempt > 0 ? `v=8&r=${attempt}&t=${Date.now()}` : 'v=8');
   }
 
   function requestRoomAssets(roomName, curRegion) {
@@ -534,6 +543,9 @@ export default function start(parent, io) {
     io.setRoom(room);
     io.peers = [];
     players.clear();
+    smoothDt = 16.67;
+    camX = x;
+    camY = y;
     syncMood(0);
   }
 
@@ -563,6 +575,10 @@ export default function start(parent, io) {
     }
     petX = x + 25;
     petY = y;
+    vx = 0;
+    vy = 0;
+    camX = x;
+    camY = y;
     dir = out ? 'down' : 'up';
     keys.clear();
     near = '';
@@ -588,6 +604,10 @@ export default function start(parent, io) {
     io.region = i;
     x = 130;
     y = 168;
+    vx = 0;
+    vy = 0;
+    camX = x;
+    camY = y;
     petX = x - 28;
     petY = y;
     near = '';
@@ -611,6 +631,8 @@ export default function start(parent, io) {
     const frozen = io.paused || (io.busy && io.fight) || document.hidden || modalOpen;
     if (frozen) {
       keys.clear();
+      vx = 0;
+      vy = 0;
       io.axis = null;
       io.action = 0;
       if (paused) return;
@@ -619,6 +641,7 @@ export default function start(parent, io) {
     }
     if (!frozen && paused) {
       paused = false;
+      smoothDt = 16.67;
       delta = 0;
     }
     const dt = Math.min(delta, 40);
@@ -653,6 +676,11 @@ export default function start(parent, io) {
       io.setNear('');
       petX = 224;
       petY = 228;
+      vx = 0;
+      vy = 0;
+      camX = x;
+      camY = y;
+      smoothDt = 16.67;
       syncMood(0);
     }
     if (arena && (!b || !io.fight)) {
@@ -687,6 +715,7 @@ export default function start(parent, io) {
     if (dx || dy) dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
     const oldX = x,
       oldY = y;
+    let moveDt = dt;
     if (arena) {
       acc += dt;
       while (acc >= 100 && !submitted) {
@@ -721,18 +750,34 @@ export default function start(parent, io) {
         io.talk('retry');
       }
     } else {
-      const speed = (dt * (running ? 0.165 : 0.101)) / (Math.hypot(dx, dy) || 1);
-      const nextX = x + dx * speed;
-      if (room === 'village' && dx && nextX > 556 && nextX <= 622) {
-        y = 187 - Math.round(Math.sin((nextX - 540) * 0.032) * 16);
-      }
-      if (dx !== 0) {
+      smoothDt = smoothDt * 0.65 + Math.min(delta, 33) * 0.35;
+      moveDt = delta > 0 ? smoothDt : 0;
+      const maxSpeed = running ? 0.118 : 0.072;
+      const inputLen = Math.hypot(dx, dy);
+      const targetVx = inputLen ? (dx / inputLen) * maxSpeed : 0;
+      const targetVy = inputLen ? (dy / inputLen) * maxSpeed : 0;
+      const accelRate = inputLen ? 0.024 : 0.032;
+      const blend = moveDt > 0 ? 1 - Math.exp(-moveDt * accelRate) : 0;
+      vx += (targetVx - vx) * blend;
+      vy += (targetVy - vy) * blend;
+      if (Math.abs(vx) < 0.002) vx = 0;
+      if (Math.abs(vy) < 0.002) vy = 0;
+
+      const stepX = vx * moveDt;
+      const stepY = vy * moveDt;
+      if (stepX !== 0) {
+        const nextX = x + stepX;
+        if (room === 'village' && nextX > 556 && nextX <= 622) {
+          const bridgeY = 187 - Math.sin((nextX - 540) * 0.032) * 16;
+          const ny = y + (bridgeY - y) * Math.min(1, moveDt * 0.045);
+          y = walkable(room, nextX, ny, p) ? ny : bridgeY;
+        }
         if (walkable(room, nextX, y, p)) {
           x = nextX;
         } else {
           for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
             if (walkable(room, nextX, y + s, p)) {
-              const ny = Math.sign(s) * speed * 0.85;
+              const ny = Math.sign(s) * Math.abs(stepX) * 0.85;
               if (walkable(room, x, y + ny, p)) y += ny;
               if (walkable(room, nextX, y, p)) x = nextX;
               break;
@@ -740,14 +785,14 @@ export default function start(parent, io) {
           }
         }
       }
-      if (dy !== 0) {
-        const nextY = y + dy * speed;
+      if (stepY !== 0) {
+        const nextY = y + stepY;
         if (walkable(room, x, nextY, p)) {
           y = nextY;
         } else {
           for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
             if (walkable(room, x + s, nextY, p)) {
-              const nx = Math.sign(s) * speed * 0.85;
+              const nx = Math.sign(s) * Math.abs(stepY) * 0.85;
               if (walkable(room, x + nx, y, p)) x += nx;
               if (walkable(room, x, nextY, p)) y = nextY;
               break;
@@ -757,7 +802,15 @@ export default function start(parent, io) {
       }
     }
 
-    const moving = x !== oldX || y !== oldY;
+    const distMoved = Math.hypot(x - oldX, y - oldY);
+    const moving = distMoved > 0.005;
+    if (moving && !reduced) {
+      walkPhase += distMoved * 0.28;
+    }
+    const targetBob = moving && !reduced ? Math.abs(Math.sin(walkPhase)) * -2 : 0;
+    const bobBlend = arena ? 1 : moveDt > 0 ? 1 - Math.exp(-moveDt * 0.028) : 0;
+    heroBob += (targetBob - heroBob) * bobBlend;
+    if (!moving && Math.abs(heroBob) < 0.05) heroBob = 0;
     if (moving) {
       if (!arena && (running || Math.random() < 0.08)) vfx.stepDust(x, y, running);
       if (Math.floor(clock / (running ? 210 : 280)) !== Math.floor((clock - dt) / (running ? 210 : 280))) {
@@ -815,15 +868,26 @@ export default function start(parent, io) {
 
     vfx.drawWorldAmbient(c, logicW, logicH, room, region, clock, night, reduced);
 
+    if (arena) {
+      camX = x;
+      camY = y;
+    } else if (moveDt > 0) {
+      const camBlend = 1 - Math.exp(-moveDt * 0.015);
+      camX += (x - camX) * camBlend;
+      camY += (y - camY) * camBlend;
+      if (Math.abs(x - camX) < 0.05) camX = x;
+      if (Math.abs(y - camY) < 0.05) camY = y;
+    }
+
     const cam = scene.cameras.main;
     const left =
       viewW >= logicW
         ? (logicW - viewW) / 2
-        : Math.min(Math.max(0, logicW - viewW), Math.max(0, x - viewW / 2));
+        : Math.min(Math.max(0, logicW - viewW), Math.max(0, camX - viewW / 2));
     const top =
       viewH >= logicH
         ? (logicH - viewH) / 2
-        : Math.min(Math.max(0, logicH - viewH), Math.max(0, y - viewH * 0.58));
+        : Math.min(Math.max(0, logicH - viewH), Math.max(0, camY - viewH * 0.58));
     cam.centerOn(left + viewW / 2, top + viewH / 2);
 
     const drawables = [];
@@ -960,6 +1024,7 @@ export default function start(parent, io) {
             y: o.y + 10,
             draw: () => {
               const u = o.x + (reduced ? 0 : Math.sin(clock * 0.001) * 29);
+              drawBossAura(c, u, o.y + 10, region, 72, clock, reduced);
               monster(c, u, o.y + 10, region, 72, false, clock);
             },
           });
@@ -1027,6 +1092,11 @@ export default function start(parent, io) {
               c.globalAlpha = prevAlpha;
             },
           });
+        } else if (o.name === 'routes' || o.name === 'memory' || o.name === 'crystal') {
+          drawables.push({
+            y: o.y,
+            draw: () => drawFieldProp(c, o.name, o.x, o.y, clock, reduced),
+          });
         } else {
           drawables.push({
             y: o.y,
@@ -1064,7 +1134,7 @@ export default function start(parent, io) {
         const ly =
           fixed ??
           (o.name === 'guardian'
-            ? 76
+            ? o.y + 16
             : o.secret
               ? o.y - 22
               : npc
@@ -1086,13 +1156,11 @@ export default function start(parent, io) {
       drawables.push({
         y: enemyY,
         draw: () => {
-          c.fillStyle = '#25162966';
-          c.beginPath();
-          c.ellipse(enemyX, enemyY, 21, 6, 0, 0, Math.PI * 2);
-          c.fill();
           const knock = vfx.getBossKnock();
           const flash = vfx.getHitFlash() > 0;
-          monster(c, enemyX, enemyY - knock, b.region, b.stage % 5 ? 58 : 86, flash, clock);
+          const bossW = b.stage % 5 ? 58 : 86;
+          drawBossAura(c, enemyX, enemyY - knock, b.region, bossW, clock, reduced);
+          monster(c, enemyX, enemyY - knock, b.region, bossW, flash, clock);
         },
       });
     }
@@ -1164,7 +1232,7 @@ export default function start(parent, io) {
             y,
             ['#244471', '#229370', '#497db3', '#773cb5', '#b94530'][p.skin || 0],
             dir,
-            moving && !reduced ? Math.round(Math.sin(clock * 0.024)) : 0,
+            moving && !reduced ? Math.round(Math.sin(walkPhase)) : 0,
             true,
             actorScale,
             '',
@@ -1275,11 +1343,11 @@ export default function start(parent, io) {
         const hl = Math.round((((x - left) * 100) / viewW) * 100) / 100 + '%';
         const ht = Math.round((((y - top) * 100) / viewH) * 100) / 100 + '%';
         const htr =
-          'translate(-50%,-100%) scaleX(' +
+          'translate3d(-50%,-100%,0) scaleX(' +
           -facing +
-          ') translateY(' +
-          (moving ? Math.sin(clock * 0.025) * 3 : 0) +
-          'px)';
+          ') translate3d(0,' +
+          Math.round(heroBob * 20) / 20 +
+          'px,0)';
         if (lastHeroWidth !== hw) {
           lastHeroWidth = hw;
           io.hero.style.width = hw;
@@ -1368,7 +1436,7 @@ export default function start(parent, io) {
         sprite.width,
         sprite.height,
       );
-      applyAlphaThreshold(ctx, sprite.width, sprite.height, 120);
+      applyAlphaThreshold(ctx, sprite.width, sprite.height, 150);
       monsters.set(key, sprite);
     }
     const breathe = reduced ? 1 : 1 + Math.sin(tClock * 0.005) * 0.025;

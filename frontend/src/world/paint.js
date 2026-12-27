@@ -1034,9 +1034,15 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
       r(ax - 4, -66, 3, 2, '#ffe9a3');
       r(ax + 3, -63, 6, 4, ink);
       r(ax + 4, -62, 4, 2, '#ffe9a3');
-      r(ax - 4, -75, 4, 4, '#ffec9e');
+      r(ax - 4, -75, 4, 4, '#fff8c8');
     }
-    glow(c, -17, -68, 16, '#ffe59c');
+    // Crisp upper-left rim specular highlights & glowing eye/rune pops
+    r(-17, -37, 22, 2, '#f2e6ff');
+    r(-27, -54, 10, 2, '#f7f0ff');
+    r(-24, -51, 2, 2, '#ffffff');
+    r(-4, -33, 8, 2, '#fff7c4');
+    r(-20, -38, 3, 2, '#ffffff');
+    glow(c, -17, -68, 18, '#ffe9a6');
   } else if (region === 6) {
     // Lantern Whale — majestic hovering whale above y=-6
     glow(c, 0, -28, 48, '#62d9f0');
@@ -1046,17 +1052,22 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
     r(24, -30, 9, 10, '#1f5a78');
     r(26, -34, 10, 7, ink);
     r(27, -33, 8, 5, '#3b8db0');
+    r(27, -33, 5, 2, '#9ceeff');
     r(26, -21, 10, 7, ink);
     r(27, -20, 8, 5, '#194a63');
     // Dorsal fin
     r(-4, -44, 14, 9, ink);
     r(-2, -42, 10, 7, '#276d8f');
-    r(0, -41, 6, 3, '#6ccce3');
+    r(0, -41, 6, 3, '#7ce0f5');
+    r(0, -41, 3, 1, '#e6ffff');
     // Main whale body
     r(-30, -38, 56, 30, ink);
     r(-28, -36, 52, 26, '#1f5d7d');
     r(-26, -35, 48, 12, '#3483a6');
-    r(-22, -34, 34, 5, '#6fcce0');
+    r(-22, -34, 34, 5, '#78d4e8');
+    // Crisp upper-left rim highlights
+    r(-26, -35, 28, 2, '#d8fbff');
+    r(-22, -34, 10, 1, '#ffffff');
     // Pale ribbed belly
     r(-26, -18, 46, 8, '#8edbe8');
     r(-24, -15, 42, 4, '#cef4fa');
@@ -1064,10 +1075,12 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
     // Side flipper
     r(-10, -14, 18, 10, ink);
     r(-8, -12, 14, 6, '#1e5775');
-    r(-6, -11, 10, 3, '#57b8d1');
-    // Eye & gentle smile
+    r(-6, -11, 10, 3, '#63c5de');
+    r(-6, -11, 4, 1, '#d8fbff');
+    // Glowing eye & gentle smile
     r(-22, -26, 5, 5, ink);
     r(-21, -25, 3, 3, '#fff6cc');
+    r(-21, -25, 1, 1, '#ffffff');
     r(-28, -21, 8, 2, '#102e40');
     // Three glowing dorsal lanterns hanging from small brass posts
     for (const [lx, ly] of [[-18, -46], [-2, -49], [14, -45]]) {
@@ -1075,7 +1088,8 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
       r(lx - 2, ly - 1, 8, 10, ink);
       r(lx - 1, ly, 6, 8, '#c95c26');
       r(lx, ly + 1, 4, 6, '#ffe99c');
-      glow(c, lx + 2, ly + 4, 14, '#ffcb54');
+      r(lx + 1, ly + 2, 2, 3, '#ffffff');
+      glow(c, lx + 2, ly + 4, 15, '#ffd466');
     }
   } else {
     // Echo of Stillness — floating hooded spirit guardian
@@ -1087,24 +1101,28 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
       const hx = Math.round(Math.cos(a) * 26);
       const hy = Math.round(-48 + Math.sin(a) * 7);
       r(hx - 2, hy - 2, 4, 4, i % 2 ? '#ffe99c' : '#8efce4');
+      r(hx - 1, hy - 1, 2, 2, '#ffffff');
     }
     // Floating tattered cloak tails
     for (const [cx, h] of [[-16, 12], [-8, 15], [2, 15], [10, 11]]) {
       r(cx - 1, -10, 8, h, ink);
       r(cx, -10, 6, h - 2, '#1d274d');
-      r(cx + 1, -10, 2, h - 4, '#4463a8');
+      r(cx + 1, -10, 2, h - 4, '#5072bd');
     }
     // Main layered cloak body
     r(-22, -56, 44, 48, ink);
     r(-20, -54, 40, 44, '#1b2447');
     r(-18, -52, 36, 40, '#2b396b');
-    // Cyan mantle shoulders & gold trim
+    // Cyan mantle shoulders, crisp rim highlights & gold trim
     r(-20, -48, 40, 8, '#3f5a96');
-    r(-18, -40, 36, 3, '#72e8cf');
+    r(-20, -48, 22, 2, '#8cb2f0');
+    r(-18, -40, 36, 3, '#72f0d5');
+    r(-18, -40, 16, 1, '#e0fff9');
     r(-2, -38, 4, 28, '#4a6ba6');
     // Hood opening & twin glowing eyes
     r(-14, -56, 28, 22, ink);
     r(-12, -54, 24, 18, '#0b0e1f');
+    r(-12, -54, 16, 2, '#8eb5ff');
     r(-8, -46, 6, 5, '#9effea');
     r(-7, -45, 4, 3, '#ffffff');
     r(2, -46, 6, 5, '#9effea');
@@ -1114,7 +1132,279 @@ export function drawAct2Boss(c, u, v, region, size, clock = 0) {
     r(-5, -24, 10, 13, '#bd5926');
     r(-4, -22, 8, 9, '#ffeb9e');
     r(-2, -20, 4, 5, '#ffffff');
-    glow(c, 0, -17, 20, '#ffcb5c');
+    glow(c, 0, -17, 22, '#ffd166');
+  }
+  c.restore();
+}
+
+// Grounded dual-layer contact shadow, pulsing biome rune ring, and orbiting pixel motes for bosses.
+export function drawBossAura(c, x, y, region, w, clock = 0, reduced = false) {
+  const size = w || 72;
+  const rx = Math.round(size * 0.34);
+  const ry = Math.round(size * 0.1);
+  const t = reduced ? 0 : clock * 0.001;
+  const pulse = reduced ? 0 : Math.sin(t * 2.6);
+
+  const themes = [
+    { ring: '#6be35b', accent: '#ffe066', glow: '#4fd65c', kind: 'leaf' },   // 0 Mossfang Wolf
+    { ring: '#42dcfa', accent: '#b8faff', glow: '#29b6f6', kind: 'drop' },   // 1 Azure River Dragon
+    { ring: '#ffcb3d', accent: '#fff4a8', glow: '#ffaa22', kind: 'glyph' },  // 2 Sunstone Jackal
+    { ring: '#78e8ff', accent: '#f0fcff', glow: '#45c7ff', kind: 'shard' },  // 3 Frostcrystal Bear
+    { ring: '#ff7024', accent: '#ffe052', glow: '#ff4818', kind: 'ember' },  // 4 Magma Dragon
+    { ring: '#c89bff', accent: '#8efce4', glow: '#b078ff', kind: 'wisp' },   // 5 Moonlit Stag
+    { ring: '#68e2f5', accent: '#ffe694', glow: '#4bc6e8', kind: 'wisp' },   // 6 Lantern Whale
+    { ring: '#86f7dc', accent: '#c9a6ff', glow: '#6de8cc', kind: 'wisp' },   // 7 Echo of Stillness
+  ];
+  const theme = themes[region] || themes[0];
+
+  c.save();
+  // Grounded dual-layer dark elliptical contact shadow
+  c.fillStyle = 'rgba(14, 8, 22, 0.36)';
+  c.beginPath();
+  c.ellipse(x, y, rx + 4, ry + 2, 0, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(10, 5, 16, 0.48)';
+  c.beginPath();
+  c.ellipse(x, y, Math.max(8, Math.round(rx * 0.66)), Math.max(3, Math.round(ry * 0.65)), 0, 0, Math.PI * 2);
+  c.fill();
+
+  // Subtle pulsing elemental ground rune ring
+  const ringAlpha = 0.32 + pulse * 0.1;
+  const rRx = rx + 6 + pulse * 2;
+  const rRy = ry + 2 + pulse * 0.7;
+  c.strokeStyle = theme.ring;
+  c.globalAlpha = ringAlpha;
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.ellipse(x, y, rRx, rRy, 0, 0, Math.PI * 2);
+  c.stroke();
+
+  // Stepped pixel rune ticks around the ring perimeter
+  c.globalAlpha = 0.5 + pulse * 0.15;
+  const runeCount = 8;
+  for (let i = 0; i < runeCount; i++) {
+    const ang = t * 0.55 + (i * Math.PI * 2) / runeCount;
+    const gx = Math.round(x + Math.cos(ang) * rRx);
+    const gy = Math.round(y + Math.sin(ang) * rRy);
+    rect(c, gx - 1, gy - 1, i % 2 ? 2 : 3, 2, i % 2 ? theme.accent : theme.ring);
+  }
+  c.globalAlpha = 1;
+
+  // 5 gently orbiting pixel elemental motes (freeze cleanly when reduced === true)
+  const moteCount = 5;
+  for (let i = 0; i < moteCount; i++) {
+    const phase = (i * Math.PI * 2) / moteCount;
+    const ang = t * (theme.kind === 'ember' ? 0.9 : 0.7) + phase;
+    const mx = Math.round(x + Math.cos(ang) * (rx + 8));
+    const baseLift =
+      theme.kind === 'ember'
+        ? ((t * 18 + i * 11) % Math.max(24, Math.round(size * 0.56))) + 6
+        : 10 + (i % 3) * Math.round(size * 0.14) + Math.sin(t * 2.2 + phase * 2) * 3;
+    const my = Math.round(y - baseLift + Math.sin(ang) * 4);
+    if (theme.kind === 'leaf') {
+      rect(c, mx - 2, my - 1, 4, 2, theme.ring);
+      rect(c, mx - 1, my - 2, 2, 2, i % 2 ? theme.accent : '#b4f24b');
+    } else if (theme.kind === 'drop') {
+      rect(c, mx - 1, my - 2, 2, 4, theme.ring);
+      rect(c, mx, my - 1, 1, 2, theme.accent);
+    } else if (theme.kind === 'glyph') {
+      rect(c, mx - 2, my, 5, 1, theme.ring);
+      rect(c, mx, my - 2, 1, 5, theme.accent);
+      rect(c, mx, my, 1, 1, '#ffffff');
+    } else if (theme.kind === 'shard') {
+      rect(c, mx - 1, my - 2, 3, 5, theme.ring);
+      rect(c, mx, my - 3, 1, 7, theme.accent);
+      rect(c, mx, my - 1, 1, 2, '#ffffff');
+    } else if (theme.kind === 'ember') {
+      rect(c, mx - 1, my - 1, 3, 3, theme.ring);
+      rect(c, mx, my - 2, 2, 2, theme.accent);
+      if (i % 2 === 0) rect(c, mx, my - 1, 1, 1, '#fff9c4');
+    } else {
+      rect(c, mx - 2, my - 1, 4, 3, theme.ring);
+      rect(c, mx - 1, my - 2, 2, 5, theme.accent);
+      rect(c, mx, my - 1, 1, 1, '#ffffff');
+    }
+  }
+  c.restore();
+}
+
+// Crisp 16-bit pixel field props for Challenge arenas ('routes', 'memory', 'crystal').
+// Internal coordinates map at 0.5x logical (1 device px per unit at SCALE=2), foot anchored at (x, y).
+export function drawFieldProp(c, kind, x, y, clock = 0, reduced = false) {
+  const oInk = '#18101c';
+  const t = reduced ? 0 : clock * 0.001;
+  const bob = reduced ? 0 : Math.round(Math.sin(t * 2.4) * 2.2);
+  const pulse = reduced ? 0 : Math.sin(t * 3.1) * 0.5 + 0.5;
+
+  c.save();
+  c.translate(Math.round(x), Math.round(y));
+  c.scale(0.5, 0.5);
+  const r = (u, v, w, h, tint) => rect(c, u, v, w, h, tint);
+
+  // Grounded elliptical shadow
+  c.fillStyle = 'rgba(18,10,24,0.44)';
+  c.beginPath();
+  c.ellipse(0, -1, 24, 7, 0, 0, Math.PI * 2);
+  c.fill();
+
+  if (kind === 'routes') {
+    // Weathered carved oak trail signpost with twin arrow planks, brass rivets, mossy base & glowing lantern
+    // Mossy stone base
+    r(-20, -10, 40, 11, oInk);
+    r(-18, -8, 16, 7, '#58616e');
+    r(-16, -8, 12, 3, '#8894a3');
+    r(2, -7, 16, 6, '#4d5561');
+    r(4, -7, 10, 2, '#788494');
+    // Moss tufts
+    r(-14, -10, 8, 4, '#2d6b28');
+    r(-12, -10, 5, 2, '#78c938');
+    r(6, -9, 7, 3, '#2d6b28');
+    r(8, -9, 4, 2, '#62b32f');
+
+    // Vertical oak post
+    r(-6, -54, 12, 48, oInk);
+    r(-4, -52, 8, 44, '#6e4229');
+    r(-4, -52, 3, 44, '#9c6642');
+    r(2, -52, 2, 44, '#4a2918');
+    // Post cap with brass finial
+    r(-8, -58, 16, 6, oInk);
+    r(-6, -56, 12, 3, '#8c5736');
+    r(-4, -56, 8, 1, '#c98e5e');
+    r(-3, -61, 6, 4, oInk);
+    r(-2, -60, 4, 2, '#ffd468');
+
+    // Upper arrow plank pointing right
+    r(-12, -49, 34, 12, oInk);
+    r(20, -47, 5, 8, oInk);
+    r(24, -45, 3, 4, oInk);
+    r(-10, -47, 30, 8, '#8f5834');
+    r(-10, -47, 29, 2, '#d49a62');
+    r(20, -45, 4, 4, '#b37544');
+    r(-8, -41, 26, 2, '#59331d');
+    // Brass rivets
+    r(-7, -45, 2, 2, '#ffdc75');
+    r(-7, -42, 2, 2, '#c98f32');
+    r(15, -44, 2, 2, '#ffdc75');
+
+    // Lower arrow plank pointing left
+    r(-22, -33, 34, 12, oInk);
+    r(-25, -31, 5, 8, oInk);
+    r(-27, -29, 3, 4, oInk);
+    r(-20, -31, 30, 8, '#7c4c2d');
+    r(-20, -31, 29, 2, '#c48954');
+    r(-24, -29, 4, 4, '#9c663b');
+    r(-18, -25, 26, 2, '#4f2c19');
+    // Brass rivets
+    r(6, -29, 2, 2, '#ffdc75');
+    r(6, -26, 2, 2, '#c98f32');
+    r(-15, -28, 2, 2, '#ffdc75');
+
+    // Hanging brass & glass trail lantern on iron bracket
+    const sway = reduced ? 0 : Math.round(Math.sin(t * 2.1) * 1.2);
+    r(6, -34, 12, 3, oInk);
+    r(14 + sway, -32, 2, 5, oInk);
+    r(10 + sway, -28, 10, 12, oInk);
+    r(11 + sway, -27, 8, 2, '#9e6b28');
+    r(11 + sway, -18, 8, 2, '#7d501d');
+    r(12 + sway, -25, 6, 7, '#ffcf54');
+    r(13 + sway, -24, 4, 5, pulse > 0.5 ? '#fffce0' : '#ffef9c');
+    glow(c, 15 + sway, -22, 18 + Math.round(pulse * 4), '#ffbe4d');
+  } else if (kind === 'memory') {
+    // Ancient mossy carved stone rune monolith with hovering luminous golden-cyan memory crystal
+    // Base plinth
+    r(-20, -10, 40, 11, oInk);
+    r(-18, -8, 36, 7, '#4c5669');
+    r(-18, -8, 36, 2, '#8695ab');
+    // Carved stone monolith body
+    r(-14, -46, 28, 39, oInk);
+    r(-12, -44, 24, 35, '#59647a');
+    r(-12, -44, 10, 35, '#7a88a1');
+    r(6, -44, 6, 35, '#3e4657');
+    r(-10, -49, 20, 6, oInk);
+    r(-8, -47, 16, 4, '#8695ab');
+    r(-8, -47, 10, 2, '#b9c8db');
+    // Moss accents draped over shoulder & base
+    r(-13, -46, 9, 6, '#275c2b');
+    r(-11, -46, 6, 3, '#68bd38');
+    r(5, -13, 10, 6, '#275c2b');
+    r(7, -12, 6, 3, '#58ab30');
+    // Glowing carved rune glyph
+    r(-2, -37, 4, 20, '#1f4e5c');
+    r(-1, -36, 2, 18, pulse > 0.45 ? '#8efffa' : '#4ce0e6');
+    r(-6, -31, 12, 3, '#1f4e5c');
+    r(-5, -30, 10, 1, '#9efffb');
+    r(-4, -22, 8, 2, '#ffe68c');
+
+    // Hovering luminous golden-cyan memory crystal
+    const cy = -64 + bob;
+    glow(c, 0, cy + 5, 22 + Math.round(pulse * 5), '#6bf2ea');
+    r(-3, cy - 8, 6, 20, oInk);
+    r(-6, cy - 4, 12, 12, oInk);
+    r(-8, cy - 1, 16, 6, oInk);
+    r(-6, cy - 1, 12, 6, '#28b8c9');
+    r(-4, cy - 5, 8, 14, '#5ce6ed');
+    r(-2, cy - 6, 4, 16, '#c4fffc');
+    // Golden crown halo & white core glint
+    r(-2, cy - 2, 4, 5, '#ffe885');
+    r(-1, cy - 3, 2, 3, '#ffffff');
+
+    // Orbiting pixel sparkles
+    for (let i = 0; i < 4; i++) {
+      const ang = t * 1.9 + (i * Math.PI) / 2;
+      const sx = Math.round(Math.cos(ang) * 18);
+      const sy = Math.round(cy + 2 + Math.sin(ang) * 6);
+      r(sx - 1, sy - 1, 3, 3, i % 2 ? '#ffe985' : '#a8fffc');
+      r(sx, sy, 1, 1, '#ffffff');
+    }
+  } else {
+    // 'crystal': carved stone shrine pedestal cradling a faceted radiant cyan-gold Light Crystal
+    // Stepped shrine pedestal
+    r(-22, -9, 44, 10, oInk);
+    r(-20, -7, 40, 6, '#4d5468');
+    r(-20, -7, 40, 2, '#8892ab');
+    r(-16, -24, 32, 17, oInk);
+    r(-14, -22, 28, 13, '#636c82');
+    r(-14, -22, 11, 13, '#8894ab');
+    // Gold shrine trim
+    r(-18, -28, 36, 6, oInk);
+    r(-16, -26, 32, 3, '#cf9838');
+    r(-14, -26, 20, 1, '#ffea9c');
+    r(-3, -19, 6, 8, '#cf9838');
+    r(-1, -17, 2, 4, '#fff2b0');
+
+    // Radiant faceted Light Crystal hovering slightly over cradle
+    const cy = -44 + bob;
+    glow(c, 0, cy + 4, 28 + Math.round(pulse * 7), '#66ebff');
+    glow(c, 0, cy + 2, 16 + Math.round(pulse * 4), '#ffea8a');
+    // Side mini crystal shards
+    r(-14, cy + 6, 6, 12, oInk);
+    r(-12, cy + 8, 3, 8, '#38b8e6');
+    r(-11, cy + 8, 1, 4, '#c4ffff');
+    r(8, cy + 5, 6, 13, oInk);
+    r(10, cy + 7, 3, 9, '#f0b838');
+    r(11, cy + 7, 1, 5, '#fff5b8');
+
+    // Main faceted prism
+    r(-3, cy - 14, 6, 32, oInk);
+    r(-8, cy - 9, 16, 22, oInk);
+    r(-11, cy - 4, 22, 12, oInk);
+    // Lower facet shadow
+    r(-9, cy + 2, 18, 6, '#1480b8');
+    r(-6, cy + 8, 12, 5, '#0e5b8c');
+    // Main luminous body facets
+    r(-9, cy - 4, 18, 8, '#36c7f0');
+    r(-6, cy - 9, 12, 16, '#6ceaff');
+    // Left warm gold prism reflection & pure white core
+    r(-7, cy - 6, 5, 10, '#ffe88a');
+    r(-2, cy - 11, 4, 20, '#d8ffff');
+    r(-1, cy - 8, 3, 9, '#ffffff');
+    // Sparkles around crystal tip
+    if (pulse > 0.35 || reduced) {
+      r(-14, cy - 10, 4, 2, '#fff5b8');
+      r(-13, cy - 11, 2, 4, '#ffffff');
+      r(11, cy - 12, 4, 2, '#b8ffff');
+      r(12, cy - 13, 2, 4, '#ffffff');
+    }
   }
   c.restore();
 }

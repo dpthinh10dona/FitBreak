@@ -28,13 +28,13 @@ const ROOM_LIGHTS = {
     [66, 213, 44, '#ffbd54', 1.2],
   ],
   shop: [
-    [240, 44, 72, '#ffe69e', 0.2],
-    [32, 62, 42, '#ffdf9a', 0.2],
-    [446, 62, 42, '#ffdf9a', 0.2],
-    [174, 46, 42, '#ffbd54', 1.1],
-    [306, 46, 42, '#ffbd54', 1.1],
-    [434, 114, 40, '#ffbe58', 1.2],
-    [416, 148, 52, '#b6d8ff', 0.6],
+    [240, 82, 72, '#ffe69e', 0.2],
+    [123, 95, 44, '#ffbd54', 1.1],
+    [356, 95, 44, '#ffbd54', 1.1],
+    [160, 92, 30, '#8ff5d4', 0.5],
+    [320, 92, 30, '#b5d6ff', 0.5],
+    [366, 166, 30, '#90d8ff', 0.55],
+    [365, 184, 52, '#b6d8ff', 0.65],
   ],
   care: [
     [239, 80, 78, '#ffebb3', 0.2],
@@ -51,27 +51,29 @@ const ROOM_LIGHTS = {
     [289, 94, 38, '#ffc85e', 1.6],
   ],
   guild: [
-    [34, 62, 48, '#ffdf9c', 0.2],
-    [446, 62, 48, '#ffdf9c', 0.2],
-    [150, 36, 46, '#ffaa45', 1.1],
-    [332, 36, 46, '#ffaa45', 1.1],
-    [184, 78, 42, '#86f0c8', 0.7],
-    [432, 108, 38, '#ffbe58', 1.2],
+    [30, 70, 50, '#ffdf9c', 0.2],
+    [450, 70, 50, '#ffdf9c', 0.2],
+    [166, 52, 46, '#ffaa45', 1.1],
+    [314, 52, 46, '#ffaa45', 1.1],
+    [186, 95, 42, '#86f0c8', 0.8],
   ],
   forge: [
-    [240, 74, 98, '#ff782b', 2.1],
-    [154, 40, 46, '#ff9e3d', 1.1],
-    [325, 40, 46, '#ff9e3d', 1.1],
-    [44, 96, 42, '#ffaa45', 1.2],
-    [414, 214, 48, '#62d9ff', 0.6],
+    [240, 84, 102, '#ff782b', 2.0],
+    [166, 52, 44, '#ff9e3d', 1.1],
+    [314, 52, 44, '#ff9e3d', 1.1],
+    [52, 113, 44, '#ffaa45', 1.2],
+    [61, 225, 34, '#6de8ff', 0.5],
+    [96, 225, 34, '#ff7b3b', 0.7],
+    [292, 104, 30, '#ffbb66', 0.9],
+    [411, 222, 48, '#62d9ff', 0.65],
   ],
   library: [
-    [240, 48, 88, '#9ed4ff', 0.2],
-    [153, 60, 36, '#ffcb66', 1.5],
-    [328, 60, 36, '#ffcb66', 1.5],
-    [100, 152, 48, '#ffcb66', 1.6],
-    [383, 152, 48, '#ffcb66', 1.6],
-    [314, 92, 42, '#99a8ff', 0.8],
+    [240, 58, 90, '#9ed4ff', 0.2],
+    [196, 61, 38, '#ffcb66', 1.5],
+    [284, 61, 38, '#ffcb66', 1.5],
+    [101, 171, 48, '#ffcb66', 1.6],
+    [379, 171, 48, '#ffcb66', 1.6],
+    [294, 92, 42, '#99a8ff', 0.8],
   ],
   market: [
     [53, 105, 36, '#ffcb6b', 1.0],
@@ -103,8 +105,7 @@ const WINDOW_BEAMS = {
     { x: 24, y: 92, w: 14, dx: 48, dy: 72, color: '#ffd98a', alpha: 0.075 },
   ],
   shop: [
-    { x: 212, y: 24, w: 52, dx: -44, dy: 158, color: '#ffe39c', alpha: 0.08 },
-    { x: 18, y: 48, w: 18, dx: 72, dy: 108, color: '#ffd68a', alpha: 0.065 },
+    { x: 222, y: 60, w: 36, dx: -14, dy: 120, color: '#ffe39c', alpha: 0.085 },
   ],
   care: [
     { x: 222, y: 60, w: 36, dx: -12, dy: 124, color: '#fff0bf', alpha: 0.085 },
@@ -114,12 +115,12 @@ const WINDOW_BEAMS = {
     { x: 384, y: 50, w: 24, dx: -14, dy: 96, color: '#ffd18a', alpha: 0.055 },
   ],
   guild: [
-    { x: 18, y: 42, w: 22, dx: 80, dy: 126, color: '#ffe2a3', alpha: 0.07 },
-    { x: 434, y: 42, w: 22, dx: -78, dy: 126, color: '#ffd996', alpha: 0.065 },
+    { x: 26, y: 48, w: 12, dx: 76, dy: 124, color: '#ffe2a3', alpha: 0.075 },
+    { x: 444, y: 48, w: 12, dx: -76, dy: 124, color: '#ffd996', alpha: 0.07 },
   ],
   library: [
-    { x: 204, y: 22, w: 72, dx: -26, dy: 176, color: '#a8dcff', alpha: 0.095 },
-    { x: 218, y: 22, w: 40, dx: 24, dy: 164, color: '#d8c2ff', alpha: 0.06 },
+    { x: 214, y: 32, w: 52, dx: -18, dy: 152, color: '#a8dcff', alpha: 0.085 },
+    { x: 224, y: 32, w: 32, dx: 18, dy: 144, color: '#d8c2ff', alpha: 0.055 },
   ],
 };
 
@@ -194,6 +195,7 @@ export function createLighting() {
   const warmCache = new Map();
   const vignetteCache = new Map();
   const beamCache = new Map();
+  const godRayCache = new Map();
   let punchSprite = null;
 
   function ensureSize(w, h) {
@@ -257,6 +259,71 @@ export function createLighting() {
     return canvas;
   }
 
+  function getGodRayCanvas(room, w, h) {
+    const key = `${room}:${w}x${h}`;
+    let canvas = godRayCache.get(key);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const clearingX = room === 'village' ? w * 0.52 : w * 0.5;
+      const clearingY = h * 0.04;
+      const washR = Math.max(w, h) * 0.62;
+      const wash = ctx.createRadialGradient(clearingX, clearingY, 0, clearingX, clearingY, washR);
+      wash.addColorStop(0, 'rgba(255, 244, 198, 0.92)');
+      wash.addColorStop(0.38, 'rgba(255, 236, 174, 0.42)');
+      wash.addColorStop(0.75, 'rgba(255, 224, 150, 0.08)');
+      wash.addColorStop(1, 'rgba(255, 220, 140, 0)');
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, w, h);
+
+      // Gentle feathered diagonal sunlight veil fading softly toward edges and bottom
+      const shafts = room === 'village' ? [0.34, 0.51, 0.67] : [0.32, 0.5, 0.68];
+      for (const frac of shafts) {
+        const cx = w * frac;
+        const halfW = w * 0.14;
+        const shiftX = -h * 0.16;
+        const grad = ctx.createLinearGradient(cx, 0, cx + shiftX, h * 0.78);
+        grad.addColorStop(0, 'rgba(255, 246, 206, 0.55)');
+        grad.addColorStop(0.42, 'rgba(255, 238, 180, 0.2)');
+        grad.addColorStop(1, 'rgba(255, 232, 162, 0)');
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(cx - halfW * 0.65, 0);
+        ctx.lineTo(cx + halfW * 0.65, 0);
+        ctx.lineTo(cx + shiftX + halfW * 1.15, h * 0.82);
+        ctx.lineTo(cx + shiftX - halfW * 1.15, h * 0.82);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Soft horizontal edge mask so rays fade cleanly to alpha = 0 at left and right
+      ctx.globalCompositeOperation = 'destination-in';
+      const hMask = ctx.createLinearGradient(0, 0, w, 0);
+      hMask.addColorStop(0, 'rgba(0,0,0,0)');
+      hMask.addColorStop(0.18, 'rgba(0,0,0,1)');
+      hMask.addColorStop(0.82, 'rgba(0,0,0,1)');
+      hMask.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = hMask;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft vertical bottom mask so wash dissolves before the lower edge
+      const vMask = ctx.createLinearGradient(0, 0, 0, h);
+      vMask.addColorStop(0, 'rgba(0,0,0,1)');
+      vMask.addColorStop(0.5, 'rgba(0,0,0,0.65)');
+      vMask.addColorStop(0.84, 'rgba(0,0,0,0)');
+      vMask.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = vMask;
+      ctx.fillRect(0, 0, w, h);
+
+      godRayCache.set(key, canvas);
+    }
+    return canvas;
+  }
+
   function getBeamCanvas(room, beams, w, h) {
     const key = `${room}:${w}x${h}`;
     let canvas = beamCache.get(key);
@@ -265,19 +332,66 @@ export function createLighting() {
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
+      const scratch = document.createElement('canvas');
+      scratch.width = w;
+      scratch.height = h;
+      const sctx = scratch.getContext('2d');
       ctx.globalCompositeOperation = 'lighter';
       for (const beam of beams) {
-        const steps = 18;
-        for (let i = 0; i < steps; i++) {
-          const k = i / steps;
-          const bx = Math.round(beam.x + beam.dx * k);
-          const by = Math.round(beam.y + beam.dy * k);
-          const bw = Math.round(beam.w * (1 + k * 0.48));
-          const bh = Math.ceil(beam.dy / steps) + 1;
-          ctx.globalAlpha = beam.alpha * (1 - k * 0.82);
-          ctx.fillStyle = beam.color;
-          ctx.fillRect(bx, by, bw, bh);
-        }
+        sctx.globalCompositeOperation = 'source-over';
+        sctx.clearRect(0, 0, w, h);
+
+        const topLeft = beam.x;
+        const topRight = beam.x + beam.w;
+        const spread = beam.w * 0.48;
+        const botLeft = beam.x + beam.dx;
+        const botRight = beam.x + beam.dx + beam.w + spread;
+        const y0 = beam.y;
+        const y1 = beam.y + beam.dy;
+
+        const topMidX = (topLeft + topRight) / 2;
+        const botMidX = (botLeft + botRight) / 2;
+        const lenGrad = sctx.createLinearGradient(topMidX, y0, botMidX, y1);
+        lenGrad.addColorStop(0, beam.color);
+        lenGrad.addColorStop(0.18, beam.color);
+        lenGrad.addColorStop(0.7, beam.color);
+        lenGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        // Soften outer glow pass + core pass (velvety edges cached offscreen)
+        sctx.save();
+        if ('filter' in sctx) sctx.filter = 'blur(6px)';
+        sctx.fillStyle = lenGrad;
+        sctx.globalAlpha = beam.alpha * 0.42;
+        sctx.beginPath();
+        sctx.moveTo(topLeft - 8, y0);
+        sctx.lineTo(topRight + 8, y0);
+        sctx.lineTo(botRight + 16, y1);
+        sctx.lineTo(botLeft - 16, y1);
+        sctx.closePath();
+        sctx.fill();
+
+        sctx.globalAlpha = beam.alpha * 0.68;
+        sctx.beginPath();
+        sctx.moveTo(topLeft, y0);
+        sctx.lineTo(topRight, y0);
+        sctx.lineTo(botRight, y1);
+        sctx.lineTo(botLeft, y1);
+        sctx.closePath();
+        sctx.fill();
+        sctx.restore();
+
+        // Fade softly along the vertical travel from sill down to the floor
+        sctx.globalCompositeOperation = 'destination-in';
+        sctx.globalAlpha = 1;
+        const vFade = sctx.createLinearGradient(topMidX, y0, botMidX, y1);
+        vFade.addColorStop(0, 'rgba(0,0,0,0.08)');
+        vFade.addColorStop(0.12, 'rgba(0,0,0,1)');
+        vFade.addColorStop(0.55, 'rgba(0,0,0,0.5)');
+        vFade.addColorStop(1, 'rgba(0,0,0,0)');
+        sctx.fillStyle = vFade;
+        sctx.fillRect(0, 0, w, h);
+
+        ctx.drawImage(scratch, 0, 0);
       }
       beamCache.set(key, canvas);
     }
@@ -312,23 +426,14 @@ export function createLighting() {
     const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
     const flicker = reduced ? 0 : Math.sin(clock * 0.006) * 2.5 + Math.cos(clock * 0.013) * 1.5;
 
-    // 1. Slanted god-rays during dawn/afternoon in outdoor sunny scenes
+    // 1. Soft feathered cached sunlight wash during dawn/afternoon in outdoor sunny scenes
     if (outdoor && !arena && night < 0.45 && (room === 'village' || (room === 'field' && region === 0))) {
       c.save();
       c.globalCompositeOperation = 'lighter';
-      const rayAlpha = (1 - night / 0.45) * 0.065;
-      c.fillStyle = '#fff0b3';
-      c.globalAlpha = rayAlpha;
-      const shift = reduced ? 0 : Math.sin(clock * 0.0005) * 14;
-      for (const rx of room === 'village' ? [230, 325, 420] : [130, 240, 340]) {
-        c.beginPath();
-        c.moveTo(rx + shift, 0);
-        c.lineTo(rx + 42 + shift, 0);
-        c.lineTo(rx - 44 + shift, h);
-        c.lineTo(rx - 96 + shift, h);
-        c.closePath();
-        c.fill();
-      }
+      const pulse = reduced ? 1 : 0.92 + Math.sin(clock * 0.0007) * 0.08;
+      c.globalAlpha = (1 - night / 0.45) * 0.075 * pulse;
+      const shift = reduced ? 0 : Math.sin(clock * 0.0005) * 8;
+      c.drawImage(getGodRayCanvas(room, w, h), Math.round(shift), 0);
       c.restore();
     }
 
