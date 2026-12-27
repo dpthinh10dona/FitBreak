@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { drawMarket, drawMarketTreeCanopies } from './marketScene';
-import { drawDungeon, drawSanctum, drawGuildExtras, drawSanctumEntrance } from './dungeonScene';
+import { drawDungeon, drawSanctum, drawGuildExtras, drawSanctumEntrance, drawDungeonEntrance } from './dungeonScene';
 import {
   wellnessScene,
   lifeTree,
@@ -51,7 +51,7 @@ function tag(c, x, y, text, hot = false, maxW = 480) {
   c.fillText(text, x, y + 12);
 }
 
-const villageLabels = { tree: 98, garden: 214, shop: 256, forge: 304, library: 248, food: 254 };
+const villageLabels = { tree: 98, garden: 214, shop: 256, forge: 304, library: 248, food: 254, dungeon: 86 };
 const colors = {
   Auren: '#7760ae',
   Lyra: '#41b49d',
@@ -706,9 +706,9 @@ export default function start(parent, io) {
       prevRoom = room,
       door = points('village', io.game.player).find((d) => d.name === prevRoom);
     if (out && prevRoom === 'dungeon') {
-      room = 'guild';
-      x = 344;
-      y = 186;
+      room = 'village';
+      x = 238;
+      y = 154;
     } else if (out && prevRoom === 'sanctum') {
       room = 'village';
       x = 98;
@@ -1051,6 +1051,7 @@ export default function start(parent, io) {
     }
     if (room === 'village') {
       drawSanctumEntrance(c, clock, reduced, secretsFound > 0);
+      drawDungeonEntrance(c, clock, reduced);
       villageEvolution(c, p, reduced ? 0 : clock, true);
       if (p.stage >= 50 || p.activeDays >= 30) {
         const festival = (p.choices || []).slice(0, 5).filter((ch) => ch === 'light').length >= 3;

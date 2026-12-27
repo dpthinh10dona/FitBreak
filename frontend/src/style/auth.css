@@ -165,7 +165,7 @@
 }
 
 .gate-subtitle {
-  font: 700 12px/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #d9bf94;
@@ -177,7 +177,7 @@
   margin: 0 0 18px;
   color: #fff6dc;
   text-align: center;
-  font: 800 1.2rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 800 1.42rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   letter-spacing: 0.02em;
   text-shadow: 0 2px 0 #120b07;
 }
@@ -227,7 +227,7 @@
   display: grid;
   gap: 6px;
   color: #f4e2bc;
-  font: 700 0.88rem/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 700 1.02rem/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
   text-shadow: 0 1px 0 #120b07;
 }
 
@@ -243,7 +243,7 @@
   color: #fff6dc;
   background: #140d09;
   border: 2px solid #755638;
-  font: 600 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 600 16.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   padding: 11px 12px;
   box-shadow:
     inset 0 2px 0 rgba(0, 0, 0, 0.65),
@@ -275,13 +275,13 @@
 
 .gate-card button,
 .account-guard button {
-  font: 700 0.9rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 1.02rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   color: #ffe08a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 48px;
   border-radius: 0;
   border: none;
   background: transparent;
@@ -308,7 +308,7 @@
 .gate-card .gate-secondary,
 .account-guard button {
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   padding: 10px 14px;
   border-radius: 0;
   border: 2px solid #b88a4e;
@@ -424,7 +424,7 @@
 .account-guard small,
 .gate-divider {
   color: #c9b491;
-  font: 500 0.82rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 500 0.95rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 .gate-divider,
@@ -433,13 +433,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 9px;
-  font-size: 0.85rem;
+  font-size: 0.98rem;
 }
 
 .gate-divider {
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: #c99750;
+  font-size: 0.95rem;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
@@ -454,8 +455,8 @@
 
 .gate-links button {
   padding: 4px 6px;
-  min-height: 32px;
-  font-size: 0.82rem;
+  min-height: 36px;
+  font-size: 0.98rem;
   color: #7eeac4;
 }
 
@@ -475,7 +476,7 @@
   border: 2px solid #c99750;
   background: #1a110b;
   color: #ffe5a9;
-  font: 600 0.88rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 600 1rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
   box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 

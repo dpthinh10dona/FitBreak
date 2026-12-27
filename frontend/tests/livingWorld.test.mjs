@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEATHER_IDS, WEATHER_DEFS, createWeather } from '../src/world/weather.js';
+import { points, walkable } from '../src/world/places.js';
 import {
   BOUNDS,
   LINE_MS,
@@ -305,7 +306,8 @@ test('marketCrowd has enriched bilingual VI/EN dialogue counts, lore hints, and 
     ...PAIR_DIALOGUES.flatMap((d) => d.lines.map((l) => l.en)),
     ...allSolo.map((r) => r.en),
   ].join(' ');
-  assert.match(allEn, /stairwell/i, 'expected Guild Hall stairwell lore hint');
+  assert.match(allEn, /raid dungeon gate/i, 'expected outdoor Raid Dungeon gate lore hint');
+  assert.doesNotMatch(allEn, /stairwell/i, 'lore should no longer reference Guild Hall stairwell');
   assert.match(allEn, /war table/i, 'expected War Table lore hint');
   assert.match(allEn, /weekly boss/i, 'expected Weekly Boss lore hint');
   assert.match(allEn, /ancient root sanctum/i, 'expected Ancient Root Sanctum lore hint');
@@ -435,4 +437,68 @@ test('marketCrowd enforces reading durations and anti-repeat ring history', () =
     seenSolos.length >= 16,
     `expected >= 16 solo remarks over 22m, observed ${seenSolos.length}`
   );
+});
+
+// ---- Outdoor Dungeon Gate & interior reachability tests ----
+
+test('dungeon door lives in village at (238, 132), not guild, with BFS-reachable approach and interiors', () => {
+  const p = { lantern: 2, stage: 50, choices: ['light'], errands: { Hana: 1, Kael: 1, Milo: 1, Lyra: 1, Bram: 1 } };
+
+  const villagePts = points('village', p);
+  const guildPts = points('guild', p);
+  const dungeonDoor = villagePts.find((o) => o.name === 'dungeon');
+  assert.ok(dungeonDoor, 'expected dungeon door in village');
+  assert.equal(dungeonDoor.type, 'door');
+  assert.equal(dungeonDoor.x, 238);
+  assert.equal(dungeonDoor.y, 132);
+  assert.equal(
+    guildPts.find((o) => o.name === 'dungeon'),
+    undefined,
+    'dungeon door must not remain in guild'
+  );
+  assert.ok(
+    guildPts.some((o) => o.name === 'warTable' && o.x === 344 && o.y === 216),
+    'expected warTable to remain in guild at (344, 216)'
+  );
+
+  // Confirm (238, 132) and return spawn (238, 154) are walkable and BFS-reachable from village spawn (320, 320)
+  assert.equal(walkable('village', 238, 132, p), true);
+  assert.equal(walkable('village', 238, 154, p), true);
+
+  const bfsReach = (room, start, targets) => {
+    const queue = [start];
+    const seen = new Set();
+    const remaining = new Set(targets);
+    for (const [x, y] of queue) {
+      const key = `${x},${y}`;
+      if (seen.has(key) || !walkable(room, x, y, p)) continue;
+      seen.add(key);
+      for (const t of remaining) {
+        if (Math.hypot(x - t.x, y - t.y) < (t.type === 'npc' ? 50 : 21)) {
+          remaining.delete(t);
+        }
+      }
+      if (remaining.size === 0) break;
+      queue.push([x + 2, y], [x - 2, y], [x, y + 2], [x, y - 2]);
+    }
+    return [...remaining];
+  };
+
+  assert.deepEqual(
+    bfsReach('village', [320, 320], [
+      { name: 'dungeonDoor', x: 238, y: 132 },
+      { name: 'dungeonReturn', x: 238, y: 154 },
+    ]),
+    [],
+    'dungeon door and return spawn should be BFS-reachable from (320, 320)'
+  );
+
+  // Confirm dungeon and sanctum interiors have all points reachable from entry spawn (240, 242)
+  for (const room of ['dungeon', 'sanctum']) {
+    assert.deepEqual(
+      bfsReach(room, [240, 242], points(room, p)),
+      [],
+      `all points in ${room} should be reachable from (240, 242)`
+    );
+  }
 });

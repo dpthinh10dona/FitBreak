@@ -105,7 +105,7 @@
   border: 2px solid #120b07;
   border-radius: 0;
   box-shadow: 0 2px 0 #0b0604;
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -129,7 +129,7 @@
 }
 
 .user-name-row h3 {
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: 0.01em;
   color: #fff2d1;
@@ -146,7 +146,7 @@
   border: 2px solid #8a6439;
   border-radius: 0;
   color: #f0d8ab;
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 700;
   line-height: 1.2;
   padding: 3px 8px;
@@ -154,7 +154,7 @@
 }
 
 .user-email-text {
-  font-size: 12.5px;
+  font-size: 15px;
   color: #c9b089;
   margin: 0;
 }
@@ -172,7 +172,7 @@
   gap: 6px;
   padding: 5px 10px;
   border-radius: 0;
-  font-size: 13px;
+  font-size: 15.5px;
   font-weight: 700;
   line-height: 1.1;
   box-shadow:
@@ -201,14 +201,14 @@
 }
 
 .stat-num {
-  font-size: 14px;
+  font-size: 16.5px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-weight: 800;
   color: #fff5db;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 14.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   opacity: 0.92;
@@ -258,7 +258,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #ff9c5c;
@@ -306,7 +306,7 @@
 
 .boss-title {
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.35rem;
   color: #fff2d1;
   text-shadow: 0 2px 0 #120b07;
   letter-spacing: 0.01em;
@@ -318,7 +318,7 @@
   gap: 5px;
   color: #ffe38f;
   font-weight: 800;
-  font-size: 12px;
+  font-size: 14.5px;
   background: #2e2010;
   border: 2px solid #c89a45;
   border-radius: 0;
@@ -381,7 +381,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 15px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 
@@ -397,7 +397,7 @@
 .boss-hp-text {
   color: #e6d1a8;
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
 /* Boss Avatar Sprite & Hit Shake */
@@ -450,7 +450,7 @@
 }
 
 .boss-placeholder-label {
-  font-size: 12px;
+  font-size: 14.5px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #ffe38f;

@@ -6,7 +6,7 @@
   border-radius: 0;
   overflow: hidden;
   box-shadow: 0 15px 35px #05192229;
-  font: 500 15px/1.55 system-ui;
+  font: 500 17px/1.55 system-ui;
   text-align: left;
   position: relative;
 }
@@ -61,9 +61,9 @@
   background: #1d393c;
   color: #f3f4eb;
   padding: 10px 15px;
-  min-height: 40px;
+  min-height: 44px;
   cursor: pointer;
-  font: 600 14px/1.4 system-ui;
+  font: 600 16px/1.4 system-ui;
   margin: 3px;
   transition: background 0.2s;
   display: inline-flex;
@@ -246,12 +246,12 @@
   letter-spacing: -0.02em;
 }
 .vt h3 {
-  font-size: 25px;
+  font-size: 27px;
 }
 .vt p {
   color: inherit;
   margin: 12px 0 20px;
-  font-size: 15px;
+  font-size: 16.5px;
   line-height: 1.7;
 }
 .vt-caption p {
@@ -317,7 +317,7 @@
 .vt-row {
   padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 14px;
+  font-size: 16px;
 }
 .vt > .vt-row {
   padding: 10px 20px;
@@ -586,7 +586,7 @@
   }
   .vt button {
     padding: 8px;
-    font-size: 13px;
+    font-size: 14.5px;
   }
   .vt nav {
     justify-content: start;
@@ -646,21 +646,21 @@
   }
   .vt .vt-controls {
     min-height: 185px;
-    font-size: 13px;
+    font-size: 14.5px;
   }
 
   .vt-bars {
-    font-size: 12px;
+    font-size: 14px;
   }
   .vt-bars div {
     width: 47%;
   }
 
   .vt strong {
-    font-size: 18px;
+    font-size: 20px;
   }
   .vt header {
-    font-size: 13px;
+    font-size: 14.5px;
   }
 }
 
@@ -694,7 +694,7 @@
   border: 2px solid #755635;
   background: #17100c;
   color: #fff2d1;
-  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
 }
 .vt-mark {
@@ -738,14 +738,14 @@
 }
 .vt-row {
   border-top-color: rgba(184, 138, 78, 0.28);
-  font-size: 15.5px;
+  font-size: 16px;
 }
 .vt button {
   border-radius: 0;
   border: 2px solid #a87d47;
   background: linear-gradient(180deg, #4b3425 0%, #312117 62%, #22160f 100%);
   color: #fff2d1;
-  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #120b07;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.2),
@@ -957,7 +957,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  font: 700 12.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   background: rgba(18, 11, 7, 0.78);
   border: 1px solid #8e693c;
@@ -1154,14 +1154,14 @@
 
 .vt-guild-title-block small {
   display: block;
-  font-size: 12.5px;
+  font-size: 14.5px;
   letter-spacing: 0.12em;
   color: #f0c36e;
 }
 
 .vt-guild-lore {
   margin: 6px 0 14px !important;
-  font-size: 14.5px !important;
+  font-size: 16.5px !important;
   line-height: 1.55 !important;
 }
 
@@ -1196,13 +1196,13 @@
 }
 
 .vt-phase-head strong {
-  font: 800 13px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 15px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   color: #ffe39b;
 }
 
 .vt-phase-head span {
-  font: 700 12px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #ccb592;
 }
 
@@ -1217,7 +1217,7 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  font: 700 12px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: rgba(46, 32, 22, 0.9);
   border: 1px solid #6e5132;
   color: #d9c5a2;
@@ -1238,7 +1238,7 @@
 
 .vt-guild-match-note {
   margin: 8px 0 0 !important;
-  font: 700 13px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace !important;
+  font: 700 15px/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace !important;
   color: #a9f2c2 !important;
 }
 
@@ -1260,12 +1260,12 @@
 }
 
 .vt-raid-hp-label {
-  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 17px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #ffeaad;
 }
 
 .vt-raid-hp-hint {
-  font: 600 12.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 14.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #d4bc94;
 }
 
@@ -1344,7 +1344,7 @@
 .vt-hp-pct {
   position: absolute;
   top: 30px;
-  font: 800 12px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #e6d1a8;
   white-space: nowrap;
 }
@@ -1448,13 +1448,13 @@
 
 .vt-trial-dungeon-copy small {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   letter-spacing: 0.12em;
   color: #ff9c5c;
 }
 
 .vt-trial-dungeon-copy strong {
-  font: 800 17px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 19px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.01em;
   color: #fff2d1;
   text-shadow: 0 2px 0 #120b07;
@@ -1462,14 +1462,14 @@
 
 .vt-trial-dungeon-copy p {
   margin: 0 !important;
-  font-size: 13px !important;
+  font-size: 15.5px !important;
   line-height: 1.45 !important;
   color: #e6d1a8 !important;
 }
 
 .vt-guild-subrule {
   margin: 10px 0 0 !important;
-  font-size: 13.5px !important;
+  font-size: 15.5px !important;
   color: #cfb790 !important;
 }
 
@@ -1517,7 +1517,7 @@
 .vt-board-head small,
 .vt-village-head small {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   letter-spacing: 0.12em;
   color: #e6bc70;
 }
@@ -1528,13 +1528,13 @@
 }
 
 .vt-spirit-score strong {
-  font-size: 26px;
+  font-size: 28px;
   letter-spacing: 0;
   color: #ffe38f;
 }
 
 .vt-spirit-score span {
-  font-size: 13px;
+  font-size: 15px;
   color: #c9b089;
 }
 
@@ -1586,21 +1586,21 @@
 
 .vt-bonus-chip strong {
   display: block;
-  font: 800 15px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 17.5px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.02em;
   color: #fff0be;
 }
 
 .vt-bonus-chip small {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   letter-spacing: 0.02em;
   color: #c2aa84;
 }
 
 .vt-spirit-desc {
   margin: 0 !important;
-  font-size: 13.5px !important;
+  font-size: 15.5px !important;
   color: #e2cfa9 !important;
 }
 
@@ -1690,7 +1690,7 @@
   place-items: center;
   min-width: 44px;
   height: 30px;
-  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: #332318;
   border: 2px solid #755635;
   color: #e6d1a8;
@@ -1721,13 +1721,13 @@
 }
 
 .vt-board-name strong {
-  font: 800 14px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 17px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.02em;
   color: #fff0cc;
 }
 
 .vt-self-tag {
-  font: 700 12px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #a9f2c2;
 }
 
@@ -1740,21 +1740,21 @@
 
 .vt-mini-class-pill {
   padding: 2px 7px;
-  font: 600 12px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: rgba(54, 37, 25, 0.9);
   border: 1px solid #755635;
   color: #e8d2ab;
 }
 
 .vt-board-total {
-  font: 800 15.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 18px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #ffe28c;
   white-space: nowrap;
 }
 
 .vt-board-privacy {
   margin: auto 0 0 !important;
-  font-size: 12.5px !important;
+  font-size: 14.5px !important;
   color: #c4ad88 !important;
 }
 
@@ -1784,7 +1784,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  font: 800 14px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 16px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: linear-gradient(180deg, #4b321f, #2b1b11);
   border: 2px solid #e0ab52;
   color: #ffeaad;
@@ -1793,7 +1793,7 @@
 
 .vt-village-rule {
   margin: 0 !important;
-  font-size: 13.5px !important;
+  font-size: 15.5px !important;
   color: #d6be96 !important;
 }
 
@@ -1836,7 +1836,7 @@
 }
 
 .vt-village-lvl {
-  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   padding: 4px 8px;
   background: rgba(18, 11, 7, 0.85);
   border: 1px solid #8a6439;
@@ -1845,13 +1845,13 @@
 
 .vt-village-card h4 {
   margin: 2px 0 0;
-  font: 800 15.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 18px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #fff2d0;
 }
 
 .vt-village-perk {
   margin: 0 !important;
-  font-size: 13px !important;
+  font-size: 15px !important;
   line-height: 1.45 !important;
   color: #d9c39b !important;
   min-height: 38px;
@@ -1880,7 +1880,7 @@
   margin: auto 0 0;
   width: 100%;
   padding: 8px 10px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 /* Guild responsive breakpoints */
@@ -1929,7 +1929,7 @@
   }
   .vt-hp-pct {
     top: 26px;
-    font-size: 12px;
+    font-size: 13.5px;
   }
   .vt-village-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1972,7 +1972,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  font: 800 12.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   border: 2px solid #b88a4e;
   background: rgba(18, 11, 7, 0.78);
@@ -2019,7 +2019,7 @@
 
 .vt-armory-head small {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   letter-spacing: 0.12em;
   color: #e6bc70;
 }
@@ -2104,7 +2104,7 @@
 
 .vt-weapon-state {
   padding: 3px 8px;
-  font: 800 12px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   background: rgba(18, 11, 7, 0.8);
@@ -2130,7 +2130,7 @@
 
 .vt-weapon-card h4 {
   margin: 0;
-  font: 800 15.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 18px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #fff2d0;
 }
 
@@ -2141,13 +2141,13 @@
 
 .vt-weapon-stats {
   margin: 0 !important;
-  font: 700 12.5px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace !important;
+  font: 700 14.5px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace !important;
   color: var(--weapon-accent, #ffe28c) !important;
 }
 
 .vt-weapon-hint {
   margin: 0 !important;
-  font-size: 12.5px !important;
+  font-size: 14.5px !important;
   line-height: 1.45 !important;
   color: #c8b290 !important;
 }
@@ -2165,7 +2165,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  font: 600 12.5px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 14.5px/1.35 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #cfb997;
 }
 
@@ -2174,7 +2174,7 @@
 }
 
 .vt-weapon-cost {
-  font: 700 12.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #f3d796;
 }
 
@@ -2182,7 +2182,7 @@
   margin: auto 0 0;
   width: 100%;
   padding: 8px 10px;
-  font-size: 12.5px;
+  font-size: 14.5px;
 }
 
 /* =========================================================
@@ -2207,7 +2207,7 @@
 
 .vt-power-head small {
   display: block;
-  font-size: 12px;
+  font-size: 14.5px;
   letter-spacing: 0.12em;
   color: #e6bc70;
 }
@@ -2227,7 +2227,7 @@
   margin: 0 !important;
   padding: 5px 10px !important;
   min-height: 30px !important;
-  font-size: 13px !important;
+  font-size: 15px !important;
 }
 
 .vt-power-tabs {
@@ -2242,8 +2242,8 @@
 .vt-power-tabs button {
   margin: 0;
   padding: 8px 12px;
-  min-height: 38px;
-  font-size: 13px;
+  min-height: 42px;
+  font-size: 15.5px;
   border-color: transparent;
   background: transparent;
   color: #d7c099;
@@ -2331,14 +2331,14 @@
 }
 
 .vt-power-title strong {
-  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 17px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.02em;
   color: #fff0cc;
 }
 
 .vt-power-mine-tag {
   padding: 2px 7px;
-  font: 800 12px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: rgba(34, 96, 62, 0.85);
   border: 1px solid #7ce09e;
   color: #c7f9d9;
@@ -2346,7 +2346,7 @@
 
 .vt-power-team-tag {
   padding: 2px 7px;
-  font: 700 12px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   background: rgba(54, 37, 25, 0.92);
   border: 1px solid #8c6538;
   color: #f0d7a2;
@@ -2358,7 +2358,7 @@
   align-items: center;
   gap: 6px;
   margin-top: 5px;
-  font: 600 12.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 600 14.5px/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   color: #d7c099;
 }
 
@@ -2389,21 +2389,21 @@
 
 .vt-power-score strong {
   display: block;
-  font: 800 16px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 18.5px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.02em;
   color: #ffe28c;
 }
 
 .vt-power-score small {
   display: block;
-  font: 700 12px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14.5px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.08em;
   color: #c9b089;
 }
 
 .vt-power-status {
   margin: 0 !important;
-  font-size: 12.5px !important;
+  font-size: 14.5px !important;
   color: #c9b089 !important;
 }
 

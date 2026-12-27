@@ -1,5 +1,5 @@
 // Cached offscreen procedural 16-bit pixel art for Guild Raid Dungeon,
-// Ancient Root Sanctum, Guild Hall extras, and Lantern Village Sanctum entrance.
+// Ancient Root Sanctum, Guild Hall extras, and Lantern Village entrances.
 // 480x300 logical coords, integer alignment, imageSmoothingEnabled = false,
 // zero per-frame gradients or allocations.
 
@@ -424,17 +424,25 @@ function buildDungeonCanvas(bossRegion) {
   // 13. Bottom center iron gate & stone exit stairs (240, 274)
   px(c, 200, 258, 80, 42, INK);
   px(c, 204, 260, 72, 40, '#443e4f');
-  // Open stairwell threshold ascending to Guild Hall
+  // Open stairwell threshold ascending to Lantern Village
   for (let i = 0; i < 4; i++) {
     const sy = 262 + i * 8;
-    px(c, 212, sy, 56, 7, ['#4e4859', '#5c5569', '#6e667c', '#827991'][i]);
-    px(c, 212, sy, 56, 2, ['#716880', '#837994', '#9c92ad', '#b8aec7'][i]);
+    px(c, 212, sy, 56, 7, ['#4e4859', '#635c69', '#82776f', '#a6967c'][i]);
+    px(c, 212, sy, 56, 2, ['#716880', '#8f848c', '#b5a289', '#dbc69e'][i]);
   }
   // Stone archway posts flanking bottom exit
   px(c, 202, 256, 10, 42, '#3a3444');
   px(c, 203, 256, 3, 40, '#625a70');
   px(c, 268, 256, 10, 42, '#3a3444');
   px(c, 269, 256, 3, 40, '#625a70');
+  // Warm golden daylight / village-path hint spilling onto exit stairs (y = 286..300)
+  c.globalAlpha = 0.22;
+  px(c, 214, 286, 52, 6, '#ffd67a');
+  c.globalAlpha = 0.34;
+  px(c, 212, 292, 56, 8, '#ffe7a3');
+  c.globalAlpha = 0.16;
+  px(c, 216, 295, 48, 5, '#fff6d4');
+  c.globalAlpha = 1;
   // Subtle brass arrow marker chevron on bottom step
   px(c, 236, 286, 8, 2, '#c99c45');
   px(c, 238, 288, 4, 2, '#ffda78');
@@ -691,45 +699,9 @@ export function drawSanctum(c) {
 
 export function drawGuildExtras(c, clockMs = 0, reduced = false) {
   c.imageSmoothingEnabled = false;
-  const flickerA = reduced ? 0 : Math.floor(clockMs / 130) % 4;
-  const flickerB = reduced ? 1 : Math.floor((clockMs + 290) / 145) % 4;
   const candleFlick = reduced ? 0 : Math.floor(clockMs / 160) % 3;
 
-  // --- 1. Stone archway & stairwell descending to dungeon at (344, 168) ---
-  const sx = 344;
-  const sy = 168;
-  // Grounded stone threshold & shadow
-  px(c, sx - 24, sy - 20, 48, 34, INK);
-  px(c, sx - 22, sy - 18, 44, 30, '#3a3444');
-  px(c, sx - 20, sy - 16, 40, 2, '#62586e');
-  // Recessed dark stairwell pit with descending stone steps
-  px(c, sx - 16, sy - 12, 32, 22, '#0c0910');
-  px(c, sx - 14, sy - 10, 28, 5, '#463f52');
-  px(c, sx - 14, sy - 5, 28, 5, '#332d3d');
-  px(c, sx - 14, sy, 28, 5, '#221d29');
-  px(c, sx - 14, sy + 5, 28, 5, '#16121c');
-  // Faint warm ember glow rising from deep below
-  c.globalAlpha = reduced ? 0.16 : 0.14 + Math.sin(clockMs * 0.004) * 0.06;
-  px(c, sx - 12, sy + 2, 24, 7, '#ff7733');
-  c.globalAlpha = 1;
-  // Side stone archway pillars & keystone with crimson/brass Guild accent
-  px(c, sx - 22, sy - 22, 7, 34, '#463f52');
-  px(c, sx - 21, sy - 21, 2, 32, '#6e647d');
-  px(c, sx + 15, sy - 22, 7, 34, '#463f52');
-  px(c, sx + 16, sy - 21, 2, 32, '#6e647d');
-  px(c, sx - 24, sy - 25, 48, 7, INK);
-  px(c, sx - 22, sy - 24, 44, 5, '#52495e');
-  px(c, sx - 22, sy - 24, 44, 1, '#c99c45');
-  px(c, sx - 4, sy - 26, 8, 8, INK);
-  px(c, sx - 3, sy - 25, 6, 6, '#8f292b');
-  px(c, sx - 1, sy - 23, 2, 3, '#ffda78');
-  // Flanking flickering iron torch sconces
-  drawSconceBase(c, sx - 26, sy - 10);
-  drawPixelFlame(c, sx - 26, sy - 14, flickerA, true);
-  drawSconceBase(c, sx + 26, sy - 10);
-  drawPixelFlame(c, sx + 26, sy - 14, flickerB, true);
-
-  // --- 2. Candlelit wooden War Table with pinned parchment maps at (344, 216) ---
+  // Candlelit wooden War Table with pinned parchment maps at (344, 216)
   const tx = 344;
   const ty = 216;
   // Grounded elliptical floor shadow
@@ -832,4 +804,142 @@ export function drawSanctumEntrance(c, clockMs = 0, reduced = false, discovered 
   px(c, x - 9, y + 4, 18, 3, '#526b67');
   px(c, x - 7, y + 5, 2, 1, '#ff9ec4');
   px(c, x + 5, y + 5, 2, 1, '#ffc8de');
+}
+
+export function drawDungeonEntrance(c, clockMs = 0, reduced = false) {
+  c.imageSmoothingEnabled = false;
+  const cx = 238;
+  const flickerA = reduced ? 0 : Math.floor(clockMs / 130) % 4;
+  const flickerB = reduced ? 1 : Math.floor((clockMs + 290) / 145) % 4;
+  const emberPulse = reduced ? 0.16 : 0.14 + Math.sin(clockMs * 0.004) * 0.06;
+
+  // 1. Paved flagstone approach path from y = 132..152 blending onto the plaza
+  c.globalAlpha = 0.28;
+  px(c, 222, 132, 32, 20, '#121018');
+  c.globalAlpha = 1;
+  // Flagstone courses (tapering slightly at bottom edge to blend into village ground)
+  px(c, 223, 132, 14, 5, '#4c4654');
+  px(c, 224, 132, 12, 1, '#756d80');
+  px(c, 239, 132, 14, 5, '#45404d');
+  px(c, 240, 132, 12, 1, '#6b6375');
+  px(c, 220, 138, 12, 5, '#4a4552');
+  px(c, 221, 138, 10, 1, '#736b7d');
+  px(c, 233, 138, 11, 5, '#544e5c');
+  px(c, 234, 138, 9, 1, '#7d7587');
+  px(c, 245, 138, 11, 5, '#46414f');
+  px(c, 246, 138, 9, 1, '#6c6476');
+  px(c, 224, 144, 13, 4, '#4e4957');
+  px(c, 225, 144, 11, 1, '#756d7f');
+  px(c, 239, 144, 12, 4, '#4a4552');
+  px(c, 240, 144, 10, 1, '#70687a');
+  // Scattered lower stepping stones at y = 149..152
+  px(c, 227, 149, 8, 3, '#524d59');
+  px(c, 228, 149, 6, 1, '#7a7382');
+  px(c, 238, 149, 10, 3, '#4c4754');
+  px(c, 239, 149, 8, 1, '#706978');
+  // Subtle moss edges along the stone path
+  px(c, 219, 134, 4, 3, '#2d593f');
+  px(c, 220, 134, 2, 1, '#4a8556');
+  px(c, 253, 135, 4, 3, '#2d593f');
+  px(c, 254, 135, 2, 1, '#4a8556');
+  px(c, 222, 145, 3, 3, '#2d593f');
+  px(c, 251, 143, 3, 2, '#3a6b48');
+
+  // 2. Grounded arch contact shadow
+  c.globalAlpha = 0.34;
+  px(c, 216, 128, 44, 6, '#0d0a12');
+  c.globalAlpha = 1;
+
+  // 3. Carved dark stone archway (x = 220..256, y = 94..132)
+  px(c, 220, 96, 36, 36, INK);
+  px(c, 222, 94, 32, 4, INK);
+  // Left & right carved stone pillars
+  px(c, 221, 98, 8, 34, '#3a3444');
+  px(c, 222, 99, 3, 32, '#5e566b');
+  px(c, 227, 99, 1, 32, '#24202b');
+  px(c, 247, 98, 8, 34, '#3a3444');
+  px(c, 248, 99, 3, 32, '#5e566b');
+  px(c, 253, 99, 1, 32, '#24202b');
+  // Carved horizontal stone block seams on pillars
+  for (const py of [106, 114, 122]) {
+    px(c, 221, py, 8, 1, '#1d1924');
+    px(c, 247, py, 8, 1, '#1d1924');
+  }
+  // Pillar plinth feet
+  px(c, 219, 128, 10, 5, INK);
+  px(c, 220, 129, 8, 3, '#4a4354');
+  px(c, 220, 129, 8, 1, '#6e657a');
+  px(c, 247, 128, 10, 5, INK);
+  px(c, 248, 129, 8, 3, '#4a4354');
+  px(c, 248, 129, 8, 1, '#6e657a');
+  // Upper stone arch lintel
+  px(c, 220, 96, 36, 10, '#463f52');
+  px(c, 222, 95, 32, 3, '#686075');
+  px(c, 222, 104, 32, 2, '#231f2b');
+  // Brass trim strip under top cornice
+  px(c, 222, 102, 32, 1, '#c99c45');
+
+  // 4. Recessed dark doorway & descending stone steps
+  px(c, 229, 106, 18, 26, '#0b0810');
+  px(c, 231, 104, 14, 3, '#0b0810');
+  px(c, 230, 112, 16, 4, '#332d3d');
+  px(c, 230, 112, 16, 1, '#4f4659');
+  px(c, 230, 117, 16, 4, '#272230');
+  px(c, 230, 117, 16, 1, '#3d3647');
+  px(c, 230, 122, 16, 4, '#1b1721');
+  px(c, 230, 127, 16, 5, '#120f17');
+  // Subtle flickering ember glow rising from deep below
+  c.globalAlpha = emberPulse;
+  px(c, 231, 119, 14, 11, '#ff7733');
+  c.globalAlpha = emberPulse * 0.65;
+  px(c, 233, 123, 10, 7, '#ffbe55');
+  c.globalAlpha = 1;
+
+  // 5. Iron gate teeth (raised portcullis spikes across top of arch opening)
+  for (let gx = 230; gx <= 246; gx += 4) {
+    px(c, gx, 106, 2, 6, '#2a2a33');
+    px(c, gx, 106, 1, 5, '#686b7d');
+    px(c, gx, 111, 2, 2, '#9196a8');
+  }
+  px(c, 229, 108, 18, 1, '#585a6a');
+
+  // 6. Mossy top edge draping along the stone lintel
+  px(c, 221, 94, 9, 3, '#2d593f');
+  px(c, 222, 94, 6, 2, '#4a8556');
+  px(c, 224, 97, 3, 2, '#2d593f');
+  px(c, 246, 94, 9, 3, '#2d593f');
+  px(c, 248, 94, 5, 2, '#5ba665');
+  px(c, 249, 97, 3, 3, '#326342');
+  px(c, 227, 95, 3, 1, '#5ba665');
+
+  // 7. Crimson-and-brass Guild keystone emblem centered at top
+  px(c, cx - 5, 95, 10, 10, INK);
+  px(c, cx - 4, 96, 8, 8, '#c99c45');
+  px(c, cx - 3, 97, 6, 6, '#8f292b');
+  px(c, cx - 1, 98, 2, 4, '#ffda78');
+  px(c, cx - 2, 99, 4, 2, '#ffda78');
+  px(c, cx - 1, 99, 2, 1, '#fff8d4');
+
+  // 8. Twin iron braziers at (218, 120) and (258, 120)
+  for (const [bx, by, phase] of [
+    [218, 120, flickerA],
+    [258, 120, flickerB],
+  ]) {
+    // Grounded base shadow
+    c.globalAlpha = 0.35;
+    px(c, bx - 4, by + 10, 8, 3, '#0d0a12');
+    c.globalAlpha = 1;
+    // Iron tripod stand
+    px(c, bx - 2, by + 2, 4, 9, INK);
+    px(c, bx - 1, by + 3, 2, 7, '#4d4854');
+    px(c, bx - 4, by + 9, 8, 3, INK);
+    px(c, bx - 3, by + 10, 6, 1, '#66606e');
+    // Iron fire bowl
+    px(c, bx - 5, by - 3, 10, 6, INK);
+    px(c, bx - 4, by - 2, 8, 4, '#3e3945');
+    px(c, bx - 3, by - 2, 6, 1, '#787082');
+    px(c, bx - 3, by - 1, 6, 1, '#c93a1e');
+    // Flame (static when reduced === true)
+    drawPixelFlame(c, bx, by, phase, true);
+  }
 }

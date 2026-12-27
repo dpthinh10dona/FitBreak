@@ -554,7 +554,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-loading-title {
   margin: 2px 0 0;
   color: #ffe08a;
-  font: 900 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 900 19px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   letter-spacing: 0.03em;
   text-shadow: 0 2px 0 #120b07;
 }
@@ -595,7 +595,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-loading-count {
   margin: 0;
   color: #ffefc4;
-  font: 800 13px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 15.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   text-shadow: 0 1px 0 #120b07;
@@ -603,7 +603,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-loading-caption {
   margin: -4px 0 0;
   color: #cbb48c;
-  font: 600 12px/1.35 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 600 14.5px/1.35 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
 }
 @media (max-width: 480px) {
   .lan-loading-card {
@@ -615,16 +615,16 @@ body:has(.lan) { overflow: hidden; }
     height: 44px;
   }
   .lan-loading-title {
-    font-size: 14px;
+    font-size: 16.5px;
   }
   .lan-loading-bar {
     height: 15px;
   }
   .lan-loading-count {
-    font-size: 12px;
+    font-size: 14px;
   }
   .lan-loading-caption {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 .lan .lan-dialog :is(p, li, b, small, span), .lan:not([data-room]) p {
@@ -683,9 +683,9 @@ body:has(.lan) { overflow: hidden; }
   padding: 10px;
 }
 @media (max-width: 1200px) {
-  .v-shell .lan .lan-hud { top: 68px; flex-direction: row; justify-content: center; }
-  .lan-hud strong { padding: 4px 8px; font-size: 14px; }
-  .lan .lan-hud button { padding: 6px; font-size: 13px; }
+  .v-shell .lan .lan-hud { top: 72px; flex-direction: row; justify-content: center; }
+  .lan-hud strong { padding: 4px 8px; font-size: 16px; }
+  .lan .lan-hud button { padding: 6px; font-size: 15px; }
   .lan-menu-btn > .lan-label, .lan-keys > span { display: none; }
 }
 @media (max-width: 800px), (pointer: coarse) {
@@ -873,14 +873,14 @@ body:has(.lan) { overflow: hidden; }
   --plaque-hover-rim: #ffe07d;
 
   position: relative;
-  min-height: 46px;
-  padding: 5px 10px 5px 6px !important;
+  min-height: 50px;
+  padding: 6px 12px 6px 7px !important;
   gap: 8px;
   border-radius: 0;
   border: 2px solid var(--plaque-rim);
   background: linear-gradient(180deg, var(--plaque-top) 0%, var(--plaque-mid) 58%, var(--plaque-bot) 100%);
   color: #fff2d1;
-  font: 700 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
+  font: 700 17px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
   letter-spacing: 0.02em;
   text-shadow: 0 2px 0 #140c08;
   box-shadow:
@@ -913,14 +913,14 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-short > button kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 22px;
-  min-height: 22px;
+  min-width: 24px;
+  min-height: 24px;
   padding: 0 5px;
   border-radius: 0;
   border: 2px solid #8c693d;
   background: #140d09;
   color: #ffe08a;
-  font: 800 11px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   text-shadow: none;
   opacity: 1;
@@ -1057,9 +1057,9 @@ body:has(.lan) { overflow: hidden; }
 .lan-hud strong {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: #ffe08a;
-  font: 800 16px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 19px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #120b07;
   padding: 6px 14px 2px;
@@ -1067,29 +1067,30 @@ body:has(.lan) { overflow: hidden; }
 .lan-hud b {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 0 12px 6px;
+  font-size: 16px;
 }
 .lan .lan-hud button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: #f7ead0;
-  font: 600 15px/1.3 system-ui, sans-serif;
+  font: 600 17px/1.3 system-ui, sans-serif;
   text-shadow: 0 1px 0 #120b07;
   padding: 3px 14px 7px;
   border-radius: 0;
   transition: color 100ms ease;
 }
 .lan-mini-kbd {
-  min-width: 18px !important;
-  min-height: 18px !important;
-  padding: 1px 4px !important;
+  min-width: 21px !important;
+  min-height: 21px !important;
+  padding: 1px 5px !important;
   border-radius: 0 !important;
   border: 1.5px solid #c99750 !important;
   background: #140d09 !important;
   color: #ffe08a !important;
-  font: 800 10px/1 ui-monospace, Consolas, monospace !important;
+  font: 800 12.5px/1 ui-monospace, Consolas, monospace !important;
 }
 .lan .lan-hud button:hover:not(:disabled) {
   color: #ffe699;
@@ -1104,7 +1105,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #b88a4e;
   background: rgba(28, 19, 13, 0.94);
   color: #fff2d1;
-  font: 700 clamp(13px, 1.2vw, 19px)/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 clamp(14.5px, 1.3vw, 20px)/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 1px 0 #0f0805;
   padding: 3px 8px;
   box-shadow:
@@ -1131,9 +1132,9 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #7d5d38;
   background: rgba(24, 16, 11, 0.92);
   color: #e6d1ab;
-  font: 700 12px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 14px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.06em;
-  padding: 6px 8px;
+  padding: 6px 9px;
   text-shadow: 0 1px 0 #0d0704;
   box-shadow:
     inset 0 -2px 0 rgba(0, 0, 0, 0.45),
@@ -1143,29 +1144,30 @@ body:has(.lan) { overflow: hidden; }
     2px 0 0 0 #120b07,
     0 4px 0 0 #0c0704;
 }
+.lan .lan-keys > span kbd,
 .lan .lan-keycaps kbd {
   border-radius: 0;
   border: 2px solid #9c7442;
   background: #140d09;
   color: #ffe08a;
-  font: 800 11px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   padding: 3px 6px;
   box-shadow: inset 0 -2px 0 #080403;
 }
 .lan-menu-keys {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 7px;
   margin: 0 0 14px;
-  padding: 9px 10px;
+  padding: 10px 11px;
   border: 2px solid #6b4f31;
   background: rgba(18, 12, 8, 0.62);
 }
 .lan-menu-keys span {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
+  gap: 8px;
+  font-size: 15px;
   color: #e8d8bc !important;
 }
 .lan-menu-keys kbd {
@@ -1173,9 +1175,9 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #a87d47;
   background: #140d09;
   color: #ffe08a;
-  font: 800 10.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  padding: 3px 5px;
-  min-width: 34px;
+  font: 800 13.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  padding: 4px 6px;
+  min-width: 42px;
   box-shadow: inset 0 -2px 0 #080403;
 }
 .lan-inline-stat {
@@ -1216,12 +1218,12 @@ body:has(.lan) { overflow: hidden; }
   color: #ffe89a;
 }
 .lan .lan-action {
-  min-height: 46px;
+  min-height: 50px;
   border-radius: 0;
   border: 2px solid #fff0b8;
-  padding: 6px 12px 6px 8px;
+  padding: 7px 14px 7px 9px;
   gap: 8px;
-  font: 800 15px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
+  font: 800 17px/1 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif !important;
   text-shadow: 0 1px 0 rgba(255, 248, 214, 0.55);
   box-shadow:
     inset 0 2px 0 rgba(255, 250, 224, 0.5),
@@ -1286,8 +1288,8 @@ body:has(.lan) { overflow: hidden; }
   background: rgba(11, 7, 5, 0.8);
 }
 .lan-dialog {
-  width: min(560px, 95vw);
-  max-height: min(88dvh, 760px);
+  width: min(620px, 95vw);
+  max-height: min(88dvh, 780px);
   padding: 0 18px 20px;
   border-radius: 0;
   border: 3px solid #c99750;
@@ -1331,7 +1333,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-dialog-head h3 {
   margin: 0;
   color: #ffe08a;
-  font: 800 22px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 25px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.04em;
   text-shadow: 0 2px 0 #120b07;
 }
@@ -1377,7 +1379,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-dialog p {
   margin: 0 0 14px;
-  font: 500 16.5px/1.55 system-ui, sans-serif;
+  font: 500 18px/1.55 system-ui, sans-serif;
   color: #eddcc0 !important;
 }
 .lan-dialog > div {
@@ -1387,9 +1389,9 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan .lan-dialog button:not(.lan-x) {
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   margin: 0 0 10px;
-  padding: 11px 15px;
+  padding: 11px 16px;
   gap: 10px;
   justify-content: flex-start;
   text-align: left;
@@ -1397,7 +1399,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #a87d47;
   background: linear-gradient(180deg, #4b3425 0%, #322117 62%, #241710 100%);
   color: #fff2d1;
-  font: 700 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 17.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #120b07;
   box-shadow:
     inset 0 2px 0 rgba(255, 232, 176, 0.2),
@@ -1490,7 +1492,7 @@ body:has(.lan) { overflow: hidden; }
   border: 2px solid #755635;
   background: #221711;
   color: #f2e1c2;
-  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 16px/1.3 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   padding: 9px;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.4);
 }
@@ -1712,7 +1714,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 8px;
   margin-bottom: 8px;
   color: #ffe08a;
-  font: 800 13.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 16px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -1752,22 +1754,22 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-qhead b {
   color: #ffefc4;
-  font-size: 14.5px;
+  font-size: 17px;
 }
 .lan-qhead small {
   color: #c9b595;
-  font-size: 12px;
+  font-size: 14.5px;
   white-space: nowrap;
 }
 .lan-qbadge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border: 1.5px solid #8c693d;
   background: #17100c;
   color: #ffe08a;
-  font: 800 11px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 13.5px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   white-space: nowrap;
 }
 .lan-qbadge.is-rumor {
@@ -1800,7 +1802,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-dialog .lan-qmeta {
   margin: 0 0 8px !important;
-  font-size: 13.5px !important;
+  font-size: 15.5px !important;
   line-height: 1.45 !important;
   color: #dcc9a8 !important;
 }
@@ -1813,21 +1815,21 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-qfoot small {
   color: #e8cfa0;
-  font-size: 12px;
+  font-size: 14.5px;
 }
 .lan .lan-dialog .lan-qfoot button:not(.lan-x) {
   width: auto !important;
-  min-height: 34px !important;
+  min-height: 38px !important;
   margin: 0 !important;
-  padding: 5px 12px !important;
-  font-size: 13px !important;
+  padding: 6px 13px !important;
+  font-size: 15px !important;
 }
 .lan-qdone {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: #82f0be;
-  font: 800 12.5px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 15px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .lan-failed p {
   color: #ffd9cc !important;
@@ -1891,22 +1893,22 @@ body:has(.lan) { overflow: hidden; }
   background: rgba(42, 29, 20, 0.65);
 }
 .lan-place-item b {
-  font-size: 13px;
+  font-size: 16px;
   color: #ffe49c !important;
   line-height: 1.3;
 }
 .lan-place-item span {
-  font-size: 12.5px;
+  font-size: 15px;
   color: #dfd0b4 !important;
   line-height: 1.35;
 }
 .lan-dialog .lan-secret-hint {
   margin: 10px 0 0 !important;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border: 1.5px dashed #8a6ac9;
   background: rgba(38, 26, 59, 0.45);
   color: #e4d4ff !important;
-  font-size: 12.5px !important;
+  font-size: 15px !important;
   line-height: 1.45 !important;
 }
 
@@ -1945,13 +1947,13 @@ body:has(.lan) { overflow: hidden; }
 .lan-secret-head b {
   display: block;
   color: #fff3d6;
-  font-size: 16px;
+  font-size: 18.5px;
   line-height: 1.25;
 }
 .lan-secret-stats {
   display: block;
   color: var(--sec-accent, #9bf5ff) !important;
-  font: 700 12.5px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 700 15px/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .lan-secret-cost {
   display: flex;
@@ -1960,7 +1962,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 8px;
   padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 13px;
+  font-size: 15px;
 }
 .lan-secret-cost b {
   color: #ffe08a !important;
@@ -1978,7 +1980,7 @@ body:has(.lan) { overflow: hidden; }
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .lan-cond-top {
   display: flex;
@@ -2031,7 +2033,7 @@ body:has(.lan) { overflow: hidden; }
 .rpg-pill-wrap {
   position: absolute;
   z-index: 4;
-  top: max(68px, calc(env(safe-area-inset-top) + 58px));
+  top: max(74px, calc(env(safe-area-inset-top) + 64px));
   left: 12px;
   display: inline-flex;
   align-items: stretch;
@@ -2106,8 +2108,8 @@ body:has(.lan) { overflow: hidden; }
 .rpg-pill-portrait {
   position: relative;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   border: 2px solid #e6c278;
@@ -2116,22 +2118,22 @@ body:has(.lan) { overflow: hidden; }
   overflow: hidden;
 }
 .rpg-pill-portrait .avatar-container {
-  width: 34px !important;
-  height: 34px !important;
+  width: 42px !important;
+  height: 42px !important;
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
   padding: 0 !important;
 }
 .rpg-pill-portrait .avatar-container canvas {
-  width: 34px !important;
-  height: 34px !important;
+  width: 42px !important;
+  height: 42px !important;
   display: block;
   image-rendering: pixelated;
 }
 .rpg-pill-portrait .lan-portrait {
-  width: 34px !important;
-  height: 34px !important;
+  width: 42px !important;
+  height: 42px !important;
   border: 0;
   box-shadow: none;
 }
@@ -2139,18 +2141,18 @@ body:has(.lan) { overflow: hidden; }
   position: absolute;
   right: -2px;
   bottom: -2px;
-  padding: 0 3px;
+  padding: 0 4px;
   border: 1px solid #120b07;
   background: linear-gradient(180deg, #ffe38f 0%, #c98324 100%);
   color: #241305;
-  font: 900 9px/1.25 ui-monospace, Consolas, monospace;
+  font: 900 12px/1.25 ui-monospace, Consolas, monospace;
 }
 .rpg-pill-info {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  min-width: 108px;
-  max-width: 152px;
+  min-width: 132px;
+  max-width: 185px;
 }
 .rpg-pill-top {
   display: flex;
@@ -2160,7 +2162,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .rpg-pill-name {
   color: #ffefc4;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.1;
   text-shadow: 0 1px 0 #120b07;
@@ -2171,9 +2173,9 @@ body:has(.lan) { overflow: hidden; }
 .rpg-pill-cp {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   color: #ffe08a;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2184,7 +2186,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 4px;
 }
 .rpg-mini-bar {
-  height: 5px;
+  height: 7px;
   border: 1px solid #120b07;
   background: #140d09;
   overflow: hidden;
@@ -2205,7 +2207,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 2px;
 }
 .rpg-pill-energy i {
-  height: 4px;
+  height: 6px;
   border: 1px solid #120b07;
   background: #1a120d;
 }
@@ -2218,33 +2220,33 @@ body:has(.lan) { overflow: hidden; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 4px 6px;
+  padding: 5px 8px;
   border: 1.5px solid #9c7442;
   background: #160f0b;
   color: #ffe08a;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 800;
   line-height: 1.1;
   white-space: nowrap;
 }
 .rpg-pill-badge kbd {
-  min-width: 16px;
-  min-height: 14px;
+  min-width: 19px;
+  min-height: 17px;
   padding: 1px 4px;
   border: 1px solid #c99750;
   background: #2b1d14;
   color: #ffe99c;
-  font: 800 9px/1 ui-monospace, Consolas, monospace;
+  font: 800 12px/1 ui-monospace, Consolas, monospace;
 }
 .lan .rpg-pill-well {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   min-height: 0;
-  padding: 6px 8px;
+  padding: 8px 12px;
   color: #82f0be;
-  font-size: 11.5px;
+  font-size: 15px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2254,11 +2256,11 @@ body:has(.lan) { overflow: hidden; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   min-height: 0;
-  padding: 6px 8px;
+  padding: 8px 12px;
   color: #ffefc4;
-  font-size: 11.5px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
@@ -2341,7 +2343,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-bubble-name {
   display: block;
-  font: 900 11.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 900 13.5px/1.2 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.03em;
   color: #7d4112;
   margin-bottom: 3px;
@@ -2349,7 +2351,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-bubble-text {
   margin: 0;
-  font: 700 clamp(13px, 1.35vw, 15.5px)/1.36 system-ui, sans-serif;
+  font: 700 clamp(14.5px, 1.45vw, 16.5px)/1.36 system-ui, sans-serif;
   color: #24140a;
   word-wrap: break-word;
 }
@@ -2413,24 +2415,24 @@ body:has(.lan) { overflow: hidden; }
 .lan-iw-head b {
   display: block;
   color: #fff2cf;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.25;
 }
 .lan-iw-head small {
   display: block;
   color: #cbb590;
-  font-size: 12px;
+  font-size: 14.5px;
 }
 .lan-iw-tag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border: 1.5px solid #8a6438;
   border-radius: 0;
   background: #140d09;
   color: #ffefc4;
-  font: 800 12px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 15px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   white-space: nowrap;
 }
 .lan-iw-tag.is-ember {
@@ -2455,7 +2457,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-dialog .lan-iw-lore {
   margin: 0 !important;
-  font-size: 13.5px !important;
+  font-size: 16px !important;
   line-height: 1.5 !important;
   color: #f3e6cb !important;
 }
@@ -2465,7 +2467,7 @@ body:has(.lan) { overflow: hidden; }
   border-left: 3px solid var(--sanctum-accent, #5ce8c9);
   background: #0c1718;
   color: #c5f7ea !important;
-  font-size: 13px !important;
+  font-size: 15px !important;
   font-style: italic;
   line-height: 1.45 !important;
 }
@@ -2490,12 +2492,12 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan-iw-hp-meta b,
 .lan-iw-spirit b {
-  font-size: 13px;
+  font-size: 16px;
   color: #ffe28a;
 }
 .lan-iw-hp-meta small,
 .lan-iw-spirit small {
-  font-size: 12px;
+  font-size: 14.5px;
   color: #cbb590;
 }
 .lan-iw-bar {
@@ -2543,12 +2545,12 @@ body:has(.lan) { overflow: hidden; }
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 4px 5px;
+  padding: 5px 6px;
   border: 1.5px solid #4f3826;
   border-radius: 0;
   background: #1d130e;
   color: #b8a382;
-  font: 800 12px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14.5px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .lan-iw-pips span.is-ready,
 .lan-iw-chests span.is-ready {
@@ -2571,11 +2573,11 @@ body:has(.lan) { overflow: hidden; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
+  padding: 5px 9px;
   border: 1.5px solid #6b4e2e;
   background: #140d09;
   color: #ffefc4;
-  font-size: 12.5px;
+  font-size: 15px;
   font-weight: 700;
 }
 .lan-iw-villages {
@@ -2596,7 +2598,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-iw-vrow b {
   display: block;
   color: #ffefc4;
-  font-size: 13px;
+  font-size: 16px;
 }
 .lan-iw-vrow b small {
   color: #e6b863;
@@ -2606,7 +2608,7 @@ body:has(.lan) { overflow: hidden; }
 .lan-iw-vrow > div > small {
   display: block;
   color: #cbb590;
-  font-size: 12px;
+  font-size: 14.5px;
   margin-bottom: 3px;
 }
 .lan-iw-vrow .lan-qpips {
@@ -2614,13 +2616,13 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan .lan-dialog .lan-iw-vrow button:not(.lan-x) {
   width: auto !important;
-  min-width: 82px;
-  min-height: 36px !important;
+  min-width: 96px;
+  min-height: 42px !important;
   margin: 0 !important;
-  padding: 5px 10px !important;
+  padding: 6px 12px !important;
   justify-content: center;
   text-align: center;
-  font-size: 12.5px !important;
+  font-size: 15px !important;
 }
 .lan .lan-dialog .lan-iw-vrow button:not(.lan-x)::before,
 .lan .lan-dialog .lan-iw-chips button:not(.lan-x)::before,
@@ -2654,12 +2656,12 @@ body:has(.lan) { overflow: hidden; }
 }
 .lan .lan-dialog .lan-iw-chip {
   width: auto !important;
-  min-height: 36px !important;
+  min-height: 42px !important;
   margin: 0 !important;
-  padding: 5px 10px !important;
+  padding: 6px 12px !important;
   justify-content: center;
   text-align: center;
-  font-size: 12.5px !important;
+  font-size: 15px !important;
   border: 2px solid #6b4e2e;
   border-radius: 0;
   background: #17100c;
@@ -2672,14 +2674,14 @@ body:has(.lan) { overflow: hidden; }
   align-items: flex-start;
   gap: 2px;
   text-align: left;
-  padding: 7px 9px !important;
+  padding: 8px 10px !important;
 }
 .lan-iw-pet-list .lan-iw-chip b {
-  font-size: 13px;
+  font-size: 15.5px;
   color: #ffefc4;
 }
 .lan-iw-pet-list .lan-iw-chip small {
-  font-size: 12px;
+  font-size: 14px;
   color: #cbb590;
 }
 .lan .lan-dialog .lan-iw-chip.is-active:not(:disabled) {
@@ -2700,8 +2702,8 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-dialog .lan-iw-chests-box button:not(.lan-x) {
   width: 100% !important;
   margin: 2px 0 !important;
-  min-height: 38px !important;
-  font-size: 13px !important;
+  min-height: 44px !important;
+  font-size: 15.5px !important;
 }
 @media (max-width: 480px) {
   .lan-iw-pips,
@@ -2730,13 +2732,13 @@ body:has(.lan) { overflow: hidden; }
 .lan .lan-dialog .lan-weather-btns button {
   width: auto;
   flex: 1 1 auto;
-  min-height: 36px;
+  min-height: 42px;
   margin: 0;
-  padding: 6px 9px;
+  padding: 6px 10px;
   gap: 5px;
   justify-content: center;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 15px;
   line-height: 1.2;
 }
 .lan .lan-dialog .lan-weather-btns button::before {
@@ -2764,34 +2766,50 @@ body:has(.lan) { overflow: hidden; }
 
 @media (max-width: 1200px) and (min-width: 801px) {
   .v-shell .rpg-pill-wrap {
-    top: 116px;
+    top: 124px;
     left: 10px;
   }
 }
 @media (max-width: 800px), (pointer: coarse) {
   .rpg-pill-wrap {
-    top: max(60px, calc(env(safe-area-inset-top) + 52px));
+    top: max(68px, calc(env(safe-area-inset-top) + 58px));
     left: 8px;
     gap: 4px;
   }
   .lan .rpg-pill {
-    padding: 4px 6px 4px 4px;
+    padding: 4px 7px 4px 4px;
     gap: 6px;
   }
+  .rpg-pill-portrait {
+    width: 40px;
+    height: 40px;
+  }
+  .rpg-pill-portrait .avatar-container,
+  .rpg-pill-portrait .avatar-container canvas,
+  .rpg-pill-portrait .lan-portrait {
+    width: 36px !important;
+    height: 36px !important;
+  }
   .rpg-pill-info {
-    min-width: 84px;
-    max-width: 118px;
+    min-width: 96px;
+    max-width: 132px;
+  }
+  .rpg-pill-name {
+    font-size: 14px;
+  }
+  .rpg-pill-cp {
+    font-size: 12.5px;
   }
   .rpg-pill-badge {
     display: none;
   }
   .lan .rpg-pill-well {
-    padding: 4px 6px;
-    font-size: 10.5px;
+    padding: 6px 8px;
+    font-size: 13px;
   }
   .lan .rpg-pill-weather {
-    padding: 4px 6px;
-    font-size: 10.5px;
+    padding: 6px 8px;
+    font-size: 13px;
   }
   .rpg-pill-weather-label {
     display: none;
@@ -2815,8 +2833,8 @@ body:has(.lan) { overflow: hidden; }
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(880px, 95vw);
-  max-height: 90vh;
+  width: min(980px, 96vw);
+  max-height: 92vh;
   border-radius: 0;
   border: 3px solid #c99750;
   background-color: #211610;
@@ -2882,7 +2900,7 @@ body:has(.lan) { overflow: hidden; }
 .cdb-head h2 {
   margin: 0;
   color: #ffe08a;
-  font: 900 18px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 900 23px/1.15 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-shadow: 0 2px 0 #120b07;
@@ -2890,7 +2908,7 @@ body:has(.lan) { overflow: hidden; }
 .cdb-head small {
   display: block;
   color: #d7bf98;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   margin-top: 2px;
 }
@@ -2916,7 +2934,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-body {
   display: grid;
-  grid-template-columns: minmax(248px, 286px) minmax(0, 1fr);
+  grid-template-columns: minmax(272px, 316px) minmax(0, 1fr);
   min-height: 0;
   flex: 1;
   overflow: auto;
@@ -2969,11 +2987,11 @@ body:has(.lan) { overflow: hidden; }
   position: absolute;
   top: 6px;
   left: 6px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border: 2px solid #fff2bd;
   background: linear-gradient(180deg, #ffe38f 0%, #c98324 100%);
   color: #241305;
-  font: 900 12px/1.15 ui-monospace, Consolas, monospace;
+  font: 900 14.5px/1.15 ui-monospace, Consolas, monospace;
   box-shadow: 0 2px 0 #120b07;
 }
 .cdb-id-block {
@@ -2981,12 +2999,12 @@ body:has(.lan) { overflow: hidden; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .cdb-hero-name {
   margin: 0;
   color: #ffefc4;
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 900;
   text-shadow: 0 2px 0 #120b07;
 }
@@ -2998,10 +3016,10 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-title-chip,
 .cdb-job-chip {
-  padding: 2px 7px;
+  padding: 3px 8px;
   border: 1.5px solid #8c693d;
   background: #17100c;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: 0.03em;
 }
@@ -3023,10 +3041,10 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-bar-row {
   display: grid;
-  grid-template-columns: 28px 1fr 56px;
+  grid-template-columns: 36px 1fr 72px;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 .cdb-bar-lbl {
@@ -3042,7 +3060,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-bar {
   position: relative;
-  height: 12px;
+  height: 14px;
   border: 2px solid #120b07;
   background: #140d09;
   overflow: hidden;
@@ -3104,13 +3122,13 @@ body:has(.lan) { overflow: hidden; }
   align-items: center;
   gap: 3px;
   color: #d6be96;
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .cdb-medallion b {
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -3122,7 +3140,7 @@ body:has(.lan) { overflow: hidden; }
   color: #ffb87a;
 }
 .cdb-medallion span {
-  font-size: 9.5px;
+  font-size: 13px;
   color: #bba583;
 }
 .cdb-pet-card {
@@ -3150,19 +3168,19 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-pet-meta b {
   display: block;
-  font-size: 12px;
+  font-size: 15px;
   color: #ffefc4;
 }
 .cdb-pet-meta small {
   display: block;
-  font-size: 10.5px;
+  font-size: 13.5px;
   color: #cbb48c;
   line-height: 1.3;
 }
 .lan .cdb-mini-btn {
-  min-height: 30px;
-  padding: 4px 8px;
-  font-size: 11px;
+  min-height: 36px;
+  padding: 5px 10px;
+  font-size: 14px;
   font-weight: 800;
   border-radius: 0;
   border: 2px solid #a87d47;
@@ -3202,13 +3220,13 @@ body:has(.lan) { overflow: hidden; }
   gap: 6px;
 }
 .lan .cdb-tab {
-  min-height: 40px;
-  padding: 6px 8px;
+  min-height: 46px;
+  padding: 7px 10px;
   border-radius: 0;
   border: 2px solid #755635;
   background: linear-gradient(180deg, #2d2017 0%, #1d140f 100%);
   color: #d9c39e;
-  font-size: 11.5px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
@@ -3242,7 +3260,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 8px;
   margin: 0 0 8px;
   color: #ffe08a;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -3253,11 +3271,11 @@ body:has(.lan) { overflow: hidden; }
   gap: 5px;
 }
 .cdb-sec-pill {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border: 1.5px solid #8c693d;
   background: #160f0b;
   color: #ffe08a;
-  font-size: 10.5px;
+  font-size: 13.5px;
   font-weight: 800;
 }
 .cdb-stat-grid {
@@ -3280,14 +3298,14 @@ body:has(.lan) { overflow: hidden; }
 .cdb-stat-tile small {
   display: block;
   color: #cbb48c;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
 }
 .cdb-stat-tile b {
   display: block;
   color: #fff3d6;
-  font-size: 16px;
+  font-size: 21px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
@@ -3298,7 +3316,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 6px;
 }
 .cdb-kv {
-  padding: 6px 8px;
+  padding: 7px 8px;
   border: 1.5px solid #4e3826;
   background: #160f0b;
   text-align: center;
@@ -3306,13 +3324,13 @@ body:has(.lan) { overflow: hidden; }
 .cdb-kv small {
   display: block;
   color: #bba583;
-  font-size: 9.5px;
+  font-size: 13px;
   text-transform: uppercase;
 }
 .cdb-kv b {
   display: block;
   color: #ffefc4;
-  font-size: 13px;
+  font-size: 16.5px;
   margin-top: 2px;
 }
 .cdb-buff-list {
@@ -3324,11 +3342,11 @@ body:has(.lan) { overflow: hidden; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8px;
+  padding: 5px 9px;
   border: 1.5px solid #5ce1b8;
   background: rgba(34, 68, 56, 0.55);
   color: #d6ffec;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 .cdb-buff-chip.is-empty {
@@ -3352,7 +3370,7 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-look-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
   gap: 6px;
 }
 .cdb-look-slot {
@@ -3360,7 +3378,7 @@ body:has(.lan) { overflow: hidden; }
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 7px 4px;
+  padding: 8px 6px;
   border: 2px solid #6b4f31;
   background: #160f0b;
   text-align: center;
@@ -3376,13 +3394,13 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-look-slot small {
   color: #bba583;
-  font-size: 9px;
+  font-size: 12.5px;
   font-weight: 800;
   text-transform: uppercase;
 }
 .cdb-look-slot b {
   color: #fff3d6;
-  font-size: 10px;
+  font-size: 13.5px;
   line-height: 1.2;
   word-break: break-word;
 }
@@ -3424,17 +3442,17 @@ body:has(.lan) { overflow: hidden; }
 }
 .cdb-weapon-head b {
   display: block;
-  font-size: 12px;
+  font-size: 15.5px;
   color: #ffefc4;
 }
 .cdb-weapon-head small {
   display: block;
-  font-size: 10px;
+  font-size: 13.5px;
   color: #cbb48c;
 }
 .cdb-weapon-hint {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 13.5px;
   color: #bba583;
   line-height: 1.3;
 }
@@ -3444,19 +3462,19 @@ body:has(.lan) { overflow: hidden; }
   gap: 7px;
 }
 .cdb-tier-box {
-  padding: 7px 9px;
+  padding: 8px 10px;
   border: 1.5px solid #4e3826;
   background: #160f0b;
 }
 .cdb-tier-box small {
   display: block;
   color: #bba583;
-  font-size: 10px;
+  font-size: 13px;
   margin-bottom: 4px;
 }
 .cdb-tier-box b {
   color: #ffe08a;
-  font-size: 12.5px;
+  font-size: 16px;
 }
 .cdb-kpi-grid {
   display: grid;
@@ -3464,7 +3482,7 @@ body:has(.lan) { overflow: hidden; }
   gap: 7px;
 }
 .cdb-kpi {
-  padding: 8px 6px;
+  padding: 9px 6px;
   border: 2px solid #594129;
   background: #18100c;
   text-align: center;
@@ -3472,14 +3490,14 @@ body:has(.lan) { overflow: hidden; }
 .cdb-kpi b {
   display: block;
   color: #ffe08a;
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 .cdb-kpi small {
   display: block;
   color: #cbb48c;
-  font-size: 9.5px;
+  font-size: 13px;
   margin-top: 2px;
 }
 .cdb-trophy-grid {
@@ -3491,11 +3509,11 @@ body:has(.lan) { overflow: hidden; }
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 8px;
+  padding: 7px 9px;
   border: 1.5px solid #4e3826;
   background: #160f0b;
   color: #a99575;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 .cdb-trophy.is-earned {
   border-color: #c99750;

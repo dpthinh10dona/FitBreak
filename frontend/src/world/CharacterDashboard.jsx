@@ -319,7 +319,7 @@ export default function CharacterDashboard({
               </div>
               <div className="cdb-bar-row" aria-label={t(`Năng lượng ${energy}/5`, `Energy ${energy}/5`)}>
                 <span className="cdb-bar-lbl">
-                  <PixelIcon name="energy" size={14} />
+                  <PixelIcon name="energy" size={16} />
                 </span>
                 <div className="cdb-pips">
                   {[0, 1, 2, 3, 4].map((i) => (
@@ -333,14 +333,14 @@ export default function CharacterDashboard({
             <div className="cdb-medallions">
               <div className="cdb-medallion is-cp">
                 <small>
-                  <PixelIcon name="sword" size={12} /> {t('Lực chiến', 'CP')}
+                  <PixelIcon name="sword" size={14} /> {t('Lực chiến', 'CP')}
                 </small>
                 <b>{power}</b>
                 <span>{look.isSecretWeapon ? t('Đang cầm Bí Khí', 'Relic equipped') : t('Tổng hợp', 'Combat Power')}</span>
               </div>
               <div className="cdb-medallion is-streak">
                 <small>
-                  <PixelIcon name="flame" size={12} /> {t('Chuỗi ngày', 'Streak')}
+                  <PixelIcon name="flame" size={14} /> {t('Chuỗi ngày', 'Streak')}
                 </small>
                 <b>{streak}</b>
                 <span>
@@ -414,7 +414,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="sword" size={14} /> {t('Chỉ số chiến đấu & Tài nguyên', 'Combat Stats & Resources')}
+                      <PixelIcon name="sword" size={15} /> {t('Chỉ số chiến đấu & Tài nguyên', 'Combat Stats & Resources')}
                     </span>
                   </div>
                   <div className="cdb-stat-grid">
@@ -466,7 +466,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="compass" size={14} /> {t('Tóm tắt hành trình', 'Journey Summary')}
+                      <PixelIcon name="compass" size={15} /> {t('Tóm tắt hành trình', 'Journey Summary')}
                     </span>
                   </div>
                   <div className="cdb-summary-row">
@@ -494,7 +494,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="pot" size={14} /> {t('Hiệu ứng trận kế tiếp', 'Active Battle Buffs')}
+                      <PixelIcon name="pot" size={15} /> {t('Hiệu ứng trận kế tiếp', 'Active Battle Buffs')}
                     </span>
                     <span className="cdb-sec-pill">{buffs.length}</span>
                   </div>
@@ -502,7 +502,7 @@ export default function CharacterDashboard({
                     {buffs.length > 0 ? (
                       buffs.map((label) => (
                         <span key={label} className="cdb-buff-chip">
-                          <PixelIcon name="sparkles" size={12} /> {label}
+                          <PixelIcon name="sparkles" size={14} /> {label}
                         </span>
                       ))
                     ) : (
@@ -516,7 +516,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="heart" size={14} /> {t('Sức khỏe hôm nay', 'Daily Wellness')}
+                      <PixelIcon name="heart" size={15} /> {t('Sức khỏe hôm nay', 'Daily Wellness')}
                     </span>
                     <span className="cdb-sec-pill">{count}/5</span>
                   </div>
@@ -526,22 +526,22 @@ export default function CharacterDashboard({
                         <i key={i} data-on={i < count} />
                       ))}
                     </div>
-                    <span style={{ fontSize: 11.5, color: '#82f0be', fontWeight: 700 }}>{wellnessStatus}</span>
+                    <span style={{ fontSize: 13.5, color: '#82f0be', fontWeight: 700 }}>{wellnessStatus}</span>
                   </div>
                   <div className="cdb-actions">
                     <button type="button" className="cdb-mini-btn is-gold" onClick={() => goDialog('wellness')}>
-                      <PixelIcon name="book" size={13} /> {t('Sổ sức khỏe', 'Wellness Journal')}
+                      <PixelIcon name="book" size={15} /> {t('Sổ sức khỏe', 'Wellness Journal')}
                     </button>
                     <button
                       type="button"
                       className="cdb-mini-btn"
                       onClick={() => goPanel(focus?.rest || focus?.end ? 'focus' : 'training')}
                     >
-                      <PixelIcon name="energy" size={13} />{' '}
+                      <PixelIcon name="energy" size={15} />{' '}
                       {focus?.rest || focus?.end ? t('Phiên tập trung', 'Focus Session') : t('Sân tập', 'Training')}
                     </button>
                     <button type="button" className="cdb-mini-btn" onClick={() => goPanel('schedule')}>
-                      <PixelIcon name="scroll" size={13} /> {t('Lịch tập', 'Schedule')}
+                      <PixelIcon name="scroll" size={15} /> {t('Lịch tập', 'Schedule')}
                     </button>
                   </div>
                 </section>
@@ -553,10 +553,10 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="bag" size={14} /> {t('Ngoại hình đang mặc', 'Equipped Look Slots')}
+                      <PixelIcon name="bag" size={15} /> {t('Ngoại hình đang mặc', 'Equipped Look Slots')}
                     </span>
                     <button type="button" className="cdb-mini-btn is-gold" onClick={() => goPanel('shop')}>
-                      <PixelIcon name="chest" size={12} /> {t('Tiệm Milo', 'Shop')}
+                      <PixelIcon name="chest" size={14} /> {t('Tiệm Milo', 'Shop')}
                     </button>
                   </div>
                   <div className="cdb-look-grid">
@@ -572,7 +572,7 @@ export default function CharacterDashboard({
                   </div>
                   <div className="cdb-actions">
                     <button type="button" className="cdb-mini-btn" onClick={() => goPanel('keeper')}>
-                      <PixelIcon name="bag" size={13} /> {t('Mở tủ đồ & trang bị', 'Open Wardrobe & Gear')}
+                      <PixelIcon name="bag" size={15} /> {t('Mở tủ đồ & trang bị', 'Open Wardrobe & Gear')}
                     </button>
                   </div>
                 </section>
@@ -580,7 +580,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="sparkles" size={14} /> {t('Kho Bí Khí', 'Secret Armory')}
+                      <PixelIcon name="sparkles" size={15} /> {t('Kho Bí Khí', 'Secret Armory')}
                     </span>
                     <span className="cdb-sec-pill">
                       {ownedWeapons.length}/{secretList.length}
@@ -615,7 +615,7 @@ export default function CharacterDashboard({
                             >
                               {equipped ? (
                                 <>
-                                  <PixelIcon name="check" size={12} /> {t('Đang dùng (Tháo)', 'Equipped (Unequip)')}
+                                  <PixelIcon name="check" size={14} /> {t('Đang dùng (Tháo)', 'Equipped (Unequip)')}
                                 </>
                               ) : (
                                 t('Trang bị', 'Equip')
@@ -639,7 +639,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="lantern" size={14} /> {t('Đèn lồng & Rèn nâng cấp', 'Lantern & Relic Forge')}
+                      <PixelIcon name="lantern" size={15} /> {t('Đèn lồng & Rèn nâng cấp', 'Lantern & Relic Forge')}
                     </span>
                   </div>
                   <div className="cdb-tier-grid">
@@ -674,7 +674,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="star" size={14} /> {t('Tiến độ khám phá', 'Exploration Progress')}
+                      <PixelIcon name="star" size={15} /> {t('Tiến độ khám phá', 'Exploration Progress')}
                     </span>
                   </div>
                   <div className="cdb-kpi-grid">
@@ -704,7 +704,7 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="trophy" size={14} /> {t('Thành tựu đã đạt', 'Trophies Earned')}
+                      <PixelIcon name="trophy" size={15} /> {t('Thành tựu đã đạt', 'Trophies Earned')}
                     </span>
                     <span className="cdb-sec-pill">
                       {trophies.length}/{TROPHY_LIST.length}
@@ -726,21 +726,21 @@ export default function CharacterDashboard({
                 <section className="cdb-card">
                   <div className="cdb-sec-title">
                     <span>
-                      <PixelIcon name="map" size={14} /> {t('Lối tắt nhanh', 'Quick Links')}
+                      <PixelIcon name="map" size={15} /> {t('Lối tắt nhanh', 'Quick Links')}
                     </span>
                   </div>
                   <div className="cdb-actions" style={{ marginTop: 0 }}>
                     <button type="button" className="cdb-mini-btn is-gold" onClick={() => goDialog('journal')}>
-                      <PixelIcon name="scroll" size={13} /> {t('Nhiệm vụ', 'Quests')}
+                      <PixelIcon name="scroll" size={15} /> {t('Nhiệm vụ', 'Quests')}
                     </button>
                     <button type="button" className="cdb-mini-btn" onClick={() => goDialog('map')}>
-                      <PixelIcon name="map" size={13} /> {t('Bản đồ làng', 'Village Map')}
+                      <PixelIcon name="map" size={15} /> {t('Bản đồ làng', 'Village Map')}
                     </button>
                     <button type="button" className="cdb-mini-btn" onClick={() => goPanel('guild')}>
-                      <PixelIcon name="users" size={13} /> {t('Hội quán', 'Guild')}
+                      <PixelIcon name="users" size={15} /> {t('Hội quán', 'Guild')}
                     </button>
                     <button type="button" className="cdb-mini-btn" onClick={() => goPanel('adventure')}>
-                      <PixelIcon name="book" size={13} /> {t('Nhật ký cốt truyện', 'Story Journal')}
+                      <PixelIcon name="book" size={15} /> {t('Nhật ký cốt truyện', 'Story Journal')}
                     </button>
                   </div>
                 </section>

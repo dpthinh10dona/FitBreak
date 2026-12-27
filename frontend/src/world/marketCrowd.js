@@ -292,15 +292,15 @@ export const PAIR_DIALOGUES = [
     ],
   },
 
-  // Lore hints: Guild Raid Dungeon (stairwell, War Table, Weekly Boss) (4)
+  // Lore hints: Guild Raid Dungeon (outdoor stone gate, War Table, Weekly Boss) (4)
   {
     id: 'lore-guild-stairwell',
     topic: 'lore-dungeon',
     weather: null,
     speakers: ['Tung', 'Khoi'],
     lines: [
-      { who: 0, vi: 'Cậu thấy cầu thang đá trong Hội quán chưa?', en: 'Seen the stone stairwell inside Guild Hall?' },
-      { who: 1, vi: 'Thấy rồi! Đuốc lập lòe dẫn xuống hầm tối.', en: 'Yeah! Flickering torches lead straight down.' },
+      { who: 0, vi: 'Cậu thấy cổng đá Hầm Ngục cạnh Hội quán chưa?', en: 'Seen the stone Raid Dungeon gate beside Guild Hall?' },
+      { who: 1, vi: 'Thấy rồi! Nằm giữa Hội quán với Cổng Bắc, đuốc lập lòe.', en: 'Yeah! Between Guild Hall and the North Gate, torches flickering.' },
       { who: 0, vi: 'Gió dưới đó mát lạnh, nghe như đá vọng.', en: 'Cold air drifts up—like echoing stone.' },
     ],
   },
@@ -333,7 +333,7 @@ export const PAIR_DIALOGUES = [
     weather: null,
     speakers: ['Mai', 'Khoi'],
     lines: [
-      { who: 0, vi: 'Khôi có nghe tiếng búa dưới Hội quán không?', en: 'Hear faint rumbles under the Guild Hall?' },
+      { who: 0, vi: 'Khôi có nghe tiếng rền từ cổng đá giữa Hội quán và Cổng Bắc không?', en: 'Hear faint rumbles from the stone gate between Guild Hall and the North Gate?' },
       { who: 1, vi: 'Chắc vòng cổ ngữ dưới Hầm Đột Kích sáng lại.', en: 'Must be the Raid Dungeon runes waking up.' },
       { who: 0, vi: 'Cầu mong ánh đèn làng giữ vững phong ấn.', en: 'May the lanterns hold the seal steady.' },
     ],

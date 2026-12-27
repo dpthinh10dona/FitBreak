@@ -628,7 +628,7 @@ export function sideQuestCatalog(t, playerName, stage = 0) {
       id: 'spring_stones',
       title: t('Ba viên đá mạch nguồn', 'Three Spring Stones'),
       giver: 'Auren',
-      reward: t('+35 XP · +25 ◉ · +3 🪵', '+35 XP · +25 ◉ · +3 🪵'),
+      reward: t('+35 XP · +25 ◉ · +3 gỗ', '+35 XP · +25 ◉ · +3 wood'),
       intro: t(
         '“Mạch nước quanh làng đang đổi nhịp. Cháu tìm giúp ta ba viên đá khắc dấu suối cổ nằm rải rác trong làng nhé.”',
         '“The village spring is shifting its rhythm. Could you gather three carved spring stones scattered across the village?”',
@@ -669,7 +669,7 @@ export function sideQuestCatalog(t, playerName, stage = 0) {
       id: 'firefly_jar',
       title: t('Lọ đom đóm đêm hè', 'Jar of Summer Fireflies'),
       giver: stage < 10 ? 'Auren' : 'Minh',
-      reward: t('+30 XP · +20 ◉ · +2 🪵', '+30 XP · +20 ◉ · +2 🪵'),
+      reward: t('+30 XP · +20 ◉ · +2 gỗ', '+30 XP · +20 ◉ · +2 wood'),
       intro: stage < 10
         ? t(
             '“Bé Minh muốn giữ một lọ đom đóm đặt cạnh cửa sổ cho đỡ sợ bóng tối. Cháu gom ba cụm sáng nhỏ quanh quảng trường nhé.”',
@@ -755,7 +755,7 @@ export function sideQuestCatalog(t, playerName, stage = 0) {
       id: 'star_shards',
       title: t('Mảnh sao rơi ngoài cổng', 'Fallen Star Shards'),
       giver: 'Bram',
-      reward: t('+40 XP · +30 ◉ · +4 🪵', '+40 XP · +30 ◉ · +4 🪵'),
+      reward: t('+40 XP · +30 ◉ · +4 gỗ', '+40 XP · +30 ◉ · +4 wood'),
       intro: t(
         '“Đêm qua có vệt sao băng xẹt ngang cổng bắc. Cháu nhặt giúp ta ba mảnh kim loại sáng nhé, thép sẽ dẻo lắm đây.”',
         '“A shooting star crossed the north gate last night. Gather three glowing shards for my forge.”',
@@ -796,7 +796,7 @@ export function sideQuestCatalog(t, playerName, stage = 0) {
       id: 'village_patrol',
       title: t('Vòng tuần tra an lành', 'Peaceful Village Patrol'),
       giver: 'Kael',
-      reward: t('+35 XP · +25 ◉ · +2 🪵', '+35 XP · +25 ◉ · +2 🪵'),
+      reward: t('+35 XP · +25 ◉ · +2 gỗ', '+35 XP · +25 ◉ · +2 wood'),
       intro: t(
         '“Hội quán cần kiểm tra ba chốt gác quanh làng trước khi tối. Đi một vòng thong thả cho đội yên tâm nhé.”',
         '“The guild checks three quiet posts around the village before dusk. Take a calm lap for the team.”',
@@ -919,7 +919,7 @@ export function sideQuestCatalog(t, playerName, stage = 0) {
 }
 
 export function dailyRumorCatalog(t) {
-  const reward = t('+25 XP · +15 ◉ · +2 🪵', '+25 XP · +15 ◉ · +2 🪵');
+  const reward = t('+25 XP · +15 ◉ · +2 gỗ', '+25 XP · +15 ◉ · +2 wood');
   return {
     relight_lamps: {
       id: 'relight_lamps',
@@ -1193,8 +1193,8 @@ export function secretCatalog(t) {
       title: t('Tàn lửa bình minh', 'Dawn Ember Relic'),
       spot: t('Hốc tro đông nam · Hầm Ngục Hội quán', 'Southeast ember alcove · Guild Raid Dungeon'),
       lore: t(
-        'Đi xuống bậc đá sau lưng Hội quán vào Hầm Ngục sâu, nơi rìa đá đông nam tối ấm có một tia nắng vàng bị phong ấn trong tro nguội. Khi bạn giữ nhịp bảy ngày bền bỉ và khép lại Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
-        'Down the stairwell behind the Guild Hall into the Raid Dungeon, a lone sunbeam sleeps within cool ash in the southeast alcove. Keep a seven-day streak and finish Act I to awaken the blade of first dawn.',
+        'Đi qua cổng đá Hầm Ngục bên ngoài cạnh Hội quán để vào Hầm Ngục sâu, nơi rìa đá đông nam tối ấm có một tia nắng vàng bị phong ấn trong tro nguội. Khi bạn giữ nhịp bảy ngày bền bỉ và khép lại Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
+        'Pass through the outdoor stone Raid Dungeon gate beside the Guild Hall into the Raid Dungeon, where a lone sunbeam sleeps within cool ash in the southeast alcove. Keep a seven-day streak and finish Act I to awaken the blade of first dawn.',
       ),
       weaponName: t('Đại Đao Bình Minh', 'Dawnbreaker'),
       weaponLore: t(
@@ -1271,8 +1271,8 @@ export function sanctumLore(t) {
         'Waves curve across the stone like the creek under the eastern bridge: “The river passes the market without keeping itself alone. Whoever nourishes the village earns a quiet gift tucked near the eastern reeds.”',
       ),
       hint: t(
-        '“Người xưa còn chôn một mảnh nắng ấm sâu dưới Hầm Ngục sau lưng Hội quán.”',
-        '“Another ember sleeps far beneath the Guild Hall stairwell, waiting in cool dungeon ash.”',
+        '“Người xưa còn chôn một mảnh nắng ấm sâu sau cổng đá Hầm Ngục cạnh Hội quán.”',
+        '“Another ember sleeps deep past the stone Raid Dungeon gate beside the Guild Hall, waiting in cool ash.”',
       ),
     },
   };

@@ -4,13 +4,13 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 8px 14px;
+  min-height: 46px;
+  padding: 10px 18px;
   border-radius: 0;
   border: 2px solid #d96b63;
   background: linear-gradient(180deg, #6e2829 0%, #4d1b1d 62%, #331113 100%);
   color: #ffe3e0;
-  font: 700 0.85rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  font: 700 1rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   text-shadow: 0 2px 0 #120b07;
   cursor: pointer;
   box-shadow:

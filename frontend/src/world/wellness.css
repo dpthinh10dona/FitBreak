@@ -2,9 +2,9 @@
 .rpg-hud {
   position: absolute;
   z-index: 4;
-  top: max(68px, calc(env(safe-area-inset-top) + 58px));
+  top: max(74px, calc(env(safe-area-inset-top) + 64px));
   left: 12px;
-  width: 258px;
+  width: 280px;
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -131,7 +131,7 @@
   border: 1.5px solid #fff2bd;
   background: linear-gradient(180deg, #ffd970 0%, #c98324 100%);
   color: #241305;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 900;
   line-height: 1.15;
   letter-spacing: 0.02em;
@@ -151,7 +151,7 @@
   min-width: 0;
 }
 .rpg-name {
-  font-size: 14px;
+  font-size: 16.5px;
   font-weight: 800;
   color: #ffefc4;
   text-shadow: 0 2px 0 #120b07;
@@ -160,7 +160,7 @@
   white-space: nowrap;
 }
 .rpg-title {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #cbb48d;
   overflow: hidden;
@@ -179,7 +179,7 @@
   border: 1px solid #8c693d;
   background: #1c130d;
   color: #8df0c4;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -188,22 +188,22 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #ffe07d;
   white-space: nowrap;
 }
 .lan .rpg-hud .rpg-toggle {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
   align-self: flex-start;
   border: 1.5px solid #8c693d;
   background: #221710;
   color: #ffe29a;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 800;
   line-height: 1;
   box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
@@ -221,27 +221,27 @@
 .rpg-bar-row,
 .rpg-energy-row {
   display: grid;
-  grid-template-columns: 22px 1fr 48px;
+  grid-template-columns: 28px 1fr 56px;
   align-items: center;
   gap: 6px;
 }
 .rpg-hud.is-compact .rpg-bar-row,
 .rpg-hud.is-compact .rpg-energy-row {
-  grid-template-columns: 20px 1fr 40px;
+  grid-template-columns: 24px 1fr 48px;
   gap: 4px;
 }
 .rpg-bar-lbl {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #e6cf9f;
   text-align: center;
   text-shadow: 0 1px 0 #120b07;
 }
 .rpg-bar-val {
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #ead8b8;
   text-align: right;
@@ -316,7 +316,7 @@
   border: 1px solid #594129;
   background: rgba(18, 12, 8, 0.65);
   color: #f4e4c5;
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -345,7 +345,7 @@
   padding: 3px 6px;
   border: 1.5px solid #6b4f31;
   background: #1f1610;
-  font-size: 11px;
+  font-size: 13.5px;
   font-weight: 800;
   text-shadow: 0 1px 0 #0d0704;
   white-space: nowrap;
@@ -395,7 +395,7 @@
     gap: 2px;
   }
   .rpg-stats span {
-    font-size: 9.5px;
+    font-size: 11.5px;
     padding: 2px 1px;
   }
 }
@@ -422,11 +422,11 @@
 }
 .well-book nav { display:flex; gap:4px; clear:both; }
 .lan .well-book nav button:not(.lan-x) {
-  margin:0; padding:7px; font-size:14px; width:auto; flex:1; justify-content:center; text-align:center;
+  margin:0; padding:8px 10px; font-size:16px; width:auto; flex:1; justify-content:center; text-align:center;
 }
 .lan .well-book nav button::before { content:none; }
 .lan .well-book nav button[aria-pressed=true] { color:#152932; background:#ffdb88; }
-.well-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #416073; font-size:14px; }
+.well-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #416073; font-size:16.5px; }
 .v-meal, .well-training {
   padding:16px; color:#ffedce; border-radius:0; background:linear-gradient(145deg,#1a4050,#0e2638);
   border:1px solid #567788; margin:12px auto;
@@ -437,8 +437,8 @@
 .v-dish small { display:block; color:#bfd8de; font-weight:500; }
 .v-health .v-meal button.vh-meal { margin:0; width:auto; }
 .well-training { text-align:center; max-width:550px; }
-.well-training header,.well-training h3 { color:#ffdb88; font-size:19px; font-weight:bold; margin:6px auto; }
-.well-training p { color:#e3f1fd; font-size:15px; margin:10px 0; }
+.well-training header,.well-training h3 { color:#ffdb88; font-size:21px; font-weight:bold; margin:6px auto; }
+.well-training p { color:#e3f1fd; font-size:17px; margin:10px 0; }
 .well-training p.well-caution { text-align:left; background:#422f20; padding:10px; color:#ffe1af; }
 .well-training strong { font: bold 32px monospace; display:block; margin:12px auto; color:#ffe29d; }
 .well-training progress { accent-color:#6ce7bc; width:86%; height:12px; }
@@ -496,7 +496,7 @@
 .lan .well-book nav button:not(.lan-x) {
   margin: 0;
   padding: 9px 10px;
-  font-size: 14.5px;
+  font-size: 16px;
   justify-content: center;
   text-align: center;
 }
@@ -517,7 +517,7 @@
 .well-row {
   border-bottom: 2px solid rgba(184, 138, 78, 0.25);
   color: #f3e2c4;
-  font-size: 15px;
+  font-size: 16.5px;
 }
 .well-mark {
   display: inline-grid;
@@ -539,7 +539,7 @@
   border: 1.5px solid #ffe08a;
   background: #3d2a16;
   color: #ffe08a;
-  font: 800 11px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font: 800 14px/1.1 ui-monospace, 'Cascadia Mono', Consolas, monospace;
 }
 .well-train-head,
 .well-train-done {
@@ -651,7 +651,7 @@
   border: 2px solid #ffe07d;
   background: linear-gradient(180deg, #422d20 0%, #241812 100%);
   color: #ffefc4;
-  font-size: 15px;
+  font-size: 17px;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   box-shadow:
     inset 0 2px 0 rgba(255, 240, 190, 0.24),

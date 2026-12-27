@@ -198,6 +198,7 @@ export function points(room, p) {
   if (room === 'village') {
     items.push({ name: 'tree', x: 396, y: 174 });
     items.push({ name: 'sanctum', type: 'door', x: 80, y: 162, subtle: true });
+    items.push({ name: 'dungeon', type: 'door', x: 238, y: 132 });
     if (p.activeDays >= 14) items.push({ name: 'garden', type: 'door', x: 538, y: 190 });
     if ((p.choices || []).length > 0) items.push({ name: 'Visitor', type: 'npc', x: 198, y: 174 });
   }
@@ -234,10 +235,7 @@ export function points(room, p) {
     );
   }
   if (room === 'guild') {
-    items.push(
-      { name: 'dungeon', type: 'door', x: 344, y: 168 },
-      { name: 'warTable', x: 344, y: 216 },
-    );
+    items.push({ name: 'warTable', x: 344, y: 216 });
   }
   if (room === 'dungeon') {
     items.push(
@@ -320,6 +318,7 @@ export function walkable(room, x, y) {
     const deck = 175 - Math.round(Math.sin((x - 540) * 0.032) * 16);
     if (y >= deck && y <= deck + 24) return true;
   }
+  if (room === 'village' && x >= 216 && x <= 260 && y >= 124 && y <= 156) return true;
   if (room === 'village')
     return floor.some((f) => x >= f.x && y >= f.y && x <= f.x + f.width && y <= f.y + f.height);
   if (y > 286 || y < 85 || x < 50 || x > 430) return false;
