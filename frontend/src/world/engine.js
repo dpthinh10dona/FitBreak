@@ -191,7 +191,7 @@ export default function start(parent, io) {
       onAssetReady(key);
     };
     img.onerror = handleError;
-    img.src = assetUrl(key, attempt > 0 ? `v=4&r=${attempt}&t=${Date.now()}` : 'v=4');
+    img.src = assetUrl(key, attempt > 0 ? `v=5&r=${attempt}&t=${Date.now()}` : 'v=5');
   }
 
   function requestRoomAssets(roomName, curRegion) {
@@ -293,8 +293,7 @@ export default function start(parent, io) {
     const roomImg = getAsset('room:' + roomName);
     if (roomImg) {
       c.save();
-      c.imageSmoothingEnabled = true;
-      c.imageSmoothingQuality = 'high';
+      c.imageSmoothingEnabled = false;
       c.drawImage(roomImg, 0, 0, bg.width, bg.height);
       c.restore();
       return true;

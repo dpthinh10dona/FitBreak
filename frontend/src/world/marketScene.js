@@ -82,30 +82,146 @@ export function drawMarket(c) {
     b(fx, fy - 1, 2, 2, i % 3 === 0 ? '#ff9eb8' : i % 3 === 1 ? '#fff7d4' : '#ffe066');
   }
 
-  // 4. Detailed warm sandstone cobblestone plaza (y = 143..239)
-  b(34, 141, 416, 100, '#3e291e');
-  b(34, 142, 416, 98, '#7a4f31');
-  // Curbstone border edging north & south sides
-  for (let x = 35; x < 448; x += 14) {
-    b(x, 142, 13, 4, '#a67b51');
-    b(x, 142, 12, 1, '#e8bf84');
-    b(x, 236, 13, 5, '#8c613b');
-    b(x, 236, 12, 1, '#d9ab72');
+  // 4. Calm 16-bit JRPG sandstone plaza (y = 141..241)
+  // Isolated RNG keeps downstream tree generation deterministic.
+  let fseed = 97;
+  const frand = (n) => (fseed = (fseed * 16807) % 2147483647) % n;
+
+  // Soft outer frame & warm sandstone/mortar bed
+  b(34, 141, 416, 100, '#966b43');
+  b(34, 142, 416, 98, '#c79a66');
+  b(34, 146, 416, 90, '#ad8050'); // subtle low-contrast mortar
+
+  // Clean trimmed curbstone borders along north (y = 142..145) and south (y = 236..240)
+  b(34, 142, 416, 4, '#ba8c5a');
+  b(34, 142, 416, 1, '#d4aa75');
+  b(34, 145, 416, 1, '#a07246');
+  b(34, 236, 416, 5, '#b08252');
+  b(34, 236, 416, 1, '#cfa26c');
+  b(34, 239, 416, 2, '#91663d');
+  for (let x = 66; x < 444; x += 32) {
+    b(x, 142, 1, 4, '#a07246');
+    b(x, 236, 1, 5, '#91663d');
   }
-  // Individual bevelled cobblestones in staggered rows
-  for (let row = 0; row < 11; row++) {
-    const y = 146 + row * 8;
-    const offset = (row % 2) * 8;
-    for (let x = 35 - offset; x < 448; x += 15 + (rand(3) === 0 ? 2 : 0)) {
-      const cw = Math.min(14, 449 - x);
+
+  // Large, clean staggered flagstones (~28..34 x 17) with low-contrast mortar
+  const stoneTones = ['#c79a66', '#cca06c', '#c29460'];
+  const northTones = ['#b58756', '#ba8c5a', '#b18352'];
+  for (let row = 0; row < 5; row++) {
+    const y = 146 + row * 18;
+    const offset = (row % 2) * 16;
+    let x = 35 - offset;
+    while (x < 449) {
+      const span = 28 + frand(7); // 28..34 px stone width
       const sx = Math.max(35, x);
-      if (cw <= 2 || sx >= 448) continue;
-      const tone = ['#cf9358', '#dea666', '#c2844c', '#e6b77a'][rand(4)];
-      b(sx, y, cw, 7, '#5c3a23');
-      b(sx + 1, y + 1, Math.max(1, cw - 2), 5, tone);
-      b(sx + 1, y + 1, Math.max(1, cw - 3), 1, '#f7d69e');
-      if (rand(5) === 0) b(sx + 2, y + 3, 2, 1, '#9c663b');
+      const ex = Math.min(449, x + span - 1);
+      const sw = ex - sx;
+      if (sw > 2) {
+        const cx = sx + sw / 2;
+        const sunlit = row >= 1 && row <= 3 && cx > 110 && cx < 370;
+        let tone;
+        if (row === 0) {
+          tone = northTones[frand(northTones.length)];
+        } else if (sunlit && frand(2) === 0) {
+          tone = '#cfa26c';
+        } else {
+          tone = stoneTones[frand(stoneTones.length)];
+        }
+        b(sx, y, sw, 17, tone);
+      }
+      x += span;
     }
+  }
+  // Subtle north stall shadow band fading onto the upper flagstones
+  b(34, 146, 416, 4, '#80552f24');
+  b(34, 150, 416, 6, '#80552f14');
+
+  // Calm sunlit promenade runner (y = 172..208) from west exit pier (x = 64, y = 184)
+  const rx1 = 62;
+  const rx2 = 436;
+  const rw = rx2 - rx1;
+  b(rx1, 172, rw, 36, '#ad8050'); // subtle framing seam
+  b(rx1, 173, rw, 2, '#d6ad78'); // north trim strip
+  b(rx1, 205, rw, 2, '#d6ad78'); // south trim strip
+  b(rx1, 175, rw, 30, '#cfa26c'); // calm sunlit runner base
+  b(rx1, 175, rw, 1, '#bf9260'); // soft inner bevel
+  b(rx1, 204, rw, 1, '#c29460');
+  // Subtle wide runner slabs for gentle horizontal rhythm
+  let slabIdx = 0;
+  for (let x = rx1 + 30; x < rx2 - 8; x += 32) {
+    b(x, 175, 1, 30, '#bd905d');
+    if (slabIdx % 2 === 0) {
+      b(x + 1, 176, Math.min(31, rx2 - x - 4), 28, '#d2a671');
+    }
+    slabIdx += 1;
+  }
+  b(rx2 - 3, 173, 2, 34, '#d6ad78'); // east end cap trim
+
+  // Warm muted-terracotta & sandstone octagonal compass/sun inlay at (240, 190)
+  const fillOctagon = (cx, cy, r, flat, color) => {
+    for (let dy = -r; dy <= r; dy++) {
+      const inset = Math.max(0, Math.abs(dy) - flat);
+      const half = r - inset;
+      b(cx - half, cy + dy, half * 2 + 1, 1, color);
+    }
+  };
+  const mx = 240;
+  const my = 190;
+  fillOctagon(mx, my, 25, 10, '#ad8050'); // outer low-contrast seam
+  fillOctagon(mx, my, 23, 9, '#d2a671'); // sandstone outer apron
+  fillOctagon(mx, my, 19, 8, '#b5714c'); // muted terracotta ring
+  fillOctagon(mx, my, 16, 7, '#cfa26c'); // sunlit inner field
+  // 8-point sun/compass motif (cardinals + short diagonals)
+  b(mx - 1, my - 13, 3, 27, '#b5714c');
+  b(mx - 13, my - 1, 27, 3, '#b5714c');
+  b(mx, my - 14, 1, 29, '#c2835e');
+  b(mx - 14, my, 29, 1, '#c2835e');
+  for (let d = 5; d <= 9; d++) {
+    b(mx - d, my - d, 2, 2, '#c2835e');
+    b(mx + d - 1, my - d, 2, 2, '#c2835e');
+    b(mx - d, my + d - 1, 2, 2, '#c2835e');
+    b(mx + d - 1, my + d - 1, 2, 2, '#c2835e');
+  }
+  fillOctagon(mx, my, 5, 2, '#b5714c');
+  fillOctagon(mx, my, 3, 1, '#d6ad78');
+  b(mx, my, 1, 1, '#a86a46');
+
+  // Soft warm translucent lantern pools cast gently in front of the 3 stalls
+  for (const [px, py, pw] of [
+    [106, 158, 42],
+    [240, 154, 46],
+    [372, 158, 42],
+  ]) {
+    b(px - pw + 4, py - 9, (pw - 4) * 2, 18, '#ffe0990e');
+    b(px - pw, py - 6, pw * 2, 12, '#ffe0990e');
+    b(px - Math.round(pw * 0.72) + 3, py - 7, Math.round(pw * 1.44) - 6, 14, '#ffda8514');
+    b(px - Math.round(pw * 0.72), py - 5, Math.round(pw * 1.44), 10, '#ffda8514');
+    b(px - Math.round(pw * 0.42), py - 3, Math.round(pw * 0.84), 6, '#ffe8a812');
+  }
+
+  // Sparse, tasteful corner pebbles & outer grass sprigs
+  const pebbles = [
+    [50, 229],
+    [76, 232],
+    [408, 231],
+    [434, 228],
+    [418, 154],
+  ];
+  for (const [px, py] of pebbles) {
+    b(px, py, 3, 2, '#a67a4b');
+    b(px, py, 2, 1, '#d4aa75');
+  }
+  const sprigs = [
+    [38, 233],
+    [54, 235],
+    [441, 233],
+    [445, 148],
+    [38, 150],
+  ];
+  for (const [gx, gy] of sprigs) {
+    b(gx, gy, 3, 2, '#3b823b');
+    b(gx - 1, gy - 1, 2, 2, '#5ca844');
+    b(gx + 2, gy - 1, 1, 2, '#5ca844');
   }
 
   // 5. West timber exit pier & plank bridge (x = 0..64, y = 160..210)

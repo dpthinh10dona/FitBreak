@@ -384,18 +384,19 @@ export function createVfx() {
     } else if (room === 'food') {
       // Hearth fire, rising embers, simmering soup steam, table candle & window dustbeams
       c.save();
-      drawFlame(c, 240, 84, 34, 14, t, reduced, 1.1, false);
+      drawFlame(c, 240, 117, 24, 13, t, reduced, 1.1, false);
       for (let i = 0; i < 6; i++) {
         const phase = reduced ? i / 6 : (t * 0.9 + i / 6) % 1;
-        const ex = Math.round(226 + (i * 11) % 28 + Math.sin(t * 3.5 + i) * 3);
-        const ey = Math.round(78 - phase * 22);
+        const ex = Math.round(229 + (i * 9) % 22 + Math.sin(t * 3.5 + i) * 3);
+        const ey = Math.round(112 - phase * 20);
         c.globalAlpha = (1 - phase) * 0.82;
         c.fillStyle = i % 2 ? '#ffe16e' : '#ff7b33';
         c.fillRect(ex, ey, 2, 2);
       }
-      drawSteam(c, 88, 69, t, reduced, 6, '#fff6e8');
-      drawCandle(c, 366, 72, t, reduced, 2.3);
-      drawDustMotes(c, 28, 46, 86, 108, t, reduced, '#ffe9a8', 7);
+      drawSteam(c, 183, 93, t, reduced, 6, '#fff6e8');
+      drawCandle(c, 289, 96, t, reduced, 2.3);
+      drawDustMotes(c, 60, 56, 76, 94, t, reduced, '#ffe9a8', 7);
+      drawDustMotes(c, 368, 56, 62, 92, t, reduced, '#ffe3a3', 5);
       c.restore();
     } else if (room === 'forge') {
       // Roaring forge hearth, lively ember sparks, lantern pulses, quench tub steam & gold glint
@@ -448,24 +449,24 @@ export function createVfx() {
     } else if (room === 'home') {
       // Cozy candle flicker, lantern pulses & warm window dust motes
       c.save();
-      drawCandle(c, 297, 72, t, reduced, 1.5);
-      drawGlint(c, 44, 94, t, reduced, 0.4, '#ffea9c', 2);
-      drawGlint(c, 184, 84, t, reduced, 2.8, '#ffea9c', 2);
-      drawGlint(c, 84, 218, t, reduced, 3.9, '#ffea9c', 2);
-      drawGlint(c, 432, 178, t, reduced, 5.1, '#ffea9c', 2);
-      drawDustMotes(c, 168, 38, 124, 140, t, reduced, '#ffefba', 9);
+      drawCandle(c, 266, 115, t, reduced, 1.5);
+      drawGlint(c, 216, 118, t, reduced, 2.8, '#ffea9c', 2);
+      drawGlint(c, 66, 213, t, reduced, 3.9, '#ffea9c', 2);
+      drawGlint(c, 432, 161, t, reduced, 5.1, '#ffea9c', 2);
+      drawDustMotes(c, 200, 66, 80, 114, t, reduced, '#ffefba', 9);
       c.restore();
     } else if (room === 'care') {
-      // Desk candle flicker, herbal healing mint sparks & warm sunlit dust motes
+      // Desk candle flicker, teacup steam, herbal healing mint sparks & warm sunlit dust motes
       c.save();
-      drawCandle(c, 312, 72, t, reduced, 0.9);
-      drawGlint(c, 179, 82, t, reduced, 1.7, '#99ffd6', 2);
-      drawGlint(c, 404, 198, t, reduced, 3.4, '#99ffd6', 2);
-      drawDustMotes(c, 168, 60, 26, 36, t, reduced, '#9cffd8', 4);
-      drawDustMotes(c, 392, 172, 26, 36, t, reduced, '#a8ffe0', 4);
-      drawGlint(c, 44, 96, t, reduced, 2.5, '#ffe89c', 2);
-      drawGlint(c, 78, 200, t, reduced, 4.8, '#ffe89c', 2);
-      drawDustMotes(c, 182, 38, 118, 142, t, reduced, '#fff3bf', 8);
+      drawCandle(c, 274, 136, t, reduced, 0.9);
+      drawSteam(c, 260, 132, t, reduced, 4, '#f7faf6');
+      drawGlint(c, 260, 135, t, reduced, 3.1, '#f2fff9', 1);
+      drawGlint(c, 208, 137, t, reduced, 1.7, '#99ffd6', 2);
+      drawGlint(c, 447, 233, t, reduced, 3.4, '#99ffd6', 2);
+      drawDustMotes(c, 196, 118, 24, 32, t, reduced, '#9cffd8', 4);
+      drawDustMotes(c, 436, 210, 24, 32, t, reduced, '#a8ffe0', 4);
+      drawGlint(c, 66, 234, t, reduced, 4.8, '#ffe89c', 2);
+      drawDustMotes(c, 198, 66, 86, 120, t, reduced, '#fff3bf', 8);
       c.restore();
     } else if (room === 'guild') {
       // Subtle steel armor glints, warm lantern flickers & side window dust motes
