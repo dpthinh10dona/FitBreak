@@ -5,7 +5,6 @@ import {
   lifeTree,
   actor,
   glow,
-  interior,
   wilderness,
   rect,
   drawAct2Boss,
@@ -113,28 +112,40 @@ export default function start(parent, io) {
 
   const MAX_RETRIES = 3;
   const RETRY_DELAYS = [700, 1600, 3200];
+  const PRELOAD_TIMEOUT_MS = 12000;
+  const ALL_PRELOAD_KEYS = [
+    'village',
+    'room:home',
+    'room:shop',
+    'room:care',
+    'room:food',
+    'room:guild',
+    'room:forge',
+    'room:library',
+    'arena:0',
+    'arena:1',
+    'arena:2',
+    'arena:3',
+    'arena:4',
+    'arena:5',
+    'guardians',
+    'friends',
+  ];
   let destroyed = false;
+  let needsRender = true;
+  let lastEquippedItems = io.equippedItems;
+  let readyGateOpen = false;
+  let safetyTimer = null;
   const assets = new Map();
-
-  const PNG_FALLBACKS = {
-    village: 'village-png',
-    guardians: 'guardians-png',
-    friends: 'friends-png',
-  };
 
   const assetUrl = (key, query = '') => {
     const q = query ? '?' + query : '';
     if (key.startsWith('room:')) return '/vitalia/rooms/' + key.slice(5) + '.webp' + q;
     if (key.startsWith('arena:')) return '/vitalia/arenas/arena-' + key.slice(6) + '.webp' + q;
     if (key === 'village') return '/vitalia/village.webp' + q;
-    if (key === 'village-png') return '/vitalia/village.png' + q;
     if (key === 'guardians') return '/vitalia/pixel-guardians.webp' + q;
-    if (key === 'guardians-png') return '/vitalia/pixel-guardians.png' + q;
     if (key === 'friends') return '/vitalia/pixel-friends.webp' + q;
-    if (key === 'friends-png') return '/vitalia/pixel-friends.png' + q;
-    if (key === 'arenas') return '/vitalia/arenas.png' + q;
-    if (key === 'interiors') return '/vitalia/interiors-atlas.png' + q;
-    return '/vitalia/pixel-' + key + '.png' + q;
+    return '/vitalia/' + key + '.webp' + q;
   };
 
   function isReady(key) {
@@ -142,44 +153,77 @@ export default function start(parent, io) {
     return Boolean(entry && entry.status === 'ready' && entry.img?.naturalWidth);
   }
 
-  function hasAsset(key) {
-    const fb = PNG_FALLBACKS[key];
-    return isReady(key) || (fb ? isReady(fb) : false);
+  function getAsset(key) {
+    return isReady(key) ? assets.get(key).img : null;
   }
 
-  function getAsset(key) {
-    if (isReady(key)) return assets.get(key).img;
-    const fb = PNG_FALLBACKS[key];
-    return fb && isReady(fb) ? assets.get(fb).img : null;
+  function warmSpriteCaches() {
+    const friendsImg = getAsset('friends');
+    if (friendsImg) {
+      for (let i = 0; i < 5; i++) getPetSprite(friendsImg, i);
+    }
+  }
+
+  function openReadyGate() {
+    if (destroyed || readyGateOpen) return;
+    readyGateOpen = true;
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
+    if (bg) repaintBackground();
+    warmSpriteCaches();
+    needsRender = true;
+    if (!io.ready) {
+      io.ready = true;
+      io.setReady(true);
+    }
+  }
+
+  function reportLoadProgress() {
+    if (destroyed) return;
+    let doneCount = 0;
+    for (const key of ALL_PRELOAD_KEYS) {
+      const status = assets.get(key)?.status;
+      if (status === 'ready' || status === 'failed') doneCount += 1;
+    }
+    const total = ALL_PRELOAD_KEYS.length;
+    io.setLoadProgress?.({
+      loaded: doneCount,
+      total,
+      pct: Math.round((doneCount / total) * 100),
+    });
+    if (doneCount >= total) {
+      openReadyGate();
+    }
   }
 
   function onAssetReady(key) {
     if (destroyed || !scene?.sys?.isActive() || !bg) return;
-    const baseKey = key.endsWith('-png') ? key.slice(0, -4) : key;
-    if (baseKey === 'guardians') {
+    if (key === 'guardians') {
       monsters.clear();
+      needsRender = true;
       return;
     }
-    if (baseKey === 'friends') {
+    if (key === 'friends') {
       petSprites.clear();
+      warmSpriteCaches();
+      needsRender = true;
       return;
     }
-    if (baseKey === 'village' && room === 'village') setup();
-    else if (baseKey.startsWith('arena:')) {
-      const idx = Number(baseKey.slice(6));
-      if ((room === 'field' && region === idx) || (room === 'garden' && idx === 5)) setup();
-    } else if (baseKey === 'arenas' && (room === 'field' || room === 'garden')) setup();
-    else if (baseKey === 'room:' + room) setup();
-    else if (baseKey === 'interiors' && INTERIOR_CELLS[room] && !hasAsset('room:' + room)) setup();
+    if (key === 'village' && room === 'village') repaintBackground();
+    else if (key.startsWith('arena:')) {
+      const idx = Number(key.slice(6));
+      if ((room === 'field' && region === idx) || (room === 'garden' && idx === 5)) repaintBackground();
+    } else if (key === 'room:' + room) repaintBackground();
   }
 
-  function loadAsset(key, onFailFallback) {
+  function loadAsset(key) {
     let entry = assets.get(key);
     if (!entry) {
-      entry = { img: null, status: 'idle', attempts: 0, timer: null, onFail: null };
+      entry = { img: null, status: 'idle', attempts: 0, timer: null };
       assets.set(key, entry);
     }
-    if (onFailFallback) entry.onFail = onFailFallback;
     if (entry.status === 'ready' || entry.status === 'loading') return;
     entry.status = 'loading';
     if (entry.timer) {
@@ -203,7 +247,7 @@ export default function start(parent, io) {
         }, delay);
       } else {
         entry.status = 'failed';
-        if (entry.onFail) entry.onFail();
+        reportLoadProgress();
       }
     };
 
@@ -221,24 +265,36 @@ export default function start(parent, io) {
       }
       entry.status = 'ready';
       onAssetReady(key);
+      reportLoadProgress();
     };
     img.onerror = handleError;
-    img.src = assetUrl(key, attempt > 0 ? `v=8&r=${attempt}&t=${Date.now()}` : 'v=8');
+    img.src = assetUrl(key, attempt > 0 ? `v=9&r=${attempt}&t=${Date.now()}` : 'v=9');
   }
 
   function requestRoomAssets(roomName, curRegion) {
     if (roomName === 'village') {
-      loadAsset('village', () => loadAsset('village-png'));
+      loadAsset('village');
     } else if (roomName === 'field') {
-      if (curRegion <= 5) loadAsset('arena:' + curRegion, () => loadAsset('arenas'));
-      else loadAsset('arenas');
-      if (curRegion < 5) loadAsset('guardians', () => loadAsset('guardians-png'));
+      if (curRegion <= 5) loadAsset('arena:' + curRegion);
+      if (curRegion < 5) loadAsset('guardians');
     } else if (roomName === 'garden') {
-      loadAsset('arena:5', () => loadAsset('arenas'));
+      loadAsset('arena:5');
     } else if (INTERIOR_CELLS[roomName]) {
-      loadAsset('room:' + roomName, () => loadAsset('interiors'));
+      loadAsset('room:' + roomName);
     }
-    loadAsset('friends', () => loadAsset('friends-png'));
+    loadAsset('friends');
+  }
+
+  function preloadAllAssets() {
+    if (destroyed) return;
+    reportLoadProgress();
+    if (!readyGateOpen && !safetyTimer) {
+      safetyTimer = setTimeout(() => {
+        safetyTimer = null;
+        openReadyGate();
+      }, PRELOAD_TIMEOUT_MS);
+    }
+    for (const key of ALL_PRELOAD_KEYS) loadAsset(key);
   }
 
   io.retryAssets = () => {
@@ -255,76 +311,29 @@ export default function start(parent, io) {
       }
     }
     requestRoomAssets(room, region);
+    repaintBackground();
   };
 
   const players = new Map();
 
-  function drawVillageFallback(c) {
-    c.save();
-    c.scale(SCALE, SCALE);
-    // Warm sunlit grass base matching village.png layout
-    rect(c, 0, 0, 640, 360, '#447644');
-    for (let y = 0; y < 360; y += 24) {
-      for (let x = 0; x < 640; x += 24) {
-        if ((x + y) % 48 === 0) rect(c, x, y, 24, 24, '#4c824a');
-      }
-    }
-    // East creek ribbon
-    rect(c, 566, 0, 74, 360, '#2a6f82');
-    rect(c, 574, 0, 58, 360, '#3a8fa3');
-    // Warm cobblestone & dirt crossroads
-    rect(c, 80, 148, 490, 58, '#b88b5a');
-    rect(c, 286, 98, 68, 250, '#b88b5a');
-    rect(c, 84, 282, 430, 34, '#b88b5a');
-    rect(c, 196, 152, 248, 52, '#c99c68');
-    // Soft building silhouettes while village.png streams in
-    for (const [bx, by, bw, bh, roof] of [
-      [84, 62, 102, 72, '#7d4433'],
-      [442, 62, 102, 72, '#3d6e62'],
-      [52, 214, 68, 82, '#693a2f'],
-      [100, 212, 72, 78, '#465d8a'],
-      [268, 216, 86, 86, '#5c4178'],
-      [456, 206, 90, 82, '#7d5932'],
-    ]) {
-      rect(c, bx, by, bw, bh, '#4a3122');
-      rect(c, bx + 4, by + 4, bw - 8, Math.round(bh * 0.52), roof);
-      rect(c, bx + 8, by + Math.round(bh * 0.56), bw - 16, Math.round(bh * 0.38), '#7a5238');
-    }
-    // Bridge placeholder
-    rect(c, 540, 166, 82, 28, '#8a5a36');
-    c.restore();
-  }
-
   function drawArenaAtlas(c, idx, targetW, targetH) {
     if (idx > 5) return false;
     const arenaImg = getAsset('arena:' + idx);
-    if (arenaImg) {
-      c.save();
-      c.imageSmoothingEnabled = false;
-      c.drawImage(arenaImg, 0, 0, targetW, targetH);
-      c.restore();
-      return true;
-    }
-    const arenas = getAsset('arenas');
-    if (!arenas) return false;
-    const w = arenas.naturalWidth / 2;
-    const h = arenas.naturalHeight / 3;
-    c.drawImage(
-      arenas,
-      (idx % 2) * w + 2,
-      Math.floor(idx / 2) * h + 2,
-      w - 4,
-      h - 4,
-      0,
-      0,
-      targetW,
-      targetH,
-    );
+    if (!arenaImg) return false;
+    c.save();
+    c.imageSmoothingEnabled = false;
+    c.drawImage(arenaImg, 0, 0, targetW, targetH);
+    c.restore();
     return true;
   }
 
   function drawField(c) {
-    if (drawArenaAtlas(c, region, bg.width, bg.height)) return;
+    if (region <= 5) {
+      if (drawArenaAtlas(c, region, bg.width, bg.height)) return;
+      c.fillStyle = '#10182a';
+      c.fillRect(0, 0, bg.width, bg.height);
+      return;
+    }
     c.save();
     c.scale(SCALE, SCALE);
     wilderness(c, region);
@@ -333,32 +342,10 @@ export default function start(parent, io) {
 
   function drawInteriorImage(c, roomName) {
     const roomImg = getAsset('room:' + roomName);
-    if (roomImg) {
-      c.save();
-      c.imageSmoothingEnabled = false;
-      c.drawImage(roomImg, 0, 0, bg.width, bg.height);
-      c.restore();
-      return true;
-    }
-    const cell = INTERIOR_CELLS[roomName];
-    const atlas = getAsset('interiors');
-    if (!cell || !atlas) return false;
-    const cw = atlas.naturalWidth / 4;
-    const ch = atlas.naturalHeight / 2;
-    const pad = 4;
+    if (!roomImg) return false;
     c.save();
     c.imageSmoothingEnabled = false;
-    c.drawImage(
-      atlas,
-      cell[0] * cw + pad,
-      cell[1] * ch + pad,
-      cw - pad * 2,
-      ch - pad * 2,
-      0,
-      0,
-      bg.width,
-      bg.height,
-    );
+    c.drawImage(roomImg, 0, 0, bg.width, bg.height);
     c.restore();
     return true;
   }
@@ -459,15 +446,7 @@ export default function start(parent, io) {
 
   const maxChapter = (p) => (p.act2 || (p.stage || 0) > 50 ? 7 : 4);
 
-  function setup() {
-    const p = io.game.player;
-    logicW = room === 'village' ? 640 : 480;
-    logicH = room === 'village' ? 360 : 300;
-    region = Math.min(maxChapter(p), io.region ?? p.battle?.region ?? Math.floor((p.stage || 0) / 10));
-    bg = document.createElement('canvas');
-    bg.width = logicW * SCALE;
-    bg.height = logicH * SCALE;
-    const c = bg.getContext('2d');
+  function drawBackground(c, p) {
     c.imageSmoothingEnabled = false;
     if (room === 'village') {
       const villageImg = getAsset('village');
@@ -476,13 +455,14 @@ export default function start(parent, io) {
         c.imageSmoothingEnabled = false;
         c.drawImage(villageImg, 0, 0, bg.width, bg.height);
         c.restore();
+        c.save();
+        c.scale(SCALE, SCALE);
+        wellnessScene(c, room, p, true);
+        c.restore();
       } else {
-        drawVillageFallback(c);
+        c.fillStyle = '#10182a';
+        c.fillRect(0, 0, bg.width, bg.height);
       }
-      c.save();
-      c.scale(SCALE, SCALE);
-      wellnessScene(c, room, p, true);
-      c.restore();
     } else if (room === 'field') {
       drawField(c);
     } else if (room === 'market') {
@@ -491,29 +471,44 @@ export default function start(parent, io) {
       drawMarket(c);
       c.restore();
     } else if (room === 'garden') {
-      if (!drawArenaAtlas(c, 5, bg.width, bg.height)) {
-        c.save();
-        c.scale(SCALE, SCALE);
-        wellnessScene(c, room, p, true);
-        c.restore();
-      } else {
+      if (drawArenaAtlas(c, 5, bg.width, bg.height)) {
         c.save();
         c.scale(SCALE, SCALE);
         wellnessScene(c, 'gardenOverlay', p, true);
         c.restore();
+      } else {
+        c.fillStyle = '#10182a';
+        c.fillRect(0, 0, bg.width, bg.height);
       }
     } else if (!drawInteriorImage(c, room)) {
-      c.save();
-      c.scale(SCALE, SCALE);
-      interior(c, room, p.decor);
-      c.restore();
+      c.fillStyle = '#120b07';
+      c.fillRect(0, 0, bg.width, bg.height);
     }
+  }
+
+  function repaintBackground() {
+    if (destroyed || !bg) return;
+    drawBackground(bg.getContext('2d'), io.game.player);
+    needsRender = true;
+  }
+
+  function setup() {
+    const p = io.game.player;
+    logicW = room === 'village' ? 640 : 480;
+    logicH = room === 'village' ? 360 : 300;
+    region = Math.min(maxChapter(p), io.region ?? p.battle?.region ?? Math.floor((p.stage || 0) / 10));
+    bg = document.createElement('canvas');
+    bg.width = logicW * SCALE;
+    bg.height = logicH * SCALE;
+    drawBackground(bg.getContext('2d'), p);
     requestRoomAssets(room, region);
 
-    display?.destroy();
-    if (canvas) scene.textures.remove('frame');
-    canvas = scene.textures.createCanvas('frame', bg.width, bg.height);
-    display = scene.add.image(0, 0, 'frame').setOrigin(0).setScale(1 / SCALE);
+    if (!canvas || canvas.width !== bg.width || canvas.height !== bg.height) {
+      display?.destroy();
+      if (canvas) scene.textures.remove('frame');
+      canvas = scene.textures.createCanvas('frame', bg.width, bg.height);
+      display = scene.add.image(0, 0, 'frame').setOrigin(0).setScale(1 / SCALE);
+    }
     size();
     previous = [
       room,
@@ -533,6 +528,7 @@ export default function start(parent, io) {
     smoothDt = 16.67;
     camX = x;
     camY = y;
+    needsRender = true;
     syncMood(0);
   }
 
@@ -574,6 +570,7 @@ export default function start(parent, io) {
     io.action = 0;
     fade = reduced ? 0 : 250;
     audio.playSfx('door');
+    needsRender = true;
     setup();
   }
 
@@ -601,6 +598,7 @@ export default function start(parent, io) {
     io.setNear('');
     fade = 230;
     audio.playSfx('door');
+    needsRender = true;
     setup();
   };
   io.interact = () => near && interact(near);
@@ -615,23 +613,30 @@ export default function start(parent, io) {
       lastPaused = paused;
       modalOpen = Boolean(document.querySelector('dialog[open],[aria-modal="true"]'));
     }
+    if (io.equippedItems !== lastEquippedItems) {
+      lastEquippedItems = io.equippedItems;
+      needsRender = true;
+    }
     const frozen = io.paused || (io.busy && io.fight) || document.hidden || modalOpen;
+    let staticFrame = false;
     if (frozen) {
       keys.clear();
       vx = 0;
       vy = 0;
       io.axis = null;
       io.action = 0;
-      if (paused) return;
+      if (paused && !needsRender) return;
       paused = true;
+      staticFrame = true;
       delta = 0;
     }
     if (!frozen && paused) {
       paused = false;
       smoothDt = 16.67;
       delta = 0;
+      needsRender = true;
     }
-    const dt = Math.min(delta, 40);
+    const dt = staticFrame ? 0 : Math.min(delta, 40);
     clock += dt;
 
     const currentKey = [
@@ -646,51 +651,53 @@ export default function start(parent, io) {
     ].join();
     if (previous !== currentKey) setup();
 
-    if (io.fight && !arena && !b && !io.busy && io.error) io.fight = false;
-    if (io.replay) {
-      arena = null;
-      io.replay = false;
-    }
-    if (room === 'field' && b && io.fight && !arena) {
-      arena = encounter(b);
-      vfx.resetCombat();
-      submitted = false;
-      acc = 100;
-      lastHud = '';
-      keys.clear();
-      io.action = 0;
-      near = '';
-      io.setNear('');
-      petX = 224;
-      petY = 228;
-      vx = 0;
-      vy = 0;
-      camX = x;
-      camY = y;
-      smoothDt = 16.67;
-      syncMood(0);
-    }
-    if (arena && (!b || !io.fight)) {
-      arena = null;
-      vfx.resetCombat();
-      io.setCombat(null);
-      io.fight = false;
-      io.action = 0;
-      if (game.result === 'loss') {
-        audio.playSfx('defeat');
-        travel('exit');
-        io.talk('loss');
-      } else if (game.result === 'practice') {
-        x = 240;
-        y = 222;
-        io.talk('practice');
+    if (!staticFrame) {
+      if (io.fight && !arena && !b && !io.busy && io.error) io.fight = false;
+      if (io.replay) {
+        arena = null;
+        io.replay = false;
+      }
+      if (room === 'field' && b && io.fight && !arena) {
+        arena = encounter(b);
+        vfx.resetCombat();
+        submitted = false;
+        acc = 100;
+        lastHud = '';
+        keys.clear();
+        io.action = 0;
+        near = '';
+        io.setNear('');
+        petX = 224;
+        petY = 228;
+        vx = 0;
+        vy = 0;
+        camX = x;
+        camY = y;
+        smoothDt = 16.67;
         syncMood(0);
-      } else if (game.result === 'win') {
-        audio.playSfx('victory');
-        x = 240;
-        y = 222;
-        io.talk('win');
-        syncMood(0);
+      }
+      if (arena && (!b || !io.fight)) {
+        arena = null;
+        vfx.resetCombat();
+        io.setCombat(null);
+        io.fight = false;
+        io.action = 0;
+        if (game.result === 'loss') {
+          audio.playSfx('defeat');
+          travel('exit');
+          io.talk('loss');
+        } else if (game.result === 'practice') {
+          x = 240;
+          y = 222;
+          io.talk('practice');
+          syncMood(0);
+        } else if (game.result === 'win') {
+          audio.playSfx('victory');
+          x = 240;
+          y = 222;
+          io.talk('win');
+          syncMood(0);
+        }
       }
     }
 
@@ -698,90 +705,92 @@ export default function start(parent, io) {
     const dx = Math.sign(k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + (io.axis?.[0] || 0));
     const dy = Math.sign(k('KeyS', 'ArrowDown') - k('KeyW', 'ArrowUp') + (io.axis?.[1] || 0));
     const running = Boolean(k('ShiftLeft', 'ShiftRight'));
-    if (dx || dy) dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
+    if (!staticFrame && (dx || dy)) dir = dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down';
     const oldX = x,
       oldY = y;
     let moveDt = dt;
-    if (arena) {
-      acc += dt;
-      while (acc >= 100 && !submitted) {
-        acc -= 100;
-        fromX = arena.x;
-        fromY = arena.y;
-        fromEx = arena.ex;
-        fromEy = arena.ey;
-        const action =
-          arena.inputs.length < arena.ready
-            ? 0
-            : io.action || (keys.has('Space') || keys.has('Digit1') || keys.has('TouchAttack') ? 1 : 0);
-        if (action) io.action = 0;
-        const finished = sample(arena, p, dx, dy, action);
-        vfx.observeCombat(arena, p, arena.x, arena.y, arena.ex, arena.ey, reduced, (name, opts) =>
-          audio.playSfx(name, opts),
-        );
-        if (finished) {
-          submitted = true;
-          io.act('field', arena.inputs);
+    if (!staticFrame) {
+      if (arena) {
+        acc += dt;
+        while (acc >= 100 && !submitted) {
+          acc -= 100;
+          fromX = arena.x;
+          fromY = arena.y;
+          fromEx = arena.ex;
+          fromEy = arena.ey;
+          const action =
+            arena.inputs.length < arena.ready
+              ? 0
+              : io.action || (keys.has('Space') || keys.has('Digit1') || keys.has('TouchAttack') ? 1 : 0);
+          if (action) io.action = 0;
+          const finished = sample(arena, p, dx, dy, action);
+          vfx.observeCombat(arena, p, arena.x, arena.y, arena.ex, arena.ey, reduced, (name, opts) =>
+            audio.playSfx(name, opts),
+          );
+          if (finished) {
+            submitted = true;
+            io.act('field', arena.inputs);
+          }
         }
-      }
-      const f = reduced || submitted ? 1 : acc / 100;
-      x = fromX + (arena.x - fromX) * f;
-      y = fromY + (arena.y - fromY) * f;
-      enemyX = fromEx + (arena.ex - fromEx) * f;
-      enemyY = fromEy + (arena.ey - fromEy) * f;
-      updateHud(arena);
-      syncMood(0);
-      if (submitted && io.error && !io.busy) {
-        io.fight = false;
-        io.talk('retry');
-      }
-    } else {
-      smoothDt = smoothDt * 0.65 + Math.min(delta, 33) * 0.35;
-      moveDt = delta > 0 ? smoothDt : 0;
-      const maxSpeed = running ? 0.118 : 0.072;
-      const inputLen = Math.hypot(dx, dy);
-      const targetVx = inputLen ? (dx / inputLen) * maxSpeed : 0;
-      const targetVy = inputLen ? (dy / inputLen) * maxSpeed : 0;
-      const accelRate = inputLen ? 0.024 : 0.032;
-      const blend = moveDt > 0 ? 1 - Math.exp(-moveDt * accelRate) : 0;
-      vx += (targetVx - vx) * blend;
-      vy += (targetVy - vy) * blend;
-      if (Math.abs(vx) < 0.002) vx = 0;
-      if (Math.abs(vy) < 0.002) vy = 0;
+        const f = reduced || submitted ? 1 : acc / 100;
+        x = fromX + (arena.x - fromX) * f;
+        y = fromY + (arena.y - fromY) * f;
+        enemyX = fromEx + (arena.ex - fromEx) * f;
+        enemyY = fromEy + (arena.ey - fromEy) * f;
+        updateHud(arena);
+        syncMood(0);
+        if (submitted && io.error && !io.busy) {
+          io.fight = false;
+          io.talk('retry');
+        }
+      } else {
+        smoothDt = smoothDt * 0.65 + Math.min(delta, 33) * 0.35;
+        moveDt = delta > 0 ? smoothDt : 0;
+        const maxSpeed = running ? 0.118 : 0.072;
+        const inputLen = Math.hypot(dx, dy);
+        const targetVx = inputLen ? (dx / inputLen) * maxSpeed : 0;
+        const targetVy = inputLen ? (dy / inputLen) * maxSpeed : 0;
+        const accelRate = inputLen ? 0.024 : 0.032;
+        const blend = moveDt > 0 ? 1 - Math.exp(-moveDt * accelRate) : 0;
+        vx += (targetVx - vx) * blend;
+        vy += (targetVy - vy) * blend;
+        if (Math.abs(vx) < 0.002) vx = 0;
+        if (Math.abs(vy) < 0.002) vy = 0;
 
-      const stepX = vx * moveDt;
-      const stepY = vy * moveDt;
-      if (stepX !== 0) {
-        const nextX = x + stepX;
-        if (room === 'village' && nextX > 556 && nextX <= 622) {
-          const bridgeY = 187 - Math.sin((nextX - 540) * 0.032) * 16;
-          const ny = y + (bridgeY - y) * Math.min(1, moveDt * 0.045);
-          y = walkable(room, nextX, ny, p) ? ny : bridgeY;
-        }
-        if (walkable(room, nextX, y, p)) {
-          x = nextX;
-        } else {
-          for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
-            if (walkable(room, nextX, y + s, p)) {
-              const ny = Math.sign(s) * Math.abs(stepX) * 0.85;
-              if (walkable(room, x, y + ny, p)) y += ny;
-              if (walkable(room, nextX, y, p)) x = nextX;
-              break;
+        const stepX = vx * moveDt;
+        const stepY = vy * moveDt;
+        if (stepX !== 0) {
+          const nextX = x + stepX;
+          if (room === 'village' && nextX > 556 && nextX <= 622) {
+            const bridgeY = 187 - Math.sin((nextX - 540) * 0.032) * 16;
+            const ny = y + (bridgeY - y) * Math.min(1, moveDt * 0.045);
+            y = walkable(room, nextX, ny, p) ? ny : bridgeY;
+          }
+          if (walkable(room, nextX, y, p)) {
+            x = nextX;
+          } else {
+            for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
+              if (walkable(room, nextX, y + s, p)) {
+                const ny = Math.sign(s) * Math.abs(stepX) * 0.85;
+                if (walkable(room, x, y + ny, p)) y += ny;
+                if (walkable(room, nextX, y, p)) x = nextX;
+                break;
+              }
             }
           }
         }
-      }
-      if (stepY !== 0) {
-        const nextY = y + stepY;
-        if (walkable(room, x, nextY, p)) {
-          y = nextY;
-        } else {
-          for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
-            if (walkable(room, x + s, nextY, p)) {
-              const nx = Math.sign(s) * Math.abs(stepY) * 0.85;
-              if (walkable(room, x + nx, y, p)) x += nx;
-              if (walkable(room, x, nextY, p)) y = nextY;
-              break;
+        if (stepY !== 0) {
+          const nextY = y + stepY;
+          if (walkable(room, x, nextY, p)) {
+            y = nextY;
+          } else {
+            for (const s of [2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12, 14, -14]) {
+              if (walkable(room, x + s, nextY, p)) {
+                const nx = Math.sign(s) * Math.abs(stepY) * 0.85;
+                if (walkable(room, x + nx, y, p)) x += nx;
+                if (walkable(room, x, nextY, p)) y = nextY;
+                break;
+              }
             }
           }
         }
@@ -800,9 +809,9 @@ export default function start(parent, io) {
       }
     }
 
-    vfx.update(dt, reduced);
+    if (!staticFrame) vfx.update(dt, reduced);
     const night = (1 - Math.cos((clock / 180000) * Math.PI * 2)) / 2;
-    if (!arena && room === 'village' && Math.floor(clock / 4000) !== Math.floor((clock - dt) / 4000)) {
+    if (!staticFrame && !arena && room === 'village' && Math.floor(clock / 4000) !== Math.floor((clock - dt) / 4000)) {
       syncMood(night);
     }
 
@@ -1281,10 +1290,7 @@ export default function start(parent, io) {
     }
 
     canvas.refresh();
-    if (!io.ready) {
-      io.ready = true;
-      io.setReady(true);
-    }
+    needsRender = false;
   }
 
   const monsters = new Map();
@@ -1320,7 +1326,7 @@ export default function start(parent, io) {
     }
     const guardiansImg = getAsset('guardians');
     if (!guardiansImg) {
-      loadAsset('guardians', () => loadAsset('guardians-png'));
+      loadAsset('guardians');
       const pulse = reduced ? 0 : Math.sin(tClock * 0.006) * 3;
       const r = Math.max(12, Math.round(w * 0.28 + pulse));
       c.save();
@@ -1377,18 +1383,26 @@ export default function start(parent, io) {
       create() {
         scene = this;
         setup();
+        preloadAllAssets();
       },
       update: paint,
     },
   });
 
   const observer = new ResizeObserver(() => {
-    if (scene) size();
+    if (scene) {
+      size();
+      needsRender = true;
+    }
   });
   observer.observe(parent);
 
   return () => {
     destroyed = true;
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
     for (const entry of assets.values()) {
       if (entry.timer) clearTimeout(entry.timer);
       if (entry.img) {

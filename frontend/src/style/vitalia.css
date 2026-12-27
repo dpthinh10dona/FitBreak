@@ -128,7 +128,7 @@
   width: 100%;
   min-width: 100%;
   height: 100%;
-  background: url(/vitalia/pixel-worlds.png) var(--col) var(--row) / 201% 304%;
+  background: url(/vitalia/pixel-worlds.webp) var(--col) var(--row) / 201% 304%;
   image-rendering: pixelated;
 }
 .vt .zone1,
@@ -336,7 +336,7 @@
   display: block;
   aspect-ratio: 1;
   image-rendering: pixelated;
-  background: url(/vitalia/pixel-friends.png) var(--x, 0%) var(--y, 15%) / 300% 300% no-repeat;
+  background: url(/vitalia/pixel-friends.webp) var(--x, 0%) var(--y, 15%) / 300% 300% no-repeat;
 }
 .vt-pet {
   width: 100%;
@@ -378,7 +378,7 @@
 }
 .vt-enemy,
 .vt-raid {
-  background-image: url(/vitalia/pixel-guardians.png);
+  background-image: url(/vitalia/pixel-guardians.webp);
   background-size: 300% 200%;
   --y: 0%;
 }
@@ -837,10 +837,10 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 .vt .zone-epilogue:before {
-  background: url(/vitalia/pixel-worlds.png) 100% 100% / 201% 304%;
+  background: url(/vitalia/pixel-worlds.webp) 100% 100% / 201% 304%;
 }
 .vt .zone5:before {
-  background: url(/vitalia/arenas.png) 100% 100% / 200% 300%;
+  background: url(/vitalia/arenas/arena-5.webp) center / cover no-repeat;
 }
 .vt .zone6:before {
   background:

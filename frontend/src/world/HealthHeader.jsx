@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../useLanguage';
-import { actor, interior } from './paint';
+import { actor } from './paint';
+import { PixelIcon } from './PixelIcons';
 import './health.css';
 
 export function Portrait({ kitchen = false, coach = false }) {
@@ -24,8 +24,6 @@ export function Portrait({ kitchen = false, coach = false }) {
   return <canvas aria-hidden="true" ref={ref} width="32" height="42" className="vh-portrait" />;
 }
 
-const ATLAS_CELLS = { guild: [0, 1], food: [3, 0], care: [2, 0] };
-
 export default function HealthHeader({ area, close }) {
   const { t } = useLanguage();
   const kitchen = area === 'food', coach = area === 'tasks' || area === 'training';
@@ -34,20 +32,16 @@ export default function HealthHeader({ area, close }) {
     const room = coach ? 'guild' : kitchen ? 'food' : 'care';
     const ctx = ref.current.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    interior(ctx, room);
+    ctx.fillStyle = '#120b07';
+    ctx.fillRect(0, 0, 480, 300);
     let cancelled = false;
     const img = new Image();
     img.onload = () => {
       if (cancelled || !ref.current || !img.naturalWidth) return;
-      const cell = ATLAS_CELLS[room];
-      const cw = img.naturalWidth / 4;
-      const ch = img.naturalHeight / 2;
-      const pad = 4;
       ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, 480, 300);
-      ctx.drawImage(img, cell[0] * cw + pad, cell[1] * ch + pad, cw - pad * 2, ch - pad * 2, 0, 0, 480, 300);
+      ctx.drawImage(img, 0, 0, 480, 300);
     };
-    img.src = '/vitalia/interiors-atlas.png?v=3';
+    img.src = `/vitalia/rooms/${room}.webp?v=9`;
     return () => {
       cancelled = true;
     };
@@ -68,7 +62,7 @@ export default function HealthHeader({ area, close }) {
         <h2>{titles[area]}</h2>
       </div>
       <button type="button" className="lan-close" onClick={close} aria-label={t('Trở lại game', 'Back to game')}>
-        <ArrowLeft size={18} /><span>{t('Trở lại game', 'Back to game')}</span>
+        <PixelIcon name="arrowLeft" size={16} /><span>{t('Trở lại game', 'Back to game')}</span>
       </button>
     </header>
   );

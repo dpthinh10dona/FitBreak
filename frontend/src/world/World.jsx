@@ -216,6 +216,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     [online, share] = useState(false);
   const [combat, setCombat] = useState(null);
   const [ready, setReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState({ loaded: 0, total: 16, pct: 0 });
   const [fieldRegion, setRegion] = useState(0);
   const [audioState, setAudioState] = useState(() => audio.getState());
   const [spotStep, setSpotStep] = useState(0);
@@ -314,6 +315,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     talk,
     setCombat,
     setReady,
+    setLoadProgress,
     setNear,
     setRoom,
     setRegion,
@@ -1556,7 +1558,34 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
       <div className="lan-stage">
         <div ref={mount} />
       </div>
-      {!ready && <div className="lan-loading" role="status">{t('Đang thắp đèn…', 'Lighting up…')}</div>}
+      {!ready && (
+        <div className="lan-loading" role="status">
+          <div className="lan-loading-card">
+            <span className="lan-loading-crest" aria-hidden="true">
+              <PixelIcon name="lantern" size={28} />
+            </span>
+            <h2 className="lan-loading-title">
+              {t('Đang chuẩn bị Làng Ánh Đèn…', 'Preparing Lantern Village…')}
+            </h2>
+            <div
+              className="lan-loading-bar"
+              role="progressbar"
+              aria-label={t('Tiến độ tải tài nguyên', 'Asset loading progress')}
+              aria-valuenow={loadProgress.pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <i style={{ width: `${loadProgress.pct}%` }} />
+            </div>
+            <p className="lan-loading-count">
+              {loadProgress.loaded}/{loadProgress.total} · {loadProgress.pct}%
+            </p>
+            <p className="lan-loading-caption">
+              {t('Đang tải bản đồ, phòng và nhân vật…', 'Loading maps, rooms and characters…')}
+            </p>
+          </div>
+        </div>
+      )}
       <div className="lan-dock">
         <div
           className="lan-stick"
