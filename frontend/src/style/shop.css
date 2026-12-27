@@ -16,7 +16,6 @@
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   position: sticky;
   top: 90px;
-  backdrop-filter: blur(16px);
   transition: var(--transition-normal);
 }
 

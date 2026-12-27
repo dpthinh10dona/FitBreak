@@ -1,111 +1,211 @@
 /* ==========================================================================
-   PRIVACY CENTER (Quyền riêng tư & Dữ liệu của tôi)
+   PRIVACY CENTER — 16-bit Oak & Antique-Brass Pixel Theme
    ========================================================================== */
 
-.privacy-center-container {
+.privacy-center-container,
+.v-shell .main-content > .privacy-center-container {
   max-width: 920px;
+  width: 100%;
   margin: 0 auto;
-  padding: 20px 16px 40px;
-  font-family: var(--med-font-sans);
-  color: var(--med-navy, #0f172a);
+  padding: 4px 0 40px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  color: #fff3d6;
+}
+
+/* Shared oak & brass stepped panel surface with 4 corner brass pixel rivets */
+.privacy-header,
+.privacy-card,
+.privacy-modal {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 0;
+  border: 3px solid #c99750;
+  color: #fff3d6;
+  background-color: #241812;
+  background-image:
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#ffe08a 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #3c2a1e 0%, #271a13 56%, #1a110c 100%);
+  background-size:
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    5px 5px, 5px 5px, 5px 5px, 5px 5px,
+    100% 100%;
+  background-position:
+    top 7px left 7px, top 7px right 7px, bottom 7px left 7px, bottom 7px right 7px,
+    top 8px left 8px, top 8px right 6px, bottom 6px left 8px, bottom 6px right 6px,
+    0 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 224, 138, 0.22),
+    inset 0 -3px 0 rgba(12, 7, 4, 0.72),
+    inset 0 0 0 3px #140d09,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 6px 0 0 #0a0604;
 }
 
 .privacy-header {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-  padding: 18px 20px;
-  background: var(--med-bg-surface, #ffffff);
-  border: 1px solid var(--med-border-light, #e2e8f0);
-  border-radius: var(--med-radius-lg, 14px);
-  box-shadow: var(--med-shadow-xs);
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 20px 24px;
 }
 
 .privacy-header-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--med-radius-md, 10px);
-  background: var(--med-primary-subtle, #f0f9ff);
-  border: 1px solid var(--med-info-border, #bae6fd);
-  color: var(--med-primary, #0284c7);
+  width: 48px;
+  height: 48px;
+  border-radius: 0;
+  background: #1a110b;
+  border: 2px solid #c99750;
+  color: #ffe08a;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.5),
+    0 2px 0 #120b07;
 }
 
 .privacy-header h2 {
   margin: 0 0 4px 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font: 800 1.25rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a;
+  text-shadow: 0 2px 0 #120b07;
 }
 
 .privacy-header p {
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--med-muted, #64748b);
+  font: 500 0.88rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #cbb48c;
 }
 
-.privacy-alert {
-  padding: 12px 14px;
-  border-radius: var(--med-radius-md, 10px);
-  font-size: 0.875rem;
-  margin-bottom: 16px;
+/* Keep AccountSecurity card flush edge-to-edge with privacy cards */
+.privacy-center-container .account-guard {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 18px 0;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+
+.privacy-center-container .account-guard h3 {
+  text-align: left;
+  color: #ffe08a;
+}
+
+.privacy-center-container .account-guard p {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0;
+}
+
+.privacy-center-container .account-guard small {
+  color: #cbb48c;
+}
+
+.privacy-alert {
+  padding: 12px 16px;
+  border-radius: 0;
+  border: 2px solid #c99750;
+  font: 700 0.88rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.12),
+    0 2px 0 0 #120b07,
+    0 4px 0 0 #0a0604;
 }
 
 .privacy-alert.success {
-  background: var(--med-success-bg, #f0fdf4);
-  border: 1px solid var(--med-success-border, #bbf7d0);
-  color: var(--med-success, #15803d);
+  background: #142f24;
+  border-color: #72d6ad;
+  color: #c8ffe7;
 }
 
 .privacy-alert.error {
-  background: var(--med-danger-bg, #fff1f2);
-  border: 1px solid var(--med-danger-border, #fecdd3);
-  color: var(--med-danger, #be123c);
+  background: #3a1619;
+  border-color: #e87979;
+  color: #ffd8d8;
 }
 
 .privacy-card {
-  background: var(--med-bg-surface, #ffffff);
-  border: 1px solid var(--med-border-light, #e2e8f0);
-  border-radius: var(--med-radius-lg, 14px);
-  padding: 20px;
+  padding: 20px 24px;
   margin-bottom: 18px;
-  box-shadow: var(--med-shadow-xs);
 }
 
 .privacy-card.danger-zone {
-  border-color: var(--med-danger-border, #fecdd3);
-  background: #fffafb;
+  border-color: #cf5e5e;
+  background-color: #2b1514;
+  background-image:
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #3c1e1b 0%, #2a1513 56%, #1d0e0d 100%);
 }
 
 .privacy-card-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  padding-bottom: 12px;
   margin-bottom: 12px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
+}
+
+.privacy-card.danger-zone .privacy-card-header {
+  border-bottom-color: #6b2f2d;
 }
 
 .privacy-card-title {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
+  font: 800 1.04rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a;
+  text-shadow: 0 2px 0 #120b07;
+}
+
+.privacy-card-title.is-warning,
+.privacy-modal h3.is-warning {
+  color: #ffcf6e;
+}
+
+.privacy-card-title.is-danger,
+.privacy-modal h3.is-danger {
+  color: #ff9c9c;
 }
 
 .privacy-card-desc {
-  margin: 0 0 14px 0;
-  font-size: 0.875rem;
-  color: var(--med-slate, #334155);
-  line-height: 1.5;
+  margin: 0 0 16px 0;
+  font: 500 0.88rem/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #e6d4b5;
 }
 
 .privacy-actions-row {
@@ -114,17 +214,44 @@
   gap: 10px;
 }
 
+/* Beveled pixel buttons */
 .privacy-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
   padding: 9px 16px;
-  border-radius: var(--med-radius-md, 10px);
-  font-size: 0.875rem;
-  font-weight: 600;
+  border-radius: 0;
+  border: 2px solid #b88a4e;
+  font: 700 0.86rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
   cursor: pointer;
-  border: 1px solid transparent;
-  transition: var(--med-transition);
+  text-shadow: 0 1px 0 #120b07;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 232, 176, 0.24),
+    inset 0 -3px 0 rgba(12, 7, 4, 0.62),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
+  transition: transform 90ms steps(2), background-color 90ms steps(2), border-color 90ms steps(2), color 90ms steps(2), box-shadow 90ms steps(2);
+}
+
+.privacy-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(18, 11, 7, 0.35),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 2px 0 0 #0b0604;
+}
+
+.privacy-btn:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 3px;
 }
 
 .privacy-btn:disabled {
@@ -133,86 +260,129 @@
 }
 
 .privacy-btn-primary {
-  background: var(--med-primary, #0284c7);
-  color: #ffffff;
+  background: linear-gradient(180deg, #ffe89a 0%, #f0b650 62%, #cf872c 100%);
+  border-color: #fff2bd;
+  color: #2c1708;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(255, 248, 214, 0.68);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 224, 0.58),
+    inset 0 -3px 0 #8f521c,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
 }
 
 .privacy-btn-primary:hover:not(:disabled) {
-  background: var(--med-primary-dark, #0369a1);
+  background: linear-gradient(180deg, #fff1b8 0%, #f7c463 62%, #da9234 100%);
+  color: #1f0e04;
 }
 
 .privacy-btn-secondary {
-  background: #ffffff;
-  border-color: var(--med-border-strong, #cbd5e1);
-  color: var(--med-slate, #334155);
+  background: linear-gradient(180deg, #4b3425 0%, #312117 62%, #21150e 100%);
+  border-color: #b88a4e;
+  color: #fff2d1;
 }
 
 .privacy-btn-secondary:hover:not(:disabled) {
-  background: var(--med-bg-canvas, #f0f7fc);
+  background: linear-gradient(180deg, #634430 0%, #422c1f 62%, #2d1d14 100%);
+  border-color: #ffe08a;
+  color: #fffaf0;
 }
 
 .privacy-btn-warning {
-  background: var(--med-warning-bg, #fffbeb);
-  border-color: var(--med-warning-border, #fde68a);
-  color: var(--med-warning, #b45309);
+  background: linear-gradient(180deg, #8a541d 0%, #663c14 62%, #47280d 100%);
+  border-color: #f0b650;
+  color: #ffe8a3;
+}
+
+.privacy-btn-warning:hover:not(:disabled) {
+  background: linear-gradient(180deg, #a66624 0%, #7d4a18 62%, #593310 100%);
+  border-color: #ffe08a;
+  color: #fff7d6;
 }
 
 .privacy-btn-danger {
-  background: var(--med-danger, #be123c);
-  color: #ffffff;
+  background: linear-gradient(180deg, #a8333b 0%, #802128 62%, #5c151b 100%);
+  border-color: #ef8a8a;
+  color: #fff1f1;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 210, 210, 0.25),
+    inset 0 -3px 0 #3a0b0e,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
 }
 
 .privacy-btn-danger:hover:not(:disabled) {
-  background: #9f1239;
+  background: linear-gradient(180deg, #c23e47 0%, #992730 62%, #6e1820 100%);
+  border-color: #ffb8b8;
+  color: #ffffff;
 }
 
+/* Recessed summary grid */
 .privacy-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .privacy-summary-item {
-  padding: 12px;
-  border-radius: var(--med-radius-md, 10px);
-  background: var(--med-bg-canvas, #f0f7fc);
-  border: 1px solid var(--med-border-light, #e2e8f0);
+  padding: 12px 14px;
+  border-radius: 0;
+  background: #1a110b;
+  border: 2px solid #5a3e28;
+  box-shadow:
+    inset 0 2px 0 rgba(0, 0, 0, 0.52),
+    0 2px 0 #120b07;
 }
 
 .privacy-summary-label {
-  font-size: 0.75rem;
-  color: var(--med-muted, #64748b);
-  margin-bottom: 4px;
+  font: 700 0.72rem/1.25 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #cbb48c;
+  margin-bottom: 5px;
 }
 
 .privacy-summary-value {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--med-navy, #0f172a);
+  font: 800 1.05rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a;
+  overflow-wrap: anywhere;
 }
 
+.privacy-summary-email {
+  font-size: 0.88rem;
+  color: #fff3d6;
+}
+
+/* Recessed JSON viewer */
 .privacy-json-viewer {
-  margin-top: 14px;
-  background: #0f172a;
-  color: #e2e8f0;
+  margin: 16px 0 0 0;
+  background: #120b07;
+  color: #9de8c7;
+  border: 2px solid #5a3e28;
+  border-radius: 0;
   padding: 14px;
-  border-radius: var(--med-radius-md, 10px);
-  font-family: var(--med-font-mono);
-  font-size: 0.78rem;
+  font: 500 0.78rem/1.5 ui-monospace, 'Cascadia Mono', Consolas, monospace;
   max-height: 360px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.65);
 }
 
-/* Danger Modal */
+/* Confirmation Modals (crisp dark scrim, zero GPU blur) */
 .privacy-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(4px);
+  background: #0b0705cc;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,43 +390,93 @@
 }
 
 .privacy-modal {
-  background: #ffffff;
-  border-radius: var(--med-radius-lg, 14px);
-  max-width: 460px;
+  max-width: 470px;
   width: 100%;
-  padding: 22px;
-  box-shadow: var(--med-shadow-lg);
-  border: 1px solid var(--med-border-light, #e2e8f0);
+  padding: 24px;
+}
+
+.privacy-modal.is-danger {
+  border-color: #cf5e5e;
+  background-color: #2b1514;
+  background-image:
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#ff9b9b 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(#120b07 0 0),
+    linear-gradient(180deg, #3c1e1b 0%, #2a1513 56%, #1d0e0d 100%);
 }
 
 .privacy-modal h3 {
-  margin: 0 0 10px 0;
-  font-size: 1.1rem;
-  color: var(--med-danger, #be123c);
+  margin: 0 0 12px 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #5a3e28;
+  box-shadow: 0 2px 0 #120b07;
+  font: 800 1.08rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: #ffe08a;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  text-shadow: 0 2px 0 #120b07;
+}
+
+.privacy-modal.is-danger h3 {
+  border-bottom-color: #6b2f2d;
 }
 
 .privacy-modal p {
-  font-size: 0.875rem;
-  color: var(--med-slate, #334155);
-  line-height: 1.5;
-  margin: 0 0 14px 0;
+  font: 500 0.88rem/1.55 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #e6d4b5;
+  margin: 0 0 12px 0;
 }
 
 .privacy-modal-input {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 1px solid var(--med-border-strong, #cbd5e1);
-  border-radius: var(--med-radius-md, 10px);
-  font-size: 0.95rem;
-  margin-bottom: 16px;
+  border-radius: 0;
+  border: 2px solid #7d5c38;
+  background: #140d09;
+  color: #fff3d6;
+  font: 700 0.95rem/1.3 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  margin-bottom: 18px;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.privacy-modal-input::placeholder {
+  color: #9e8662;
+}
+
+.privacy-modal-input:focus {
+  outline: none;
+  border-color: #ffe08a;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 224, 138, 0.25);
 }
 
 .privacy-modal-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .privacy-header,
+  .privacy-card,
+  .privacy-center-container .account-guard {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .privacy-btn {
+    transition: none;
+  }
+}
+
+.vt-still .privacy-btn {
+  transition: none;
 }

@@ -1,17 +1,8 @@
 import { apiFetch, clearSession } from '../apiFetch';
 import React, { useState } from 'react';
-import {
-  ShieldCheck,
-  Download,
-  Eye,
-  Code2,
-  Trash2,
-  AlertTriangle,
-  CheckCircle2,
-  XCircle,
-} from 'lucide-react';
 import { API_BASE_URL } from '../config';
 import { useLanguage } from '../useLanguage.js';
+import { PixelIcon } from '../world/PixelIcons';
 import '../style/privacyCenter.css';
 import AccountSecurity from './AccountSecurity';
 
@@ -152,7 +143,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
     <div className="privacy-center-container">
       <div className="privacy-header">
         <div className="privacy-header-icon">
-          <ShieldCheck size={24} />
+          <PixelIcon name="shield" size={24} />
         </div>
         <div>
           <h2>{t('Quyền riêng tư & Dữ liệu của tôi', 'Privacy & My Data')}</h2>
@@ -167,11 +158,11 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
 
       <AccountSecurity onLogout={onAccountDeleted} />
       {statusMessage && (
-        <div className={`privacy-alert ${statusMessage.type}`}>
+        <div className={`privacy-alert ${statusMessage.type}`} role="status">
           {statusMessage.type === 'success' ? (
-            <CheckCircle2 size={18} />
+            <PixelIcon name="check" size={18} />
           ) : (
-            <XCircle size={18} />
+            <PixelIcon name="cross" size={18} />
           )}
           <span>{t(statusMessage.text)}</span>
         </div>
@@ -181,7 +172,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       <section className="privacy-card">
         <div className="privacy-card-header">
           <h3 className="privacy-card-title">
-            <Eye size={18} />
+            <PixelIcon name="eye" size={18} />
             {t('1. Xem & Tải xuống dữ liệu (Export JSON)', '1. View & Download Data (Export JSON)')}
           </h3>
           {exportData && (
@@ -193,7 +184,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
                   setViewMode((m) => (m === 'table' ? 'json' : 'table'))
                 }
               >
-                <Code2 size={15} />
+                <PixelIcon name="scroll" size={15} />
                 {viewMode === 'table' ? t('Xem JSON thô', 'View raw JSON') : t('Xem bảng tóm tắt', 'View summary')}
               </button>
               <button
@@ -201,7 +192,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
                 className="privacy-btn privacy-btn-primary"
                 onClick={handleDownloadJson}
               >
-                <Download size={15} />
+                <PixelIcon name="chest" size={15} />
                 {t('Tải xuống tệp .JSON', 'Download .JSON file')}
               </button>
             </div>
@@ -221,7 +212,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
           onClick={handleFetchExport}
           disabled={loadingExport}
         >
-          <Eye size={15} />
+          <PixelIcon name="eye" size={15} />
           {loadingExport ? t('Đang tải dữ liệu...', 'Loading data...') : t('Xem dữ liệu của tôi', 'View my data')}
         </button>
 
@@ -229,7 +220,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
           <div className="privacy-summary-grid">
             <div className="privacy-summary-item">
               <div className="privacy-summary-label">{t('Email tài khoản', 'Account Email')}</div>
-              <div className="privacy-summary-value" style={{ fontSize: '0.9rem' }}>
+              <div className="privacy-summary-value privacy-summary-email">
                 {exportData.email || '—'}
               </div>
             </div>
@@ -270,8 +261,8 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       {/* 2. Xóa dữ liệu sức khỏe */}
       <section className="privacy-card">
         <div className="privacy-card-header">
-          <h3 className="privacy-card-title">
-            <Trash2 size={18} />
+          <h3 className="privacy-card-title is-warning">
+            <PixelIcon name="cross" size={18} />
             {t('2. Xóa dữ liệu sức khỏe (Clear Health Logs)', '2. Clear Health Logs')}
           </h3>
         </div>
@@ -287,7 +278,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
           onClick={() => setShowClearModal(true)}
           disabled={loadingClear}
         >
-          <Trash2 size={15} />
+          <PixelIcon name="cross" size={15} />
           {t('Xóa dữ liệu sức khỏe', 'Clear health logs')}
         </button>
       </section>
@@ -295,8 +286,8 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       {/* 3. Xóa vĩnh viễn tài khoản */}
       <section className="privacy-card danger-zone">
         <div className="privacy-card-header">
-          <h3 className="privacy-card-title" style={{ color: 'var(--med-danger, #be123c)' }}>
-            <AlertTriangle size={18} />
+          <h3 className="privacy-card-title is-danger">
+            <PixelIcon name="flame" size={18} />
             {t('3. Xóa vĩnh viễn tài khoản & toàn bộ dữ liệu', '3. Permanently Delete Account & All Data')}
           </h3>
         </div>
@@ -314,7 +305,7 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
             setShowDeleteModal(true);
           }}
         >
-          <AlertTriangle size={15} />
+          <PixelIcon name="flame" size={15} />
           {t('Xóa vĩnh viễn tài khoản', 'Delete account permanently')}
         </button>
       </section>
@@ -322,9 +313,9 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       {/* Modal xác nhận xóa dữ liệu sức khỏe */}
       {showClearModal && (
         <div className="privacy-modal-overlay" role="dialog" aria-modal="true">
-          <div className="privacy-modal">
-            <h3 style={{ color: 'var(--med-warning, #b45309)' }}>
-              <AlertTriangle size={20} />
+          <div className="privacy-modal is-warning">
+            <h3 className="is-warning">
+              <PixelIcon name="help" size={20} />
               {t('Xác nhận xóa nhật ký sức khỏe', 'Confirm Clear Health Logs')}
             </h3>
             <p>
@@ -358,9 +349,9 @@ const PrivacyCenter = ({ onAccountDeleted, onHealthDataCleared }) => {
       {/* Danger Modal xóa vĩnh viễn tài khoản */}
       {showDeleteModal && (
         <div className="privacy-modal-overlay" role="dialog" aria-modal="true">
-          <div className="privacy-modal">
-            <h3>
-              <AlertTriangle size={20} />
+          <div className="privacy-modal is-danger">
+            <h3 className="is-danger">
+              <PixelIcon name="flame" size={20} />
               {t('Cảnh báo: Xóa vĩnh viễn tài khoản', 'Warning: Permanent Account Deletion')}
             </h3>
             <p>

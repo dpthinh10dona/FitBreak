@@ -186,32 +186,42 @@ export function createVfx() {
     bossKnock *= Math.pow(0.05, dt * 3.5);
     if (bossKnock < 0.1) bossKnock = 0;
 
-    particles = particles.filter((p) => {
-      p.life += dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vy += (p.g || 0) * dt;
-      return p.life < p.max;
-    });
-    floats = floats.filter((f) => {
-      f.life += dt;
-      f.x += f.vx * dt;
-      f.y += f.vy * dt;
-      f.vy += 90 * dt;
-      return f.life < f.max;
-    });
-    afterimages = afterimages.filter((a) => {
-      a.life += dt;
-      return a.life < a.max;
-    });
-    slashes = slashes.filter((s) => {
-      s.life += dt;
-      return s.life < s.max;
-    });
-    rings = rings.filter((r) => {
-      r.life += dt;
-      return r.life < r.max;
-    });
+    if (particles.length) {
+      particles = particles.filter((p) => {
+        p.life += dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += (p.g || 0) * dt;
+        return p.life < p.max;
+      });
+    }
+    if (floats.length) {
+      floats = floats.filter((f) => {
+        f.life += dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.vy += 90 * dt;
+        return f.life < f.max;
+      });
+    }
+    if (afterimages.length) {
+      afterimages = afterimages.filter((a) => {
+        a.life += dt;
+        return a.life < a.max;
+      });
+    }
+    if (slashes.length) {
+      slashes = slashes.filter((s) => {
+        s.life += dt;
+        return s.life < s.max;
+      });
+    }
+    if (rings.length) {
+      rings = rings.filter((r) => {
+        r.life += dt;
+        return r.life < r.max;
+      });
+    }
     if (reduced) {
       shakeTime = 0;
       shakeMag = 0;

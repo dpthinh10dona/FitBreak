@@ -98,6 +98,9 @@ export default function start(parent, io) {
     acc = 0,
     region = 0,
     paused = false,
+    lastPaused = false,
+    modalOpen = false,
+    lastModalCheck = -Infinity,
     clock = 0,
     submitted = false;
   const keys = io.keys;
@@ -110,42 +113,61 @@ export default function start(parent, io) {
   let destroyed = false;
   const assets = new Map();
 
+  const PNG_FALLBACKS = {
+    village: 'village-png',
+    guardians: 'guardians-png',
+    friends: 'friends-png',
+  };
+
   const assetUrl = (key, query = '') => {
     const q = query ? '?' + query : '';
     if (key.startsWith('room:')) return '/vitalia/rooms/' + key.slice(5) + '.webp' + q;
     if (key.startsWith('arena:')) return '/vitalia/arenas/arena-' + key.slice(6) + '.webp' + q;
-    if (key === 'village') return '/vitalia/village.png' + q;
+    if (key === 'village') return '/vitalia/village.webp' + q;
+    if (key === 'village-png') return '/vitalia/village.png' + q;
+    if (key === 'guardians') return '/vitalia/pixel-guardians.webp' + q;
+    if (key === 'guardians-png') return '/vitalia/pixel-guardians.png' + q;
+    if (key === 'friends') return '/vitalia/pixel-friends.webp' + q;
+    if (key === 'friends-png') return '/vitalia/pixel-friends.png' + q;
     if (key === 'arenas') return '/vitalia/arenas.png' + q;
     if (key === 'interiors') return '/vitalia/interiors-atlas.png' + q;
     return '/vitalia/pixel-' + key + '.png' + q;
   };
 
-  function hasAsset(key) {
+  function isReady(key) {
     const entry = assets.get(key);
     return Boolean(entry && entry.status === 'ready' && entry.img?.naturalWidth);
   }
 
+  function hasAsset(key) {
+    const fb = PNG_FALLBACKS[key];
+    return isReady(key) || (fb ? isReady(fb) : false);
+  }
+
   function getAsset(key) {
-    return hasAsset(key) ? assets.get(key).img : null;
+    if (isReady(key)) return assets.get(key).img;
+    const fb = PNG_FALLBACKS[key];
+    return fb && isReady(fb) ? assets.get(fb).img : null;
   }
 
   function onAssetReady(key) {
     if (destroyed || !scene?.sys?.isActive() || !bg) return;
-    if (key === 'guardians') {
+    const baseKey = key.endsWith('-png') ? key.slice(0, -4) : key;
+    if (baseKey === 'guardians') {
       monsters.clear();
       return;
     }
-    if (key === 'friends') {
+    if (baseKey === 'friends') {
       petSprites.clear();
       return;
     }
-    if (key === 'village' && room === 'village') setup();
-    else if (key.startsWith('arena:')) {
-      const idx = Number(key.slice(6));
+    if (baseKey === 'village' && room === 'village') setup();
+    else if (baseKey.startsWith('arena:')) {
+      const idx = Number(baseKey.slice(6));
       if ((room === 'field' && region === idx) || (room === 'garden' && idx === 5)) setup();
-    } else if (key === 'arenas' && (room === 'field' || room === 'garden')) setup();
-    else if (key === 'room:' + room) setup();
-    else if (key === 'interiors' && INTERIOR_CELLS[room] && !hasAsset('room:' + room)) setup();
+    } else if (baseKey === 'arenas' && (room === 'field' || room === 'garden')) setup();
+    else if (baseKey === 'room:' + room) setup();
+    else if (baseKey === 'interiors' && INTERIOR_CELLS[room] && !hasAsset('room:' + room)) setup();
   }
 
   function loadAsset(key, onFailFallback) {
@@ -198,22 +220,22 @@ export default function start(parent, io) {
       onAssetReady(key);
     };
     img.onerror = handleError;
-    img.src = assetUrl(key, attempt > 0 ? `v=6&r=${attempt}&t=${Date.now()}` : 'v=6');
+    img.src = assetUrl(key, attempt > 0 ? `v=7&r=${attempt}&t=${Date.now()}` : 'v=7');
   }
 
   function requestRoomAssets(roomName, curRegion) {
     if (roomName === 'village') {
-      loadAsset('village');
+      loadAsset('village', () => loadAsset('village-png'));
     } else if (roomName === 'field') {
       if (curRegion <= 5) loadAsset('arena:' + curRegion, () => loadAsset('arenas'));
       else loadAsset('arenas');
-      if (curRegion < 5) loadAsset('guardians');
+      if (curRegion < 5) loadAsset('guardians', () => loadAsset('guardians-png'));
     } else if (roomName === 'garden') {
       loadAsset('arena:5', () => loadAsset('arenas'));
     } else if (INTERIOR_CELLS[roomName]) {
       loadAsset('room:' + roomName, () => loadAsset('interiors'));
     }
-    loadAsset('friends');
+    loadAsset('friends', () => loadAsset('friends-png'));
   }
 
   io.retryAssets = () => {
@@ -354,20 +376,54 @@ export default function start(parent, io) {
   labels.className = 'lan-labels';
   parent.append(labels);
   const markers = [];
+  let lastLabelsOpacity = '';
+  let lastPosX = NaN;
+  let lastPosY = NaN;
+  let lastPosRoom = '';
+  let lastHeroNode = null;
+  let lastHeroOpacity = '';
+  let lastHeroPointerEvents = null;
+  let lastHeroWidth = '';
+  let lastHeroLeft = '';
+  let lastHeroTop = '';
+  let lastHeroTransform = '';
   function marker(index, name, u, v, text, hot, left, top) {
     if (!markers[index]) {
       const el = document.createElement('span');
+      el._x = '';
+      el._y = '';
+      el._hot = false;
+      el._hidden = false;
+      el._text = '';
       markers.push(el);
       labels.append(el);
     }
     const el = markers[index];
-    if (el.textContent !== text) el.textContent = text;
-    el.hidden = false;
-    el.classList.toggle('hot', hot);
+    if (el._text !== text) {
+      el._text = text;
+      el.textContent = text;
+    }
+    if (el._hidden) {
+      el._hidden = false;
+      el.hidden = false;
+    }
+    const isHot = Boolean(hot);
+    if (el._hot !== isHot) {
+      el._hot = isHot;
+      el.classList.toggle('hot', isHot);
+    }
     if (name === 'exit' && y > 239) u -= 44;
     const anchorY = v + (name === 'home' ? -1 : 8);
-    el.style.setProperty('--marker-x', ((u - left) * 100) / viewW + 'cqw');
-    el.style.setProperty('--marker-y', ((anchorY - top) * 100) / viewH + 'cqh');
+    const mx = Math.round((((u - left) * 100) / viewW) * 100) / 100 + 'cqw';
+    const my = Math.round((((anchorY - top) * 100) / viewH) * 100) / 100 + 'cqh';
+    if (el._x !== mx) {
+      el._x = mx;
+      el.style.setProperty('--marker-x', mx);
+    }
+    if (el._y !== my) {
+      el._y = my;
+      el.style.setProperty('--marker-y', my);
+    }
   }
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -547,11 +603,12 @@ export default function start(parent, io) {
     const { game, names, t } = io,
       p = game.player,
       b = p.battle;
-    const frozen =
-      io.paused ||
-      (io.busy && io.fight) ||
-      document.hidden ||
-      document.querySelector('dialog[open],[aria-modal="true"]');
+    if (time - lastModalCheck > 150 || lastPaused !== paused) {
+      lastModalCheck = time;
+      lastPaused = paused;
+      modalOpen = Boolean(document.querySelector('dialog[open],[aria-modal="true"]'));
+    }
+    const frozen = io.paused || (io.busy && io.fight) || document.hidden || modalOpen;
     if (frozen) {
       keys.clear();
       io.axis = null;
@@ -1172,22 +1229,74 @@ export default function start(parent, io) {
 
     c.restore();
 
-    for (let i = count; i < markers.length; i++) markers[i].hidden = true;
-    labels.style.opacity = 1 - Math.max(0, fade) / 250;
+    for (let i = count; i < markers.length; i++) {
+      const el = markers[i];
+      if (!el._hidden) {
+        el._hidden = true;
+        el.hidden = true;
+      }
+    }
+    const nextOpacity = String(1 - Math.max(0, fade) / 250);
+    if (lastLabelsOpacity !== nextOpacity) {
+      lastLabelsOpacity = nextOpacity;
+      labels.style.opacity = nextOpacity;
+    }
 
-    io.position = { x: Math.round(x), y: Math.round(y), room: room === 'field' ? 'field' + region : room };
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    const posRoom = room === 'field' ? 'field' + region : room;
+    if (lastPosX !== rx || lastPosY !== ry || lastPosRoom !== posRoom) {
+      lastPosX = rx;
+      lastPosY = ry;
+      lastPosRoom = posRoom;
+      io.position = { x: rx, y: ry, room: posRoom };
+    }
     if (io.hero) {
-      io.hero.style.opacity = String(1 - Math.max(0, fade) / 250);
-      io.hero.style.pointerEvents = io.equipped ? '' : 'none';
-      io.hero.style.width = (46 * actorScale * 100) / viewW + '%';
-      io.hero.style.left = ((x - left) * 100) / viewW + '%';
-      io.hero.style.top = ((y - top) * 100) / viewH + '%';
-      io.hero.style.transform =
-        'translate(-50%,-100%) scaleX(' +
-        -facing +
-        ') translateY(' +
-        (moving ? Math.sin(clock * 0.025) * 3 : 0) +
-        'px)';
+      if (lastHeroNode !== io.hero) {
+        lastHeroNode = io.hero;
+        lastHeroOpacity = '';
+        lastHeroPointerEvents = null;
+        lastHeroWidth = '';
+        lastHeroLeft = '';
+        lastHeroTop = '';
+        lastHeroTransform = '';
+      }
+      if (lastHeroOpacity !== nextOpacity) {
+        lastHeroOpacity = nextOpacity;
+        io.hero.style.opacity = nextOpacity;
+      }
+      const nextPointerEvents = io.equipped ? '' : 'none';
+      if (lastHeroPointerEvents !== nextPointerEvents) {
+        lastHeroPointerEvents = nextPointerEvents;
+        io.hero.style.pointerEvents = nextPointerEvents;
+      }
+      if (io.equipped) {
+        const hw = Math.round(((46 * actorScale * 100) / viewW) * 100) / 100 + '%';
+        const hl = Math.round((((x - left) * 100) / viewW) * 100) / 100 + '%';
+        const ht = Math.round((((y - top) * 100) / viewH) * 100) / 100 + '%';
+        const htr =
+          'translate(-50%,-100%) scaleX(' +
+          -facing +
+          ') translateY(' +
+          (moving ? Math.sin(clock * 0.025) * 3 : 0) +
+          'px)';
+        if (lastHeroWidth !== hw) {
+          lastHeroWidth = hw;
+          io.hero.style.width = hw;
+        }
+        if (lastHeroLeft !== hl) {
+          lastHeroLeft = hl;
+          io.hero.style.left = hl;
+        }
+        if (lastHeroTop !== ht) {
+          lastHeroTop = ht;
+          io.hero.style.top = ht;
+        }
+        if (lastHeroTransform !== htr) {
+          lastHeroTransform = htr;
+          io.hero.style.transform = htr;
+        }
+      }
     }
 
     canvas.refresh();
@@ -1230,7 +1339,7 @@ export default function start(parent, io) {
     }
     const guardiansImg = getAsset('guardians');
     if (!guardiansImg) {
-      loadAsset('guardians');
+      loadAsset('guardians', () => loadAsset('guardians-png'));
       const pulse = reduced ? 0 : Math.sin(tClock * 0.006) * 3;
       const r = Math.max(12, Math.round(w * 0.28 + pulse));
       c.save();

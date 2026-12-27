@@ -212,7 +212,7 @@ export default function AuthGate({ onReady, notice }) {
   return (
     <main className="gate">
       <div className="gate-backdrop" aria-hidden="true">
-        <img className="gate-bg-img" src="/vitalia/village.png" alt="" />
+        <img className="gate-bg-img" src="/vitalia/village.webp" alt="" />
         <div className="gate-twilight" />
         <div className="gate-stars" />
         <div className="gate-motes">

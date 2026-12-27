@@ -1132,8 +1132,7 @@ body:has(.lan) { overflow: hidden; }
 
 /* RPG Dialogs & Vitalia Menu Window */
 .lan-shade {
-  background: rgba(10, 6, 4, 0.66);
-  backdrop-filter: blur(2px);
+  background: rgba(11, 7, 5, 0.8);
 }
 .lan-dialog {
   width: min(560px, 95vw);

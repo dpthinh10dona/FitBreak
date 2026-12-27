@@ -445,8 +445,12 @@ export function wilderness(c, n) {
     glow(c, x + 8, 50, 24);
   }
 }
+const shiftHexCache = new Map();
 function shiftHex(hex, amt) {
   if (!hex || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) return hex || '#888888';
+  const key = `${hex}:${amt}`;
+  const cached = shiftHexCache.get(key);
+  if (cached !== undefined) return cached;
   const full =
     hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
   const n = parseInt(full.slice(1), 16);
@@ -454,7 +458,9 @@ function shiftHex(hex, amt) {
   const r = clamp(((n >> 16) & 255) + amt);
   const g = clamp(((n >> 8) & 255) + amt);
   const b = clamp((n & 255) + amt);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+  const out = `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+  shiftHexCache.set(key, out);
+  return out;
 }
 
 // Crisp 2x sub-pixel 16-bit JRPG sprite renderer.
@@ -1173,47 +1179,62 @@ export function villageEvolution(c, p, clock = 0, skipCub = false) {
 }
 
 
-// Draw the tree and garden once per change in the player's milestones.
+// Cache the procedural Life Tree sprite keyed by milestone state.
+const lifeTreeCache = new Map();
 export function lifeTree(c, x, y, blooms, mature) {
-  const rand = random(711);
-  const r = mature ? 32 : 20 + Math.min(9, blooms);
-  rect(c,x-16,y-2,32,4,'#152a3680');
-  rect(c,x-6,y-31,12,31,'#41263a');
-  rect(c,x-4,y-29,6,28,'#ac6037');
-  for (const side of [-1,1]) {
-    for(let i=0;i<7;i++) {
-      rect(c,x-2+side*i*2,y-12-i*2,5,5,'#663447');
-      rect(c,x-2+side*i*2,y-6+i,5,3,'#855333');
-    }
-  }
-  // Layer small leaf clusters from shadow to sunlit tips on the village pixel grid.
-  const palette = ['#102f39','#154843','#1b6754','#2c8651','#4ea946','#89cb44','#c8df59'];
-  for (const [dx,dy,scale] of [[-.58,-24,.64],[.58,-25,.63],[0,-30,.84],[-.22,-39,.68],[.18,-44,.52]]) {
-    const u=x+r*dx, v=y+dy, size=r*scale;
-    for(let layer=0;layer<3;layer++) {
-      for(let j=0;j<65;j++){
-        const a=rand()*Math.PI*2, d=Math.sqrt(rand())*size;
-        const cx=Math.round(u+Math.cos(a)*d), cy=Math.round(v+Math.sin(a)*d*.68-layer*2);
-        const light=Math.min(5,Math.max(0,Math.floor(layer+1.35-(cy-v)/size*2.7-(cx-u)/size+rand())));
-        rect(c,cx-3,cy-1,7,4,palette[Math.max(0,light-1)]);
-        rect(c,cx-2,cy-2,5,4,palette[light]);
-        rect(c,cx-2,cy-2,2,1,palette[light+1]);
+  const key = `${blooms}:${mature ? 1 : 0}`;
+  let entry = lifeTreeCache.get(key);
+  if (!entry) {
+    const r = mature ? 32 : 20 + Math.min(9, blooms);
+    // Generous bounds so shadow, roots, trunk, 5 leaf clusters, side lanterns + glow, and flowers never clip.
+    const ax = Math.ceil(r * 1.25) + 8;
+    const ay = Math.ceil(48 + r * 0.5) + 4;
+    const sprite = document.createElement('canvas');
+    sprite.width = ax * 2;
+    sprite.height = ay + 8;
+    const ctx = sprite.getContext('2d');
+    const rand = random(711);
+    rect(ctx,ax-16,ay-2,32,4,'#152a3680');
+    rect(ctx,ax-6,ay-31,12,31,'#41263a');
+    rect(ctx,ax-4,ay-29,6,28,'#ac6037');
+    for (const side of [-1,1]) {
+      for(let i=0;i<7;i++) {
+        rect(ctx,ax-2+side*i*2,ay-12-i*2,5,5,'#663447');
+        rect(ctx,ax-2+side*i*2,ay-6+i,5,3,'#855333');
       }
     }
+    // Layer small leaf clusters from shadow to sunlit tips on the village pixel grid.
+    const palette = ['#102f39','#154843','#1b6754','#2c8651','#4ea946','#89cb44','#c8df59'];
+    for (const [dx,dy,scale] of [[-.58,-24,.64],[.58,-25,.63],[0,-30,.84],[-.22,-39,.68],[.18,-44,.52]]) {
+      const u=ax+r*dx, v=ay+dy, size=r*scale;
+      for(let layer=0;layer<3;layer++) {
+        for(let j=0;j<65;j++){
+          const a=rand()*Math.PI*2, d=Math.sqrt(rand())*size;
+          const cx=Math.round(u+Math.cos(a)*d), cy=Math.round(v+Math.sin(a)*d*.68-layer*2);
+          const light=Math.min(5,Math.max(0,Math.floor(layer+1.35-(cy-v)/size*2.7-(cx-u)/size+rand())));
+          rect(ctx,cx-3,cy-1,7,4,palette[Math.max(0,light-1)]);
+          rect(ctx,cx-2,cy-2,5,4,palette[light]);
+          rect(ctx,cx-2,cy-2,2,1,palette[light+1]);
+        }
+      }
+    }
+    for(const sign of [-1,1]) {
+      const u=ax+sign*15;
+      rect(ctx,u,ay-20,1,10,'#59343a');
+      rect(ctx,u-2,ay-14,5,6,'#bc5b32');
+      rect(ctx,u-1,ay-13,3,4,'#fff2a2');
+      glow(ctx,u,ay-11,10);
+    }
+    for(let i=0;i<Math.min(20,blooms);i++){
+      const u=ax+(rand()-.5)*r*1.8, v=ay-23-rand()*22;
+      rect(ctx,u-3,v-1,7,3,'#ff8f99');
+      rect(ctx,u-1,v-3,3,7,'#ffccd0');
+      rect(ctx,u-1,v-1,3,3,gold);
+    }
+    entry = { sprite, ax, ay };
+    lifeTreeCache.set(key, entry);
   }
-  for(const sign of [-1,1]) {
-    const u=x+sign*15;
-    rect(c,u,y-20,1,10,'#59343a');
-    rect(c,u-2,y-14,5,6,'#bc5b32');
-    rect(c,u-1,y-13,3,4,'#fff2a2');
-    glow(c,u,y-11,10);
-  }
-  for(let i=0;i<Math.min(20,blooms);i++){
-    const u=x+(rand()-.5)*r*1.8, v=y-23-rand()*22;
-    rect(c,u-3,v-1,7,3,'#ff8f99');
-    rect(c,u-1,v-3,3,7,'#ffccd0');
-    rect(c,u-1,v-1,3,3,gold);
-  }
+  c.drawImage(entry.sprite, Math.round(x - entry.ax), Math.round(y - entry.ay));
 }
 export function wellnessScene(c, room, p, skipTree = false) {
   const isGarden = room === 'garden' || room === 'gardenOverlay';

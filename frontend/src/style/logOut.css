@@ -1,36 +1,74 @@
-.log-out-btn {
+.log-out-btn,
+.v-link button.log-out-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.25);
-  color: #fda4af;
-  padding: 7px 14px;
-  border-radius: var(--radius-full);
-  font-size: 0.85rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 0;
+  border: 2px solid #d96b63;
+  background: linear-gradient(180deg, #6e2829 0%, #4d1b1d 62%, #331113 100%);
+  color: #ffe3e0;
+  font: 700 0.85rem/1.2 ui-monospace, 'Cascadia Mono', Consolas, system-ui, sans-serif;
+  text-shadow: 0 2px 0 #120b07;
   cursor: pointer;
-  transition: var(--transition-fast);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 200, 196, 0.22),
+    inset 0 -3px 0 #21090a,
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 4px 0 0 #0b0604;
+  transition: transform 90ms steps(2), background 90ms steps(2), border-color 90ms steps(2), color 90ms steps(2), box-shadow 90ms steps(2);
 }
 
-.log-out-btn:hover:not(:disabled) {
-  background: rgba(244, 63, 94, 0.2);
-  border-color: rgba(244, 63, 94, 0.5);
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 0 12px rgba(244, 63, 94, 0.25);
+.log-out-btn:hover:not(:disabled),
+.v-link button.log-out-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #8c3234 0%, #662326 62%, #471619 100%);
+  border-color: #ffb0a8;
+  color: #fff6f5;
 }
 
-.log-out-btn:active:not(:disabled) {
-  transform: translateY(0);
+.log-out-btn:active:not(:disabled),
+.v-link button.log-out-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(18, 11, 7, 0.35),
+    0 -2px 0 0 #120b07,
+    0 2px 0 0 #120b07,
+    -2px 0 0 0 #120b07,
+    2px 0 0 0 #120b07,
+    0 2px 0 0 #0b0604;
 }
 
-.log-out-btn:disabled {
+.log-out-btn:focus-visible,
+.v-link button.log-out-btn:focus-visible {
+  outline: 2px solid #ffe08a;
+  outline-offset: 3px;
+}
+
+.log-out-btn:disabled,
+.v-link button.log-out-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 .log-out-icon {
-  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
   line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-out-btn,
+  .v-link button.log-out-btn {
+    transition: none;
+  }
+}
+
+.vt-still .log-out-btn,
+.vt-still .v-link button.log-out-btn {
+  transition: none;
 }

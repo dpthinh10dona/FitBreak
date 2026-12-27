@@ -187,36 +187,113 @@ function lerpHex(a, b, t) {
 }
 
 export function createLighting() {
+  const SPRITE_SIZE = 128;
+  const SPRITE_HALF = SPRITE_SIZE / 2;
   const lightCanvas = document.createElement('canvas');
   const lightCtx = lightCanvas.getContext('2d');
+  const warmCache = new Map();
+  const vignetteCache = new Map();
+  const beamCache = new Map();
+  let punchSprite = null;
 
   function ensureSize(w, h) {
-    if (lightCanvas.width !== w || lightCanvas.height !== h) {
-      lightCanvas.width = w;
-      lightCanvas.height = h;
+    const lw = Math.max(1, Math.ceil(w / 2));
+    const lh = Math.max(1, Math.ceil(h / 2));
+    if (lightCanvas.width !== lw || lightCanvas.height !== lh) {
+      lightCanvas.width = lw;
+      lightCanvas.height = lh;
     }
+    return [lw, lh];
+  }
+
+  function getPunchSprite() {
+    if (!punchSprite) {
+      punchSprite = document.createElement('canvas');
+      punchSprite.width = SPRITE_SIZE;
+      punchSprite.height = SPRITE_SIZE;
+      const ctx = punchSprite.getContext('2d');
+      const grad = ctx.createRadialGradient(SPRITE_HALF, SPRITE_HALF, 0, SPRITE_HALF, SPRITE_HALF, SPRITE_HALF);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.55, 'rgba(0,0,0,0.55)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    }
+    return punchSprite;
+  }
+
+  function getWarmSprite(color) {
+    let sprite = warmCache.get(color);
+    if (!sprite) {
+      sprite = document.createElement('canvas');
+      sprite.width = SPRITE_SIZE;
+      sprite.height = SPRITE_SIZE;
+      const ctx = sprite.getContext('2d');
+      const grad = ctx.createRadialGradient(SPRITE_HALF, SPRITE_HALF, 0, SPRITE_HALF, SPRITE_HALF, SPRITE_HALF);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      warmCache.set(color, sprite);
+    }
+    return sprite;
+  }
+
+  function getVignette(w, h, arena) {
+    const key = `${w}x${h}:${arena ? 1 : 0}`;
+    let canvas = vignetteCache.get(key);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.66);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, arena ? 'rgba(6,4,12,0.34)' : 'rgba(6,4,12,0.24)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+      vignetteCache.set(key, canvas);
+    }
+    return canvas;
+  }
+
+  function getBeamCanvas(room, beams, w, h) {
+    const key = `${room}:${w}x${h}`;
+    let canvas = beamCache.get(key);
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'lighter';
+      for (const beam of beams) {
+        const steps = 18;
+        for (let i = 0; i < steps; i++) {
+          const k = i / steps;
+          const bx = Math.round(beam.x + beam.dx * k);
+          const by = Math.round(beam.y + beam.dy * k);
+          const bw = Math.round(beam.w * (1 + k * 0.48));
+          const bh = Math.ceil(beam.dy / steps) + 1;
+          ctx.globalAlpha = beam.alpha * (1 - k * 0.82);
+          ctx.fillStyle = beam.color;
+          ctx.fillRect(bx, by, bw, bh);
+        }
+      }
+      beamCache.set(key, canvas);
+    }
+    return canvas;
   }
 
   function punchPool(ctx, x, y, radius, strength = 1) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    grad.addColorStop(0, `rgba(0,0,0,${strength})`);
-    grad.addColorStop(0.55, `rgba(0,0,0,${strength * 0.55})`);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
+    if (radius <= 0 || strength <= 0) return;
+    ctx.globalAlpha = strength;
+    ctx.drawImage(getPunchSprite(), x - radius, y - radius, radius * 2, radius * 2);
   }
 
   function addWarmth(ctx, x, y, radius, color, alpha) {
-    const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    grad.addColorStop(0, color);
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    if (radius <= 0 || alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.drawImage(getWarmSprite(color), x - radius, y - radius, radius * 2, radius * 2);
   }
 
   return function renderLighting(c, w, h, opts) {
@@ -255,25 +332,13 @@ export function createLighting() {
       c.restore();
     }
 
-    // 1b. Diagonal sunlit dustbeams from arched windows in indoor rooms (pixel-stepped soft streaks)
+    // 1b. Diagonal sunlit dustbeams from arched windows in indoor rooms (cached per room & size)
     const beams = !outdoor && WINDOW_BEAMS[room];
     if (beams) {
       c.save();
       c.globalCompositeOperation = 'lighter';
-      const pulse = reduced ? 1 : 0.88 + Math.sin(clock * 0.0012) * 0.12;
-      for (const beam of beams) {
-        const steps = 18;
-        for (let i = 0; i < steps; i++) {
-          const k = i / steps;
-          const bx = Math.round(beam.x + beam.dx * k);
-          const by = Math.round(beam.y + beam.dy * k);
-          const bw = Math.round(beam.w * (1 + k * 0.48));
-          const bh = Math.ceil(beam.dy / steps) + 1;
-          c.globalAlpha = beam.alpha * pulse * (1 - k * 0.82);
-          c.fillStyle = beam.color;
-          c.fillRect(bx, by, bw, bh);
-        }
-      }
+      c.globalAlpha = reduced ? 1 : 0.88 + Math.sin(clock * 0.0012) * 0.12;
+      c.drawImage(getBeamCanvas(room, beams, w, h), 0, 0);
       c.restore();
     }
 
@@ -303,27 +368,32 @@ export function createLighting() {
     const lamps = room === 'field' ? fieldLights(region) : ROOM_LIGHTS[room] || [];
 
     if (alpha > 0.02) {
-      ensureSize(w, h);
+      const [lw, lh] = ensureSize(w, h);
+      const sx = lw / w;
+      const sy = lh / h;
       lightCtx.globalCompositeOperation = 'source-over';
-      lightCtx.clearRect(0, 0, w, h);
+      lightCtx.clearRect(0, 0, lw, lh);
       lightCtx.fillStyle = tint;
       lightCtx.globalAlpha = alpha;
-      lightCtx.fillRect(0, 0, w, h);
-      lightCtx.globalAlpha = 1;
+      lightCtx.fillRect(0, 0, lw, lh);
       lightCtx.globalCompositeOperation = 'destination-out';
 
       for (let i = 0; i < lamps.length; i++) {
         const [lx, ly, r, , fw = 1] = lamps[i];
         const lFlick = reduced ? 0 : Math.sin(clock * 0.007 + i * 2.1) * 1.8 * fw + Math.cos(clock * 0.015 + i * 1.3) * 1.2 * fw;
-        punchPool(lightCtx, lx, ly, r + lFlick, 0.92);
+        punchPool(lightCtx, lx * sx, ly * sy, (r + lFlick) * sx, 0.92);
       }
 
       // Player's carried lantern pool
       const lanternBonus = (player.lantern >= 1 ? 14 : 0) + (player.skin || 0) * 6;
       const heroR = (arena ? 66 : 58) + lanternBonus + flicker;
-      punchPool(lightCtx, playerX, playerY - 14, heroR, 0.96);
+      punchPool(lightCtx, playerX * sx, (playerY - 14) * sy, heroR * sx, 0.96);
+      lightCtx.globalAlpha = 1;
 
-      c.drawImage(lightCanvas, 0, 0);
+      const prevSmooth = c.imageSmoothingEnabled;
+      c.imageSmoothingEnabled = true;
+      c.drawImage(lightCanvas, 0, 0, w, h);
+      c.imageSmoothingEnabled = prevSmooth;
     }
 
     // 3. Soft additive warm bloom over lamps & player lantern
@@ -341,11 +411,7 @@ export function createLighting() {
     }
     c.restore();
 
-    // 4. Gentle radial vignette framing the scene with depth
-    const vig = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.36, w / 2, h / 2, Math.max(w, h) * 0.66);
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, arena ? 'rgba(6,4,12,0.34)' : 'rgba(6,4,12,0.24)');
-    c.fillStyle = vig;
-    c.fillRect(0, 0, w, h);
+    // 4. Gentle radial vignette framing the scene with depth (cached per size & mode)
+    c.drawImage(getVignette(w, h, arena), 0, 0);
   };
 }

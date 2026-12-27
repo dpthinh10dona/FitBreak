@@ -2,6 +2,7 @@ import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useState } from 'react';
 import { useLanguage } from '../useLanguage.js';
+import { PixelIcon } from '../world/PixelIcons';
 import "../style/logOut.css";
 
 const LogOut = ({ onLogoutSuccess }) => {
@@ -53,7 +54,7 @@ const LogOut = ({ onLogoutSuccess }) => {
       disabled={loading}
       title={t("Đăng xuất khỏi phiên làm việc", "Log out of your session")}
     >
-      <span className="log-out-icon">🚪</span>
+      <span className="log-out-icon"><PixelIcon name="arrowLeft" size={16} /></span>
       <span>{loading ? '...' : t('Đăng xuất', 'Log Out')}</span>
     </button>
   );

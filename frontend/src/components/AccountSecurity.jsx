@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { account, clearSession } from '../apiFetch';
 import { useLanguage } from '../useLanguage';
+import { PixelIcon } from '../world/PixelIcons';
 
 export default function AccountSecurity({ onLogout }) {
   const { t } = useLanguage();
@@ -29,7 +30,7 @@ export default function AccountSecurity({ onLogout }) {
       {info.devices.length>1 && <button disabled={busy} onClick={()=>run(async()=>{
         await account('/session/others',{}); await load();
       })}>{t('Đăng xuất mọi phiên khác','Sign out other sessions')}</button>}
-      {info.mfa ? <p>✓ {t('Đã bật xác thực hai bước','Two-step verification enabled')}</p>
+      {info.mfa ? <p><PixelIcon name="check" size={15} /> {t('Đã bật xác thực hai bước','Two-step verification enabled')}</p>
         : !enrol && <button disabled={busy} onClick={()=>run(async()=>setup(await account('/session/mfa/enroll',{})))}>
           {t('Bật xác thực hai bước','Enable two-step verification')}</button>}
       {enrol && <form onSubmit={e=>{

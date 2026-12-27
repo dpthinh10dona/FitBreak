@@ -336,12 +336,13 @@ function App() {
           {!gameHealth && !hidden && activeTab!=='village' && <button className="lan-close" onClick={()=>selectTab('village')}>× {t('Trở lại game','Back to game')}</button>}
           {!hidden && activeTab!=='village' && <WindowLinks tab={activeTab} go={selectTab} logout={handleLogout}/>}
           <Suspense fallback={<p role="status">{t("Đang tải…", "Loading…")}</p>}>
-          {activeTab==='privacy' && <label style={{display:'block',margin:'8px 0'}}>
+          {activeTab==='privacy' && <label className="v-device-toggle">
             <input type="checkbox" checked={!hidden} onChange={() => {
               localStorage.setItem('hideVitalia', hidden ? '0' : '1');
               setHidden(!hidden);
               selectTab(hidden?'village':'tasks');
-            }} /> {t('Hiển thị trò chơi Vitalia trên thiết bị này', 'Show Vitalia on this device')}
+            }} />
+            <span>{t('Hiển thị trò chơi Vitalia trên thiết bị này', 'Show Vitalia on this device')}</span>
           </label>}
           {!hidden && activeTab==='care' && <Care go={selectTab} chat={()=>{selectTab('village'); setChatOpen(true)}}/>}
           {!hidden && activeTab==='guild' && <section className="v-boss">
