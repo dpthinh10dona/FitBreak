@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { drawMarket, drawMarketTreeCanopies } from './marketScene';
+import { drawDungeon, drawSanctum, drawGuildExtras, drawSanctumEntrance } from './dungeonScene';
 import {
   wellnessScene,
   lifeTree,
@@ -71,8 +72,59 @@ function surfaceFor(room, region) {
     if (region === 4 || region === 6) return 'stone';
     return 'grass';
   }
+  if (room === 'dungeon' || room === 'sanctum') return 'stone';
   if (room === 'village' || room === 'garden' || room === 'market') return 'grass';
   return 'wood';
+}
+
+function countSecrets(p) {
+  const s = p?.secrets;
+  if (!s) return 0;
+  if (Array.isArray(s)) return s.length;
+  if (typeof s === 'number') return s;
+  return Object.values(s).filter(Boolean).length;
+}
+
+function drawSegmentedHpBar(c, cx, topY, hpNow, hpMax, defeated = false) {
+  const w = 132;
+  const h = 10;
+  const x0 = Math.round(cx - w / 2);
+  const y0 = Math.round(topY);
+  const pct = hpMax > 0 ? Math.max(0, Math.min(1, hpNow / hpMax)) : 1;
+  // Oak & brass outer frame
+  rect(c, x0 - 2, y0 - 2, w + 4, h + 4, '#261710');
+  rect(c, x0 - 1, y0 - 1, w + 2, h + 2, '#c89a45');
+  rect(c, x0, y0, w, h, '#140b08');
+  if (defeated) {
+    rect(c, x0, y0, w, h, '#28222a');
+  } else {
+    const fillW = Math.round(w * pct);
+    if (fillW > 0) {
+      rect(c, x0, y0, fillW, h, pct < 0.34 ? '#e03e2f' : '#c94a30');
+      rect(c, x0, y0, fillW, 3, pct < 0.34 ? '#ff8b66' : '#ff994d');
+    }
+  }
+  // 10 crisp pixel segments
+  for (let i = 1; i < 10; i++) {
+    rect(c, x0 + Math.round((w * i) / 10), y0, 1, h, '#1b110d');
+  }
+  // Corner brass rivets
+  rect(c, x0 - 2, y0 - 2, 2, 2, '#f2d07a');
+  rect(c, x0 + w, y0 - 2, 2, 2, '#f2d07a');
+  rect(c, x0 - 2, y0 + h, 2, 2, '#f2d07a');
+  rect(c, x0 + w, y0 + h, 2, 2, '#f2d07a');
+  if (hpMax > 0) {
+    c.save();
+    c.font = 'bold 9px ui-monospace, Consolas, monospace';
+    c.textAlign = 'center';
+    c.lineWidth = 2;
+    c.strokeStyle = '#120a07';
+    const label = defeated ? '0 / ' + hpMax : `${Math.round(hpNow)} / ${hpMax}`;
+    c.strokeText(label, Math.round(cx), y0 + h - 1);
+    c.fillStyle = '#fff3cf';
+    c.fillText(label, Math.round(cx), y0 + h - 1);
+    c.restore();
+  }
 }
 
 export default function start(parent, io) {
@@ -417,6 +469,7 @@ export default function start(parent, io) {
       el._text = '';
       el._x = '';
       el._y = '';
+      el._tailShift = '';
       el._alpha = '';
       el._hidden = false;
       bubblePool.push(el);
@@ -435,8 +488,15 @@ export default function start(parent, io) {
       el._text = text;
       el._textEl.textContent = text;
     }
-    const bx = Math.round((((u - left) * 100) / viewW) * 100) / 100 + 'cqw';
-    const by = Math.round((((v - 38 * scale - 14 - top) * 100) / viewH) * 100) / 100 + 'cqh';
+    const parentW = parent.clientWidth || viewW * SCALE;
+    const halfBubble = Math.min(140, Math.max(76, parentW * 0.17));
+    const speakerPx = ((u - left) / viewW) * parentW;
+    const minCenter = Math.min(parentW / 2, halfBubble + 10);
+    const maxCenter = Math.max(parentW / 2, parentW - halfBubble - 10);
+    const clampedCenterPx = Math.min(maxCenter, Math.max(minCenter, speakerPx));
+    const tailShift = Math.round(Math.max(-halfBubble + 18, Math.min(halfBubble - 18, speakerPx - clampedCenterPx))) + 'px';
+    const bx = Math.round((clampedCenterPx / parentW) * 10000) / 100 + 'cqw';
+    const by = Math.round((((v - 40 * scale - top) * 100) / viewH) * 100) / 100 + 'cqh';
     const ba = String(Math.round(alpha * 100) / 100);
     if (el._x !== bx) {
       el._x = bx;
@@ -445,6 +505,10 @@ export default function start(parent, io) {
     if (el._y !== by) {
       el._y = by;
       el.style.setProperty('--bubble-y', by);
+    }
+    if (el._tailShift !== tailShift) {
+      el._tailShift = tailShift;
+      el.style.setProperty('--bubble-tail-shift', tailShift);
     }
     if (el._alpha !== ba) {
       el._alpha = ba;
@@ -500,11 +564,12 @@ export default function start(parent, io) {
   let lastMove = 0;
 
   const isIndoorRoom = (name) => Boolean(INTERIOR_CELLS[name]);
+  const isFramedRoom = (name) => isIndoorRoom(name) || name === 'dungeon' || name === 'sanctum';
 
   function size() {
     if (!bg || !parent.clientHeight || !parent.clientWidth) return;
     const { clientWidth: w, clientHeight: h } = parent;
-    const indoor = isIndoorRoom(room);
+    const indoor = isFramedRoom(room);
     const scale = indoor ? Math.min(w / logicW, h / logicH) : Math.max(w / logicW, h / logicH);
     viewW = w / scale;
     viewH = h / scale;
@@ -556,6 +621,17 @@ export default function start(parent, io) {
       c.scale(SCALE, SCALE);
       drawMarket(c);
       c.restore();
+    } else if (room === 'dungeon') {
+      const bossRegion = Math.min(5, Math.max(0, Number(io.game?.guild?.boss ?? p?.guild?.boss ?? 0)));
+      c.save();
+      c.scale(SCALE, SCALE);
+      drawDungeon(c, bossRegion);
+      c.restore();
+    } else if (room === 'sanctum') {
+      c.save();
+      c.scale(SCALE, SCALE);
+      drawSanctum(c);
+      c.restore();
     } else if (room === 'garden') {
       if (drawArenaAtlas(c, 5, bg.width, bg.height)) {
         c.save();
@@ -599,6 +675,7 @@ export default function start(parent, io) {
     previous = [
       room,
       region,
+      io.game?.guild?.boss ?? p?.guild?.boss ?? 0,
       p.decor,
       p.activeDays,
       p.blooms,
@@ -624,29 +701,46 @@ export default function start(parent, io) {
     audio.setWeather(wSt.id, isWeatherOutdoor(room), true);
   }
 
-  function travel(next) {
+  function travel(next, customX, customY) {
     const out = next === 'exit',
-      door = points('village', io.game.player).find((d) => d.name === room);
-    room = out ? 'village' : next;
-    if (out && door.name === 'market') {
-      x = 567;
-      y = 173;
-    } else if (room === 'market') {
-      x = 91;
-      y = 184;
-    } else if (out) {
-      x = door.x;
-      y =
-        door.name === 'garden'
-          ? 175
-          : door.y < 170
-            ? 174
-            : door.name === 'home'
-              ? door.y - 16
-              : Math.min(door.y + 14, 314);
+      prevRoom = room,
+      door = points('village', io.game.player).find((d) => d.name === prevRoom);
+    if (out && prevRoom === 'dungeon') {
+      room = 'guild';
+      x = 344;
+      y = 186;
+    } else if (out && prevRoom === 'sanctum') {
+      room = 'village';
+      x = 98;
+      y = 166;
     } else {
-      x = 240;
-      y = 238;
+      room = out ? 'village' : next;
+      if (typeof customX === 'number' && typeof customY === 'number') {
+        x = customX;
+        y = customY;
+      } else if (out && door?.name === 'market') {
+        x = 567;
+        y = 173;
+      } else if (room === 'market') {
+        x = 91;
+        y = 184;
+      } else if (room === 'dungeon' || room === 'sanctum') {
+        x = 240;
+        y = 242;
+      } else if (out && door) {
+        x = door.x;
+        y =
+          door.name === 'garden'
+            ? 175
+            : door.y < 170
+              ? 174
+              : door.name === 'home'
+                ? door.y - 16
+                : Math.min(door.y + 14, 314);
+      } else {
+        x = 240;
+        y = 238;
+      }
     }
     petX = x + 25;
     petY = y;
@@ -665,6 +759,23 @@ export default function start(parent, io) {
     needsRender = true;
     setup();
   }
+
+  io.travelTo = (roomId, targetX, targetY) => {
+    if (!roomId || destroyed) return;
+    if (arena) {
+      arena = null;
+      vfx.resetCombat();
+      io.setCombat(null);
+      io.fight = false;
+    }
+    travel(roomId, targetX, targetY);
+  };
+
+  io.raidStrikeFx = (fx = 240, fy = 134, dmgText = '') => {
+    if (destroyed) return;
+    vfx.triggerRaidHit(fx, fy, dmgText, reduced);
+    needsRender = true;
+  };
 
   function interact(name) {
     const point = points(room, io.game.player).find((o) => o.name === name);
@@ -734,6 +845,7 @@ export default function start(parent, io) {
     const currentKey = [
       room,
       Math.min(maxChapter(p), io.region ?? b?.region ?? Math.floor((p.stage || 0) / 10)),
+      io.game?.guild?.boss ?? p?.guild?.boss ?? 0,
       p.decor,
       p.activeDays,
       p.blooms,
@@ -749,7 +861,7 @@ export default function start(parent, io) {
         arena = null;
         io.replay = false;
       }
-      if (room === 'field' && b && io.fight && !arena) {
+      if ((room === 'field' || room === 'dungeon') && b && io.fight && !arena) {
         arena = encounter(b);
         vfx.resetCombat();
         submitted = false;
@@ -927,13 +1039,18 @@ export default function start(parent, io) {
 
     nature.drawUnder(c, logicW, logicH, room, getAsset('village'), clock, wState, night, reduced);
 
-    const actorScale = room === 'field' ? 0.72 : room === 'village' ? 0.76 : 0.96;
+    const actorScale = room === 'field' ? 0.72 : room === 'village' ? 0.76 : room === 'dungeon' || room === 'sanctum' ? (arena ? 0.72 : 0.9) : 0.96;
     const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
+    const secretsFound = countSecrets(p);
 
     if (room === 'home' && p.decor) {
       homeDecorOverlay(c, p.decor, reduced ? 0 : clock);
     }
+    if (room === 'guild') {
+      drawGuildExtras(c, clock, reduced);
+    }
     if (room === 'village') {
+      drawSanctumEntrance(c, clock, reduced, secretsFound > 0);
       villageEvolution(c, p, reduced ? 0 : clock, true);
       if (p.stage >= 50 || p.activeDays >= 30) {
         const festival = (p.choices || []).slice(0, 5).filter((ch) => ch === 'light').length >= 3;
@@ -1127,6 +1244,25 @@ export default function start(parent, io) {
                 reduced ? 0 : clock,
               ),
           });
+        } else if (o.name === 'raidBoss') {
+          drawables.push({
+            y: o.y + 8,
+            draw: () => {
+              const gInfo = io.game?.guild || p?.guild || {};
+              const bossReg = Math.min(7, Math.max(0, Number(gInfo.boss ?? region ?? 0)));
+              const hpMax = Number(gInfo.maximum || 0);
+              const hpNow = hpMax ? Math.max(0, Number(gInfo.hp ?? 0)) : 0;
+              const defeated = hpMax > 0 && hpNow <= 0;
+              const knock = vfx.getBossKnock();
+              const flash = vfx.getHitFlash() > 0;
+              c.save();
+              if (defeated) c.globalAlpha = 0.35;
+              drawBossAura(c, o.x, o.y + 8 - knock, bossReg, 82, clock, reduced);
+              monster(c, o.x, o.y + 8 - knock, bossReg, 82, flash, clock);
+              c.restore();
+              drawSegmentedHpBar(c, o.x, o.y - 92, hpNow, hpMax, defeated);
+            },
+          });
         } else if (o.name === 'guardian') {
           drawables.push({
             y: o.y + 10,
@@ -1180,32 +1316,35 @@ export default function start(parent, io) {
             },
           });
         } else if (o.secret) {
-          drawables.push({
-            y: o.y,
-            draw: () => {
-              const pulse = reduced ? 0.55 : (Math.sin(clock * 0.0032 + o.x * 0.13) + 1) / 2;
-              const isNear = near === o.name;
-              const prevAlpha = c.globalAlpha;
-              c.globalAlpha = prevAlpha * (isNear ? 0.42 : 0.12 + pulse * 0.16);
-              glow(c, o.x, o.y, isNear ? 11 : 6, '#d8f4ff');
-              c.globalAlpha = prevAlpha * (isNear ? 0.85 : 0.22 + pulse * 0.42);
-              rect(c, o.x - 1, o.y - 1, 2, 2, '#eaf8ff');
-              if (pulse > 0.45 || isNear) {
-                rect(c, o.x - 2, o.y, 1, 1, '#bfe9ff');
-                rect(c, o.x + 1, o.y, 1, 1, '#bfe9ff');
-                rect(c, o.x, o.y - 2, 1, 1, '#bfe9ff');
-                rect(c, o.x, o.y + 1, 1, 1, '#bfe9ff');
-              }
-              if (pulse > 0.8 || isNear) rect(c, o.x - 1, o.y - 1, 2, 2, '#ffffff');
-              c.globalAlpha = prevAlpha;
-            },
-          });
+          const secDist = Math.hypot(x - o.x, y - o.y);
+          if (secDist < 76) {
+            drawables.push({
+              y: o.y,
+              draw: () => {
+                const pulse = reduced ? 0.55 : (Math.sin(clock * 0.0032 + o.x * 0.13) + 1) / 2;
+                const isNear = near === o.name;
+                const prevAlpha = c.globalAlpha;
+                c.globalAlpha = prevAlpha * (isNear ? 0.42 : 0.12 + pulse * 0.16);
+                glow(c, o.x, o.y, isNear ? 11 : 6, '#d8f4ff');
+                c.globalAlpha = prevAlpha * (isNear ? 0.85 : 0.22 + pulse * 0.42);
+                rect(c, o.x - 1, o.y - 1, 2, 2, '#eaf8ff');
+                if (pulse > 0.45 || isNear) {
+                  rect(c, o.x - 2, o.y, 1, 1, '#bfe9ff');
+                  rect(c, o.x + 1, o.y, 1, 1, '#bfe9ff');
+                  rect(c, o.x, o.y - 2, 1, 1, '#bfe9ff');
+                  rect(c, o.x, o.y + 1, 1, 1, '#bfe9ff');
+                }
+                if (pulse > 0.8 || isNear) rect(c, o.x - 1, o.y - 1, 2, 2, '#ffffff');
+                c.globalAlpha = prevAlpha;
+              },
+            });
+          }
         } else if (o.name === 'routes' || o.name === 'memory' || o.name === 'crystal') {
           drawables.push({
             y: o.y,
             draw: () => drawFieldProp(c, o.name, o.x, o.y, clock, reduced),
           });
-        } else {
+        } else if (!o.subtle && o.name !== 'dungeon' && o.name !== 'warTable') {
           drawables.push({
             y: o.y,
             draw: () => {
@@ -1224,6 +1363,7 @@ export default function start(parent, io) {
         }
 
         if (o.secret && near !== o.name) continue;
+        if (o.subtle && d >= 72 && secretsFound === 0) continue;
         const find = jobs[o.name.slice(4)];
         const label =
           names[o.name] ||
@@ -1241,7 +1381,7 @@ export default function start(parent, io) {
         const fixed = room === 'village' ? villageLabels[o.name] : undefined;
         const ly =
           fixed ??
-          (o.name === 'guardian'
+          (o.name === 'guardian' || o.name === 'raidBoss'
             ? o.y + 16
             : o.secret
               ? o.y - 22
@@ -1345,6 +1485,7 @@ export default function start(parent, io) {
 
     nature.drawOver(c, logicW, logicH, room, region, clock, wState, night, reduced, !!arena);
     if (arena) vfx.drawCombatOver(c, arena, x, y);
+    else vfx.drawTransientFx(c);
 
     c.restore();
 
@@ -1364,7 +1505,7 @@ export default function start(parent, io) {
       weather: wState,
     });
 
-    if (isIndoorRoom(room)) {
+    if (isFramedRoom(room)) {
       drawInteriorFrame(c, logicW, logicH);
     }
 

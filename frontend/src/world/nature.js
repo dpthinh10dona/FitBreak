@@ -20,6 +20,8 @@ const BUTTERFLY_COLORS = [
   ['#78e8ff', '#dcfaff'],
   ['#ffa8d0', '#ffe4f2'],
 ];
+const EMBER_COLORS = ['#ff7330', '#ffaa44', '#ffe28a'];
+const SPORE_COLORS = ['#4be8c8', '#8ef5ec', '#c9fff8'];
 
 const VILLAGE_CHERRY_BBOX = [2, 26, 126, 136];
 const VILLAGE_EMERALD_BBOXES = [
@@ -47,7 +49,7 @@ const VILLAGE_SPRIGS = [
   { x: 368, y: 62, h: 6, flower: null, phase: 4.0 },
   { x: 438, y: 294, h: 6, flower: '#ff9eb8', phase: 0.9 },
   { x: 468, y: 312, h: 5, flower: null, phase: 2.4 },
-  // Riverside reeds along creek banks (skipping bridge planks y=162..192)
+  // Riverside reeds along creek banks (skipping bridge planks y=160..193)
   { x: 522, y: 34, h: 9, flower: null, phase: 0.4, reed: true },
   { x: 576, y: 88, h: 8, flower: null, phase: 1.5, reed: true },
   { x: 572, y: 152, h: 9, flower: null, phase: 2.6, reed: true },
@@ -56,25 +58,57 @@ const VILLAGE_SPRIGS = [
   { x: 518, y: 334, h: 10, flower: null, phase: 5.0, reed: true },
 ];
 
-// Exact mapped creek bounds in village.webp (bridge planks y=162..192 intentionally skipped).
-const VILLAGE_CREEK_SEGMENTS = [
-  { key: 'upper', x0: 524, x1: 582, y0: 4, y1: 50, kind: 'flow' },
-  { key: 'ufall', x0: 600, x1: 616, y0: 50, y1: 62, kind: 'fall' },
-  { key: 'mid', x0: 572, x1: 618, y0: 62, y1: 122, kind: 'flow' },
-  { key: 'mfall', x0: 590, x1: 628, y0: 122, y1: 146, kind: 'fall' },
-  { key: 'pre', x0: 578, x1: 614, y0: 146, y1: 162, kind: 'pool' },
-  { key: 'post', x0: 586, x1: 618, y0: 192, y1: 218, kind: 'fall' },
-  { key: 'lily', x0: 568, x1: 632, y0: 218, y1: 252, kind: 'lily' },
-  { key: 'rapids', x0: 594, x1: 636, y0: 252, y1: 312, kind: 'rapids' },
-  { key: 'lagoon', x0: 520, x1: 616, y0: 312, y1: 358, kind: 'lagoon' },
+// Creek mask geometry covering village.webp right margin (x = 512..640, y = 0..360).
+const CREEK_MASK_X0 = 512;
+const CREEK_MASK_W = 128;
+const CREEK_MASK_H = 360;
+
+// Centerline spline matching village.webp's real painted creek channel (bridge gap y = 160..193).
+export const CREEK_SPLINE = [
+  { x: 606, y: 46, halfW: 10 },
+  { x: 604, y: 68, halfW: 12 },
+  { x: 584, y: 82, halfW: 14 },
+  { x: 594, y: 102, halfW: 18 },
+  { x: 608, y: 120, halfW: 16 },
+  { x: 606, y: 140, halfW: 18 },
+  { x: 596, y: 155, halfW: 14 },
+  // Bridge exclusion y = 160..193
+  { x: 604, y: 196, halfW: 16 },
+  { x: 600, y: 214, halfW: 18 },
+  { x: 596, y: 236, halfW: 20 },
+  { x: 622, y: 256, halfW: 14 },
+  { x: 620, y: 278, halfW: 16 },
+  { x: 604, y: 300, halfW: 18 },
+  { x: 586, y: 320, halfW: 22 },
+  { x: 556, y: 338, halfW: 24 },
+  { x: 538, y: 356, halfW: 22 },
 ];
 
-const VILLAGE_LILY_PADS = [
-  { x: 582, y: 229, phase: 0.2, flower: true },
-  { x: 614, y: 237, phase: 1.9, flower: false },
-  { x: 596, y: 245, phase: 3.4, flower: true },
-  { x: 548, y: 336, phase: 2.1, flower: false },
-  { x: 590, y: 344, phase: 4.5, flower: true },
+// Hand-painted pink lotuses & green lily pads in village.webp (excluded from water mask).
+const LOTUS_EXCLUSIONS = [
+  { cx: 614, cy: 224, rx: 16, ry: 9 },
+  { cx: 581, cy: 242, rx: 8, ry: 6 },
+  { cx: 604, cy: 312, rx: 20, ry: 12 },
+  { cx: 534, cy: 344, rx: 20, ry: 10 },
+  { cx: 564, cy: 354, rx: 12, ry: 8 },
+];
+
+// Authentic waterfall cascades aligned to village.webp's real painted falls.
+const WATERFALLS = [
+  { key: 'upper', x0: 596, x1: 615, y0: 46, y1: 72 },
+  { key: 'ledge', x0: 572, x1: 592, y0: 74, y1: 92 },
+  { key: 'mid', x0: 594, x1: 624, y0: 118, y1: 144 },
+  { key: 'lower', x0: 612, x1: 638, y0: 260, y1: 280 },
+];
+
+// Quiet pools eligible for raindrop ripples & sunny sparkle glints (all clear of bridge & lotuses).
+const POOL_RECTS = [
+  [582, 92, 616, 114],
+  [580, 144, 612, 157],
+  [578, 214, 597, 232],
+  [576, 236, 610, 250],
+  [596, 282, 628, 298],
+  [546, 322, 588, 336],
 ];
 
 const VILLAGE_LEAF_SOURCES = [
@@ -115,6 +149,57 @@ function drawThreeStrips(c, sprite, dx, dy, cw, ch, sway) {
   }
 }
 
+function inLotusExclusion(x, y) {
+  for (let i = 0; i < LOTUS_EXCLUSIONS.length; i++) {
+    const e = LOTUS_EXCLUSIONS[i];
+    const nx = (x - e.cx) / e.rx;
+    const ny = (y - e.cy) / e.ry;
+    if (nx * nx + ny * ny <= 1.0) return true;
+  }
+  return false;
+}
+
+function inWaterfallBox(x, y) {
+  for (let i = 0; i < WATERFALLS.length; i++) {
+    const wf = WATERFALLS[i];
+    if (x >= wf.x0 && x <= wf.x1 && y >= wf.y0 && y <= wf.y1) return true;
+  }
+  return false;
+}
+
+function inBridgeExclusion(x, y) {
+  if (y >= 160 && y <= 193) return true;
+  // Exclude upper arch bridge railing over x = 572..640
+  if (y >= 151 && y < 160 && x >= 572) return true;
+  return false;
+}
+
+function sampleCreekSpline(y) {
+  if (y <= CREEK_SPLINE[0].y) return CREEK_SPLINE[0];
+  const last = CREEK_SPLINE[CREEK_SPLINE.length - 1];
+  if (y >= last.y) return last;
+  for (let i = 0; i < CREEK_SPLINE.length - 1; i++) {
+    const a = CREEK_SPLINE[i];
+    const b = CREEK_SPLINE[i + 1];
+    if (y >= a.y && y <= b.y) {
+      const f = (y - a.y) / Math.max(1, b.y - a.y);
+      return {
+        x: a.x + (b.x - a.x) * f,
+        y,
+        halfW: a.halfW + (b.halfW - a.halfW) * f,
+      };
+    }
+  }
+  return last;
+}
+
+function inSplineChannel(x, y) {
+  if (y < 44 || y > 359 || inBridgeExclusion(x, y) || inLotusExclusion(x, y)) return false;
+  if (inWaterfallBox(x, y)) return true;
+  const sp = sampleCreekSpline(y);
+  return Math.abs(x - sp.x) <= sp.halfW;
+}
+
 export function createNature() {
   let seed = 1337;
   const rand = () => {
@@ -126,6 +211,10 @@ export function createNature() {
   let flowPhase = 0;
   let cachedVillageImg = null;
   let villageCrowns = null;
+  let cachedWaterImg = null;
+  let waterMask = null; // 128x360 Uint8Array alpha mask (1 = water)
+  let waterSourceCanvas = null; // 128x360 masked copy of villageImg creek pixels
+  let waterTintCanvas = null; // 128x360 solid slate-blue mask for rain tint
 
   const MAX_PETALS = 40;
   const MAX_LEAVES = 28;
@@ -135,6 +224,8 @@ export function createNature() {
   const MAX_SPLASHES = 28;
   const MAX_RIPPLES = 24;
   const MAX_STREAM_PETALS = 14;
+  const MAX_EMBERS = 22;
+  const MAX_SPORES = 24;
 
   const petals = makePool(MAX_PETALS, () => ({
     active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 6, phase: 0, colorIdx: 0,
@@ -160,9 +251,129 @@ export function createNature() {
   const streamPetals = makePool(MAX_STREAM_PETALS, () => ({
     active: false, x: 0, y: 0, t: 0, lane: 0, colorIdx: 0,
   }));
+  const embers = makePool(MAX_EMBERS, () => ({
+    active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 2.8, phase: 0, colorIdx: 0,
+  }));
+  const spores = makePool(MAX_SPORES, () => ({
+    active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 4.5, phase: 0, colorIdx: 0,
+  }));
 
   let smokeTimer = 0;
   let rippleTimer = 0;
+
+  function isWaterPixel(wx, wy) {
+    if (wx < CREEK_MASK_X0 || wx >= 640 || wy < 0 || wy >= CREEK_MASK_H) return false;
+    if (inBridgeExclusion(wx, wy) || inLotusExclusion(wx, wy)) return false;
+    if (waterMask) return waterMask[wy * CREEK_MASK_W + (wx - CREEK_MASK_X0)] === 1;
+    return inSplineChannel(wx, wy);
+  }
+
+  function ensureWaterCache(villageImg) {
+    if (typeof document === 'undefined') return null;
+    if (!villageImg || !villageImg.complete || !villageImg.naturalWidth) return waterSourceCanvas;
+    if (cachedWaterImg === villageImg && waterMask && waterSourceCanvas) return waterSourceCanvas;
+    cachedWaterImg = villageImg;
+    waterMask = new Uint8Array(CREEK_MASK_W * CREEK_MASK_H);
+    try {
+      const off = document.createElement('canvas');
+      off.width = CREEK_MASK_W;
+      off.height = CREEK_MASK_H;
+      const octx = off.getContext('2d');
+      octx.imageSmoothingEnabled = false;
+      // Crop village creek region (x = 512..640, y = 0..360) scaled to logical 640x360 space
+      const sx = (CREEK_MASK_X0 / 640) * villageImg.naturalWidth;
+      const sw = (CREEK_MASK_W / 640) * villageImg.naturalWidth;
+      octx.drawImage(villageImg, sx, 0, sw, villageImg.naturalHeight, 0, 0, CREEK_MASK_W, CREEK_MASK_H);
+
+      const imgData = octx.getImageData(0, 0, CREEK_MASK_W, CREEK_MASK_H);
+      const data = imgData.data;
+
+      const tintOff = document.createElement('canvas');
+      tintOff.width = CREEK_MASK_W;
+      tintOff.height = CREEK_MASK_H;
+      const tctx = tintOff.getContext('2d');
+      const tintData = tctx.createImageData(CREEK_MASK_W, CREEK_MASK_H);
+      const td = tintData.data;
+
+      for (let y = 0; y < CREEK_MASK_H; y++) {
+        for (let x = 0; x < CREEK_MASK_W; x++) {
+          const wx = CREEK_MASK_X0 + x;
+          const idx = (y * CREEK_MASK_W + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+
+          let keep = false;
+          if (a > 128 && y >= 44 && !inBridgeExclusion(wx, y) && !inLotusExclusion(wx, y)) {
+            const isPinkLotus = r > 175 && b > 125 && r - g > 24;
+            const isGreenPad = g > r + 24 && g > b + 16;
+            const isTealWater = b > 86 && g > 92 && b >= r + 10 && g >= r + 14;
+            const isBrightFoam = r > 185 && g > 225 && b > 225 && b >= r;
+            if (!isPinkLotus && !isGreenPad && (isTealWater || (isBrightFoam && inSplineChannel(wx, y)))) {
+              keep = true;
+            }
+          }
+
+          if (keep) {
+            waterMask[y * CREEK_MASK_W + x] = 1;
+            td[idx] = 18;
+            td[idx + 1] = 52;
+            td[idx + 2] = 74;
+            td[idx + 3] = 255;
+          } else {
+            data[idx + 3] = 0;
+            td[idx + 3] = 0;
+          }
+        }
+      }
+
+      octx.putImageData(imgData, 0, 0);
+      tctx.putImageData(tintData, 0, 0);
+      waterSourceCanvas = off;
+      waterTintCanvas = tintOff;
+    } catch {
+      waterMask = null;
+      waterSourceCanvas = null;
+      waterTintCanvas = null;
+    }
+    return waterSourceCanvas;
+  }
+
+  function spawnEmber(e, spread) {
+    const sources = [
+      [98, 52],
+      [186, 52],
+      [294, 52],
+      [382, 52],
+      [54, 192],
+      [426, 192],
+      [108, 192],
+      [240, 142],
+    ];
+    const src = sources[Math.floor(rand() * sources.length)];
+    e.active = true;
+    e.x = src[0] + (rand() - 0.5) * 26;
+    e.y = src[1] + (rand() - 0.5) * 14 - (spread ? rand() * 58 : 0);
+    e.vx = (rand() - 0.5) * 8;
+    e.vy = -12 - rand() * 14;
+    e.age = spread ? rand() * 1.8 : 0;
+    e.life = 2.0 + rand() * 1.6;
+    e.phase = rand() * Math.PI * 2;
+    e.colorIdx = Math.floor(rand() * EMBER_COLORS.length);
+  }
+
+  function spawnSpore(sp, spread) {
+    sp.active = true;
+    sp.x = 120 + rand() * 240 + (rand() - 0.5) * 90;
+    sp.y = spread ? 96 + rand() * 165 : 158 + (rand() - 0.5) * 44;
+    sp.vx = (rand() - 0.5) * 10;
+    sp.vy = -5 - rand() * 9;
+    sp.age = spread ? rand() * 3.0 : 0;
+    sp.life = 3.4 + rand() * 2.4;
+    sp.phase = rand() * Math.PI * 2;
+    sp.colorIdx = Math.floor(rand() * SPORE_COLORS.length);
+  }
 
   function resetPools(room, w, h) {
     activeRoom = room;
@@ -174,15 +385,16 @@ export function createNature() {
     for (let i = 0; i < MAX_RAIN; i++) rain[i].active = false;
     for (let i = 0; i < MAX_SPLASHES; i++) splashes[i].active = false;
     for (let i = 0; i < MAX_RIPPLES; i++) ripples[i].active = false;
+    for (let i = 0; i < MAX_EMBERS; i++) embers[i].active = false;
+    for (let i = 0; i < MAX_SPORES; i++) spores[i].active = false;
     for (let i = 0; i < MAX_STREAM_PETALS; i++) {
       const sp = streamPetals[i];
       sp.active = room === 'village' || room === 'market';
       sp.t = rand();
-      sp.lane = rand();
+      sp.lane = (rand() - 0.5) * 1.4;
       sp.colorIdx = i % PETAL_COLORS.length;
     }
 
-    // Seed gentle butterflies for sunlit village & market
     if (room === 'village') {
       const spots = [[156, 178], [326, 206], [462, 198]];
       for (let i = 0; i < MAX_BUTTERFLIES; i++) {
@@ -207,7 +419,6 @@ export function createNature() {
       for (let i = 0; i < MAX_BUTTERFLIES; i++) butterflies[i].active = false;
     }
 
-    // Pre-populate a few petals & leaves so arrival feels immediately alive
     if (room === 'village' || room === 'market' || room === 'garden') {
       for (let i = 0; i < 10; i++) spawnPetal(petals[i], room, w, h, true);
       for (let i = 0; i < 6; i++) spawnLeaf(leaves[i], room, w, h, true);
@@ -224,6 +435,11 @@ export function createNature() {
         s.vy = -12;
         s.size = 3 + (i % 3);
       }
+    }
+    if (room === 'dungeon') {
+      for (let i = 0; i < 14; i++) spawnEmber(embers[i], true);
+    } else if (room === 'sanctum') {
+      for (let i = 0; i < 16; i++) spawnSpore(spores[i], true);
     }
   }
 
@@ -300,23 +516,9 @@ export function createNature() {
       rp.age = 0;
       rp.life = 0.65 + rand() * 0.35;
       if (room === 'village') {
-        const pick = Math.floor(rand() * 5);
-        if (pick === 0) {
-          rp.x = 532 + rand() * 42;
-          rp.y = 10 + rand() * 34;
-        } else if (pick === 1) {
-          rp.x = 578 + rand() * 32;
-          rp.y = 70 + rand() * 46;
-        } else if (pick === 2) {
-          rp.x = 576 + rand() * 46;
-          rp.y = 224 + rand() * 24;
-        } else if (pick === 3) {
-          rp.x = 598 + rand() * 30;
-          rp.y = 258 + rand() * 48;
-        } else {
-          rp.x = 530 + rand() * 76;
-          rp.y = 318 + rand() * 34;
-        }
+        const pool = POOL_RECTS[Math.floor(rand() * POOL_RECTS.length)];
+        rp.x = pool[0] + rand() * (pool[2] - pool[0]);
+        rp.y = pool[1] + rand() * (pool[3] - pool[1]);
       } else {
         const top = rand() < 0.38;
         rp.x = 8 + rand() * 464;
@@ -385,8 +587,57 @@ export function createNature() {
     const dt = Math.min(0.08, Math.max(0, (dtMs || 0) / 1000));
     if (room !== activeRoom) resetPools(room, w, h);
 
+    if (reduced || dt <= 0) return;
+
+    // Subterranean Dungeon embers & Sanctum bioluminescent spores
+    if (room === 'dungeon') {
+      let activeEmbers = 0;
+      for (let i = 0; i < MAX_EMBERS; i++) {
+        const e = embers[i];
+        if (!e.active) continue;
+        e.age += dt;
+        e.x += (e.vx + Math.sin(clockMs * 0.004 + e.phase) * 9) * dt;
+        e.y += e.vy * dt;
+        if (e.age >= e.life || e.y < 14) {
+          e.active = false;
+        } else {
+          activeEmbers++;
+        }
+      }
+      for (let i = 0; i < MAX_EMBERS && activeEmbers < 18; i++) {
+        if (!embers[i].active) {
+          spawnEmber(embers[i], false);
+          activeEmbers++;
+        }
+      }
+      return;
+    }
+
+    if (room === 'sanctum') {
+      let activeSpores = 0;
+      for (let i = 0; i < MAX_SPORES; i++) {
+        const sp = spores[i];
+        if (!sp.active) continue;
+        sp.age += dt;
+        sp.x += (sp.vx + Math.sin(clockMs * 0.0018 + sp.phase) * 11) * dt;
+        sp.y += (sp.vy + Math.cos(clockMs * 0.0022 + sp.phase) * 3) * dt;
+        if (sp.age >= sp.life || sp.y < 24) {
+          sp.active = false;
+        } else {
+          activeSpores++;
+        }
+      }
+      for (let i = 0; i < MAX_SPORES && activeSpores < 20; i++) {
+        if (!spores[i].active) {
+          spawnSpore(spores[i], false);
+          activeSpores++;
+        }
+      }
+      return;
+    }
+
     const outdoor = room === 'village' || room === 'market' || room === 'garden' || room === 'field';
-    if (!outdoor || reduced || dt <= 0) return;
+    if (!outdoor) return;
 
     flowPhase += dt * wx.flowSpeed;
     const windVel = (wx.wind + wx.gustWave * 0.45) * 24;
@@ -400,10 +651,10 @@ export function createNature() {
         const sp = streamPetals[i];
         sp.active = i < targetStream;
         if (sp.active) {
-          sp.t += dt * 0.085 * wx.flowSpeed * (0.75 + (i % 3) * 0.2);
+          sp.t += dt * 0.08 * wx.flowSpeed * (0.78 + (i % 3) * 0.18);
           if (sp.t > 1) {
             sp.t -= 1;
-            sp.lane = rand();
+            sp.lane = (rand() - 0.5) * 1.4;
           }
         }
       }
@@ -541,7 +792,7 @@ export function createNature() {
 
     if ((room === 'village' || room === 'market') && wx.rain > 0.05) {
       rippleTimer += dt;
-      const interval = Math.max(0.09, 0.22 - wx.rain * 0.12);
+      const interval = Math.max(0.08, 0.2 - wx.rain * 0.11);
       if (rippleTimer >= interval) {
         rippleTimer = 0;
         spawnWaterRipple(room);
@@ -555,136 +806,155 @@ export function createNature() {
     }
   }
 
-  function drawVillageStream(c, clockMs, wx, reduced) {
+  function drawVillageStream(c, villageImg, clockMs, wx, reduced) {
     const t = reduced ? 0 : flowPhase;
     const rainAmt = wx.rain;
     const mistAmt = wx.mist;
+    const sunAmt = wx.sun;
+    const waterSrc = ensureWaterCache(villageImg);
 
-    // Slight churning slate-teal water tint in rain
-    if (rainAmt > 0.05) {
-      c.fillStyle = `rgba(18, 52, 74, ${(0.22 * rainAmt).toFixed(3)})`;
-      for (let i = 0; i < VILLAGE_CREEK_SEGMENTS.length; i++) {
-        const s = VILLAGE_CREEK_SEGMENTS[i];
-        c.fillRect(s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0);
+    // 1. Traveling 2px scanline displacement over the cached masked water layer
+    // (automatically excludes bridge y=160..193, pink lotuses, green pads, rocks & banks).
+    if (waterSrc && !reduced) {
+      const amp = rainAmt > 0.25 ? 1.5 : 1.0;
+      for (let y = 44; y < CREEK_MASK_H; y += 2) {
+        if (y >= 160 && y <= 193) continue;
+        const shift = Math.round(Math.sin(t * 2.6 + y * 0.16) * amp);
+        if (shift === 0) continue;
+        c.drawImage(waterSrc, 0, y, CREEK_MASK_W, 2, CREEK_MASK_X0 + shift, y, CREEK_MASK_W, 2);
       }
     }
 
-    // Animated water streaks & waterfall cascades per exact segment (skipping bridge y=162..192)
-    for (let i = 0; i < VILLAGE_CREEK_SEGMENTS.length; i++) {
-      const s = VILLAGE_CREEK_SEGMENTS[i];
-      const sw = s.x1 - s.x0;
-      const sh = s.y1 - s.y0;
+    // 2. Rain-churned slate-teal tint applied strictly through cached water mask
+    if (rainAmt > 0.05 && waterTintCanvas) {
+      const prevA = c.globalAlpha;
+      c.globalAlpha = prevA * Math.min(0.32, 0.24 * rainAmt);
+      c.drawImage(waterTintCanvas, CREEK_MASK_X0, 0);
+      c.globalAlpha = prevA;
+    }
 
-      if (s.kind === 'fall') {
-        const cols = s.key === 'mfall' ? 8 : s.key === 'post' ? 7 : 4;
-        const speed = s.key === 'mfall' ? 42 : 36;
-        for (let k = 0; k < cols; k++) {
-          const fx = Math.round(s.x0 + 2 + ((k + 0.5) / cols) * (sw - 4));
-          const len = 5 + (k % 3) * 2;
-          const fy = s.y0 + ((t * speed + k * 7.3) % Math.max(1, sh - 3));
-          const drawLen = Math.min(len, s.y1 - fy);
-          c.fillStyle = rainAmt > 0.3 ? 'rgba(220, 245, 255, 0.72)' : 'rgba(214, 255, 248, 0.58)';
-          c.fillRect(fx, Math.round(fy), k % 2 ? 2 : 1, Math.max(1, Math.round(drawLen)));
-        }
-        // Churning splash froth at base of each cascade
-        const frothY = s.y1 - 4;
-        const frothCount = Math.round((s.key === 'mfall' ? 7 : 5) + rainAmt * 4);
-        for (let k = 0; k < frothCount; k++) {
-          const fx = Math.round(s.x0 + 1 + ((k * 7.1 + t * 8) % Math.max(4, sw - 5)));
-          const bob = Math.round(Math.sin(t * 6 + k * 1.9) * 1.2);
-          c.fillStyle = k % 2 ? 'rgba(232, 255, 252, 0.65)' : 'rgba(155, 235, 240, 0.48)';
-          c.fillRect(fx, frothY + bob, 3 + (k % 3), 2);
-        }
-      } else {
-        const streakCount =
-          s.kind === 'rapids'
-            ? Math.round(9 + rainAmt * 6)
-            : s.kind === 'lagoon'
-              ? Math.round(7 + rainAmt * 4)
-              : s.kind === 'flow'
-                ? Math.round(6 + rainAmt * 4)
-                : 4;
-        const speed = s.kind === 'rapids' ? 28 : s.kind === 'lagoon' ? 12 : 20;
-        for (let k = 0; k < streakCount; k++) {
-          const sx = s.x0 + 3 + ((k * 13.7 + (s.kind === 'lagoon' ? t * 4 : Math.sin(t * 1.8 + k) * 3)) % Math.max(4, sw - 10));
-          const sy = s.y0 + ((t * speed + k * (sh / streakCount)) % Math.max(2, sh - 2));
-          const len = s.kind === 'lagoon' ? 5 + (k % 4) : 3 + (k % 3);
-          c.fillStyle = k % 3 === 0
-            ? 'rgba(218, 255, 248, 0.45)'
-            : rainAmt > 0.35
-              ? 'rgba(145, 212, 232, 0.38)'
-              : 'rgba(128, 230, 224, 0.34)';
-          c.fillRect(Math.round(sx), Math.round(sy), Math.round(len), 1);
-        }
+    // 3. Three smooth curved S-wave streamline ribbons gliding along CREEK_SPLINE
+    const ribbonLanes = [-0.46, 0, 0.46];
+    for (let laneIdx = 0; laneIdx < ribbonLanes.length; laneIdx++) {
+      const lane = ribbonLanes[laneIdx];
+      const phaseOff = laneIdx * 11.7;
+      for (let y = 48; y < 354; y += 3) {
+        if (y >= 159 && y <= 194) continue; // cleanly under wooden bridge
+        const wavePos = (y - t * (16 + rainAmt * 10) + phaseOff) % 24;
+        const norm = (wavePos + 24) % 24;
+        if (norm > 12) continue; // smooth traveling ribbon dashes
+        const sp = sampleCreekSpline(y);
+        const sway = Math.sin(y * 0.095 - t * 2.8 + laneIdx * 2.1) * (sp.halfW * 0.22);
+        const rx = Math.round(sp.x + lane * sp.halfW + sway);
+        if (!isWaterPixel(rx, y)) continue;
+        const isCrest = norm >= 3 && norm <= 7;
+        c.fillStyle = isCrest
+          ? rainAmt > 0.3
+            ? 'rgba(220, 245, 255, 0.56)'
+            : 'rgba(218, 255, 248, 0.52)'
+          : 'rgba(130, 232, 230, 0.34)';
+        c.fillRect(rx, y, isCrest ? 2 : 1, 2);
       }
     }
 
-    // Riffle foam around y = 268 in lower rapids
-    const riffleCount = Math.round(5 + rainAmt * 3);
-    for (let k = 0; k < riffleCount; k++) {
-      const rx = 597 + ((k * 7 + Math.round(Math.sin(t * 3 + k) * 2)) % 34);
-      const ry = 267 + (k % 2) * 2;
-      c.fillStyle = k % 2 ? 'rgba(232, 255, 252, 0.62)' : 'rgba(180, 242, 244, 0.45)';
-      c.fillRect(rx, ry, 4, 2);
-    }
-
-    // Bobbing pixel lily pads
-    for (let i = 0; i < VILLAGE_LILY_PADS.length; i++) {
-      const pad = VILLAGE_LILY_PADS[i];
-      const by = pad.y + (reduced ? 0 : Math.round(Math.sin(clockMs * 0.0022 + pad.phase) * 0.9));
-      c.fillStyle = '#144a3a';
-      c.fillRect(pad.x - 4, by - 2, 9, 5);
-      c.fillStyle = '#3b8c4c';
-      c.fillRect(pad.x - 3, by - 2, 7, 4);
-      c.fillStyle = '#78c456';
-      c.fillRect(pad.x - 2, by - 2, 4, 2);
-      if (pad.flower) {
-        c.fillStyle = '#ff9ec4';
-        c.fillRect(pad.x - 1, by - 3, 3, 2);
-        c.fillStyle = '#ffe87c';
-        c.fillRect(pad.x, by - 2, 1, 1);
+    // 4. Authentic cascading waterfalls with white foam crests & splashing mist pools
+    for (let i = 0; i < WATERFALLS.length; i++) {
+      const wf = WATERFALLS[i];
+      const wSpan = wf.x1 - wf.x0;
+      const hSpan = wf.y1 - wf.y0;
+      // Crest lip foam undulating across the top edge
+      for (let x = wf.x0; x < wf.x1; x += 2) {
+        const crestBob = reduced ? 0 : Math.round(Math.sin(t * 6.5 + x * 0.55) * 0.9);
+        c.fillStyle = (x + i) % 4 === 0 ? 'rgba(242, 255, 254, 0.85)' : 'rgba(196, 252, 248, 0.68)';
+        c.fillRect(x, wf.y0 + crestBob, 2, 2);
+      }
+      // Churning plunging water bands (wide aqua sheets + curling foam tufts, no thin rain streaks)
+      const bandCount = Math.max(3, Math.round(wSpan / 6));
+      for (let b = 0; b < bandCount; b++) {
+        const bx = Math.round(wf.x0 + ((b + 0.35) / bandCount) * (wSpan - 3));
+        const bw = b % 2 === 0 ? 4 : 3;
+        const cycle = (t * (30 + rainAmt * 14) + b * 6.7 + i * 3.1) % Math.max(4, hSpan - 4);
+        const by = Math.round(wf.y0 + 2 + cycle);
+        const drawH = Math.min(4 + (b % 3), wf.y1 - by - 2);
+        if (drawH > 0) {
+          c.fillStyle = b % 2 === 0 ? 'rgba(232, 255, 254, 0.62)' : 'rgba(155, 240, 242, 0.48)';
+          c.fillRect(bx, by, bw, drawH);
+        }
+      }
+      // Splashing mist pool at waterfall base
+      const frothCount = Math.round(4 + wSpan / 6 + rainAmt * 3);
+      for (let f = 0; f < frothCount; f++) {
+        const fx = Math.round(wf.x0 + ((f * 5.3 + t * 5) % Math.max(4, wSpan - 4)));
+        const fy = wf.y1 - 3 + (reduced ? 0 : Math.round(Math.sin(t * 7 + f * 1.9) * 1.2));
+        c.fillStyle = f % 2 === 0 ? 'rgba(238, 255, 254, 0.72)' : 'rgba(176, 242, 244, 0.46)';
+        c.fillRect(fx, fy, 4 + (f % 3), 2);
       }
     }
 
-    // Floating cherry petals drifting downstream (avoiding bridge y=162..192)
+    // 5. Under-bridge wake directly below y = 193
+    const wakeCenter = 604;
+    for (let k = 0; k < 6; k++) {
+      const progress = ((t * 1.15 + k / 6) % 1);
+      const wy = Math.round(194 + progress * 20);
+      const spread = Math.round(3 + progress * 14);
+      const alpha = (1 - progress) * (0.58 + rainAmt * 0.16);
+      c.fillStyle = `rgba(224, 255, 252, ${alpha.toFixed(3)})`;
+      if (isWaterPixel(wakeCenter - spread, wy)) c.fillRect(wakeCenter - spread, wy, 4, 2);
+      if (isWaterPixel(wakeCenter + spread - 3, wy)) c.fillRect(wakeCenter + spread - 3, wy, 4, 2);
+      if (k % 2 === 0 && isWaterPixel(wakeCenter - 2, wy)) c.fillRect(wakeCenter - 2, wy, 5, 1);
+    }
+
+    // 6. Sunny sparkle glints across calm pool surfaces
+    if (sunAmt > 0.35 && rainAmt < 0.35) {
+      const glintPhase = reduced ? 0 : clockMs * 0.004;
+      for (let i = 0; i < 8; i++) {
+        const pool = POOL_RECTS[i % POOL_RECTS.length];
+        const pulse = Math.sin(glintPhase + i * 2.13);
+        if (pulse < 0.42 && !reduced) continue;
+        const gx = Math.round(pool[0] + (((i * 19 + 5) % Math.max(4, pool[2] - pool[0]))));
+        const gy = Math.round(pool[1] + (((i * 11 + 3) % Math.max(4, pool[3] - pool[1]))));
+        if (!isWaterPixel(gx, gy)) continue;
+        c.fillStyle = 'rgba(255, 255, 236, 0.88)';
+        c.fillRect(gx, gy, 2, 1);
+        c.fillRect(gx, gy - 1, 1, 3);
+      }
+    }
+
+    // 7. Blossom / floating cherry petals riding smoothly down CREEK_SPLINE
     for (let i = 0; i < MAX_STREAM_PETALS; i++) {
       const sp = streamPetals[i];
       if (!sp.active) continue;
-      let py = 6 + sp.t * 348;
-      if (py >= 161 && py <= 193) continue; // cleanly underneath bridge
-      let px;
-      if (py < 50) px = 532 + sp.lane * 40;
-      else if (py < 122) px = 578 + sp.lane * 30;
-      else if (py < 162) px = 584 + sp.lane * 22;
-      else if (py < 218) px = 592 + sp.lane * 20;
-      else if (py < 252) px = 576 + sp.lane * 44;
-      else if (py < 312) px = 600 + sp.lane * 26;
-      else px = 532 + sp.lane * 70;
+      const py = 48 + sp.t * 308;
+      if (py >= 159 && py <= 194) continue;
+      const node = sampleCreekSpline(py);
+      const px = Math.round(node.x + sp.lane * node.halfW * 0.65);
+      if (!isWaterPixel(px, Math.round(py))) continue;
       c.fillStyle = PETAL_COLORS[sp.colorIdx];
-      c.fillRect(Math.round(px), Math.round(py), 2, 1);
+      c.fillRect(px, Math.round(py), 2, 1);
     }
 
-    // Soft translucent creek mist bands when misty
+    // 8. Soft translucent drifting vapor bands when misty
     if (mistAmt > 0.05) {
       const ma = 0.2 * mistAmt;
       c.fillStyle = `rgba(210, 232, 240, ${ma.toFixed(3)})`;
       for (let i = 0; i < 4; i++) {
         const my = 76 + i * 74 + Math.round(Math.sin(t * 0.7 + i) * 4);
-        if (my > 160 && my < 194) continue;
+        if (my > 158 && my < 195) continue;
         const mx = 562 + Math.round(Math.sin(t * 0.5 + i * 2.1) * 8);
         c.fillRect(mx, my, 64, 5);
         c.fillRect(mx + 6, my + 2, 52, 4);
       }
     }
 
-    // Raindrop ripples expanding on creek water
+    // 9. Rain expanding concentric pixel ripples strictly on water pools
     for (let i = 0; i < MAX_RIPPLES; i++) {
       const rp = ripples[i];
       if (!rp.active) continue;
+      if (!isWaterPixel(Math.round(rp.x), Math.round(rp.y))) continue;
       const k = rp.age / rp.life;
       const rw = Math.round(2 + k * 7);
       const rh = Math.round(1 + k * 3);
-      const alpha = (1 - k) * 0.6;
+      const alpha = (1 - k) * 0.64;
       c.fillStyle = `rgba(220, 248, 255, ${alpha.toFixed(3)})`;
       c.fillRect(Math.round(rp.x - rw), Math.round(rp.y - rh), rw * 2, 1);
       c.fillRect(Math.round(rp.x - rw), Math.round(rp.y + rh), rw * 2, 1);
@@ -697,6 +967,7 @@ export function createNature() {
     const t = reduced ? 0 : flowPhase;
     const rainAmt = wx.rain;
     const mistAmt = wx.mist;
+    const sunAmt = wx.sun ?? 1;
 
     if (rainAmt > 0.05) {
       c.fillStyle = `rgba(18, 52, 74, ${(0.24 * rainAmt).toFixed(3)})`;
@@ -704,23 +975,40 @@ export function createNature() {
       c.fillRect(0, 258, 480, 40);
     }
 
-    // Horizontal current streaks on top band (y: 2..38) and bottom river (y: 258..298)
-    const speed = 26 * (reduced ? 0 : 1);
-    const topCount = Math.round(12 + rainAmt * 6);
-    for (let i = 0; i < topCount; i++) {
-      const rx = (i * 41 + t * speed * (0.7 + (i % 3) * 0.18)) % 496 - 16;
-      const ry = 5 + (i * 9) % 30;
-      const rw = 8 + (i % 4) * 3;
-      c.fillStyle = i % 3 === 0 ? 'rgba(218, 255, 248, 0.36)' : 'rgba(130, 224, 226, 0.28)';
-      c.fillRect(Math.round(rx), ry, rw, 1);
-    }
-    const botCount = Math.round(18 + rainAmt * 9);
-    for (let i = 0; i < botCount; i++) {
-      const rx = (i * 29 + t * speed * (0.85 + (i % 3) * 0.2)) % 500 - 20;
-      const ry = 262 + (i * 7) % 34;
-      const rw = 10 + (i % 5) * 3;
-      c.fillStyle = i % 3 === 0 ? 'rgba(218, 255, 248, 0.42)' : 'rgba(130, 224, 226, 0.3)';
-      c.fillRect(Math.round(rx), ry, rw, i % 4 === 0 ? 2 : 1);
+    // Smooth curved S-wave streamline ribbons on top band (y: 4..36) and bottom river (y: 262..296)
+    const drawWaveBand = (baseYs, amp, speed, dashLen, period) => {
+      for (let b = 0; b < baseYs.length; b++) {
+        const baseY = baseYs[b];
+        const phaseOff = b * 19.3;
+        for (let x = 0; x < 480; x += 3) {
+          const wave = ((x - t * speed + phaseOff) % period + period) % period;
+          if (wave > dashLen) continue;
+          const wy = Math.round(baseY + Math.sin(x * 0.045 - t * 2.1 + b * 2.0) * amp);
+          const bright = wave >= dashLen * 0.25 && wave <= dashLen * 0.7;
+          c.fillStyle = bright
+            ? rainAmt > 0.3
+              ? 'rgba(220, 246, 255, 0.5)'
+              : 'rgba(218, 255, 248, 0.44)'
+            : 'rgba(130, 224, 226, 0.3)';
+          c.fillRect(x, wy, 3, bright && b % 2 === 0 ? 2 : 1);
+        }
+      }
+    };
+    const spd = 22 + rainAmt * 12;
+    drawWaveBand([10, 20, 30], 2.2, spd * 0.85, 20, 46);
+    drawWaveBand([266, 278, 290], 2.6, spd, 24, 52);
+
+    // Sunny sparkle glints
+    if (sunAmt > 0.35 && rainAmt < 0.35) {
+      for (let i = 0; i < 8; i++) {
+        const pulse = Math.sin(t * 2.6 + i * 2.4);
+        if (pulse < 0.45 && !reduced) continue;
+        const gx = 28 + i * 56 + (i % 2) * 14;
+        const gy = i % 3 === 0 ? 14 + (i % 2) * 12 : 270 + (i % 3) * 8;
+        c.fillStyle = 'rgba(255, 255, 236, 0.85)';
+        c.fillRect(gx, gy, 2, 1);
+        c.fillRect(gx, gy - 1, 1, 3);
+      }
     }
 
     // Bobbing embankment foam along y = 259 (and subtle y = 38)
@@ -738,7 +1026,9 @@ export function createNature() {
       if (!sp.active) continue;
       const top = i % 3 === 0;
       const px = -6 + sp.t * 492;
-      const py = top ? 8 + sp.lane * 26 : 264 + sp.lane * 30;
+      const py = top
+        ? 10 + (sp.lane + 0.7) * 16 + Math.sin(px * 0.04) * 1.5
+        : 266 + (sp.lane + 0.7) * 18 + Math.sin(px * 0.04) * 1.8;
       c.fillStyle = i % 4 === 0 ? '#86cc42' : PETAL_COLORS[sp.colorIdx];
       c.fillRect(Math.round(px), Math.round(py), 2, 1);
     }
@@ -779,7 +1069,6 @@ export function createNature() {
         c.fillStyle = tipColor;
         c.fillRect(sp.x + 2 + sway * 0.7, sp.y - sp.h + 2, 1, sp.h - 2);
       } else {
-        // Reed cattail tip
         c.fillStyle = '#6e472b';
         c.fillRect(sp.x + sway, sp.y - sp.h - 1, 2, 3);
       }
@@ -795,7 +1084,6 @@ export function createNature() {
     c.imageSmoothingEnabled = false;
 
     if (room === 'village') {
-      // 1. Cached tree canopy sway
       const crowns = ensureVillageCrowns(villageImg);
       if (crowns) {
         const t = clockMs * 0.0018;
@@ -807,9 +1095,7 @@ export function createNature() {
           drawThreeStrips(c, cr.canvas, cr.x0, cr.y0, cr.cw, cr.ch, sway);
         }
       }
-      // 2. Weather-reactive flowing village stream & waterfalls
-      drawVillageStream(c, clockMs, wx, reduced);
-      // 3. Swaying grass tufts, wildflowers & riverside reeds
+      drawVillageStream(c, villageImg, clockMs, wx, reduced);
       drawVillageSprigs(c, clockMs, wx, reduced);
     } else if (room === 'market') {
       drawMarketRiver(c, wx, reduced);
@@ -817,13 +1103,47 @@ export function createNature() {
   }
 
   function drawOver(c, w, h, room, region, clockMs, weather, night, reduced, inCombat) {
+    const dim = inCombat ? 0.5 : 1;
+    c.imageSmoothingEnabled = false;
+
+    // Subterranean Guild Raid Dungeon rising embers
+    if (room === 'dungeon') {
+      for (let i = 0; i < MAX_EMBERS; i++) {
+        const e = embers[i];
+        if (!e.active) continue;
+        const k = e.age / e.life;
+        const alpha = (1 - k) * (0.75 + 0.25 * (reduced ? 0.5 : Math.sin(clockMs * 0.012 + e.phase))) * dim;
+        if (alpha <= 0.04) continue;
+        c.globalAlpha = alpha;
+        c.fillStyle = EMBER_COLORS[e.colorIdx];
+        c.fillRect(Math.round(e.x), Math.round(e.y), k < 0.45 ? 2 : 1, k < 0.45 ? 2 : 1);
+      }
+      c.globalAlpha = 1;
+      return;
+    }
+
+    // Ancient Root Sanctum drifting turquoise spores
+    if (room === 'sanctum') {
+      for (let i = 0; i < MAX_SPORES; i++) {
+        const sp = spores[i];
+        if (!sp.active) continue;
+        const k = sp.age / sp.life;
+        const fade = Math.sin(Math.min(1, k) * Math.PI);
+        const alpha = fade * 0.78 * dim;
+        if (alpha <= 0.04) continue;
+        c.globalAlpha = alpha;
+        c.fillStyle = SPORE_COLORS[sp.colorIdx];
+        c.fillRect(Math.round(sp.x), Math.round(sp.y), sp.colorIdx === 0 ? 2 : 1, sp.colorIdx === 0 ? 2 : 1);
+      }
+      c.globalAlpha = 1;
+      return;
+    }
+
     const outdoor = room === 'village' || room === 'market' || room === 'garden' || room === 'field';
     if (!outdoor) return;
 
     const wx = weather || DEFAULT_WEATHER;
-    const dim = inCombat ? 0.5 : 1;
     const animClock = reduced ? 0 : clockMs;
-    c.imageSmoothingEnabled = false;
 
     // 1. Crisp 16-bit pixel chimney smoke from Hana's kitchen in village
     if (room === 'village') {

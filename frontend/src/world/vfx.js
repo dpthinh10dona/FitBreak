@@ -36,6 +36,12 @@ const FIELD_LANTERNS = [
 
 const FIELD_MOTE_COLORS = ['#d8ff9e', '#9ef5ff', '#ffe4a3', '#cceeff', '#ffaa55', '#e4b8ff', '#ccf5ff', '#ffe994'];
 
+let activeVfx = null;
+
+export function triggerRaidHit(x = 240, y = 134, dmgText = '', reduced = false) {
+  activeVfx?.triggerRaidHit(x, y, dmgText, reduced);
+}
+
 export function createVfx() {
   let particles = [];
   let floats = [];
@@ -263,6 +269,19 @@ export function createVfx() {
     }
   }
 
+  function triggerRaidHit(x = 240, y = 134, dmgText = '', reduced = false) {
+    hitFlash = 150;
+    bossKnock = 6;
+    if (!reduced) addShake(4.2, 190);
+    rings.push({ x, y: y - 16, r: 8, maxR: 62, color: '#ffcf5c', life: 0, max: 0.34 });
+    rings.push({ x, y: y - 16, r: 4, maxR: 42, color: '#ff6b3d', life: 0, max: 0.26 });
+    burst(x, y - 24, '#ffd25c', 16, 76, 95, 3);
+    burst(x, y - 24, '#ff6b3d', 8, 52, 60, 2);
+    if (dmgText !== '' && dmgText !== null && dmgText !== undefined) {
+      addFloat(x, y - 48, String(dmgText), '#ffe066', 1.35);
+    }
+  }
+
   function stepDust(x, y, running) {
     if (Math.random() > (running ? 0.45 : 0.18)) return;
     spawn({
@@ -482,6 +501,63 @@ export function createVfx() {
       drawGlint(c, 362, 72, t, reduced, 4.3, '#e8f4ff', 2);
       drawDustMotes(c, 32, 50, 84, 116, t, reduced, '#ffe9b3', 5);
       drawDustMotes(c, 364, 50, 84, 116, t, reduced, '#ffe9b3', 5);
+      c.restore();
+    } else if (room === 'dungeon') {
+      // Flickering sconce flames aligned to dungeonScene.js & lighting.js, plus shrine brazier & embers
+      c.save();
+      for (const [bx, by, sd] of [
+        [98, 52, 0.5],
+        [186, 52, 1.7],
+        [294, 52, 2.9],
+        [382, 52, 4.1],
+        [54, 192, 3.4],
+        [426, 192, 5.2],
+      ]) {
+        drawFlame(c, bx, by, 7, 7, t, reduced, sd, true);
+      }
+      // Workout shrine brazier bowl flame at (108, 193)
+      drawFlame(c, 108, 193, 9, 8, t, reduced, 2.2, true);
+      // Shrine embers rising from brazier bowl at (108, 192)
+      for (let i = 0; i < 8; i++) {
+        const phase = reduced ? i / 8 : (t * 0.9 + i / 8) % 1;
+        const ex = Math.round(98 + ((i * 7) % 20) + (reduced ? 0 : Math.sin(t * 2.6 + i) * 3));
+        const ey = Math.round(192 - phase * 26);
+        c.globalAlpha = (1 - phase) * 0.85;
+        c.fillStyle = i % 2 ? '#ffd26b' : '#ff6b35';
+        c.fillRect(ex, ey, 2, 2);
+      }
+      // Pulsing dais runes around raidBoss (240, 134)
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6 + (reduced ? 0 : t * 0.35);
+        const rx = 240 + Math.cos(a) * 44;
+        const ry = 134 + Math.sin(a) * 16;
+        drawGlint(c, rx, ry, t, reduced, i * 1.3, '#ff9d4a', 2);
+      }
+      drawDustMotes(c, 56, 86, 368, 190, t, reduced, '#ffaa66', reduced ? 5 : 10);
+      c.restore();
+    } else if (room === 'sanctum') {
+      // Glowing turquoise spring ripples & lore tablet motes
+      c.save();
+      for (let i = 0; i < 3; i++) {
+        const phase = reduced ? i / 3 : (t * 0.42 + i / 3) % 1;
+        const rx = Math.round(12 + phase * 30);
+        const ry = Math.round(5 + phase * 11);
+        c.globalAlpha = (1 - phase) * 0.58;
+        c.strokeStyle = i % 2 ? '#98fff4' : '#5ae0d2';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.ellipse(240, 148, rx, ry, 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      drawGlint(c, 240, 148, t, reduced, 0.7, '#d8ffff', 2);
+      drawGlint(c, 224, 144, t, reduced, 2.2, '#7ef5e8', 1);
+      drawGlint(c, 256, 152, t, reduced, 3.6, '#7ef5e8', 1);
+      // Tablet motes around tabletRoot (132, 166) & tabletRiver (348, 166)
+      drawDustMotes(c, 118, 134, 28, 34, t, reduced, '#88fff0', 4);
+      drawDustMotes(c, 334, 134, 28, 34, t, reduced, '#88fff0', 4);
+      drawGlint(c, 132, 150, t, reduced, 1.1, '#aefcf4', 2);
+      drawGlint(c, 348, 150, t, reduced, 4.3, '#aefcf4', 2);
+      drawDustMotes(c, 64, 86, 352, 180, t, reduced, '#a4f8ff', reduced ? 5 : 9);
       c.restore();
     } else if (room === 'field') {
       // Warm flickering pixel flames on the 4 corner stone lanterns + subtle floating motes
@@ -719,9 +795,48 @@ export function createVfx() {
     }
   }
 
-  return {
+  function drawTransientFx(c) {
+    // Shockwave rings
+    for (const r of rings) {
+      const p = r.life / r.max;
+      c.save();
+      c.globalAlpha = (1 - p) * 0.85;
+      c.strokeStyle = r.color;
+      c.lineWidth = Math.max(1, 4 * (1 - p));
+      c.beginPath();
+      c.arc(r.x, r.y, r.r + (r.maxR - r.r) * p, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    // Dynamic particles
+    for (const p of particles) {
+      c.globalAlpha = 1 - p.life / p.max;
+      c.fillStyle = p.color;
+      c.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+    c.globalAlpha = 1;
+
+    // Parabolic floating combat numbers
+    for (const f of floats) {
+      const a = 1 - Math.pow(f.life / f.max, 2);
+      c.save();
+      c.globalAlpha = Math.max(0, a);
+      c.font = `900 ${Math.round(13 * f.scale)}px ui-monospace, Consolas, monospace`;
+      c.textAlign = 'center';
+      c.lineWidth = 3;
+      c.strokeStyle = '#120a07';
+      c.strokeText(f.text, Math.round(f.x), Math.round(f.y));
+      c.fillStyle = f.color;
+      c.fillText(f.text, Math.round(f.x), Math.round(f.y));
+      c.restore();
+    }
+  }
+
+  const instance = {
     resetCombat,
     observeCombat,
+    triggerRaidHit,
     update,
     stepDust,
     getShake,
@@ -730,5 +845,8 @@ export function createVfx() {
     drawWorldAmbient,
     drawCombatUnder,
     drawCombatOver,
+    drawTransientFx,
   };
+  activeVfx = instance;
+  return instance;
 }

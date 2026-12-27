@@ -121,10 +121,10 @@ export const DAILY_RUMORS = {
   },
 };
 export const HIDDEN_SPOTS = {
-  sec_root: { room: 'village', x: 428, y: 160 },
-  sec_glass: { room: 'library', x: 176, y: 138 },
-  sec_river: { room: 'market', x: 426, y: 224 },
-  sec_ember: { room: 'field', x: 414, y: 248 },
+  sec_root: { room: 'sanctum', x: 396, y: 120 },
+  sec_glass: { room: 'library', x: 396, y: 148 },
+  sec_river: { room: 'market', x: 434, y: 154 },
+  sec_ember: { room: 'dungeon', x: 408, y: 244 },
 };
 export function names(t, playerName) {
   return {
@@ -133,6 +133,16 @@ export function names(t, playerName) {
     gardenBook: t('Sổ vườn', 'Garden journal'),
     village: t('Làng Ánh Đèn', 'Lantern Village'),
     guild: t('Hội quán', 'Guild'),
+    dungeon: t('Hầm Ngục Hội', 'Guild Dungeon'),
+    sanctum: t('Thánh Địa Rễ Cổ', 'Root Sanctum'),
+    warTable: t('Bàn Tác Chiến', 'War Table'),
+    raidBoss: t('Thủ Lĩnh Tuần', 'Weekly Boss'),
+    rootCavern: t('Hang Rễ Sâu', 'Root Cavern'),
+    firstKeeper: t('Người Giữ Đầu', 'First Keeper'),
+    workoutShrine: t('Đền Rèn Luyện', 'Training Shrine'),
+    sanctumWell: t('Suối Rễ Cổ', 'Root Spring'),
+    tabletRoot: t('Bia Đá Rễ', 'Root Tablet'),
+    tabletRiver: t('Bia Đá Sông', 'River Tablet'),
     care: t('Trạm chăm sóc', 'Clinic'),
     food: t('Nhà bếp', 'Kitchen'),
     memory: t('Ký ức', 'Memory'),
@@ -186,8 +196,9 @@ export function points(room, p) {
   const items =
     room === 'village' ? village.map((v) => ({ ...v })) : [{ name: 'exit', x: 240, y: 278, type: 'door' }];
   if (room === 'village') {
-    items.push({name:'tree',x:396,y:174});
-    if (p.activeDays >= 14) items.push({name:'garden', type:'door',x:538,y:190});
+    items.push({ name: 'tree', x: 396, y: 174 });
+    items.push({ name: 'sanctum', type: 'door', x: 80, y: 162, subtle: true });
+    if (p.activeDays >= 14) items.push({ name: 'garden', type: 'door', x: 538, y: 190 });
     if ((p.choices || []).length > 0) items.push({ name: 'Visitor', type: 'npc', x: 198, y: 174 });
   }
   if (room === 'garden') {
@@ -220,6 +231,27 @@ export function points(room, p) {
     items.push(
       { name: staff[room], type: 'npc', x: npcX, y: 148 },
       { name: room === 'library' ? 'books' : 'board', x: boardPos[0], y: boardPos[1] },
+    );
+  }
+  if (room === 'guild') {
+    items.push(
+      { name: 'dungeon', type: 'door', x: 344, y: 168 },
+      { name: 'warTable', x: 344, y: 216 },
+    );
+  }
+  if (room === 'dungeon') {
+    items.push(
+      { name: 'raidBoss', x: 240, y: 134 },
+      { name: 'rootCavern', x: 92, y: 164 },
+      { name: 'firstKeeper', x: 388, y: 164 },
+      { name: 'workoutShrine', x: 108, y: 226 },
+    );
+  }
+  if (room === 'sanctum') {
+    items.push(
+      { name: 'sanctumWell', x: 240, y: 148 },
+      { name: 'tabletRoot', x: 132, y: 166 },
+      { name: 'tabletRiver', x: 348, y: 166 },
     );
   }
   if (room === 'field') {
@@ -291,7 +323,7 @@ export function walkable(room, x, y) {
   if (room === 'village')
     return floor.some((f) => x >= f.x && y >= f.y && x <= f.x + f.width && y <= f.y + f.height);
   if (y > 286 || y < 85 || x < 50 || x > 430) return false;
-  if (room === 'field' || room === 'garden') return true;
+  if (room === 'field' || room === 'garden' || room === 'dungeon' || room === 'sanctum') return true;
   if (y < 111 || (y > 250 && Math.abs(x - 240) > 32)) return false;
   const blockers = INTERIOR_BLOCKERS[room] || [];
   return !blockers.some(([x1, y1, x2, y2]) => x >= x1 && x <= x2 && y >= y1 && y <= y2);

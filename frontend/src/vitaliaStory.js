@@ -1074,10 +1074,10 @@ export function secretCatalog(t) {
       id: 'sec_root',
       weaponId: 'heartwood_blade',
       title: t('Mạch rễ cổ dưới tán cây', 'Ancient Root Sign'),
-      spot: t('Gốc Cây Sinh Mệnh · Làng Ánh Đèn', 'Life Tree roots · Lantern Village'),
+      spot: t('Thánh địa Rễ Cổ · Dưới gốc anh đào tây', 'Ancient Root Sanctum · Beneath the western cherry'),
       lore: t(
-        'Ẩn sâu giữa những rễ rêu phía sau Cây Sinh Mệnh, một rãnh khắc hình ngọn lá phát ra ánh xanh dịu. Phía dưới là thanh kiếm gỗ hóa đá chưa từng gỉ sét — chỉ mở ra khi nhịp sống đều đặn làm hoa nở quanh làng.',
-        'Tucked among mossy roots behind the Life Tree, a carved leaf rune breathes faint emerald light. Beneath lies a petrified heartwood blade, waiting for steady daily care to wake its bloom.',
+        'Sâu dưới gốc anh đào phía tây Làng Ánh Đèn là một hốc rễ dẫn xuống Thánh địa ngập ánh xanh ngọc. Trên bệ đá ẩn phía đông bắc thánh địa, thanh kiếm gỗ hóa đá chưa từng gỉ sét — chỉ thức tỉnh khi nhịp sống đều đặn làm hoa nở quanh làng.',
+        'Beneath Lantern Village’s western cherry tree, a hidden root hollow opens into a moss-lit sanctum. On its recessed northeast stone ledge lies a petrified heartwood blade, waiting for steady daily care to wake its bloom.',
       ),
       weaponName: t('Kiếm Mạch Nguồn', 'Heartwood Edge'),
       weaponLore: t(
@@ -1109,10 +1109,10 @@ export function secretCatalog(t) {
       id: 'sec_glass',
       weaponId: 'stillmind_staff',
       title: t('Khe sáng kính màu', 'Stained-Glass Whisper'),
-      spot: t('Góc kính màu · Thư viện', 'Stained-glass nook · Library'),
+      spot: t('Hốc tường đông sau kệ sách · Thư viện', 'East alcove behind the shelves · Library'),
       lore: t(
-        'Khi ánh sáng lướt qua ô kính màu phía sau giá sách, một vệt tím nhỏ rơi xuống viên gạch lỏng. Bên trong là chiếc trượng pha lê lắng đọng những giờ tập trung yên tĩnh và trang nhật ký của mẹ.',
-        'As light grazes the stained glass behind the stacks, a soft violet gleam marks a loose stone. Inside rests a crystal staff steeped in quiet focus and Mother’s kept pages.',
+        'Khi ánh sáng xiên qua ô kính màu cạnh vách đông thư viện, một vệt tím khẽ rọi vào khe đá lỏng sau giá sách cổ. Bên trong là chiếc trượng pha lê lắng đọng những giờ tập trung yên tĩnh và trang nhật ký mẹ để lại.',
+        'Where light filters past the tall eastern shelves of the library, a quiet violet glint slips into a hollow in the masonry. Inside rests a crystal staff steeped in calm focus and Mother’s kept pages.',
       ),
       weaponName: t('Trượng Tĩnh Tâm', 'Stillmind Staff'),
       weaponLore: t(
@@ -1150,10 +1150,10 @@ export function secretCatalog(t) {
       id: 'sec_river',
       weaponId: 'dewdrop_bow',
       title: t('Dấu nước góc bến đông', 'Dewdrop Pier Mark'),
-      spot: t('Góc bến đông · Chợ ven sông', 'East riverbank · Riverside market'),
+      spot: t('Bờ lau phía đông · Chợ ven sông', 'Eastern reeds · Riverside market'),
       lore: t(
-        'Sau hàng cọc tre sát mép nước phía đông khu chợ, một hạt sương lấp lánh đọng trên cánh cung gỗ liễu cong mềm. Người lái đò từng dặn: món quà của dòng sông chỉ dành cho đôi tay biết nuôi dưỡng cả xóm.',
-        'Behind the bamboo pilings at the quiet eastern corner of the market, a drop of dew shimmers on a supple willow bow. The ferryman said the river rewards hands that nourish the whole village.',
+        'Vượt khỏi gian hàng Sori về mép lau phía đông bến sông, một giọt sương lạnh không tan đọng trên cánh cung gỗ liễu cong mềm. Người lái đò từng dặn: món quà của dòng sông chỉ dành cho đôi tay biết nuôi dưỡng cả xóm.',
+        'Past Sori’s baskets along the hushed eastern edge of the riverside market, a cool drop of dew shimmers on a supple willow bow. The ferryman said the river rewards hands that nourish the whole village.',
       ),
       weaponName: t('Cung Bến Sương', 'Dewdrop Bow'),
       weaponLore: t(
@@ -1191,10 +1191,10 @@ export function secretCatalog(t) {
       id: 'sec_ember',
       weaponId: 'dawnbreaker',
       title: t('Tàn lửa bình minh', 'Dawn Ember Relic'),
-      spot: t('Góc khuất · Đường Hành trình', 'Hidden corner · Journey trail'),
+      spot: t('Hốc tro đông nam · Hầm Ngục Hội quán', 'Southeast ember alcove · Guild Raid Dungeon'),
       lore: t(
-        'Nơi rìa đá vắng bóng người bên con đường Hành trình, một tia nắng vàng bị giữ lại trong lớp tro lạnh. Khi bạn bước qua đủ bảy ngày bền bỉ và mở khóa hồi kết Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
-        'At a quiet corner of the Journey trail, a trapped sunbeam glints within cool ash. Walk steadily through a seven-day streak and finish Act I to awaken the blade of first dawn.',
+        'Đi xuống bậc đá sau lưng Hội quán vào Hầm Ngục sâu, nơi rìa đá đông nam tối ấm có một tia nắng vàng bị phong ấn trong tro nguội. Khi bạn giữ nhịp bảy ngày bền bỉ và khép lại Phần I, lưỡi đại đao sẽ bừng sáng như bình minh đầu tiên.',
+        'Down the stairwell behind the Guild Hall into the Raid Dungeon, a lone sunbeam sleeps within cool ash in the southeast alcove. Keep a seven-day streak and finish Act I to awaken the blade of first dawn.',
       ),
       weaponName: t('Đại Đao Bình Minh', 'Dawnbreaker'),
       weaponLore: t(
@@ -1227,6 +1227,53 @@ export function secretCatalog(t) {
           value: (g) => g?.player?.stage || 0,
         },
       ],
+    },
+  };
+}
+
+export function sanctumLore(t) {
+  return {
+    sanctumWell: {
+      title: t('Giếng Rễ Ngọc', 'Jade Root Spring'),
+      subtitle: t('Mạch nguồn cổ dưới Làng Ánh Đèn', 'Ancient spring beneath Lantern Village'),
+      accent: '#5ce8c9',
+      glyph: '💧',
+      body: t(
+        'Mặt nước xanh ngọc không hề đóng băng dù qua mùa gió rét. Đây là nơi rễ Cây Sinh Mệnh uống sương sớm trước khi đẩy ánh sáng lên khắp thung lũng. Lắng nghe một nhịp ở đây, bạn như nghe lại hơi thở êm ái của cả ngôi làng.',
+        'This turquoise spring never freezes even in still winter winds. Here the Life Tree’s deep roots drink dawn water before sending warmth up to the valley. Pause a breath, and you can hear the whole village breathing softly together.',
+      ),
+      hint: t(
+        '“Ánh đèn sáng nhất không phải ngọn cháy vội, mà là ngọn giữ lửa đều mỗi ngày.”',
+        '“The steadiest lamp is never the fiercest flame — it is the one tended gently each day.”',
+      ),
+    },
+    tabletRoot: {
+      title: t('Bia Đá Rễ Cổ', 'Rootwood Tablet'),
+      subtitle: t('Ký tự khắc trên rễ hóa đá', 'Carved into petrified root'),
+      accent: '#76e89e',
+      glyph: '🌿',
+      body: t(
+        'Tấm bia ghi lại lời thề của những Người giữ đèn đầu tiên: mỗi khi một người biết dừng lại nghỉ ngơi, một sợi rễ dưới đất lại bền thêm. Người xưa từng đặt một di vật mộc mạc nơi hốc đá phía đông bắc thánh địa này.',
+        'This slab preserves the oath of the earliest keepers: whenever someone grants themselves real rest, another root grows deeper below. Long ago, they tucked a quiet wooden relic into the recessed ledge toward the northeast of this cavern.',
+      ),
+      hint: t(
+        '“Nhìn lên góc đá cao bên phải — có tia sáng xanh vẫn chờ bàn tay kiên nhẫn.”',
+        '“Watch the high stone recess to the northeast — a faint emerald glint still waits for patient hands.”',
+      ),
+    },
+    tabletRiver: {
+      title: t('Bia Đá Dòng Sông', 'Riverstone Tablet'),
+      subtitle: t('Dấu ấn người lái đò xưa', 'Mark of the old ferryman'),
+      accent: '#7af2ff',
+      glyph: '〰',
+      body: t(
+        'Đường khắc uốn lượn như khúc sông qua cầu đông: “Nước chảy qua chợ không bao giờ giữ riêng cho mình. Ai chăm lo bữa cơm ấm cho làng, dòng sông sẽ để lại món quà nhỏ sau đám lau phía đông bến.”',
+        'Waves curve across the stone like the creek under the eastern bridge: “The river passes the market without keeping itself alone. Whoever nourishes the village earns a quiet gift tucked near the eastern reeds.”',
+      ),
+      hint: t(
+        '“Người xưa còn chôn một mảnh nắng ấm sâu dưới Hầm Ngục sau lưng Hội quán.”',
+        '“Another ember sleeps far beneath the Guild Hall stairwell, waiting in cool dungeon ash.”',
+      ),
     },
   };
 }

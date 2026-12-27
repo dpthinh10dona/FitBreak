@@ -359,6 +359,12 @@ export default function Adventure({
     setArea(n);
     read(null);
   };
+  const enterDungeon = () => {
+    navigate?.('village');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('vitalia:enter-dungeon'));
+    }
+  };
   const areas = [
     t('Hành trình', 'Journey'),
     t('Nhiệm vụ', 'Quests'),
@@ -1353,6 +1359,13 @@ export default function Adventure({
                 <button className="vt-cta-invite" onClick={() => navigate('team')}>
                   <PixelIcon name="users" size={15} /> {t('Mời đồng đội', 'Invite teammates')}
                 </button>
+                <button
+                  type="button"
+                  className="vt-cta-dungeon"
+                  onClick={enterDungeon}
+                >
+                  <PixelIcon name="flame" size={15} /> {t('Vào Hầm Ngục đánh trực tiếp', 'Enter Guild Dungeon')}
+                </button>
               </div>
               <p className="vt-guild-subrule">
                 {t(
@@ -1751,6 +1764,25 @@ export default function Adventure({
       })()}
       {tab === 5 && (
         <article>
+          <div className="vt-trial-dungeon-banner">
+            <div className="vt-trial-dungeon-copy">
+              <small>{t('HẦM NGỤC HỘI QUÁN · TRỰC CHIẾN', 'GUILD RAID DUNGEON · LIVE COMBAT')}</small>
+              <strong>{t('Bước thẳng vào Hầm Ngục Đá Khắc', 'Descend into the Carved-Stone Dungeon')}</strong>
+              <p>
+                {t(
+                  'Đối đầu trực tiếp với Boss Tuần, Hang Rễ Cổ và Người Giữ Đèn ngay trong bản đồ thế giới.',
+                  'Face the Weekly Boss, Root Cavern, and First Keeper directly inside the world dungeon.',
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="vt-cta-dungeon"
+              onClick={enterDungeon}
+            >
+              <PixelIcon name="flame" size={15} /> {t('Vào Hầm Ngục đánh trực tiếp', 'Enter Guild Dungeon')}
+            </button>
+          </div>
           <p>{t('Sức mạnh hội trong sự kiện tuần', 'Weekly event guild bonus')} · +{Math.floor((g.spirit||0)/10)} ATK · +{Math.floor((g.spirit||0)/25)} DEF</p>
           <h3>{t('Ngoại truyện · 1 năng lượng', 'Side stories · 1 energy')}</h3>
           {[

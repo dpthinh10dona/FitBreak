@@ -3,15 +3,13 @@ import { useLanguage } from '../useLanguage.js';
 import { apiFetch } from '../apiFetch';
 import { API_BASE_URL } from '../config';
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { PixelIcon } from '../world/PixelIcons.jsx';
 import AvatarDisplay from './avatarDisplay';
-import CoinIcon from './CoinIcon';
 import '../style/profileBanner.css';
-
-
 
 const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
   const { lang, t } = useLanguage();
-  const name = user?.nickname || "Chiến binh";
+  const name = user?.nickname || 'Chiến binh';
   const damage = user?.damage ?? user?.str ?? 1;
   const coins = user?.coins ?? 0;
 
@@ -21,15 +19,16 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
   const equippedUrls = useEquippedAvatar(userId, avatarVersion);
   const [boss, setBoss] = useState({
     boss_id: 1,
-    boss_name: "Raid Boss Hắc Long",
+    boss_name: 'Raid Boss Hắc Long',
     health: 100,
     max_health: 100,
     reward_coins: 25,
-    image_url: ""
+    image_url: ''
   });
   const [isHit, setIsHit] = useState(false);
 
   const requestIdRef = useRef(0);
+  const hitTimerRef = useRef(null);
 
   const fetchBossData = useCallback(async () => {
     if (!activeTeam) return;
@@ -61,7 +60,7 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
         });
       }
     } catch (err) {
-      console.error("Lỗi tải dữ liệu boss:", err);
+      console.error('Lỗi tải dữ liệu boss:', err);
     }
   }, [activeTeam]);
 
@@ -86,23 +85,28 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
           }));
         }
         fetchBossData();
-      } else if (bossResult && typeof bossResult.current_health === "number") {
+      } else if (bossResult && typeof bossResult.current_health === 'number') {
         setBoss((prev) => ({ ...prev, health: bossResult.current_health }));
       } else {
         fetchBossData();
       }
 
       setIsHit(true);
-      setTimeout(() => setIsHit(false), 300);
+      if (hitTimerRef.current) clearTimeout(hitTimerRef.current);
+      hitTimerRef.current = setTimeout(() => setIsHit(false), 300);
     };
 
     window.addEventListener('raid:boss-updated', handleBossUpdated);
     return () => {
       window.removeEventListener('raid:boss-updated', handleBossUpdated);
+      if (hitTimerRef.current) clearTimeout(hitTimerRef.current);
     };
   }, [fetchBossData]);
 
-  const healthPercentage = Math.max(0, Math.min(100, (boss.health / boss.max_health) * 100));
+  const maxHp = Number(boss.max_health) > 0 ? Number(boss.max_health) : 1;
+  const curHp = Math.max(0, Number(boss.health) || 0);
+  const healthPercentage = Math.max(0, Math.min(100, (curHp / maxHp) * 100));
+  const isLowHp = healthPercentage <= 35;
 
   return (
     <div className="profile-banner">
@@ -116,18 +120,25 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
           <div className="user-info">
             <div className="user-name-row">
               <h3>{user?.nickname || t(name)}</h3>
-              <span className="user-team-badge">Team #{activeTeam}</span>
+              <span className="user-team-badge">
+                <PixelIcon name="users" size={13} />
+                {t(`Đội #${activeTeam}`, `Team #${activeTeam}`)}
+              </span>
             </div>
             <div className="user-stats-text">
               <div className="stat-pill stat-damage">
-                <span className="stat-icon">⚔️</span>
+                <span className="stat-icon">
+                  <PixelIcon name="sword" size={15} />
+                </span>
                 <span className="stat-num">{damage}</span>
                 <span className="stat-label">DMG</span>
               </div>
               <div className="stat-pill stat-coins">
-                <span className="stat-icon"><CoinIcon size={16} /></span>
+                <span className="stat-icon">
+                  <PixelIcon name="coin" size={15} />
+                </span>
                 <span className="stat-num">{coins.toLocaleString(lang)}</span>
-                <span className="stat-label">Coins</span>
+                <span className="stat-label">{t('Xu', 'Coins')}</span>
               </div>
             </div>
           </div>
@@ -135,23 +146,42 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
 
         <div className={`boss-section ${isHit ? 'boss-hit' : ''}`}>
           <div className="boss-tag-banner">
-            <span className="boss-tag-dot"></span>
-            <span>ACTIVE RAID BOSS</span>
+            <span className="boss-tag-dot" aria-hidden="true"></span>
+            <PixelIcon name="flame" size={14} />
+            <span>{t('BOSS RÈN LUYỆN ĐANG MỞ', 'ACTIVE RAID BOSS')}</span>
           </div>
 
           <div className="boss-details">
             <div className="boss-header">
               <span className="boss-title">{t(boss.boss_name)}</span>
-              <span className="boss-reward"><CoinIcon size={14} /> +{boss.reward_coins} Coins</span>
+              <span className="boss-reward">
+                <PixelIcon name="coin" size={14} />
+                +{boss.reward_coins} {t('Xu', 'Coins')}
+              </span>
             </div>
 
             <div className="boss-hp-container">
-              <div className="boss-hp-bar">
-                <div className="boss-hp-fill" style={{ width: `${healthPercentage}%` }}></div>
+              <div
+                className="boss-hp-bar"
+                role="progressbar"
+                aria-label={t('Máu Boss rèn luyện', 'Workout boss HP')}
+                aria-valuenow={curHp}
+                aria-valuemin={0}
+                aria-valuemax={maxHp}
+              >
+                <div
+                  className={`boss-hp-fill ${isLowHp ? 'is-low' : ''}`}
+                  style={{ width: `${healthPercentage}%` }}
+                ></div>
               </div>
               <div className="boss-hp-meta">
-                <span className="boss-hp-percent">{Math.round(healthPercentage)}%</span>
-                <span className="boss-hp-text">{boss.health} / {boss.max_health} HP</span>
+                <span className="boss-hp-percent">
+                  <PixelIcon name={isLowHp ? 'flame' : 'shield'} size={13} />
+                  {Math.round(healthPercentage)}%
+                </span>
+                <span className="boss-hp-text">
+                  {curHp} / {boss.max_health} HP
+                </span>
               </div>
             </div>
           </div>
@@ -160,7 +190,10 @@ const ProfileBanner = ({ user, teamName, avatarVersion, level }) => {
             {boss.image_url ? (
               <img src={boss.image_url} alt={t(boss.boss_name)} />
             ) : (
-              <div className="boss-placeholder">👾</div>
+              <div className="boss-placeholder" aria-hidden="true">
+                <PixelIcon name="shield" size={44} />
+                <span className="boss-placeholder-label">BOSS</span>
+              </div>
             )}
           </div>
         </div>

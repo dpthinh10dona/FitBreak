@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEATHER_IDS, WEATHER_DEFS, createWeather } from '../src/world/weather.js';
-import { createMarketCrowd } from '../src/world/marketCrowd.js';
+import {
+  BOUNDS,
+  LINE_MS,
+  MEETUPS,
+  OBSTACLES,
+  PAIR_DIALOGUES,
+  PAIR_HISTORY_SIZE,
+  SOLO_HISTORY_SIZE,
+  SOLO_MS,
+  SOLO_REMARKS,
+  WAYPOINTS,
+  createMarketCrowd,
+} from '../src/world/marketCrowd.js';
 
 const EXPECTED_IDS = ['sunny', 'blossom', 'rain', 'mist'];
 const EXPECTED_SHOPS = ['Linh', 'Tung', 'Nam', 'Khoi', 'Mai'];
@@ -113,10 +125,10 @@ test('marketCrowd spawns 5 shoppers and stays strictly inside safe bounds over 1
       assert.equal(actors.length, 5);
       for (const a of actors) {
         assert.ok(
-          a.x >= 74 && a.x <= 416 && a.y >= 154 && a.y <= 228,
+          a.x >= 74 && a.x <= 416 && a.y >= 158 && a.y <= 228,
           `${weatherId} t=${elapsed}: ${a.id} out of bounds (${a.x}, ${a.y})`
         );
-        // Never overlap west exit pier (x < 68), Fruit Stall (240, 148), or hidden spot (426, 224)
+        // Never overlap west exit pier (x < 68), Fruit Stall (240, 148), Sori (340, 158), or sec_river (434, 154)
         assert.ok(a.x >= 68, `${a.id} overlapped west exit pier at x=${a.x}`);
         assert.ok(
           Math.hypot(a.x - 240, a.y - 148) >= 18,
@@ -127,8 +139,8 @@ test('marketCrowd spawns 5 shoppers and stays strictly inside safe bounds over 1
           `${a.id} overlapped Sori at (${a.x}, ${a.y})`
         );
         assert.ok(
-          Math.hypot(a.x - 426, a.y - 224) >= 10,
-          `${a.id} overlapped hidden spot at (${a.x}, ${a.y})`
+          Math.hypot(a.x - 434, a.y - 154) >= 16,
+          `${a.id} overlapped relocated hidden spot sec_river at (${a.x}, ${a.y})`
         );
         assert.ok(['left', 'right', 'up', 'down'].includes(a.dir));
         assert.ok([-1, 0, 1].includes(a.step));
@@ -232,4 +244,195 @@ test('marketCrowd shows localized VI/EN bubbles quickly, fades cleanly, and reac
     }
     assert.ok(matched, `expected weather-reactive banter when switching to '${wId}'`);
   }
+});
+
+test('marketCrowd has enriched bilingual VI/EN dialogue counts, lore hints, and zero coordinate spoilers', () => {
+  assert.ok(
+    PAIR_DIALOGUES.length >= 36,
+    `expected >= 36 pair dialogues, got ${PAIR_DIALOGUES.length}`
+  );
+
+  const pairIds = new Set();
+  const speakerSet = new Set(EXPECTED_SHOPS);
+  for (const pair of PAIR_DIALOGUES) {
+    assert.ok(!pairIds.has(pair.id), `duplicate pair id: ${pair.id}`);
+    pairIds.add(pair.id);
+    assert.equal(pair.speakers.length, 2, `${pair.id} must have 2 speakers`);
+    assert.notEqual(pair.speakers[0], pair.speakers[1], `${pair.id} speakers must differ`);
+    for (const sp of pair.speakers) {
+      assert.ok(speakerSet.has(sp), `${pair.id} unknown speaker: ${sp}`);
+    }
+    assert.ok(
+      pair.lines.length >= 2 && pair.lines.length <= 4,
+      `${pair.id} expected 2..4 lines, got ${pair.lines.length}`
+    );
+    for (const line of pair.lines) {
+      assert.ok(line.who === 0 || line.who === 1, `${pair.id} invalid who: ${line.who}`);
+      assert.ok(line.vi.trim().length > 0 && line.en.trim().length > 0);
+      assert.notEqual(line.vi, line.en, `${pair.id} VI and EN should differ`);
+      assert.doesNotMatch(
+        line.en,
+        /\(\s*\d+\s*,\s*\d+\s*\)/,
+        `${pair.id} should not spoil coordinates`
+      );
+      assert.doesNotMatch(
+        line.vi,
+        /\(\s*\d+\s*,\s*\d+\s*\)/,
+        `${pair.id} should not spoil coordinates`
+      );
+    }
+  }
+
+  for (const wId of EXPECTED_IDS) {
+    const count = PAIR_DIALOGUES.filter((d) => d.weather === wId).length;
+    assert.ok(count >= 4, `expected >= 4 pairs for weather '${wId}', got ${count}`);
+  }
+
+  const allSolo = Object.values(SOLO_REMARKS).flat();
+  assert.ok(allSolo.length >= 18, `expected >= 18 solo remarks, got ${allSolo.length}`);
+  const soloIds = new Set();
+  let soriCount = 0;
+  for (const r of allSolo) {
+    assert.ok(r.id && !soloIds.has(r.id), `duplicate/missing solo id: ${r.id}`);
+    soloIds.add(r.id);
+    assert.ok(r.vi.trim().length > 0 && r.en.trim().length > 0);
+    assert.notEqual(r.vi, r.en);
+    if (r.speakerId === 'Sori') soriCount += 1;
+  }
+  assert.ok(soriCount >= 8, `expected >= 8 Sori callouts, got ${soriCount}`);
+
+  const allEn = [
+    ...PAIR_DIALOGUES.flatMap((d) => d.lines.map((l) => l.en)),
+    ...allSolo.map((r) => r.en),
+  ].join(' ');
+  assert.match(allEn, /stairwell/i, 'expected Guild Hall stairwell lore hint');
+  assert.match(allEn, /war table/i, 'expected War Table lore hint');
+  assert.match(allEn, /weekly boss/i, 'expected Weekly Boss lore hint');
+  assert.match(allEn, /ancient root sanctum/i, 'expected Ancient Root Sanctum lore hint');
+  assert.match(allEn, /western cherry/i, 'expected western cherry tree hint');
+  assert.match(allEn, /relic/i, 'expected hidden relic rumor');
+});
+
+test('marketCrowd meetup, waypoint, and obstacle geometry keeps stalls and Sori clear', () => {
+  assert.deepEqual(BOUNDS, { minX: 74, maxX: 416, minY: 158, maxY: 228 });
+  assert.ok(OBSTACLES.some((o) => o.x === 240 && o.y === 148));
+  assert.ok(OBSTACLES.some((o) => o.x === 340 && o.y === 158));
+  assert.ok(OBSTACLES.some((o) => o.x === 434 && o.y === 154));
+
+  const meetupById = new Map(MEETUPS.map((m) => [m.id, m]));
+  assert.equal(meetupById.get('compass')?.a.y, 206);
+  assert.equal(meetupById.get('compass')?.b.y, 206);
+  assert.equal(meetupById.get('westStall')?.a.y, 186);
+  assert.equal(meetupById.get('westStall')?.b.y, 186);
+  assert.equal(meetupById.get('eastStall')?.a.y, 188);
+  assert.equal(meetupById.get('eastStall')?.b.y, 188);
+
+  const checkSafe = (pt, label) => {
+    assert.ok(
+      pt.x >= 74 && pt.x <= 416 && pt.y >= 158 && pt.y <= 228,
+      `${label} out of bounds (${pt.x}, ${pt.y})`
+    );
+    assert.ok(pt.x >= 68, `${label} inside west pier at x=${pt.x}`);
+    assert.ok(Math.hypot(pt.x - 240, pt.y - 148) >= 24, `${label} too close to Fruit Stall`);
+    assert.ok(Math.hypot(pt.x - 340, pt.y - 158) >= 24, `${label} too close to Sori`);
+    assert.ok(Math.hypot(pt.x - 434, pt.y - 154) >= 22, `${label} too close to sec_river`);
+  };
+
+  for (const m of MEETUPS) {
+    checkSafe(m.a, `meetup.${m.id}.a`);
+    checkSafe(m.b, `meetup.${m.id}.b`);
+  }
+  WAYPOINTS.forEach((wp, i) => checkSafe(wp, `waypoint[${i}]`));
+});
+
+test('marketCrowd enforces reading durations and anti-repeat ring history', () => {
+  assert.equal(LINE_MS, 3800);
+  assert.equal(SOLO_MS, 3400);
+  assert.equal(PAIR_HISTORY_SIZE, 12);
+  assert.equal(SOLO_HISTORY_SIZE, 8);
+
+  // Build exact first-line lookups so we can verify runtime conversations without peeking internals.
+  const pairFirstLines = new Map(PAIR_DIALOGUES.map((d) => [d.lines[0].en, d.id]));
+  const soloLines = new Map(
+    Object.values(SOLO_REMARKS)
+      .flat()
+      .map((r) => [r.en, r.id])
+  );
+
+  // Verify opening bubble duration matches LINE_MS (3800ms).
+  const timingCrowd = createMarketCrowd();
+  let clock = 0;
+  let firstVisibleMs = null;
+  let lastVisibleMs = null;
+  let firstId = null;
+  for (let i = 0; i < 65; i++) {
+    clock += 100;
+    timingCrowd.update(100, clock, 'sunny', false);
+    const b = timingCrowd.getBubbles((_, en) => en)[0];
+    if (b && firstId === null) {
+      firstId = b.id;
+      firstVisibleMs = clock;
+      lastVisibleMs = clock;
+    } else if (b && b.id === firstId) {
+      lastVisibleMs = clock;
+    }
+  }
+  assert.ok(firstVisibleMs !== null, 'expected opening bubble to appear');
+  const observedSpan = lastVisibleMs - firstVisibleMs + 100;
+  assert.ok(
+    observedSpan >= 3600 && observedSpan <= 3900,
+    `expected opening line duration near ${LINE_MS}ms, got ${observedSpan}ms`
+  );
+
+  // Run steady sunny weather for 22 minutes and verify zero repeats within ring history windows.
+  const crowd = createMarketCrowd();
+  clock = 0;
+  const seenPairs = [];
+  const seenSolos = [];
+  let prevBubbleId = null;
+  let inConv = false;
+  let gapMs = 9999;
+
+  for (let t = 0; t < 1_320_000; t += 100) {
+    clock += 100;
+    crowd.update(100, clock, 'sunny', false);
+    const bubbles = crowd.getBubbles((_, en) => en);
+    if (bubbles.length === 0) {
+      gapMs += 100;
+      if (gapMs >= 600) inConv = false;
+      continue;
+    }
+    const b = bubbles[0];
+    if (!inConv && b.id !== prevBubbleId) {
+      if (pairFirstLines.has(b.text)) {
+        const pid = pairFirstLines.get(b.text);
+        const recent = seenPairs.slice(-PAIR_HISTORY_SIZE);
+        assert.ok(
+          !recent.includes(pid),
+          `pair '${pid}' repeated inside last ${PAIR_HISTORY_SIZE} pairs: [${recent.join(', ')}]`
+        );
+        seenPairs.push(pid);
+      } else if (soloLines.has(b.text)) {
+        const sid = soloLines.get(b.text);
+        const recent = seenSolos.slice(-SOLO_HISTORY_SIZE);
+        assert.ok(
+          !recent.includes(sid),
+          `solo '${sid}' repeated inside last ${SOLO_HISTORY_SIZE} solos: [${recent.join(', ')}]`
+        );
+        seenSolos.push(sid);
+      }
+    }
+    inConv = true;
+    gapMs = 0;
+    prevBubbleId = b.id;
+  }
+
+  assert.ok(
+    seenPairs.length >= 24,
+    `expected >= 24 pair conversations over 22m, observed ${seenPairs.length}`
+  );
+  assert.ok(
+    seenSolos.length >= 16,
+    `expected >= 16 solo remarks over 22m, observed ${seenSolos.length}`
+  );
 });

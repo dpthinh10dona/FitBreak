@@ -101,6 +101,28 @@ const MOODS = {
     theme: [0, null, 7, null, 12, 10, 7, null, 5, 7, 9, 12, 10, null, 7, null],
     amb: 'hall', entry: 'guild', foley: 'guild',
   },
+  dungeon: {
+    root: 50, scale: 'phrygian', bpm: 88,
+    chords: [[0, 3, 7], [1, 5, 8], [10, 13, 17], [0, 3, 7]],
+    lead: 'brass', leadOct: 0, arpVoice: 'pizz', arpStyle: 'volcano',
+    counterVoice: 'anvil', counterOct: 0,
+    bassStyle: 'anvilMarch', padCut: 440, padGain: 0.036,
+    rhythm: ['taiko', null, null, 'shaker', 'taiko', null, 'anvil', null],
+    theme: [0, null, 1, 0, 7, null, 5, 3, 1, null, 3, 5, 8, null, 7, 1],
+    counter: [null, null, null, null, null, null, null, null, null, null, null, null, 0, null, null, null],
+    amb: 'dungeonVault', entry: 'dungeon', foley: 'dungeon',
+  },
+  sanctum: {
+    root: 62, scale: 'lydian', bpm: 60,
+    chords: [[0, 4, 7], [6, 9, 12], [2, 6, 9], [7, 11, 14]],
+    lead: 'musicBox', leadOct: 12, arpVoice: 'harp', arpStyle: 'celestial',
+    counterVoice: 'kalimba', counterOct: 12,
+    bassStyle: 'float', padCut: 680, padGain: 0.032,
+    rhythm: [null, null, null, null, null, null, null, null],
+    theme: [0, null, 6, 7, 11, null, 12, null, 9, null, 7, 6, 4, null, 2, null],
+    counter: [null, null, null, 14, null, null, null, 18, null, null, null, 16, null, null, null, 14],
+    amb: 'sanctumSpring', entry: 'sanctum', foley: 'sanctum',
+  },
   market: {
     root: 65, scale: 'majorPent', bpm: 116,
     chords: [[0, 4, 7], [5, 9, 12], [9, 12, 16], [7, 12, 14]],
@@ -237,6 +259,8 @@ const AMB_PRESETS = {
   study:       { f: 340,  q: 0.8, type: 'lowpass',  g: 0.032, lfoF: 0.12, lfoA: 50 },
   forge:       { f: 260,  q: 1.0, type: 'lowpass',  g: 0.14,  lfoF: 0.55, lfoA: 95 },
   hall:        { f: 380,  q: 1.6, type: 'bandpass', g: 0.055, lfoF: 0.14, lfoA: 110 },
+  dungeonVault:  { f: 185,  q: 1.5, type: 'lowpass',  g: 0.115, lfoF: 0.12, lfoA: 55 },
+  sanctumSpring: { f: 1180, q: 2.2, type: 'bandpass', g: 0.068, lfoF: 0.24, lfoA: 310 },
   riverMarket: { f: 820,  q: 1.3, type: 'bandpass', g: 0.085, lfoF: 0.42, lfoA: 240 },
   garden:      { f: 1120, q: 2.2, type: 'bandpass', g: 0.046, lfoF: 0.20, lfoA: 300 },
   wind:        { f: 680,  q: 2.1, type: 'bandpass', g: 0.06,  lfoF: 0.18, lfoA: 240 },
@@ -1500,6 +1524,19 @@ class VitaliaAudio {
         this._brass(midiToHz(57), 0.062, 0.32, bus, 0.32, 0);
         this._brass(midiToHz(64), 0.07, 0.46, bus, 0.38, 0.13);
         break;
+      case 'dungeon':
+        // Deep stone vault thud + ominous Phrygian brass interval + faint iron clink
+        this._taiko(0.18, bus, 0);
+        this._brass(midiToHz(50), 0.066, 0.42, bus, 0.4, 0.06);
+        this._brass(midiToHz(51), 0.056, 0.48, bus, 0.44, 0.22);
+        this._anvil(940, 0.032, 0.38, bus, 0.42, 0.3);
+        break;
+      case 'sanctum':
+        // Ethereal turquoise spring chime shimmer + droplet
+        [74, 80, 81, 86, 90].forEach((n, i) => {
+          this._musicBox(midiToHz(n), 0.038, 0.62, bus, 0.58, i * 0.075);
+        });
+        break;
       case 'home':
         // Cozy warm cottage lute triad
         this._lute(midiToHz(62), 0.06, 0.45, bus, 0.32, 0);
@@ -1678,6 +1715,48 @@ class VitaliaAudio {
         break;
       case 'guild':
         this._noiseBurst(820, 0.032, 0.022, 'bandpass', 1.4, bus, 0);
+        break;
+      case 'dungeon':
+        if (Math.random() < 0.5) {
+          // Distant cavern water drip echoing in stone vault
+          const t0 = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620 * jitter(0.12), t0);
+          osc.frequency.exponentialRampToValueAtTime(1420, t0 + 0.055);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.022, t0 + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
+          osc.connect(g);
+          this._connectVoice(g, bus, 0.58);
+          osc.start(t0);
+          osc.stop(t0 + 0.1);
+        } else {
+          // Low distant stone rumble / torch crackle
+          this._noiseBurst(320, 0.18, 0.026, 'lowpass', 1.1, bus, 0);
+        }
+        break;
+      case 'sanctum':
+        if (Math.random() < 0.55) {
+          // Soft subterranean spring droplet plop
+          const t0 = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(540 * jitter(0.1), t0);
+          osc.frequency.exponentialRampToValueAtTime(1260, t0 + 0.06);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.022, t0 + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+          osc.connect(g);
+          this._connectVoice(g, bus, 0.55);
+          osc.start(t0);
+          osc.stop(t0 + 0.095);
+        } else {
+          // Delicate turquoise resonance bell
+          this._musicBox(midiToHz([86, 90, 93, 98][Math.floor(Math.random() * 4)]), 0.018, 0.72, bus, 0.62, 0);
+        }
         break;
       case 'garden':
       case 'field5':

@@ -96,6 +96,26 @@ const ROOM_LIGHTS = {
     [79, 217, 44, '#ffcf6e', 1],
     [401, 218, 44, '#ffcf6e', 1],
   ],
+  dungeon: [
+    [98, 52, 54, '#ff9640', 1.4],
+    [186, 52, 54, '#ff9640', 1.4],
+    [294, 52, 54, '#ff9640', 1.4],
+    [382, 52, 54, '#ff9640', 1.4],
+    [54, 192, 50, '#ff8836', 1.3],
+    [426, 192, 50, '#ff8836', 1.3],
+    [108, 194, 52, '#ff9442', 1.5],
+    [240, 136, 74, '#ffcf70', 0.65],
+    [92, 162, 42, '#5ce6aa', 0.45],
+    [388, 146, 40, '#ffcf6e', 0.5],
+  ],
+  sanctum: [
+    [240, 148, 96, '#5cf0e0', 0.35],
+    [240, 148, 54, '#a8fff6', 0.25],
+    [132, 152, 46, '#7df0b8', 0.3],
+    [348, 152, 46, '#7be3ff', 0.3],
+    [396, 114, 34, '#8ef5e4', 0.25],
+    [240, 278, 48, '#b8ffdf', 0.15],
+  ],
 };
 
 // Diagonal sunlit dustbeams emitted from arched windows inside each interior room.
@@ -469,6 +489,12 @@ export function createLighting() {
       tint = tones[region] || '#0e1435';
       const base = [0.1, 0.24, 0.12, 0.16, 0.24, 0.28, 0.32, 0.36][region] || 0.16;
       alpha = arena ? base * 0.65 : base + night * 0.16;
+    } else if (room === 'dungeon') {
+      tint = '#0f111c';
+      alpha = arena ? 0.26 : 0.36;
+    } else if (room === 'sanctum') {
+      tint = '#0b1c22';
+      alpha = 0.3;
     } else {
       // Cozy warm interior shade
       tint = '#1b110d';
