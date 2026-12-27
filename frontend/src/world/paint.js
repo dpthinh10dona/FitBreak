@@ -496,7 +496,17 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1, role =
                       ? '#2e2438'
                       : role === 'Visitor'
                         ? '#4c4657'
-                        : '#4b2a32';
+                        : role === 'Linh'
+                          ? '#6b3c28'
+                          : role === 'Tung'
+                            ? '#2a2630'
+                            : role === 'Nam'
+                              ? '#c8ccd6'
+                              : role === 'Khoi'
+                                ? '#7d4a2a'
+                                : role === 'Mai'
+                                  ? '#2c355c'
+                                  : '#4b2a32';
   const hairDark = shiftHex(hairBase, -28);
   const hairHi = shiftHex(hairBase, 34);
   const mini = role === 'Minh';
@@ -883,6 +893,108 @@ export function actor(c, x, y, color, dir, step, hero = false, scale = 1, role =
     r(18, -64, 5, 5, '#8ef2ff');
     r(19, -63, 2, 2, '#ffffff');
     glow(c, px(21), px(-61), px(14), '#74ebff');
+  } else if (role === 'Linh') {
+    // Pink blossom hair clip in chestnut hair
+    r(7, -69, 8, 8, oInk);
+    r(8, -68, 6, 6, '#ff98b8');
+    r(9, -67, 4, 4, '#ffd4e6');
+    r(10, -66, 2, 2, '#ffe87c');
+    if (down) {
+      // Rose-aproned villager tunic
+      r(-11, -34, 22, 15, '#e89ca8');
+      r(-11, -34, 22, 3, '#fff0f2');
+      r(-7, -28, 14, 5, '#d17b89');
+      r(-6, -27, 12, 3, '#f7c6cf');
+    }
+    // Small wicker market basket held at side
+    r(16, -31, 13, 13, oInk);
+    r(17, -26, 11, 7, '#a86e37');
+    r(18, -25, 9, 2, '#d99e57');
+    r(18, -29, 4, 3, '#ff98b8');
+    r(22, -29, 4, 3, '#ffe066');
+    r(19, -33, 7, 3, '#7a4a24');
+  } else if (role === 'Tung') {
+    // Woven wide straw brim hat over dark hair
+    r(-28, -67, 56, 7, oInk);
+    r(-26, -66, 52, 5, '#cca154');
+    r(-19, -74, 38, 8, oInk);
+    r(-17, -73, 34, 6, '#e5c173');
+    r(-12, -72, 18, 2, '#fff0ba');
+    r(-18, -67, 36, 3, '#2d7a5e');
+    if (down) {
+      // Emerald fisherman vest & coiled rope sash
+      r(-14, -38, 28, 16, '#286e54');
+      r(-12, -37, 10, 14, '#3d9973');
+      r(2, -37, 10, 14, '#1f5742');
+      r(-3, -38, 6, 16, '#e8dcc0');
+      r(-16, -23, 32, 4, '#c99b56');
+      r(-14, -22, 28, 2, '#edd093');
+    }
+    // Bamboo fishing float charm at hip
+    r(17, -29, 6, 10, oInk);
+    r(18, -28, 4, 4, '#de5444');
+    r(18, -24, 4, 4, '#fff2d6');
+  } else if (role === 'Nam') {
+    // Silver-grey elder hair bun with wooden hairpin
+    r(-9, -78, 18, 10, oInk);
+    r(-7, -77, 14, 8, '#b4b9c4');
+    r(-5, -76, 8, 3, '#eef0f7');
+    r(-13, -74, 26, 2, '#7d4d2f');
+    r(11, -75, 4, 4, '#ffd46b');
+    if (down) {
+      // Cozy lavender-plum elder shawl
+      r(-17, -40, 34, 10, oInk);
+      r(-15, -39, 30, 8, '#7c5c8f');
+      r(-13, -38, 20, 3, '#b596c9');
+      r(-15, -32, 30, 2, '#e6d2f2');
+    }
+    // Woven market pouch at side
+    r(16, -30, 11, 13, oInk);
+    r(17, -29, 9, 11, '#9c6a3e');
+    r(18, -28, 7, 4, '#d9ab72');
+    r(20, -24, 3, 3, gold);
+  } else if (role === 'Khoi') {
+    // Ochre merchant headband with tousled warm brown hair tufts
+    r(-19, -66, 38, 5, oInk);
+    r(-17, -65, 34, 3, '#d99838');
+    r(-15, -65, 18, 1, '#ffe08a');
+    r(-18, -72, 6, 5, hairHi);
+    r(10, -72, 6, 5, hairBase);
+    if (up) {
+      // Rolled canvas satchel across back
+      r(-15, -38, 30, 12, oInk);
+      r(-13, -36, 26, 8, '#c9b48a');
+      r(-12, -35, 18, 3, '#ede0c0');
+      r(-6, -36, 3, 8, '#6e4526');
+      r(5, -36, 3, 8, '#6e4526');
+    } else {
+      // Rolled canvas satchel strap & side pack
+      for (let i = 0; i < 5; i++) r(-11 + i * 4, -36 + i * 3, 4, 3, '#c9b48a');
+      r(16, -30, 12, 12, oInk);
+      r(17, -29, 10, 10, '#bfa87e');
+      r(18, -28, 8, 3, '#ede0c0');
+      r(20, -24, 4, 3, '#6e4526');
+    }
+  } else if (role === 'Mai') {
+    // Deep indigo braided hair trailing down one side
+    r(-18, -62, 6, 22, oInk);
+    r(-17, -61, 4, 20, '#2c355c');
+    r(-16, -57, 2, 4, '#5a6ca3');
+    r(-16, -49, 2, 4, '#5a6ca3');
+    r(-17, -42, 4, 3, '#7ce0f5');
+    // Sky-teal weaver scarf trailing gently in the breeze
+    const scarfSway = Math.round(Math.sin(clock * 0.005) * 2) + sway;
+    r(-16, -41, 32, 6, oInk);
+    r(-15, -40, 30, 4, '#3fa3b8');
+    r(-13, -39, 14, 2, '#9ceeff');
+    r(-23 + scarfSway, -37, 8, 16, oInk);
+    r(-21 + scarfSway, -36, 5, 14, '#358da3');
+    r(-20 + scarfSway, -35, 2, 10, '#85e3f5');
+    // Tiny glowing lantern charm at side
+    r(17, -29, 8, 11, oInk);
+    r(18, -28, 6, 9, '#d97834');
+    r(19, -27, 4, 7, '#fff2b0');
+    glow(c, px(21), px(-23), px(12), '#ffcf6e');
   }
 
   if (hero) {
@@ -1469,62 +1581,95 @@ export function villageEvolution(c, p, clock = 0, skipCub = false) {
 }
 
 
-// Cache the procedural Life Tree sprite keyed by milestone state.
+// Cache procedural Life Tree trunk & canopy separately for smooth wind sway.
 const lifeTreeCache = new Map();
-export function lifeTree(c, x, y, blooms, mature) {
+export function lifeTree(c, x, y, blooms, mature, clock = 0, wind = 0.5, reduced = false) {
   const key = `${blooms}:${mature ? 1 : 0}`;
   let entry = lifeTreeCache.get(key);
   if (!entry) {
     const r = mature ? 32 : 20 + Math.min(9, blooms);
-    // Generous bounds so shadow, roots, trunk, 5 leaf clusters, side lanterns + glow, and flowers never clip.
+    // Generous bounds so shadow, roots, trunk, 5 leaf clusters, and flowers never clip.
     const ax = Math.ceil(r * 1.25) + 8;
     const ay = Math.ceil(48 + r * 0.5) + 4;
-    const sprite = document.createElement('canvas');
-    sprite.width = ax * 2;
-    sprite.height = ay + 8;
-    const ctx = sprite.getContext('2d');
-    const rand = random(711);
-    rect(ctx,ax-16,ay-2,32,4,'#152a3680');
-    rect(ctx,ax-6,ay-31,12,31,'#41263a');
-    rect(ctx,ax-4,ay-29,6,28,'#ac6037');
-    for (const side of [-1,1]) {
-      for(let i=0;i<7;i++) {
-        rect(ctx,ax-2+side*i*2,ay-12-i*2,5,5,'#663447');
-        rect(ctx,ax-2+side*i*2,ay-6+i,5,3,'#855333');
+    const cw = ax * 2;
+    const ch = ay + 8;
+
+    const trunkSprite = document.createElement('canvas');
+    trunkSprite.width = cw;
+    trunkSprite.height = ch;
+    const tctx = trunkSprite.getContext('2d');
+    rect(tctx, ax - 16, ay - 2, 32, 4, '#152a3680');
+    rect(tctx, ax - 6, ay - 31, 12, 31, '#41263a');
+    rect(tctx, ax - 4, ay - 29, 6, 28, '#ac6037');
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 7; i++) {
+        rect(tctx, ax - 2 + side * i * 2, ay - 12 - i * 2, 5, 5, '#663447');
+        rect(tctx, ax - 2 + side * i * 2, ay - 6 + i, 5, 3, '#855333');
       }
     }
+
+    const canopySprite = document.createElement('canvas');
+    canopySprite.width = cw;
+    canopySprite.height = ch;
+    const cctx = canopySprite.getContext('2d');
+    const rand = random(711);
     // Layer small leaf clusters from shadow to sunlit tips on the village pixel grid.
-    const palette = ['#102f39','#154843','#1b6754','#2c8651','#4ea946','#89cb44','#c8df59'];
-    for (const [dx,dy,scale] of [[-.58,-24,.64],[.58,-25,.63],[0,-30,.84],[-.22,-39,.68],[.18,-44,.52]]) {
-      const u=ax+r*dx, v=ay+dy, size=r*scale;
-      for(let layer=0;layer<3;layer++) {
-        for(let j=0;j<65;j++){
-          const a=rand()*Math.PI*2, d=Math.sqrt(rand())*size;
-          const cx=Math.round(u+Math.cos(a)*d), cy=Math.round(v+Math.sin(a)*d*.68-layer*2);
-          const light=Math.min(5,Math.max(0,Math.floor(layer+1.35-(cy-v)/size*2.7-(cx-u)/size+rand())));
-          rect(ctx,cx-3,cy-1,7,4,palette[Math.max(0,light-1)]);
-          rect(ctx,cx-2,cy-2,5,4,palette[light]);
-          rect(ctx,cx-2,cy-2,2,1,palette[light+1]);
+    const palette = ['#102f39', '#154843', '#1b6754', '#2c8651', '#4ea946', '#89cb44', '#c8df59'];
+    for (const [dx, dy, scale] of [[-0.58, -24, 0.64], [0.58, -25, 0.63], [0, -30, 0.84], [-0.22, -39, 0.68], [0.18, -44, 0.52]]) {
+      const u = ax + r * dx, v = ay + dy, size = r * scale;
+      for (let layer = 0; layer < 3; layer++) {
+        for (let j = 0; j < 65; j++) {
+          const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * size;
+          const cx = Math.round(u + Math.cos(a) * d), cy = Math.round(v + Math.sin(a) * d * 0.68 - layer * 2);
+          const light = Math.min(5, Math.max(0, Math.floor(layer + 1.35 - (cy - v) / size * 2.7 - (cx - u) / size + rand())));
+          rect(cctx, cx - 3, cy - 1, 7, 4, palette[Math.max(0, light - 1)]);
+          rect(cctx, cx - 2, cy - 2, 5, 4, palette[light]);
+          rect(cctx, cx - 2, cy - 2, 2, 1, palette[light + 1]);
         }
       }
     }
-    for(const sign of [-1,1]) {
-      const u=ax+sign*15;
-      rect(ctx,u,ay-20,1,10,'#59343a');
-      rect(ctx,u-2,ay-14,5,6,'#bc5b32');
-      rect(ctx,u-1,ay-13,3,4,'#fff2a2');
-      glow(ctx,u,ay-11,10);
+    for (let i = 0; i < Math.min(20, blooms); i++) {
+      const u = ax + (rand() - 0.5) * r * 1.8, v = ay - 23 - rand() * 22;
+      rect(cctx, u - 3, v - 1, 7, 3, '#ff8f99');
+      rect(cctx, u - 1, v - 3, 3, 7, '#ffccd0');
+      rect(cctx, u - 1, v - 1, 3, 3, gold);
     }
-    for(let i=0;i<Math.min(20,blooms);i++){
-      const u=ax+(rand()-.5)*r*1.8, v=ay-23-rand()*22;
-      rect(ctx,u-3,v-1,7,3,'#ff8f99');
-      rect(ctx,u-1,v-3,3,7,'#ffccd0');
-      rect(ctx,u-1,v-1,3,3,gold);
-    }
-    entry = { sprite, ax, ay };
+
+    entry = { trunkSprite, canopySprite, ax, ay, cw, ch };
     lifeTreeCache.set(key, entry);
   }
-  c.drawImage(entry.sprite, Math.round(x - entry.ax), Math.round(y - entry.ay));
+
+  const dx = Math.round(x - entry.ax);
+  const dy = Math.round(y - entry.ay);
+  const sway = reduced ? 0 : Math.sin(clock * 0.0017 + x * 0.03) * (0.55 + wind * 0.9);
+  const q = (v) => Math.round(v * 2) / 2;
+
+  // 1. Static trunk & roots
+  c.drawImage(entry.trunkSprite, dx, dy);
+
+  // 2. Canopy in 3 horizontal strips with smooth wind sway
+  const h1 = Math.max(1, Math.round(entry.ch * 0.38));
+  const h2 = Math.max(1, Math.round(entry.ch * 0.36));
+  const h3 = Math.max(0, entry.ch - h1 - h2);
+  c.drawImage(entry.canopySprite, 0, 0, entry.cw, h1, dx + q(sway), dy, entry.cw, h1);
+  c.drawImage(entry.canopySprite, 0, h1, entry.cw, h2, dx + q(sway * 0.55), dy + h1, entry.cw, h2);
+  if (h3 > 0) {
+    c.drawImage(entry.canopySprite, 0, h1 + h2, entry.cw, h3, dx + q(sway * 0.2), dy + h1 + h2, entry.cw, h3);
+  }
+
+  // 3. Dynamic hanging golden lanterns swinging cleanly beneath the boughs
+  for (let i = 0; i < 2; i++) {
+    const sign = i === 0 ? -1 : 1;
+    const anchorX = Math.round(x + sign * 15);
+    const anchorY = Math.round(y - 20);
+    const swing = reduced ? 0 : q(Math.sin(clock * 0.0024 + i * 1.4) * (0.6 + wind * 0.95));
+    const lx = anchorX + swing;
+    rect(c, anchorX, anchorY, 1, 5, '#59343a');
+    rect(c, lx, anchorY + 4, 1, 6, '#59343a');
+    rect(c, lx - 2, anchorY + 6, 5, 6, '#bc5b32');
+    rect(c, lx - 1, anchorY + 7, 3, 4, '#fff2a2');
+    glow(c, lx, anchorY + 9, 10);
+  }
 }
 export function wellnessScene(c, room, p, skipTree = false) {
   const isGarden = room === 'garden' || room === 'gardenOverlay';

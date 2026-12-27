@@ -421,17 +421,22 @@ export function createLighting() {
       player = {},
       arena = false,
       reduced = false,
+      weather = { id: 'sunny', sun: 1, rain: 0, mist: 0 },
     } = opts;
+
+    const wxSun = weather && typeof weather.sun === 'number' ? weather.sun : 1;
+    const wxRain = weather && typeof weather.rain === 'number' ? weather.rain : 0;
+    const wxMist = weather && typeof weather.mist === 'number' ? weather.mist : 0;
 
     const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
     const flicker = reduced ? 0 : Math.sin(clock * 0.006) * 2.5 + Math.cos(clock * 0.013) * 1.5;
 
     // 1. Soft feathered cached sunlight wash during dawn/afternoon in outdoor sunny scenes
-    if (outdoor && !arena && night < 0.45 && (room === 'village' || (room === 'field' && region === 0))) {
+    if (outdoor && !arena && night < 0.45 && wxSun > 0.05 && (room === 'village' || (room === 'field' && region === 0))) {
       c.save();
       c.globalCompositeOperation = 'lighter';
       const pulse = reduced ? 1 : 0.92 + Math.sin(clock * 0.0007) * 0.08;
-      c.globalAlpha = (1 - night / 0.45) * 0.075 * pulse;
+      c.globalAlpha = (1 - night / 0.45) * 0.075 * pulse * wxSun;
       const shift = reduced ? 0 : Math.sin(clock * 0.0005) * 8;
       c.drawImage(getGodRayCanvas(room, w, h), Math.round(shift), 0);
       c.restore();
@@ -468,6 +473,19 @@ export function createLighting() {
       // Cozy warm interior shade
       tint = '#1b110d';
       alpha = 0.2;
+    }
+
+    // Blend outdoor ambient tint/alpha with rain & mist weather states
+    if (outdoor) {
+      if (wxRain > 0.01) {
+        tint = lerpHex(tint, '#132238', Math.min(1, wxRain * 0.85));
+        alpha += 0.16 * wxRain;
+      }
+      if (wxMist > 0.01) {
+        tint = lerpHex(tint, '#1f3344', Math.min(1, wxMist * 0.6));
+        alpha += 0.08 * wxMist;
+      }
+      alpha = Math.min(0.68, alpha);
     }
 
     const lamps = room === 'field' ? fieldLights(region) : ROOM_LIGHTS[room] || [];

@@ -245,8 +245,14 @@ const AMB_PRESETS = {
   snow:        { f: 1200, q: 2.5, type: 'bandpass', g: 0.05,  lfoF: 0.22, lfoA: 340 },
   rumble:      { f: 130,  q: 1.0, type: 'lowpass',  g: 0.135, lfoF: 0.14, lfoA: 45 },
   tempest:     { f: 420,  q: 1.8, type: 'bandpass', g: 0.125, lfoF: 0.42, lfoA: 340 },
-  wisteria:    { f: 940,  q: 2.0, type: 'bandpass', g: 0.044, lfoF: 0.17, lfoA: 260 },
-  starlight:   { f: 1650, q: 3.0, type: 'bandpass', g: 0.036, lfoF: 0.15, lfoA: 360 },
+  wisteria:     { f: 940,  q: 2.0,  type: 'bandpass', g: 0.044, lfoF: 0.17, lfoA: 260 },
+  starlight:    { f: 1650, q: 3.0,  type: 'bandpass', g: 0.036, lfoF: 0.15, lfoA: 360 },
+  rainCreek:    { f: 1450, q: 0.65, type: 'bandpass', g: 0.088, lfoF: 0.32, lfoA: 240 },
+  rainMarket:   { f: 1620, q: 0.6,  type: 'bandpass', g: 0.085, lfoF: 0.38, lfoA: 260 },
+  rainGarden:   { f: 1320, q: 0.7,  type: 'lowpass',  g: 0.072, lfoF: 0.28, lfoA: 200 },
+  blossomCreek: { f: 1080, q: 1.8,  type: 'bandpass', g: 0.078, lfoF: 0.26, lfoA: 280 },
+  mistCreek:    { f: 640,  q: 1.15, type: 'lowpass',  g: 0.068, lfoF: 0.16, lfoA: 150 },
+  mistMarket:   { f: 580,  q: 1.1,  type: 'lowpass',  g: 0.062, lfoF: 0.18, lfoA: 140 },
 };
 
 const VOICE_PITCH = {
@@ -316,6 +322,8 @@ class VitaliaAudio {
     this.ambActive = 0;
     this.ambType = 'none';
     this.moodName = 'villageDay';
+    this.weatherId = 'sunny';
+    this.isOutdoor = false;
     this.step = 0;
     this.timer = null;
     this.foleyTimer = null;
@@ -517,11 +525,46 @@ class VitaliaAudio {
     return next;
   }
 
+  _resolveAmbient(moodName) {
+    const base = (MOODS[moodName] || MOODS.villageDay).amb;
+    if (
+      !this.isOutdoor ||
+      (moodName !== 'villageDay' && moodName !== 'villageNight' && moodName !== 'market' && moodName !== 'garden')
+    ) {
+      return base;
+    }
+    if (this.weatherId === 'rain') {
+      if (moodName === 'market') return 'rainMarket';
+      if (moodName === 'garden') return 'rainGarden';
+      return 'rainCreek';
+    }
+    if (this.weatherId === 'blossom') {
+      if (moodName === 'market') return 'riverMarket';
+      if (moodName === 'garden') return 'garden';
+      return 'blossomCreek';
+    }
+    if (this.weatherId === 'mist') {
+      if (moodName === 'market') return 'mistMarket';
+      if (moodName === 'garden') return 'garden';
+      return 'mistCreek';
+    }
+    return base;
+  }
+
+  setWeather(weatherId, outdoor = false, apply = true) {
+    this.weatherId = weatherId || 'sunny';
+    this.isOutdoor = Boolean(outdoor);
+    if (!apply) return;
+    const targetAmb = this._resolveAmbient(this.moodName);
+    if (this.ctx && targetAmb !== this.ambType) {
+      this._updateAmbient(targetAmb);
+    }
+  }
+
   setMood(name) {
     if (!MOODS[name] || name === this.moodName) return;
     this.moodName = name;
     this.step = 0;
-    const mood = MOODS[name];
     if (this.ctx) {
       // Smoothly crossfade out ringing pads from the previous mood
       if (this.padGain) {
@@ -536,7 +579,8 @@ class VitaliaAudio {
         this.padTimers.add(tid);
         this.padGain = this._makePadBus();
       }
-      if (mood.amb !== this.ambType) this._updateAmbient(mood.amb);
+      const targetAmb = this._resolveAmbient(name);
+      if (targetAmb !== this.ambType) this._updateAmbient(targetAmb);
       this._playRoomEntry(name);
       if (this.masterOn && this.sfxOn && !this.hidden) {
         this._stopFoley();
@@ -582,7 +626,7 @@ class VitaliaAudio {
     this.ambActive = 0;
     src.start();
     this.ambSource = src;
-    this._updateAmbient(MOODS[this.moodName].amb);
+    this._updateAmbient(this._resolveAmbient(this.moodName));
   }
 
   _updateAmbient(amb) {

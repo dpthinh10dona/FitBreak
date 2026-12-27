@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { drawMarket } from './marketScene';
+import { drawMarket, drawMarketTreeCanopies } from './marketScene';
 import {
   wellnessScene,
   lifeTree,
@@ -20,6 +20,9 @@ import { makeTrail } from './guide';
 import { walkable, points, jobs } from './places';
 import { createLighting } from './lighting';
 import { createVfx } from './vfx';
+import { createWeather } from './weather';
+import { createNature } from './nature';
+import { createMarketCrowd } from './marketCrowd';
 import { audio } from './audio';
 import { parseHeroLook, drawHeroSprite } from './heroArt';
 
@@ -109,6 +112,35 @@ export default function start(parent, io) {
   let trailKey, trail;
   const renderLighting = createLighting();
   const vfx = createVfx();
+  const weather = createWeather();
+  const nature = createNature();
+  const marketCrowd = createMarketCrowd();
+  let lastWeatherKey = '';
+  let lastAudioWeatherId = '';
+  const isWeatherOutdoor = (r) => r === 'village' || r === 'market' || r === 'garden' || r === 'field';
+  function syncWeatherUi(st) {
+    const key = `${st.id}:${st.mode}`;
+    if (key !== lastWeatherKey) {
+      lastWeatherKey = key;
+      io.setWeather?.({ id: st.id, mode: st.mode });
+    }
+  }
+  io.cycleWeather = () => {
+    const st = weather.cycle();
+    lastWeatherKey = '';
+    lastAudioWeatherId = st.id;
+    syncWeatherUi(st);
+    audio.setWeather(st.id, isWeatherOutdoor(room));
+    needsRender = true;
+  };
+  io.setWeatherMode = (m) => {
+    const st = weather.setMode(m);
+    lastWeatherKey = '';
+    lastAudioWeatherId = st.id;
+    syncWeatherUi(st);
+    audio.setWeather(st.id, isWeatherOutdoor(room));
+    needsRender = true;
+  };
 
   const MAX_RETRIES = 3;
   const RETRY_DELAYS = [700, 1600, 3200];
@@ -365,6 +397,60 @@ export default function start(parent, io) {
   const labels = document.createElement('div');
   labels.className = 'lan-labels';
   parent.append(labels);
+  const bubblesEl = document.createElement('div');
+  bubblesEl.className = 'lan-bubbles';
+  parent.append(bubblesEl);
+  const bubblePool = [];
+  let lastBubblesOpacity = '';
+  function showBubble(index, speaker, text, u, v, alpha, left, top, scale) {
+    if (!bubblePool[index]) {
+      const el = document.createElement('div');
+      el.className = 'lan-bubble';
+      const nameEl = document.createElement('b');
+      nameEl.className = 'lan-bubble-name';
+      const textEl = document.createElement('p');
+      textEl.className = 'lan-bubble-text';
+      el.append(nameEl, textEl);
+      el._nameEl = nameEl;
+      el._textEl = textEl;
+      el._speaker = '';
+      el._text = '';
+      el._x = '';
+      el._y = '';
+      el._alpha = '';
+      el._hidden = false;
+      bubblePool.push(el);
+      bubblesEl.append(el);
+    }
+    const el = bubblePool[index];
+    if (el._hidden) {
+      el._hidden = false;
+      el.hidden = false;
+    }
+    if (el._speaker !== speaker) {
+      el._speaker = speaker;
+      el._nameEl.textContent = speaker;
+    }
+    if (el._text !== text) {
+      el._text = text;
+      el._textEl.textContent = text;
+    }
+    const bx = Math.round((((u - left) * 100) / viewW) * 100) / 100 + 'cqw';
+    const by = Math.round((((v - 38 * scale - 14 - top) * 100) / viewH) * 100) / 100 + 'cqh';
+    const ba = String(Math.round(alpha * 100) / 100);
+    if (el._x !== bx) {
+      el._x = bx;
+      el.style.setProperty('--bubble-x', bx);
+    }
+    if (el._y !== by) {
+      el._y = by;
+      el.style.setProperty('--bubble-y', by);
+    }
+    if (el._alpha !== ba) {
+      el._alpha = ba;
+      el.style.setProperty('--bubble-alpha', ba);
+    }
+  }
   const markers = [];
   let lastLabelsOpacity = '';
   let lastPosX = NaN;
@@ -529,7 +615,13 @@ export default function start(parent, io) {
     camX = x;
     camY = y;
     needsRender = true;
+    if (room === 'market') marketCrowd.reset();
+    const wSt = weather.getState();
+    lastAudioWeatherId = wSt.id;
+    audio.setWeather(wSt.id, isWeatherOutdoor(room), false);
+    syncWeatherUi(wSt);
     syncMood(0);
+    audio.setWeather(wSt.id, isWeatherOutdoor(room), true);
   }
 
   function travel(next) {
@@ -810,7 +902,16 @@ export default function start(parent, io) {
     }
 
     if (!staticFrame) vfx.update(dt, reduced);
+    if (!staticFrame) weather.update(dt);
+    const wState = weather.sample(clock);
+    syncWeatherUi(wState);
+    if (wState.id !== lastAudioWeatherId) {
+      lastAudioWeatherId = wState.id;
+      audio.setWeather(wState.id, isWeatherOutdoor(room));
+    }
     const night = (1 - Math.cos((clock / 180000) * Math.PI * 2)) / 2;
+    if (!staticFrame) nature.update(dt, clock, room, logicW, logicH, wState, night, reduced);
+    if (!staticFrame && room === 'market') marketCrowd.update(dt, clock, wState.id, reduced);
     if (!staticFrame && !arena && room === 'village' && Math.floor(clock / 4000) !== Math.floor((clock - dt) / 4000)) {
       syncMood(night);
     }
@@ -823,6 +924,8 @@ export default function start(parent, io) {
     const [shakeX, shakeY] = vfx.getShake();
     c.save();
     c.setTransform(SCALE, 0, 0, SCALE, shakeX * SCALE, shakeY * SCALE);
+
+    nature.drawUnder(c, logicW, logicH, room, getAsset('village'), clock, wState, night, reduced);
 
     const actorScale = room === 'field' ? 0.72 : room === 'village' ? 0.76 : 0.96;
     const outdoor = room === 'village' || room === 'field' || room === 'garden' || room === 'market';
@@ -857,7 +960,7 @@ export default function start(parent, io) {
       }
     }
 
-    vfx.drawWorldAmbient(c, logicW, logicH, room, region, clock, night, reduced);
+    vfx.drawWorldAmbient(c, logicW, logicH, room, region, clock, night, reduced, wState);
 
     if (arena) {
       camX = x;
@@ -890,7 +993,7 @@ export default function start(parent, io) {
       const tv = isGarden ? 109 : 169;
       drawables.push({
         y: tv,
-        draw: () => lifeTree(c, tu, tv, p.blooms || 0, isGarden || p.gardenLight),
+        draw: () => lifeTree(c, tu, tv, p.blooms || 0, isGarden || p.gardenLight, clock, wState.wind, reduced),
       });
       if (io.focusing) {
         drawables.push({
@@ -932,6 +1035,20 @@ export default function start(parent, io) {
             },
           });
         }
+      }
+    }
+
+    if (room === 'market') {
+      drawables.push({
+        y: 128,
+        draw: () => drawMarketTreeCanopies(c, clock, wState.wind, reduced),
+      });
+      for (const npc of marketCrowd.getActors()) {
+        drawables.push({
+          y: npc.y,
+          draw: () =>
+            actor(c, npc.x, npc.y, npc.color, npc.dir, npc.step, false, actorScale, npc.role, reduced ? 0 : clock),
+        });
       }
     }
 
@@ -1226,6 +1343,7 @@ export default function start(parent, io) {
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.draw();
 
+    nature.drawOver(c, logicW, logicH, room, region, clock, wState, night, reduced, !!arena);
     if (arena) vfx.drawCombatOver(c, arena, x, y);
 
     c.restore();
@@ -1243,6 +1361,7 @@ export default function start(parent, io) {
       player: p,
       arena: !!arena,
       reduced,
+      weather: wState,
     });
 
     if (isIndoorRoom(room)) {
@@ -1269,6 +1388,30 @@ export default function start(parent, io) {
     if (lastLabelsOpacity !== nextOpacity) {
       lastLabelsOpacity = nextOpacity;
       labels.style.opacity = nextOpacity;
+    }
+
+    let bubbleCount = 0;
+    if (room === 'market' && !arena && !io.dialog && !modalOpen) {
+      const activeBubbles = marketCrowd.getBubbles(t);
+      for (let i = 0; i < activeBubbles.length && bubbleCount < 2; i++) {
+        const b = activeBubbles[i];
+        if (!b || !b.text) continue;
+        const alpha = b.alpha ?? 1;
+        if (alpha <= 0.01) continue;
+        if (b.speaker === 'Sori' && near === 'Sori') continue;
+        showBubble(bubbleCount++, b.speaker, b.text, b.x, b.y, alpha, left, top, actorScale);
+      }
+    }
+    for (let i = bubbleCount; i < bubblePool.length; i++) {
+      const el = bubblePool[i];
+      if (!el._hidden) {
+        el._hidden = true;
+        el.hidden = true;
+      }
+    }
+    if (lastBubblesOpacity !== nextOpacity) {
+      lastBubblesOpacity = nextOpacity;
+      bubblesEl.style.opacity = nextOpacity;
     }
 
     const rx = Math.round(x);
@@ -1413,6 +1556,7 @@ export default function start(parent, io) {
     assets.clear();
     observer.disconnect();
     labels.remove();
+    bubblesEl.remove();
     scene = null;
     game.destroy(true);
     io.ready = false;

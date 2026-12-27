@@ -219,6 +219,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
   const [loadProgress, setLoadProgress] = useState({ loaded: 0, total: 16, pct: 0 });
   const [fieldRegion, setRegion] = useState(0);
   const [audioState, setAudioState] = useState(() => audio.getState());
+  const [weather, setWeather] = useState({ id: 'sunny', mode: 'auto' });
   const [spotStep, setSpotStep] = useState(0);
   const questSnapRef = useRef({ sideState: {}, rumorId: '', rumorStep: 0 });
   useEffect(() => audio.subscribe(setAudioState), []);
@@ -319,6 +320,7 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     setNear,
     setRoom,
     setRegion,
+    setWeather,
     act,
     open,
     equipped: !!items?.skin,
@@ -422,6 +424,14 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
     return button(label, () => act(a, v), busy || locked, customSfxActions.includes(a) ? 'cmd' : undefined);
   };
   const fighting = !!combat && !!p.battle && room === 'field';
+  const isOutdoor = room === 'village' || room === 'market' || room === 'garden' || room === 'field';
+  const weatherLabels = {
+    sunny: t('Nắng nhẹ', 'Sunny'),
+    blossom: t('Gió hoa', 'Blossom'),
+    rain: t('Mưa rào', 'Rain'),
+    mist: t('Sương mai', 'Mist'),
+  };
+  const weatherLabel = weatherLabels[weather.id] || weatherLabels.sunny;
   const moves = [
     ['Space', 'Space / 1', t('Đánh', 'Attack')],
     ['KeyQ', 'Q', t('Né', 'Dodge')],
@@ -1012,6 +1022,30 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
             false,
             'toggle',
           )}
+          <div className="lan-weather-row">
+            <div className="lan-qsec-title">{t('Thời tiết', 'Weather')}</div>
+            <div className="lan-weather-btns" role="group" aria-label={t('Chế độ thời tiết', 'Weather mode')}>
+              {[
+                ['auto', t('Tự động', 'Auto'), 'refresh'],
+                ['sunny', t('Nắng nhẹ', 'Sunny'), 'sun'],
+                ['blossom', t('Gió hoa', 'Blossom'), 'blossom'],
+                ['rain', t('Mưa rào', 'Rain'), 'rain'],
+                ['mist', t('Sương mai', 'Mist'), 'mist'],
+              ].map(([opt, label, icon]) => (
+                <button
+                  key={opt}
+                  type="button"
+                  data-sfx="toggle"
+                  className={weather.mode === opt ? 'is-active' : undefined}
+                  aria-pressed={weather.mode === opt}
+                  onClick={() => io.current.setWeatherMode?.(opt)}
+                >
+                  <PixelIcon name={icon} size={13} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           {p.battle && cmd(t('Rút lui', 'Retreat'), 'retreat', '')}
         </>
       );
@@ -1553,6 +1587,19 @@ export default function World({ playerName, game, run, busy, error, go, userId, 
           >
             <PixelIcon name="heart" size={14} /> {count}/5
           </button>
+          {isOutdoor && (
+            <button
+              type="button"
+              className="rpg-pill-weather"
+              data-sfx="toggle"
+              onClick={() => io.current.cycleWeather?.()}
+              aria-label={t('Đổi thời tiết: ', 'Cycle weather: ') + weatherLabel}
+              title={t('Bấm để đổi thời tiết', 'Click to cycle weather')}
+            >
+              <PixelIcon name={weather.id === 'sunny' ? 'sun' : weather.id} size={14} />
+              <span className="rpg-pill-weather-label">{weatherLabel}</span>
+            </button>
+          )}
         </div>
       )}
       <div className="lan-stage">

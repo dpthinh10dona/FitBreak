@@ -365,54 +365,12 @@ export function createVfx() {
     }
   }
 
-  function drawWorldAmbient(c, w, h, room, region, clock, night, reduced) {
+  function drawWorldAmbient(c, w, h, room, region, clock, night, reduced, weather) {
     const t = reduced ? 0 : clock * 0.001;
-    // Village animated creek shimmer, waterfall foam, and Hana chimney smoke
-    if (room === 'village') {
+    // Village creek shimmer, waterfall foam, and chimney smoke are rendered by nature.js.
+    if (room === 'market') {
+      // River shimmer & shoreline foam are rendered by nature.js; keep canopy lantern glints & dust motes.
       c.save();
-      for (let i = 0; i < 16; i++) {
-        const sx = 568 + ((i * 19 + Math.sin(t * 2 + i) * 6) % 52);
-        const sy = 105 + ((i * 29 + t * 24) % 245);
-        c.globalAlpha = 0.55;
-        c.fillStyle = i % 3 === 0 ? '#e3ffff' : '#8ef2ec';
-        c.fillRect(Math.round(sx), Math.round(sy), i % 2 ? 5 : 3, 2);
-      }
-      // Waterfall foam puffs
-      for (let i = 0; i < 5; i++) {
-        const phase = (t * 1.4 + i * 0.35) % 1;
-        c.globalAlpha = (1 - phase) * 0.45;
-        c.fillStyle = '#e8ffff';
-        c.fillRect(Math.round(594 + Math.sin(i * 2 + t) * 7), Math.round(126 + phase * 10), 6, 3);
-      }
-      // Hana chimney smoke rising softly
-      for (let i = 0; i < 6; i++) {
-        const phase = (t * 0.55 + i / 6) % 1;
-        c.globalAlpha = (1 - phase) * 0.42;
-        c.fillStyle = '#f5eee6';
-        const r = 3 + phase * 5;
-        c.beginPath();
-        c.arc(525 + Math.sin(t + i) * 4 + phase * 10, 198 - phase * 38, r, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.restore();
-    } else if (room === 'market') {
-      // Animated river shimmer, pier ripples, swaying lantern glows & pollen motes
-      c.save();
-      for (let i = 0; i < 18; i++) {
-        const band = i % 2 === 0 ? 12 + (i % 4) * 7 : 265 + (i % 3) * 8;
-        const sx = (i * 53 + t * (10 + (i % 3) * 5)) % w;
-        c.globalAlpha = 0.42 + (reduced ? 0 : Math.sin(t * 2.6 + i) * 0.22);
-        c.fillStyle = i % 3 === 0 ? '#e3ffff' : '#8ef2ec';
-        c.fillRect(Math.round(sx), band, i % 2 ? 7 : 4, 2);
-      }
-      // Shoreline foam ripples beneath embankment
-      for (let i = 0; i < 9; i++) {
-        const rx = 44 + i * 48 + Math.round(Math.sin(t * 1.8 + i) * 3);
-        const ry = 259 + (reduced ? 0 : Math.round(Math.cos(t * 2.2 + i) * 1));
-        c.globalAlpha = 0.48;
-        c.fillStyle = '#d4fff5';
-        c.fillRect(rx, ry, 10, 2);
-      }
       // Warm pulsing paper lantern cores under the 3 canopies
       for (const [lx, ly] of [
         [53, 105],
@@ -584,8 +542,8 @@ export function createVfx() {
         c.fillStyle = '#cceef5';
         c.fillRect(Math.round(px), Math.round(py), 26 + layer * 16, 4);
       } else if (room === 'village' || (room === 'field' && (region === 0 || region === 1))) {
-        // Fireflies / gentle floating lantern motes
-        if (i % 2 === 0 || night > 0.35) {
+        // Fireflies / gentle floating lantern motes (suppressed during heavy rain)
+        if ((weather?.rain || 0) < 0.5 && (i % 2 === 0 || night > 0.35)) {
           c.globalAlpha = 0.4 + 0.4 * Math.sin(t * 2.5 + i);
           c.fillStyle = region === 1 ? '#9ef5ff' : '#fff5a3';
           c.fillRect(Math.round(px), Math.round(py), 2, 2);

@@ -265,11 +265,8 @@ export function drawMarket(c) {
     }
   }
 
-  // 7. Layered trees matching village.png (plus west cherry-blossom accent!)
-  const drawTree = (tx, ty, blossom = false) => {
-    const pal = blossom
-      ? ['#5c2842', '#9e4469', '#e37ca0', '#ffb8d1', '#ffe8f2']
-      : ['#113630', '#18543f', '#34873e', '#76bd42', '#c8e858'];
+  // 7. Layered trees matching village.png (static shadows & trunks; canopies drawn dynamically via drawMarketTreeCanopies)
+  const drawTreeTrunk = (tx, ty) => {
     // Soft ground shadow
     b(tx - 18, ty + 2, 36, 7, '#1b472877');
     // Trunk
@@ -277,30 +274,11 @@ export function drawMarket(c) {
     b(tx - 4, ty - 32, 9, 36, '#593326');
     b(tx - 3, ty - 31, 4, 34, '#9c633b');
     b(tx - 1, ty - 1, 10, 4, '#47281e');
-    // Multi-tier leaf clusters from shadow to sunlit tips
-    const puffs = [
-      [-16, -34, 16],
-      [15, -33, 15],
-      [0, -40, 20],
-      [-8, -50, 15],
-      [9, -49, 14],
-      [0, -56, 12],
-    ];
-    for (const [dx, dy, rad] of puffs) {
-      for (let k = 0; k < 24; k++) {
-        const px = tx + dx + rand(rad * 2) - rad;
-        const py = ty + dy + rand(Math.round(rad * 1.2)) - Math.round(rad * 0.6);
-        const shade = Math.min(4, Math.max(0, Math.floor(2 - (py - (ty + dy)) / 6 + (dx < 0 ? 0.4 : -0.3) + (rand(3) === 0 ? 1 : 0))));
-        b(px - 4, py - 2, 9, 5, pal[Math.max(0, shade - 1)]);
-        b(px - 3, py - 3, 7, 4, pal[shade]);
-        b(px - 2, py - 3, 3, 1, pal[Math.min(4, shade + 1)]);
-      }
-    }
   };
-  drawTree(48, 126, true); // Cherry blossom accent echoing village.png
-  drawTree(166, 124, false);
-  drawTree(314, 124, false);
-  drawTree(432, 126, false);
+  drawTreeTrunk(48, 126); // Cherry blossom accent echoing village.png
+  drawTreeTrunk(166, 124);
+  drawTreeTrunk(314, 124);
+  drawTreeTrunk(432, 126);
 
   // Decorative wooden barrels & coiled rope near the pier
   const drawBarrel = (bx, by) => {
@@ -488,5 +466,75 @@ export function drawMarket(c) {
     // Twin warm hanging paper lanterns under canopy eaves
     drawLantern(x - 53, y + 27);
     drawLantern(x + 52, y + 27);
+  }
+}
+
+// Lazily cached deterministic market tree canopies rendered in 3 horizontal swaying strips.
+const MARKET_TREES = [
+  { x: 48, y: 126, blossom: true, seed: 4101, phase: 0.2 },
+  { x: 166, y: 124, blossom: false, seed: 4202, phase: 1.7 },
+  { x: 314, y: 124, blossom: false, seed: 4303, phase: 3.1 },
+  { x: 432, y: 126, blossom: false, seed: 4404, phase: 4.6 },
+];
+
+let marketCanopyCache = null;
+
+function buildMarketCanopyCache() {
+  const puffs = [
+    [-16, -34, 16],
+    [15, -33, 15],
+    [0, -40, 20],
+    [-8, -50, 15],
+    [9, -49, 14],
+    [0, -56, 12],
+  ];
+  const cw = 84;
+  const ch = 64;
+  const ax = 42;
+  const ay = 76;
+
+  return MARKET_TREES.map((tree) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    const pal = tree.blossom
+      ? ['#5c2842', '#9e4469', '#e37ca0', '#ffb8d1', '#ffe8f2']
+      : ['#113630', '#18543f', '#34873e', '#76bd42', '#c8e858'];
+    let seed = tree.seed;
+    const rand = (n) => (seed = (seed * 16807) % 2147483647) % n;
+
+    for (const [dx, dy, rad] of puffs) {
+      for (let k = 0; k < 24; k++) {
+        const px = ax + dx + rand(rad * 2) - rad;
+        const py = ay + dy + rand(Math.round(rad * 1.2)) - Math.round(rad * 0.6);
+        const shade = Math.min(
+          4,
+          Math.max(0, Math.floor(2 - (py - (ay + dy)) / 6 + (dx < 0 ? 0.4 : -0.3) + (rand(3) === 0 ? 1 : 0)))
+        );
+        rect(ctx, px - 4, py - 2, 9, 5, pal[Math.max(0, shade - 1)]);
+        rect(ctx, px - 3, py - 3, 7, 4, pal[shade]);
+        rect(ctx, px - 2, py - 3, 3, 1, pal[Math.min(4, shade + 1)]);
+      }
+    }
+    return { canvas, x: tree.x, y: tree.y, ax, ay, cw, ch, phase: tree.phase };
+  });
+}
+
+export function drawMarketTreeCanopies(c, clockMs = 0, wind = 0.5, reduced = false) {
+  if (!marketCanopyCache) marketCanopyCache = buildMarketCanopyCache();
+  const q = (v) => Math.round(v * 2) / 2;
+  const h1 = Math.max(1, Math.round(64 * 0.38));
+  const h2 = Math.max(1, Math.round(64 * 0.36));
+  const h3 = 64 - h1 - h2;
+
+  for (let i = 0; i < marketCanopyCache.length; i++) {
+    const entry = marketCanopyCache[i];
+    const dx = Math.round(entry.x - entry.ax);
+    const dy = Math.round(entry.y - entry.ay);
+    const sway = reduced ? 0 : Math.sin(clockMs * 0.0017 + entry.phase) * (0.5 + wind * 0.85);
+    c.drawImage(entry.canvas, 0, 0, entry.cw, h1, dx + q(sway), dy, entry.cw, h1);
+    c.drawImage(entry.canvas, 0, h1, entry.cw, h2, dx + q(sway * 0.55), dy + h1, entry.cw, h2);
+    c.drawImage(entry.canvas, 0, h1 + h2, entry.cw, h3, dx + q(sway * 0.2), dy + h1 + h2, entry.cw, h3);
   }
 }
